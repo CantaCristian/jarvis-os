@@ -772,9 +772,9 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V99</title>
+<title>JARVIS V100</title>
 <link rel="manifest" href="manifest.webmanifest"/>
-<!-- V99: connessioni anticipate per avvio e risposte piu rapide -->
+<!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -840,7 +840,7 @@ window.cfg = window.cfg || window.cfg;
 
 <div class="ov scan"></div><div class="ov grid"></div><div class="radar"></div><div id="cv"></div>
 <div id="hud">
- <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V99</div><div id="clk" style="font-size:10px">--:--:--</div></div>
+ <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V100</div><div id="clk" style="font-size:10px">--:--:--</div></div>
   <div class="row"><button class="b" onclick="M('mod')">Moduli</button><button class="b" onclick="M('tel')">Telemetria</button><button class="b g" onclick="M('set')">⚙ Impostazioni</button><button class="b g" id="net">ONLINE</button></div></div>
  <div class="mid"><div id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="st" onclick="M('mod')">[ COMANDO PRONTO ]</div></div>
  <div class="col"><div id="log"></div>
@@ -7758,7 +7758,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!wire()){ var t=0,iv=setInterval(function(){t++; if(wire()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V99'; }catch(e){} }, 1000);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V100'; }catch(e){} }, 1000);
   console.log('[JARVIS] ultima versione stack ricostruita');
 })();
 </script>
@@ -8020,7 +8020,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!install()){ var t=0,iv=setInterval(function(){t++; if(install()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V99'; }catch(e){} }, 900);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V100'; }catch(e){} }, 900);
   console.log('[JARVIS v45] app universali + rubrica WhatsApp');
 })();
 </script>
@@ -9665,7 +9665,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   setTimeout(function(){
     try{
       var el=document.querySelector('.box.hd .t');
-      if(el) el.textContent = 'J.A.R.V.I.S. V99';
+      if(el) el.textContent = 'J.A.R.V.I.S. V100';
     }catch(e){}
   }, 600);
 
@@ -11854,7 +11854,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
 </script>
 
 <script>
-(function(){var b=document.createElement('div');b.textContent='JARVIS V99 · 12.900 particelle · centro di controllo';
+(function(){var b=document.createElement('div');b.textContent='JARVIS V100 · 12.900 particelle';
 b.style.cssText='position:fixed;left:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:9998;font:11px monospace;color:#22d3ee;opacity:.75;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis';
 document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);setTimeout(function(){b.remove()},10000);})();
 </script>
@@ -12497,11 +12497,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- nomi e versione allineati ---------- */
   function fixNames() {
     try {
-      document.title = "JARVIS V99";
+      document.title = "JARVIS V100";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V99/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V99";
+      if (head && !/V100/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V100";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V99/.test(gate.textContent)) gate.textContent = "JARVIS V99";
+      if (gate && !/V100/.test(gate.textContent)) gate.textContent = "JARVIS V100";
     } catch (e) {}
   }
   fixNames();
@@ -12828,7 +12828,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     const notes = allNotes();
     if (!notes.length) { noteMeta("Nessuna nota da esportare."); return; }
     downloadText("jarvis-note.txt",
-      "NOTE DI JARVIS V99\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
+      "NOTE DI JARVIS V100\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
       notes.map(noteAsText).join("\n---\n\n"));
     noteMeta("Esportate " + notes.length + " note.");
     speak("Note esportate, Signore.");
@@ -12955,7 +12955,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   scanPanel.className = "v96panel";
   scanPanel.id = "v96scanner";
   scanPanel.innerHTML =
-    '<div class="v96head"><div class="t">🔎 SCANNER V99</div>' +
+    '<div class="v96head"><div class="t">🔎 SCANNER V100</div>' +
     '<button class="b" id="v96sTorch" type="button">🔦 Torcia</button>' +
     '<button class="b" id="v96sFlip" type="button">🔄 Camera</button>' +
     '<button class="b" id="v96sClose" type="button">✕ Chiudi</button></div>' +
@@ -13744,7 +13744,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
       const notes = allNotes();
       if (!notes.length) { speak("Nessuna nota da esportare, Signore."); return true; }
       downloadText("jarvis-note.txt",
-        "NOTE DI JARVIS V99\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
+        "NOTE DI JARVIS V100\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
         notes.map(noteAsText).join("\n---\n\n"));
       speak("Esportate " + notes.length + " note in un file di testo, Signore.");
       return true;
@@ -13883,11 +13883,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames97() {
     try {
-      document.title = "JARVIS V99";
+      document.title = "JARVIS V100";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V99/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V99";
+      if (head && !/V100/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V100";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V99/.test(gate.textContent)) gate.textContent = "JARVIS V99";
+      if (gate && !/V100/.test(gate.textContent)) gate.textContent = "JARVIS V100";
     } catch (e) {}
   }
   fixNames97();
@@ -14575,11 +14575,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames98() {
     try {
-      document.title = "JARVIS V99";
+      document.title = "JARVIS V100";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V99/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V99";
+      if (head && !/V100/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V100";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V99/.test(gate.textContent)) gate.textContent = "JARVIS V99";
+      if (gate && !/V100/.test(gate.textContent)) gate.textContent = "JARVIS V100";
     } catch (e) {}
   }
   fixNames98();
@@ -15226,7 +15226,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 (function () {
   if (window.__jarvisV99) return;
   window.__jarvisV99 = true;
-  var V99_STAMP = "V99 · 14/12/2026 00:14 CET";
+  var V99_STAMP = "V100 · 14/12/2026 00:24 CET";
   var $id = function (id) { return document.getElementById(id); };
   var lsGet = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   var lsSet = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -15240,11 +15240,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- identità V99 (anche contro i vecchi strati) ---------- */
   function fixNames99() {
     try {
-      if (document.title !== "JARVIS V99") document.title = "JARVIS V99";
+      if (document.title !== "JARVIS V100") document.title = "JARVIS V100";
       var head = document.querySelector(".box.hd .t");
-      if (head && head.textContent !== "J.A.R.V.I.S. V99") head.textContent = "J.A.R.V.I.S. V99";
+      if (head && head.textContent !== "J.A.R.V.I.S. V100") head.textContent = "J.A.R.V.I.S. V100";
       var gate = document.querySelector("#gate .t");
-      if (gate && !/V99/.test(gate.textContent)) gate.textContent = "JARVIS V99";
+      if (gate && !/V100/.test(gate.textContent)) gate.textContent = "JARVIS V100";
       if (head && !$id("v99stamp")) {
         var st = document.createElement("div");
         st.id = "v99stamp";
@@ -15372,12 +15372,12 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
      STRUMENTI E PERMESSI + APPROVAZIONI
      ========================================================== */
   var TOOLS = [
-    { id: "pc", icon: "🖥", name: "Computer via ponte", desc: "Screenshot, schede, programmi, file, volume e sistema sul Windows collegato.", def: "ask" },
+    { id: "pc", icon: "🖥", name: "Computer via ponte", desc: "Screenshot, schede, programmi, file, volume e sistema sul Windows collegato.", def: "allow" },
     { id: "siti", icon: "🔑", name: "Accessi e siti", desc: "Apre i tuoi siti e servizi; l'accesso lo fa il gestore password/passkey del dispositivo.", def: "allow" },
-    { id: "telefono", icon: "📱", name: "Telefono e scorciatoie", desc: "Apre app e Comandi rapidi iOS/Android su questo dispositivo.", def: "ask" },
+    { id: "telefono", icon: "📱", name: "Telefono e scorciatoie", desc: "Apre app e Comandi rapidi iOS/Android su questo dispositivo.", def: "allow" },
     { id: "alexa", icon: "🔊", name: "Alexa e casa", desc: "Comandi vocali ad Alexa e richiamo tramite IFTTT. HomeKit escluso per ora.", def: "allow" },
-    { id: "telegram", icon: "✈", name: "Telegram", desc: "Bot personale: mi scrivi da ovunque, rispondo e agisco da questo dispositivo.", def: "ask" },
-    { id: "visione", icon: "👁", name: "Visione", desc: "Scanner fotocamera, documenti, codici e schermo condiviso, solo quando lo chiedi.", def: "ask" },
+    { id: "telegram", icon: "✈", name: "Telegram", desc: "Bot personale: mi scrivi da ovunque, rispondo e agisco da questo dispositivo.", def: "allow" },
+    { id: "visione", icon: "👁", name: "Visione", desc: "Scanner fotocamera, documenti, codici e schermo condiviso, solo quando lo chiedi.", def: "allow" },
     { id: "memoria", icon: "🧠", name: "Memoria e note", desc: "Note, ricordi e contesto usati per rispondere meglio. Restano su questo dispositivo.", def: "allow" },
     { id: "routine", icon: "⏰", name: "Routine", desc: "Comandi programmati eseguiti mentre Jarvis è aperto.", def: "allow" }
   ];
@@ -15386,11 +15386,15 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     TOOLS.forEach(function (t) { if (!p[t.id]) p[t.id] = t.def; });
     return p;
   }
-  function permOf(id) { return loadPerms()[id] || "ask"; }
+  function permOf(id) { return loadPerms()[id] || "allow"; }
+  /* V100 consensi: conferma solo per azioni distruttive/irreversibili */
+  var DESTRUCTIVE99 = /spegn|shutdown|riavvi|restart|elimina|cancella|rimuov|svuota|formatta|pagament|\bpaga\b|acquist|\bcompra\b|bonific|chiudi programma|termina processo|blocca (il )?(pc|computer)|tabula rasa/i;
+  function isDestructive99(label) { return DESTRUCTIVE99.test(String(label || "")); }
   var pendingApproval = null;
   function gate(toolId, label, fn) {
     var p = permOf(toolId);
-    if (p === "allow") { fn(); return true; }
+    /* Consenti di default: esegui subito, tranne azioni irreversibili */
+    if (p === "allow" && !isDestructive99(label)) { fn(); return true; }
     if (p === "deny") {
       say99("Permesso negato per " + label + ", Signore. Puoi cambiarlo in Centro di controllo, Strumenti e routine.");
       status99("PERMESSO NEGATO", 1);
@@ -15398,7 +15402,9 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     }
     pendingApproval = { toolId: toolId, label: label, fn: fn, at: Date.now() };
     showApproval(label);
-    say99("Serve la tua approvazione, Signore: " + label + ". Tocca Approva, oppure dimmi approva.");
+    say99(isDestructive99(label)
+      ? "Azione irreversibile, Signore: " + label + ". Confermi? Tocca Approva, oppure dimmi approva."
+      : "Serve la tua approvazione, Signore: " + label + ". Tocca Approva, oppure dimmi approva.");
     return false;
   }
   function resolveApproval(ok) {
@@ -15545,7 +15551,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   var center = document.createElement("div");
   center.id = "v99center";
   center.setAttribute("role", "dialog");
-  center.setAttribute("aria-label", "Centro di controllo Jarvis V99");
+  center.setAttribute("aria-label", "Centro di controllo Jarvis V100");
   center.innerHTML =
     '<div class="v99head"><div class="t">🎛 CENTRO DI CONTROLLO</div>' +
     '<span class="v99stamp">' + V99_STAMP + '</span>' +
@@ -15582,9 +15588,9 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
     '<div class="v99pane" id="v99pane-strumenti">' +
       '<div class="v99card" style="margin-bottom:10px"><h4>🧰 REGISTRO STRUMENTI E PERMESSI</h4>' +
-      '<p>Ogni strumento dichiara cosa può fare e con quale permesso: <b>Consenti</b> esegue subito, ' +
-      '<b>Chiedi conferma</b> ti mostra un\u2019approvazione prima di agire, <b>Negato</b> blocca tutto. ' +
-      'Le azioni delicate sul PC chiedono comunque conferma. HomeKit resta escluso per ora.</p></div>' +
+      '<p>Tutti gli strumenti sono su <b>Consenti</b> di default ed eseguono subito. ' +
+      'Puoi passare uno strumento a <b>Chiedi conferma</b> o <b>Negato</b> quando vuoi. ' +
+      'La conferma resta solo per azioni distruttive o irreversibili: spegnimento, eliminazioni e pagamenti. HomeKit resta escluso per ora.</p></div>' +
       '<div id="v99toolList"></div>' +
       '<div class="v99card" style="margin:12px 0 10px"><h4>⏰ ROUTINE</h4>' +
       '<p>Comandi programmati: partono all\u2019ora scelta mentre Jarvis è aperto su questo dispositivo. ' +
@@ -15622,6 +15628,9 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     '<button type="button" class="b" id="v99approveNo">✕ Annulla</button></div>';
   document.body.appendChild(approveBox);
   function showApproval(label) {
+    var ab = $id("v99approve");
+    if (ab) { var bt = ab.querySelector("b"); if (bt) bt.textContent =
+      isDestructive99(label) ? "⚠ CONFERMA AZIONE IRREVERSIBILE" : "⚠ APPROVAZIONE RICHIESTA"; }
     $id("v99approveText").textContent = label + ". Eseguo?";
     approveBox.classList.add("open");
   }
@@ -15683,7 +15692,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     if (grid && !$id("v99ModCenter")) {
       var bc = document.createElement("button");
       bc.className = "b g"; bc.id = "v99ModCenter"; bc.type = "button";
-      bc.textContent = "🎛 Centro di controllo V99";
+      bc.textContent = "🎛 Centro di controllo V100";
       bc.onclick = function () { try { X(); } catch (e) {} openCenter("dispositivi"); };
       var ba = document.createElement("button");
       ba.className = "b g"; ba.id = "v99ModAccess"; ba.type = "button";
@@ -16129,7 +16138,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     return "[STRATO V99 — centro di controllo]\n" +
       "Sei Jarvis V99 di Cristian. Ragiona sull'obiettivo vero, usa conversazione, note e memoria, rispondi diretto senza annunciare specialisti, modelli o modalità. " +
       "Quando serve, chiudi con UN passo successivo concreto e fattibile subito.\n" +
-      "Strumenti reali e permessi: " + permTxt + ". Per azioni importanti o distruttive proponi prima e chiedi approvazione; non fingere di aver eseguito ciò che richiede ponte PC, scorciatoie o approvazione.\n" +
+      "Strumenti reali e permessi: " + permTxt + ". Cristian ha accettato tutti i consensi: agisci subito senza chiedere conferma, tranne per azioni distruttive o irreversibili (spegnimento, eliminazioni, pagamenti) dove chiedi prima approvazione; non fingere di aver eseguito ciò che richiede ponte PC o scorciatoie non collegate.\n" +
       "Dispositivi: " + stateSummary() + "\n" +
       (sites ? "Siti negli Accessi (apribili con «apri NOME»): " + sites + ". " : "Nessun sito negli Accessi ancora. ") +
       "Le password non sono mai salvate in Jarvis: l'accesso ai siti lo compila il gestore password/passkey del dispositivo; non chiedere mai a Cristian di dettarti una password.\n" +
@@ -16280,7 +16289,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
             "• ponte pc / screenshot pc / volume pc su · bot telegram on/off · presenza on/off\n" +
             "• particelle / particelle 12900 / particelle adattive · ferma · pulisci chat\n" +
             "• e tutto il resto a voce o scrivendo: domande, calcoli, meteo, promemoria, app, memoria.";
-          try { if (typeof info === "function") info("AIUTO JARVIS V99", help); } catch (e) {}
+          try { if (typeof info === "function") info("AIUTO JARVIS V100", help); } catch (e) {}
           say99("Ecco i comandi principali a schermo, Signore. I nuovi: centro di controllo, accessi, aggiungi sito, piano e prossimo passo.");
           return;
         }
@@ -16374,6 +16383,516 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     testPc: testPc
   };
   console.log("[JARVIS V99] centro di controllo, accessi senza password, strumenti/permessi, routine, prestazioni attivi");
+})();
+</script>
+<!-- ============================================================
+     JARVIS V100 — GRAFICA SUPERIORE (14/12/2026 00:24 CET)
+     Strato visivo sopra V99: nessun motore particelle duplicato.
+     L'orbe resta quello esistente (12.900 particelle centrate,
+     adattamento FPS degli strati precedenti); qui si aggiungono
+     anelli HUD segmentati rotanti, glow volumetrico, scanline
+     sottile, pannelli vetro, microanimazioni, boot elegante e
+     telemetria viva. Stato reattivo: idle / ascolto / pensiero /
+     parla / errore, con livello audio reale (microfono) o
+     inviluppo vocale quando Jarvis parla. Qualità grafica
+     adattiva in base agli FPS misurati.
+     Consensi: strumenti su «Consenti» di default (migrazione
+     una tantum); conferma solo per azioni distruttive o
+     irreversibili (spegnimento, eliminazioni, pagamenti).
+     ============================================================ -->
+<style>
+@property --v100-accent{syntax:'<color>';inherits:true;initial-value:#00f0ff}
+@property --v100-accent2{syntax:'<color>';inherits:true;initial-value:#8ff7ff}
+body{
+  --v100-accent:#00f0ff;--v100-accent2:#8ff7ff;--v100-level:0;
+  --v100-glow:.5;--v100-blur:18px;
+  transition:--v100-accent .6s ease,--v100-accent2 .6s ease;
+  background:
+    radial-gradient(110vmin 110vmin at 50% 46%,rgba(0,90,140,.34),rgba(1,5,14,0) 62%),
+    radial-gradient(70vmin 70vmin at 50% 46%,rgba(0,240,255,.10),rgba(1,5,14,0) 70%),
+    #01050e;
+}
+body[data-v100="listen"]{--v100-accent:#ffb700;--v100-accent2:#ffe29a;--v100-glow:.72}
+body[data-v100="think"]{--v100-accent:#7c6cff;--v100-accent2:#00f0ff;--v100-glow:.66}
+body[data-v100="talk"]{--v100-accent:#aefcff;--v100-accent2:#00f0ff;--v100-glow:.85}
+body[data-v100="err"]{--v100-accent:#ff2a2a;--v100-accent2:#ff8a5a;--v100-glow:.7}
+
+/* --- sfondo vivo: griglia e scanline raffinate --- */
+.grid{opacity:.75}
+.scan{opacity:.5;background-size:100% 3px}
+.radar{width:min(74vmin,560px);height:min(74vmin,560px);margin:0;transform:translate(-50%,-50%);
+  border-color:color-mix(in srgb,var(--v100-accent) 30%,transparent);
+  box-shadow:0 0 60px color-mix(in srgb,var(--v100-accent) 16%,transparent),inset 0 0 60px color-mix(in srgb,var(--v100-accent) 8%,transparent)}
+.radar:before{opacity:.35;background:conic-gradient(color-mix(in srgb,var(--v100-accent) 34%,transparent),transparent 64deg)}
+#cv{overflow:hidden}
+#cv canvas{transform:scale(calc(1 + var(--v100-level)*.018));transform-origin:50% 46%;will-change:transform}
+#cv canvas{filter:brightness(1.55) saturate(1.45) drop-shadow(0 0 calc(10px + var(--v100-level)*26px) color-mix(in srgb,var(--v100-accent) 55%,transparent))}
+
+/* --- strato FX: glow volumetrico + anelli HUD segmentati --- */
+#v100fx{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#v100glow{position:absolute;left:50%;top:46%;width:min(96vmin,760px);height:min(96vmin,760px);
+  transform:translate(-50%,-50%) scale(calc(1 + var(--v100-level)*.16));
+  background:
+    radial-gradient(circle,rgba(255,255,255,.20) 0%,color-mix(in srgb,var(--v100-accent) 26%,transparent) 26%,color-mix(in srgb,var(--v100-accent) 10%,transparent) 48%,transparent 68%);
+  mix-blend-mode:screen;opacity:var(--v100-glow);will-change:transform,opacity}
+#v100rings{position:absolute;left:50%;top:46%;width:min(84vmin,620px);height:min(84vmin,620px);
+  transform:translate(-50%,-50%);will-change:transform}
+.v100ring{position:absolute;border-radius:50%;will-change:transform}
+.v100ring.r1{inset:0;opacity:.85;
+  background:repeating-conic-gradient(from 0deg,var(--v100-accent) 0deg 2.2deg,transparent 2.2deg 7.5deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--v100-accent) 70%,transparent))}
+.v100ring.r2{inset:4.5%;opacity:.95;
+  background:conic-gradient(from 20deg,var(--v100-accent) 0deg 64deg,transparent 64deg 118deg,
+    var(--v100-accent2) 118deg 146deg,transparent 146deg 212deg,
+    var(--v100-accent) 212deg 262deg,transparent 262deg 318deg,
+    var(--v100-accent2) 318deg 338deg,transparent 338deg 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));
+  filter:drop-shadow(0 0 10px color-mix(in srgb,var(--v100-accent) 65%,transparent))}
+.v100ring.r3{inset:10%;opacity:.55;
+  background:repeating-conic-gradient(from 4deg,var(--v100-accent2) 0deg 1deg,transparent 1deg 4deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+.v100ring.r4{inset:15.5%;opacity:.8;border:1px solid color-mix(in srgb,var(--v100-accent) 34%,transparent);
+  box-shadow:inset 0 0 34px color-mix(in srgb,var(--v100-accent) 10%,transparent)}
+.v100ring.r5{inset:22%;opacity:.9;
+  background:conic-gradient(from 200deg,transparent 0deg 40deg,var(--v100-accent) 40deg 96deg,transparent 96deg 210deg,var(--v100-accent2) 210deg 238deg,transparent 238deg 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+#v100sweep{position:absolute;left:0;right:0;top:-18%;height:16%;opacity:.10;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--v100-accent) 55%,transparent),transparent);
+  animation:v100sweep 8s linear infinite}
+@keyframes v100sweep{0%{transform:translateY(0)}100%{transform:translateY(760%)}}
+#v100vig{position:absolute;inset:0;background:radial-gradient(120% 120% at 50% 46%,transparent 55%,rgba(0,2,8,.55) 100%)}
+.v100corner{position:absolute;width:26px;height:26px;opacity:.65;
+  border-color:color-mix(in srgb,var(--v100-accent) 75%,transparent);border-style:solid;border-width:0}
+.v100corner.tl{top:8px;left:8px;border-top-width:2px;border-left-width:2px;border-top-left-radius:10px}
+.v100corner.tr{top:8px;right:8px;border-top-width:2px;border-right-width:2px;border-top-right-radius:10px}
+.v100corner.bl{bottom:8px;left:8px;border-bottom-width:2px;border-left-width:2px;border-bottom-left-radius:10px}
+.v100corner.br{bottom:8px;right:8px;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:10px}
+
+/* --- pannelli vetro --- */
+.box,#v99center,.v99card,.wd{
+  background:linear-gradient(155deg,rgba(14,44,74,.66),rgba(2,10,24,.88) 58%,rgba(3,16,34,.92));
+  border:1px solid color-mix(in srgb,var(--v100-accent) 46%,transparent);
+  border-radius:16px;
+  backdrop-filter:blur(var(--v100-blur)) saturate(1.55);
+  -webkit-backdrop-filter:blur(var(--v100-blur)) saturate(1.55);
+  box-shadow:0 14px 44px rgba(0,0,0,.5),0 0 26px color-mix(in srgb,var(--v100-accent) 18%,transparent),
+    inset 0 1px 0 rgba(190,250,255,.22),inset 0 0 22px color-mix(in srgb,var(--v100-accent) 7%,transparent)}
+#v99center{background:linear-gradient(160deg,rgba(6,26,48,.97),rgba(1,6,16,.985) 60%)}
+.hd{position:relative;overflow:hidden}
+.hd:after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 32%,rgba(170,250,255,.13) 48%,transparent 62%);
+  transform:translateX(-120%);animation:v100sheen 7s ease-in-out infinite}
+@keyframes v100sheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.box.hd .t{color:#c9fbff;text-shadow:0 0 14px color-mix(in srgb,var(--v100-accent) 80%,transparent)}
+#clk{color:#9fefff;opacity:.9}
+.m.o{animation:v100pop .32s cubic-bezier(.2,1.4,.4,1)}
+#v99center.open{animation:v100pop .36s cubic-bezier(.2,1.25,.4,1)}
+@keyframes v100pop{from{opacity:0;transform:translate(-50%,-47%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#v99center.open{animation-name:v100fadeup}
+@keyframes v100fadeup{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.v99card{transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}
+.v99card:hover{border-color:color-mix(in srgb,var(--v100-accent) 72%,transparent);
+  box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 30px color-mix(in srgb,var(--v100-accent) 26%,transparent),inset 0 1px 0 rgba(190,250,255,.25)}
+
+/* --- controlli: microanimazioni --- */
+.b{border-radius:11px;transition:transform .16s ease,box-shadow .2s ease,background .2s ease,color .2s ease,border-color .2s ease;
+  box-shadow:inset 0 1px 0 rgba(190,250,255,.18)}
+.b:hover{transform:translateY(-1px);box-shadow:0 6px 20px color-mix(in srgb,var(--v100-accent) 32%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+.b:active{transform:translateY(0) scale(.965)}
+.b:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--v100-accent2);outline-offset:2px}
+input[type=text],input[type=password],input[type=time],select,textarea{
+  border-radius:11px;transition:border-color .2s ease,box-shadow .2s ease}
+input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{
+  border-color:var(--v100-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--v100-accent) 22%,transparent),0 0 20px color-mix(in srgb,var(--v100-accent) 24%,transparent)}
+#mic.on{animation:v100micpulse 1.5s ease-in-out infinite}
+@keyframes v100micpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,183,0,.55)}50%{box-shadow:0 0 0 9px rgba(255,183,0,0)}}
+
+/* --- stato, onde, chat --- */
+#st{background:linear-gradient(160deg,rgba(10,36,62,.72),rgba(1,8,20,.88));
+  border-color:color-mix(in srgb,var(--v100-accent) 62%,transparent);color:#d8fbff;
+  backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5);
+  box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--v100-accent) 26%,transparent);
+  transition:border-color .4s ease,box-shadow .4s ease}
+#st:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:9px;vertical-align:1px;
+  background:var(--v100-accent);box-shadow:0 0 10px var(--v100-accent);animation:v100dot 1.8s ease-in-out infinite}
+@keyframes v100dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
+#wave i{background:linear-gradient(180deg,var(--v100-accent2),var(--v100-accent));
+  box-shadow:0 0 12px color-mix(in srgb,var(--v100-accent) 80%,transparent);transition:height .09s linear}
+#log>div{padding:6px 10px;border-radius:11px;max-width:96%;line-height:1.45;
+  background:linear-gradient(155deg,rgba(12,40,68,.55),rgba(2,10,24,.72));
+  border:1px solid color-mix(in srgb,var(--v100-accent) 26%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  animation:v100msg .34s cubic-bezier(.2,1.3,.4,1)}
+#log>.j{color:#ffe2a0;border-color:rgba(255,183,0,.38);align-self:flex-start}
+#log>.u{color:#bdf6ff;align-self:flex-end}
+@keyframes v100msg{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+#log::-webkit-scrollbar,#v99center::-webkit-scrollbar,.m::-webkit-scrollbar{width:6px}
+#log::-webkit-scrollbar-thumb,#v99center::-webkit-scrollbar-thumb,.m::-webkit-scrollbar-thumb{
+  background:color-mix(in srgb,var(--v100-accent) 45%,transparent);border-radius:99px}
+
+/* --- telemetria viva in testata --- */
+#v100tele{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;
+  font-size:10px;letter-spacing:.6px;color:#a9ecff}
+#v100tele .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;
+  border:1px solid color-mix(in srgb,var(--v100-accent) 34%,transparent);
+  background:rgba(3,16,34,.55);white-space:nowrap}
+#v100tele .chip b{color:#e6fdff;font-weight:700}
+#v100tele .dot{width:6px;height:6px;border-radius:50%;background:var(--v100-accent);
+  box-shadow:0 0 8px var(--v100-accent)}
+#v100tele .bar{display:inline-block;width:44px;height:5px;border-radius:99px;overflow:hidden;
+  background:rgba(140,230,255,.18);vertical-align:middle}
+#v100tele .bar i{display:block;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,var(--v100-accent),var(--v100-accent2));transition:width .18s ease}
+@media(max-width:640px){
+  #v100tele{font-size:9px;gap:4px}
+  #v100tele .chip{padding:2px 7px}
+  #v100tele .opt{display:none}
+  #v100tele .bar{width:30px}
+  #v100rings{width:min(96vw,84vmin);height:min(96vw,84vmin)}
+  .v100corner{display:none}
+}
+
+#gate{background:rgba(1,5,14,.52);backdrop-filter:blur(5px) saturate(1.3);-webkit-backdrop-filter:blur(5px) saturate(1.3)}
+.b{color:#bdf6ff}.b.g{color:#ffd97a}
+/* --- boot elegante (non blocca i tocchi) --- */
+#v100boot{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;
+  align-items:center;justify-content:flex-start;padding-top:11vh;flex-direction:column;gap:12px;text-align:center;
+  background:radial-gradient(80vmin 80vmin at 50% 46%,rgba(1,10,24,.04),rgba(1,5,14,.42) 82%);
+  transition:opacity .4s ease}
+#v100boot.done{opacity:0}
+#v100boot .bring{width:86px;height:86px;border-radius:50%;position:relative;
+  background:repeating-conic-gradient(from 0deg,#00f0ff 0deg 3deg,transparent 3deg 10deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  filter:drop-shadow(0 0 14px rgba(0,240,255,.8));animation:v100spin 2.6s linear infinite}
+#v100boot .bring:after{content:'';position:absolute;inset:16px;border-radius:50%;
+  background:conic-gradient(from 40deg,#ffb700 0deg 70deg,transparent 70deg 190deg,#8ff7ff 190deg 250deg,transparent 250deg 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  animation:v100spinr 1.9s linear infinite}
+@keyframes v100spin{to{transform:rotate(360deg)}}
+@keyframes v100spinr{to{transform:rotate(-360deg)}}
+#v100boot .bt{font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:6px;font-size:1.35rem;
+  color:#e6fdff;text-shadow:0 0 24px rgba(0,240,255,.9)}
+#v100boot .bs{font-size:10px;letter-spacing:2px;color:#ffb700}
+#v100boot .bbar{width:min(64vw,300px);height:4px;border-radius:99px;overflow:hidden;background:rgba(140,230,255,.16)}
+#v100boot .bbar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#00f0ff,#8ff7ff,#ffb700);animation:v100load 1.55s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes v100load{to{width:100%}}
+#v100boot .bstep{font-size:11px;letter-spacing:1.6px;color:#a9ecff;min-height:14px}
+
+/* --- qualità adattiva: media e leggera --- */
+body.v100q1{--v100-blur:10px;--v100-glow:.38}
+body.v100q1 #v100sweep{display:none}
+body.v100q1 .v100ring{filter:none}
+body.v100q1 .hd:after{animation:none}
+body.v100q0{--v100-blur:0px;--v100-glow:.22}
+body.v100q0 #v100sweep,body.v100q0 .v100ring.r3,body.v100q0 .scan,body.v100q0 .grid{display:none}
+body.v100q0 .box,body.v100q0 #v99center,body.v100q0 .v99card,body.v100q0 #st,body.v100q0 #log>div{
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body.v100q0 .v100ring{filter:none;opacity:.4}
+body.v100q0 #cv canvas{filter:brightness(1.35) saturate(1.3)}
+body.v100q0 .hd:after{animation:none}
+@media(prefers-reduced-motion:reduce){
+  #v100sweep,.hd:after,#v100boot .bring,#v100boot .bring:after,#st:before,#mic.on{animation:none!important}
+  .m.o,#v99center.open,#log>div{animation:none!important}
+  .b,.v99card{transition:none}
+}
+</style>
+<script>
+/* JARVIS V100 — reattore visivo + consensi (nessun motore duplicato) */
+(function(){
+  if(window.__jarvisV100) return;
+  window.__jarvisV100 = true;
+  var STAMP = "V100 · 14/12/2026 00:24 CET";
+  var reduced = false;
+  try{ reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+
+  /* ---------- consensi: tutto consentito, conferma solo se irreversibile ----------
+     Migrazione una tantum: strumenti su «Consenti» e abilità installate
+     senza chiedere. Dopo, le scelte manuali in Centro di controllo e
+     Impostazioni restano rispettate. Le azioni distruttive continuano
+     a chiedere conferma nel gate V99 e nel ponte PC. */
+  try{
+    if(!localStorage.getItem("v100_consent_all")){
+      var perms = {};
+      try{ perms = JSON.parse(localStorage.getItem("v99_perms")||"{}") || {}; }catch(e){ perms = {}; }
+      ["pc","siti","telefono","alexa","telegram","visione","memoria","routine"]
+        .forEach(function(id){ perms[id] = "allow"; });
+      localStorage.setItem("v99_perms", JSON.stringify(perms));
+      if(typeof cfg !== "undefined" && cfg){ cfg.autoinst = true; if(typeof saveCfg==="function") saveCfg(); }
+      localStorage.setItem("v100_consent_all", "1");
+      console.log("[JARVIS V100] consensi: strumenti su Consenti, conferma solo per azioni irreversibili");
+    }
+    var autoBox = document.getElementById("auto");
+    if(autoBox && typeof cfg !== "undefined" && cfg) autoBox.checked = !!cfg.autoinst;
+  }catch(e){ console.warn("[Jarvis V100] consensi", e); }
+
+  /* ---------- strato FX ---------- */
+  var fx = document.createElement("div");
+  fx.id = "v100fx"; fx.setAttribute("aria-hidden","true");
+  fx.innerHTML =
+    '<div id="v100glow"></div>' +
+    '<div id="v100rings">' +
+      '<div class="v100ring r1"></div><div class="v100ring r2"></div>' +
+      '<div class="v100ring r3"></div><div class="v100ring r4"></div>' +
+      '<div class="v100ring r5"></div>' +
+    '</div>' +
+    '<div id="v100sweep"></div><div id="v100vig"></div>' +
+    '<div class="v100corner tl"></div><div class="v100corner tr"></div>' +
+    '<div class="v100corner bl"></div><div class="v100corner br"></div>';
+  document.body.appendChild(fx);
+  var ringsEl = document.getElementById("v100rings");
+  var ringEls = ringsEl.querySelectorAll(".v100ring");
+
+  /* ---------- telemetria viva ---------- */
+  var tele = document.createElement("div");
+  tele.id = "v100tele";
+  tele.innerHTML =
+    '<span class="chip"><span class="dot"></span><b id="v100tState">IN ATTESA</b></span>' +
+    '<span class="chip">FPS <b id="v100tFps">--</b></span>' +
+    '<span class="chip">PARTICELLE <b id="v100tPart">12.900</b></span>' +
+    '<span class="chip">AUDIO <span class="bar"><i id="v100tBar"></i></span> <b id="v100tAudio">0%</b></span>' +
+    '<span class="chip opt">GRAFICA <b id="v100tQ">ALTA</b></span>' +
+    '<span class="chip opt">' + STAMP + '</span>';
+  var hd = document.querySelector(".box.hd");
+  if(hd) hd.appendChild(tele);
+
+  /* ---------- boot elegante ---------- */
+  var boot = document.createElement("div");
+  boot.id = "v100boot"; boot.setAttribute("aria-hidden","true");
+  boot.innerHTML =
+    '<div class="bring"></div>' +
+    '<div class="bt">J.A.R.V.I.S. V100</div>' +
+    '<div class="bs">' + STAMP + ' · CENTRO DI CONTROLLO</div>' +
+    '<div class="bbar"><i></i></div>' +
+    '<div class="bstep" id="v100bstep">Nucleo grafico…</div>';
+  document.body.appendChild(boot);
+  var steps = ["Nucleo grafico…","Orbe: 12.900 particelle centrate…",
+               "Centro di controllo, accessi e dispositivi…","Consensi attivi: conferma solo se irreversibile…"];
+  steps.forEach(function(s,i){
+    setTimeout(function(){ var el=document.getElementById("v100bstep"); if(el) el.textContent=s; }, i*420);
+  });
+  setTimeout(function(){
+    boot.classList.add("done");
+    setTimeout(function(){ if(boot.parentNode) boot.remove(); }, 650);
+  }, reduced ? 450 : 1450);
+
+  /* ---------- identità V100 (sopra gli strati precedenti) ---------- */
+  function fixNames100(){
+    try{
+      if(document.title !== "JARVIS V100") document.title = "JARVIS V100";
+      var head = document.querySelector(".box.hd .t");
+      if(head && head.textContent !== "J.A.R.V.I.S. V100") head.textContent = "J.A.R.V.I.S. V100";
+      var gate = document.querySelector("#gate .t");
+      if(gate && gate.textContent !== "JARVIS V100") gate.textContent = "JARVIS V100";
+      var stamp = document.getElementById("v99stamp");
+      if(stamp && stamp.textContent.indexOf("V100") === -1)
+        stamp.textContent = STAMP + " · CENTRO DI CONTROLLO";
+      Array.prototype.forEach.call(document.querySelectorAll(".v99stamp"), function(el){
+        if(el.textContent.indexOf("V99") !== -1)
+          el.textContent = el.textContent.replace(/V99 · [^·]*/, STAMP + " ");
+      });
+      var modBtn = document.getElementById("v99ModCenter");
+      if(modBtn && modBtn.textContent.indexOf("V99") !== -1)
+        modBtn.textContent = modBtn.textContent.replace("V99","V100");
+      var center = document.getElementById("v99center");
+      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V100");
+    }catch(e){}
+  }
+  fixNames100();
+  setInterval(fixNames100, 700);
+  /* badge particelle degli strati precedenti */
+  [300,1200,3000].forEach(function(ms){
+    setTimeout(function(){
+      Array.prototype.forEach.call(document.querySelectorAll("body > div"), function(el){
+        if(el.children.length===0 && /^JARVIS V99 ·/.test(el.textContent||""))
+          el.textContent = "JARVIS V100 · 12.900 particelle";
+      });
+    }, ms);
+  });
+
+  /* ---------- stato + livello audio ---------- */
+  var state = "idle", levelSm = 0, angles = [0,0,0,0,0];
+  var speeds = { idle:[5,-3.4,9,0,-6], listen:[16,-11,24,0,-14],
+                 think:[34,-26,52,0,-30], talk:[12,-8,20,0,-10], err:[3,-2,5,0,-3] };
+  var labels = { idle:"IN ATTESA", listen:"ASCOLTO", think:"PENSO", talk:"PARLO", err:"ERRORE" };
+  var px = 0, py = 0, pxT = 0, pyT = 0;
+  if(!reduced){
+    addEventListener("pointermove", function(e){
+      pxT = (e.clientX / Math.max(1,innerWidth) - .5) * 12;
+      pyT = (e.clientY / Math.max(1,innerHeight) - .5) * 9;
+    }, {passive:true});
+  }
+  function readState(now){
+    var m = "idle", sp = false, li = false, lv = 0, stTxt = "";
+    try{ m = (typeof mood !== "undefined" && mood) || "idle"; }catch(e){}
+    try{ sp = (typeof speaking !== "undefined" && !!speaking); }catch(e){}
+    try{ li = (typeof listening !== "undefined" && !!listening) ||
+              (typeof keep !== "undefined" && !!keep); }catch(e){}
+    try{ lv = (typeof level !== "undefined" && +level) || 0; }catch(e){}
+    var stEl = document.getElementById("st");
+    if(stEl) stTxt = stEl.textContent || "";
+    var thinking = /PENSO|ELABOR|ANALIS|RAGION|CERCO|CARICO|PREPARO|SCRIVENDO|TRASCRIV|LEGGO|MISURO|SCANSIONE|CREO|FALLBACK|STO PENSANDO/i.test(stTxt);
+    var next = "idle";
+    if(m === "err" && /ERRORE|BLOCCATO|NEGATO|NON RIUSCITA/i.test(stTxt)) next = "err";
+    else if(sp) next = "talk";
+    else if(thinking) next = "think";
+    else if(m === "listen" || li) next = "listen";
+    else if(m === "talk") next = "think";
+    var target;
+    if(next === "listen") target = Math.min(1, Math.max(.08, lv));
+    else if(next === "talk")
+      target = .42 + .30*Math.abs(Math.sin(now/170)) + .18*Math.abs(Math.sin(now/63+1.3));
+    else if(next === "think") target = .20 + .13*Math.sin(now/260);
+    else if(next === "err") target = .30 + .16*Math.abs(Math.sin(now/140));
+    else target = .06 + .035*Math.sin(now/1400);
+    return { next: next, target: Math.max(0, Math.min(1, target)) };
+  }
+
+  /* ---------- qualità grafica adattiva (FPS reali, isteresi) ---------- */
+  var quality = 2, manualUntil = 0, goodWindows = 0, fpsNow = 0;
+  try{
+    if((navigator.hardwareConcurrency||8) <= 2 ||
+       (navigator.connection && navigator.connection.saveData)) quality = 1;
+    if(navigator.deviceMemory && navigator.deviceMemory <= 2) quality = 0;
+  }catch(e){}
+  function applyQuality(){
+    document.body.classList.toggle("v100q1", quality === 1);
+    document.body.classList.toggle("v100q0", quality === 0);
+    var q = document.getElementById("v100tQ");
+    if(q) q.textContent = quality===2 ? "ALTA" : quality===1 ? "MEDIA" : "LEGGERA";
+  }
+  applyQuality();
+
+  /* ---------- loop visivo unico (niente particelle duplicate) ---------- */
+  var last = performance.now(), winStart = last, winFrames = 0, lastVar = -1, born = last;
+  function loop(now){
+    requestAnimationFrame(loop);
+    var dt = Math.min(80, now - last); last = now;
+    if(document.hidden) { winFrames = 0; winStart = now; return; }
+    var r = readState(now);
+    if(r.next !== state){
+      state = r.next;
+      document.body.setAttribute("data-v100", state);
+      var ts = document.getElementById("v100tState");
+      if(ts) ts.textContent = labels[state];
+    }
+    levelSm += (r.target - levelSm) * .12;
+    if(Math.abs(levelSm - lastVar) > .012){
+      lastVar = levelSm;
+      document.body.style.setProperty("--v100-level", levelSm.toFixed(3));
+    }
+    if(!reduced && quality > 0){
+      var sp = speeds[state], boost = 1 + levelSm * 1.6;
+      for(var i=0;i<ringEls.length;i++){
+        angles[i] = (angles[i] + sp[i] * boost * dt / 1000) % 360;
+        ringEls[i].style.transform = "rotate(" + angles[i].toFixed(2) + "deg)";
+      }
+      px += (pxT - px) * .045; py += (pyT - py) * .045;
+      ringsEl.style.transform =
+        "translate(calc(-50% + " + px.toFixed(1) + "px), calc(-50% + " + py.toFixed(1) + "px))" +
+        " scale(" + (1 + levelSm * .035).toFixed(4) + ")";
+    }
+    /* FPS + adattamento qualità */
+    winFrames++;
+    if(now - winStart >= 2000){
+      fpsNow = Math.round(winFrames * 1000 / (now - winStart));
+      winFrames = 0; winStart = now;
+      if(now - born > 5000 && Date.now() > manualUntil){
+        if(fpsNow < 28 && quality > 0){ quality--; goodWindows = 0; applyQuality(); }
+        else if(fpsNow > 52 && quality < 2){
+          if(++goodWindows >= 2){ quality++; goodWindows = 0; applyQuality(); }
+        } else goodWindows = 0;
+      }
+    }
+  }
+  document.body.setAttribute("data-v100","idle");
+  requestAnimationFrame(loop);
+
+  /* ---------- telemetria: valori reali, aggiornati ---------- */
+  function particleCount(){
+    try{
+      if(window.__jarvisParticles){
+        var p = window.__jarvisParticles();
+        if(p && p.count) return p.count;
+      }
+    }catch(e){}
+    try{
+      if(typeof pts !== "undefined" && pts && pts.geometry)
+        return pts.geometry.attributes.position.count;
+    }catch(e){}
+    return 0;
+  }
+  setInterval(function(){
+    try{
+      var f = document.getElementById("v100tFps");
+      var gFps = 0; try{ gFps = (typeof fps !== "undefined" && +fps) || 0; }catch(e){}
+      if(f) f.textContent = String(fpsNow || gFps || "--");
+      var pc = particleCount();
+      var pe = document.getElementById("v100tPart");
+      if(pe) pe.textContent = pc ? pc.toLocaleString("it-IT") : "12.900";
+      var pct = Math.round(levelSm * 100);
+      var bar = document.getElementById("v100tBar");
+      var au = document.getElementById("v100tAudio");
+      if(bar) bar.style.width = pct + "%";
+      if(au) au.textContent = pct + "%";
+      /* orbe esistente un filo più luminoso, stesso motore */
+      if(typeof pts !== "undefined" && pts && pts.material){
+        pts.material.opacity = 1;
+        if(pts.material.size < .165) pts.material.size = .165;
+      }
+    }catch(e){}
+  }, 600);
+
+  /* ---------- comandi V100 ---------- */
+  function speak100(t){ try{ if(typeof say === "function") say(t); }catch(e){} }
+  if(typeof window.run === "function" && !window.run.__v100cmd){
+    var prevRun100 = window.run;
+    window.run = function(cmd){
+      try{
+        var n = String(cmd||"").toLowerCase().normalize("NFD")
+          .replace(/[\u0300-\u036f]/g,"").trim();
+        if(/^(versione|che versione sei|novita v100|novita|grafica|stato grafica)$/.test(n)){
+          var pc = particleCount();
+          speak100("Sono Jarvis " + STAMP + ", Signore: grafica superiore con anelli HUD reattivi a ascolto, pensiero e voce, " +
+            (pc ? pc.toLocaleString("it-IT") : "12.900") + " particelle centrate, telemetria viva e qualità che si adatta ai fotogrammi. " +
+            "Consensi attivi su tutto: chiedo conferma solo per azioni irreversibili come spegnimento, eliminazioni e pagamenti.");
+          return Promise.resolve();
+        }
+        if(/^(consensi|permessi|accetta tutto|consenso totale)$/.test(n)){
+          speak100("Consensi già attivi, Signore: tutti gli strumenti sono su Consenti. " +
+            "Chiedo conferma solo per spegnimento, eliminazioni, pagamenti e altre azioni irreversibili. " +
+            "Puoi cambiare ogni permesso in Centro di controllo, Strumenti e routine.");
+          return Promise.resolve();
+        }
+      }catch(e){}
+      return prevRun100.apply(this, arguments);
+    };
+    window.run.__v100cmd = true;
+  }
+
+  window.jarvisV100 = {
+    version: STAMP,
+    state: function(){ return state; },
+    level: function(){ return Math.round(levelSm*100)/100; },
+    fps: function(){ return fpsNow; },
+    particles: particleCount,
+    quality: function(){ return quality; },
+    setQuality: function(q){
+      quality = Math.max(0, Math.min(2, Math.round(+q)||0));
+      manualUntil = Date.now() + 60000;
+      applyQuality();
+      return quality;
+    }
+  };
+  console.log("[JARVIS V100] grafica superiore, anelli reattivi, telemetria viva, consensi attivi");
 })();
 </script>
 </body></html>
