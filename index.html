@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V106</title>
+<title>JARVIS V107</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -840,7 +840,7 @@ window.cfg = window.cfg || window.cfg;
 
 <div class="ov scan"></div><div class="ov grid"></div><div class="radar"></div><div id="cv"></div>
 <div id="hud">
- <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V106</div><div id="clk" style="font-size:10px">--:--:--</div></div>
+ <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V107</div><div id="clk" style="font-size:10px">--:--:--</div></div>
   <div class="row"><button class="b" onclick="M('mod')">Moduli</button><button class="b" onclick="M('tel')">Telemetria</button><button class="b g" onclick="M('set')">⚙ Impostazioni</button><button class="b g" id="net">ONLINE</button></div></div>
  <div class="mid"><div id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="st" onclick="M('mod')">[ COMANDO PRONTO ]</div></div>
  <div class="col"><div id="log"></div>
@@ -1287,7 +1287,7 @@ const _s6=spec;spec=async function(cmd,l){const n=norm(cmd);let m;
  return _s6(cmd,l)};
 const ask=(q,f)=>{window.__askPending=f;try{log('j',q);const c=$('cmd');c.placeholder=q;c.focus()}catch(e){}};
 const FN=[['📷 Scanner oggetti',()=>scanObj()],['🖼 Crea ologramma',()=>ask('Che immagine vuoi creare?',v=>run('crea immagine di '+v))],['🌦 Meteo di una città',()=>ask('Quale città?',c=>run('meteo '+c+' settimana'))],
- ['📍 Dove sono',()=>run('dove sono')],['📏 Distanza da qui',()=>ask('Fino a quale città?',v=>run('distanza da qui a '+v))],['📞 Chiama',()=>ask('Numero o nome?',v=>run('chiama '+v))],
+ ['📍 Dove sono',()=>run('dove sono')],['📏 Distanza da qui',()=>ask('Fino a quale città?',v=>run('distanza da qui a '+v))],['📼 Segreteria',()=>run('segreteria')],['📼 Chiamate perse oggi',()=>run('chiamate perse di oggi')],
  ['💬 WhatsApp',()=>ask('A chi (numero o nome)?',c=>ask('Messaggio?',t=>run('manda messaggio a '+c.replace(/\s+/g,'')+' '+t)))],['🔊 Alexa',()=>ask('Cosa dico ad Alexa?',v=>run('chiedi ad alexa '+v))],
  ['🌍 Traduci',()=>ask('Cosa traduco?',t=>ask('In quale lingua? (es. inglese)',l=>run('traduci '+t+' in '+l)))],['🗣 Lingua ascolto',()=>ask('Quale lingua? (es. inglese)',v=>run('ascolta in '+v))],
  ['📖 Cosa significa',()=>ask('Quale sigla?',v=>run('cosa significa '+v))],['📰 Notizie',()=>run('notizie')],['💱 Cambio valuta',()=>ask('Es. 50 euro in dollari',v=>run(v))],
@@ -7762,7 +7762,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!wire()){ var t=0,iv=setInterval(function(){t++; if(wire()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V102'; }catch(e){} }, 1000);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V107'; }catch(e){} }, 1000);
   console.log('[JARVIS] ultima versione stack ricostruita');
 })();
 </script>
@@ -8024,7 +8024,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!install()){ var t=0,iv=setInterval(function(){t++; if(install()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V102'; }catch(e){} }, 900);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V107'; }catch(e){} }, 900);
   console.log('[JARVIS v45] app universali + rubrica WhatsApp');
 })();
 </script>
@@ -9669,7 +9669,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   setTimeout(function(){
     try{
       var el=document.querySelector('.box.hd .t');
-      if(el) el.textContent = 'J.A.R.V.I.S. V102';
+      if(el) el.textContent = 'J.A.R.V.I.S. V107';
     }catch(e){}
   }, 600);
 
@@ -11858,7 +11858,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
 </script>
 
 <script>
-(function(){var b=document.createElement('div');b.textContent='JARVIS V102 · 12.900 particelle';
+(function(){var b=document.createElement('div');b.textContent='JARVIS V107 · 12.900 particelle';
 b.style.cssText='position:fixed;left:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:9998;font:11px monospace;color:#22d3ee;opacity:.75;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis';
 document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);setTimeout(function(){b.remove()},10000);})();
 </script>
@@ -12502,11 +12502,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- nomi e versione allineati ---------- */
   function fixNames() {
     try {
-      document.title = "JARVIS V102";
+      document.title = "JARVIS V107";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V102/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V102";
+      if (head && !/V107/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V107";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V102/.test(gate.textContent)) gate.textContent = "JARVIS V102";
+      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V107";
     } catch (e) {}
   }
   fixNames();
@@ -12833,7 +12833,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     const notes = allNotes();
     if (!notes.length) { noteMeta("Nessuna nota da esportare."); return; }
     downloadText("jarvis-note.txt",
-      "NOTE DI JARVIS V102\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
+      "NOTE DI JARVIS V107\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
       notes.map(noteAsText).join("\n---\n\n"));
     noteMeta("Esportate " + notes.length + " note.");
     speak("Note esportate, Signore.");
@@ -12960,7 +12960,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   scanPanel.className = "v96panel";
   scanPanel.id = "v96scanner";
   scanPanel.innerHTML =
-    '<div class="v96head"><div class="t">🔎 SCANNER V102</div>' +
+    '<div class="v96head"><div class="t">🔎 SCANNER V107</div>' +
     '<button class="b" id="v96sTorch" type="button">🔦 Torcia</button>' +
     '<button class="b" id="v96sFlip" type="button">🔄 Camera</button>' +
     '<button class="b" id="v96sClose" type="button">✕ Chiudi</button></div>' +
@@ -13749,7 +13749,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
       const notes = allNotes();
       if (!notes.length) { speak("Nessuna nota da esportare, Signore."); return true; }
       downloadText("jarvis-note.txt",
-        "NOTE DI JARVIS V102\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
+        "NOTE DI JARVIS V107\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
         notes.map(noteAsText).join("\n---\n\n"));
       speak("Esportate " + notes.length + " note in un file di testo, Signore.");
       return true;
@@ -13888,11 +13888,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames97() {
     try {
-      document.title = "JARVIS V102";
+      document.title = "JARVIS V107";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V102/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V102";
+      if (head && !/V107/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V107";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V102/.test(gate.textContent)) gate.textContent = "JARVIS V102";
+      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V107";
     } catch (e) {}
   }
   fixNames97();
@@ -14580,11 +14580,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames98() {
     try {
-      document.title = "JARVIS V102";
+      document.title = "JARVIS V107";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V102/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V102";
+      if (head && !/V107/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V107";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V102/.test(gate.textContent)) gate.textContent = "JARVIS V102";
+      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V107";
     } catch (e) {}
   }
   fixNames98();
@@ -15220,7 +15220,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 (function () {
   if (window.__jarvisV99) return;
   window.__jarvisV99 = true;
-  var V99_STAMP = "V102 · 14/12/2026 12:51 CET";
+  var V99_STAMP = "V107 · 14/12/2026 12:51 CET";
   var $id = function (id) { return document.getElementById(id); };
   var lsGet = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   var lsSet = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -15234,11 +15234,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- identità V99 (anche contro i vecchi strati) ---------- */
   function fixNames99() {
     try {
-      if (document.title !== "JARVIS V101") document.title = "JARVIS V102";
+      if (document.title !== "JARVIS V101") document.title = "JARVIS V107";
       var head = document.querySelector(".box.hd .t");
-      if (head && head.textContent !== "J.A.R.V.I.S. V102") head.textContent = "J.A.R.V.I.S. V102";
+      if (head && head.textContent !== "J.A.R.V.I.S. V107") head.textContent = "J.A.R.V.I.S. V107";
       var gate = document.querySelector("#gate .t");
-      if (gate && !/V102/.test(gate.textContent)) gate.textContent = "JARVIS V102";
+      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V107";
       if (head && !$id("v99stamp")) {
         var st = document.createElement("div");
         st.id = "v99stamp";
@@ -16283,7 +16283,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
             "• ponte pc / screenshot pc / volume pc su · bot telegram on/off · presenza on/off\n" +
             "• particelle / particelle 12900 / particelle adattive · ferma · pulisci chat\n" +
             "• e tutto il resto a voce o scrivendo: domande, calcoli, meteo, promemoria, app, memoria.";
-          try { if (typeof info === "function") info("AIUTO JARVIS V102", help); } catch (e) {}
+          try { if (typeof info === "function") info("AIUTO JARVIS V107", help); } catch (e) {}
           say99("Ecco i comandi principali a schermo, Signore. I nuovi: centro di controllo, accessi, aggiungi sito, piano e prossimo passo.");
           return;
         }
@@ -16604,7 +16604,7 @@ body.v100q0 .hd:after{animation:none}
 (function(){
   if(window.__jarvisV100) return;
   window.__jarvisV100 = true;
-  var STAMP = "V102 · 14/12/2026 12:51 CET";
+  var STAMP = "V107 · 14/12/2026 12:51 CET";
   var reduced = false;
   try{ reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
 
@@ -16663,7 +16663,7 @@ body.v100q0 .hd:after{animation:none}
   boot.id = "v100boot"; boot.setAttribute("aria-hidden","true");
   boot.innerHTML =
     '<div class="bring"></div>' +
-    '<div class="bt">J.A.R.V.I.S. V102</div>' +
+    '<div class="bt">J.A.R.V.I.S. V107</div>' +
     '<div class="bs">' + STAMP + ' · CENTRO DI CONTROLLO</div>' +
     '<div class="bbar"><i></i></div>' +
     '<div class="bstep" id="v100bstep">Nucleo grafico…</div>';
@@ -16681,11 +16681,11 @@ body.v100q0 .hd:after{animation:none}
   /* ---------- identità V100 (sopra gli strati precedenti) ---------- */
   function fixNames100(){
     try{
-      if(document.title !== "JARVIS V102") document.title = "JARVIS V102";
+      if(document.title !== "JARVIS V107") document.title = "JARVIS V107";
       var head = document.querySelector(".box.hd .t");
-      if(head && head.textContent !== "J.A.R.V.I.S. V102") head.textContent = "J.A.R.V.I.S. V102";
+      if(head && head.textContent !== "J.A.R.V.I.S. V107") head.textContent = "J.A.R.V.I.S. V107";
       var gate = document.querySelector("#gate .t");
-      if(gate && gate.textContent !== "JARVIS V102") gate.textContent = "JARVIS V102";
+      if(gate && gate.textContent !== "JARVIS V107") gate.textContent = "JARVIS V107";
       var stamp = document.getElementById("v99stamp");
       if(stamp && stamp.textContent.indexOf("V100") === -1)
         stamp.textContent = STAMP + " · CENTRO DI CONTROLLO";
@@ -16707,7 +16707,7 @@ body.v100q0 .hd:after{animation:none}
     setTimeout(function(){
       Array.prototype.forEach.call(document.querySelectorAll("body > div"), function(el){
         if(el.children.length===0 && /^JARVIS V99 ·/.test(el.textContent||""))
-          el.textContent = "JARVIS V102 · 12.900 particelle";
+          el.textContent = "JARVIS V107 · 12.900 particelle";
       });
     }, ms);
   });
@@ -17063,7 +17063,7 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   "use strict";
   if(window.__jarvisV101) return;
   window.__jarvisV101 = true;
-  var STAMP101 = "V102 · 14/12/2026 12:51 CET";
+  var STAMP101 = "V107 · 14/12/2026 12:51 CET";
   var reduced101 = false;
   try{ reduced101 = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   function $(id){ return document.getElementById(id); }
@@ -17147,31 +17147,31 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   /* ---------- identità V101 ---------- */
   function fixNames101(){
     try{
-      if(document.title !== "JARVIS V102") document.title = "JARVIS V102";
+      if(document.title !== "JARVIS V107") document.title = "JARVIS V107";
       var head = document.querySelector(".box.hd .t");
-      if(head && head.textContent !== "J.A.R.V.I.S. V102") head.textContent = "J.A.R.V.I.S. V102";
+      if(head && head.textContent !== "J.A.R.V.I.S. V107") head.textContent = "J.A.R.V.I.S. V107";
       var gate = document.querySelector("#gate .t");
-      if(gate && gate.textContent !== "JARVIS V102") gate.textContent = "JARVIS V102";
+      if(gate && gate.textContent !== "JARVIS V107") gate.textContent = "JARVIS V107";
       var center = $("v99center");
-      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V102");
+      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V107");
       Array.prototype.forEach.call(document.querySelectorAll(".v99stamp"), function(el){
-        if(el.textContent.indexOf("V102") === -1)
+        if(el.textContent.indexOf("V107") === -1)
           el.textContent = STAMP101 + " · CENTRO DI CONTROLLO";
       });
       var stamp = $("v99stamp");
-      if(stamp && stamp.textContent.indexOf("V102") === -1)
+      if(stamp && stamp.textContent.indexOf("V107") === -1)
         stamp.textContent = STAMP101 + " · CENTRO DI CONTROLLO";
       var modBtn = $("v99ModCenter");
       if(modBtn && /V9\d|V100|V101/.test(modBtn.textContent))
-        modBtn.textContent = modBtn.textContent.replace(/V9\d|V100|V101/g,"V102");
+        modBtn.textContent = modBtn.textContent.replace(/V9\d|V100|V101/g,"V107");
       var boot = document.querySelector("#v100boot .bt");
-      if(boot && boot.textContent !== "J.A.R.V.I.S. V102") boot.textContent = "J.A.R.V.I.S. V102";
+      if(boot && boot.textContent !== "J.A.R.V.I.S. V107") boot.textContent = "J.A.R.V.I.S. V107";
       var bootSub = document.querySelector("#v100boot .bs");
-      if(bootSub && bootSub.textContent.indexOf("V102") === -1)
+      if(bootSub && bootSub.textContent.indexOf("V107") === -1)
         bootSub.textContent = STAMP101 + " · NUOVA INTERFACCIA";
       Array.prototype.forEach.call(document.querySelectorAll("body > div"), function(el){
         if(el.children.length===0 && /^JARVIS V(99|100|101) ·/.test(el.textContent||""))
-          el.textContent = "JARVIS V102 · 12.900 particelle";
+          el.textContent = "JARVIS V107 · 12.900 particelle";
       });
     }catch(e){}
   }
@@ -18001,7 +18001,7 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
 })();
 </script>
 <!-- ============================================================
-     JARVIS V102 — STABILITÀ SUPERIORE (14/12/2026 12:51 CET)
+     JARVIS V107 — STABILITÀ SUPERIORE (14/12/2026 12:51 CET)
      Stessa estetica V101, cervello solo Groq invariato.
      Sopra tutto il resto: coda comandi anti-doppioni, watchdog
      con recupero automatico, chat che rispetta lo scorrimento,
@@ -18035,9 +18035,9 @@ body.v102lowfx .v101orbit{animation:none!important}
 <script>
 (function(){
   "use strict";
-  if(window.__jarvisV102) return;
-  window.__jarvisV102 = true;
-  var STAMP102 = "V102 · 14/12/2026 12:51 CET";
+  if(window.__jarvisV107) return;
+  window.__jarvisV107 = true;
+  var STAMP102 = "V107 · 14/12/2026 12:51 CET";
   var isIOS102 = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var reduced102 = false;
@@ -18050,28 +18050,28 @@ body.v102lowfx .v101orbit{animation:none!important}
   function status102(t,err){ try{ status(t,err); }catch(e){ var el=$("st"); if(el) el.textContent="[ "+t+" ]"; } }
   var sessionErrors = 0, lastErrorAt = 0, lastErrorMsg = "";
 
-  /* ---------- identità V102 (stessa grafica, marcatore nuovo) ---------- */
+  /* ---------- identità V107 (stessa grafica, marcatore nuovo) ---------- */
   function fixIdentity102(){
     try{
-      if(document.title !== "JARVIS V102") document.title = "JARVIS V102";
+      if(document.title !== "JARVIS V107") document.title = "JARVIS V107";
       var head = document.querySelector(".box.hd .t");
-      if(head && head.textContent !== "J.A.R.V.I.S. V102") head.textContent = "J.A.R.V.I.S. V102";
+      if(head && head.textContent !== "J.A.R.V.I.S. V107") head.textContent = "J.A.R.V.I.S. V107";
       var gate = document.querySelector("#gate .t");
-      if(gate && gate.textContent !== "JARVIS V102") gate.textContent = "JARVIS V102";
+      if(gate && gate.textContent !== "JARVIS V107") gate.textContent = "JARVIS V107";
       var badge = $("v101stamp");
       if(badge && badge.textContent !== STAMP102) badge.textContent = STAMP102;
       var mark = $("v101mark");
       if(mark && mark.textContent !== "102") mark.textContent = "102";
       var center = $("v99center");
-      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V102");
+      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V107");
       Array.prototype.forEach.call(document.querySelectorAll(".v99stamp"),function(el){
-        if(el.textContent.indexOf("V102") === -1) el.textContent = STAMP102 + " · CENTRO DI CONTROLLO";
+        if(el.textContent.indexOf("V107") === -1) el.textContent = STAMP102 + " · CENTRO DI CONTROLLO";
       });
       var boot = document.querySelector("#v100boot .bt");
-      if(boot && boot.textContent !== "J.A.R.V.I.S. V102") boot.textContent = "J.A.R.V.I.S. V102";
+      if(boot && boot.textContent !== "J.A.R.V.I.S. V107") boot.textContent = "J.A.R.V.I.S. V107";
       var scanTitle = document.querySelector("#v96scanner .v96head .t");
-      if(scanTitle && scanTitle.textContent.indexOf("V102") === -1)
-        scanTitle.textContent = scanTitle.textContent.replace(/V10\d/,"V102");
+      if(scanTitle && scanTitle.textContent.indexOf("V107") === -1)
+        scanTitle.textContent = scanTitle.textContent.replace(/V10\d/,"V107");
     }catch(e){}
   }
   fixIdentity102();
@@ -18418,7 +18418,7 @@ body.v102lowfx .v101orbit{animation:none!important}
         try{ log("u", raw); }catch(e){}
         var h = health102();
         repair102(false);
-        try{ if(typeof info === "function") info("DIAGNOSTICA JARVIS V102", healthText102(h)); }catch(e){}
+        try{ if(typeof info === "function") info("DIAGNOSTICA JARVIS V107", healthText102(h)); }catch(e){}
         say102("Diagnostica completata, Signore: " +
           (h.groq ? "Groq attivo" : "manca la chiave Groq in Impostazioni") + ", " +
           h.particles.toLocaleString("it-IT") + " particelle, " +
@@ -18438,7 +18438,7 @@ body.v102lowfx .v101orbit{animation:none!important}
       if(/^(rapporto completo|stato completo|rapporto|resoconto|stato moduli|controllo moduli|controllo dispositivi)$/.test(n)){
         try{ log("u", raw); }catch(e){}
         var hr = health102();
-        try{ if(typeof info === "function") info("RAPPORTO JARVIS V102", healthText102(hr)); }catch(e){}
+        try{ if(typeof info === "function") info("RAPPORTO JARVIS V107", healthText102(hr)); }catch(e){}
         say102("Rapporto " + STAMP102 + ", Signore. " +
           (hr.groq ? "Groq attivo. " : "Chiave Groq mancante. ") +
           hr.notes + " note, " + hr.sites + " accessi, " + hr.routines + " routine attive. " +
@@ -18875,19 +18875,19 @@ body.v102lowfx .v101orbit{animation:none!important}
     };
   }catch(e){}
 
-  window.jarvisV102 = {
+  window.jarvisV107 = {
     version: STAMP102,
     health: health102,
     repair: function(){ return repair102(true); },
     stopAll: stopAll102,
     queue: function(){ return queue102.length; }
   };
-  console.log("[JARVIS V102] stabilità superiore: coda comandi, watchdog, chat, particelle adattive, note/scanner/moduli protetti");
+  console.log("[JARVIS V107] stabilità superiore: coda comandi, watchdog, chat, particelle adattive, note/scanner/moduli protetti");
 })();
 </script>
 <!-- ============================================================
-     JARVIS V102 — CONTROLLO FINALE + NUOVE RICHIESTE (14/12/2026)
-     Stessa estetica V101/V102, marcatore V102 invariato.
+     JARVIS V107 — CONTROLLO FINALE + NUOVE RICHIESTE (14/12/2026)
+     Stessa estetica V101/V107, marcatore V107 invariato.
      - Barra laterale Centro/Dispositivi/Accessi/Note/Scanner
        rimossa: quelle azioni si fanno a voce o scrivendo.
      - App aperte subito, senza pulsante di conferma Jarvis.
@@ -18919,8 +18919,8 @@ body.v102lowfx .v101orbit{animation:none!important}
 <script>
 (function(){
   "use strict";
-  if(window.__jarvisV102Final) return;
-  window.__jarvisV102Final = true;
+  if(window.__jarvisV107Final) return;
+  window.__jarvisV107Final = true;
   function $(id){ return document.getElementById(id); }
   function normF(s){ return String(s||"").toLowerCase().normalize("NFD")
     .replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim(); }
@@ -19638,7 +19638,7 @@ body.v102lowfx .v101orbit{animation:none!important}
     var email=(text.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0];
     if(email) addBtn("✉ Email",function(){ openNowF("mailto:"+email); });
     var phone=(text.match(/(?:\+39\s?)?(?:3\d{2}[\s.-]?\d{6,7}|0\d{1,3}[\s.-]?\d{5,8})/)||[])[0];
-    if(phone) addBtn("📞 Chiama",function(){ openNowF("tel:"+phone.replace(/[\s.-]/g,"")); });
+    if(phone) addBtn("📼 Segna chiamata persa",function(){ run("segna chiamata persa di "+phone); });
     if(url && window.jarvisV99 && window.jarvisV99.addSite)
       addBtn("🔑 Aggiungi ad Accessi",function(){
         try{
@@ -19818,7 +19818,7 @@ body.v102lowfx .v101orbit{animation:none!important}
   /* ---------- 8. comandi: tutto senza barra, app e scorciatoie subito ---------- */
   function helpF(){
     var txt =
-      "COMANDI JARVIS V102\n\n" +
+      "COMANDI JARVIS V107\n\n" +
       "SENZA BARRA LATERALE (voce o scrittura)\n" +
       "• centro di controllo · dispositivi · accessi · strumenti · routine · prestazioni\n" +
       "• note / apri note / chiudi note · scanner / scansiona documento, codice, oggetto\n" +
@@ -19839,7 +19839,7 @@ body.v102lowfx .v101orbit{animation:none!important}
       "  riassumi/correggi/traduci il risultato, cronologia scansioni\n\n" +
       "AUDIO\n" +
       "• prova voce · dettatura · pulsante ASCOLTO in alto";
-    try{ if(typeof info==="function") info("AIUTO JARVIS V102",txt); }catch(e){}
+    try{ if(typeof info==="function") info("AIUTO JARVIS V107",txt); }catch(e){}
     sayF("Comandi a schermo, Signore: niente barra laterale, tutto a voce o scrivendo. App istantanee, Comandi Rapidi con ritorno, cassaforte cifrata e cervello Groq che esegue.");
   }
   if(typeof window.run==="function" && !window.run.__v102final){
@@ -19852,7 +19852,7 @@ body.v102lowfx .v101orbit{animation:none!important}
       try{
         if(/^(versione|che versione sei|novita|novita v102)$/.test(n)){
           logU(raw);
-          sayF("Sono Jarvis V102, Signore: stessa estetica, barra laterale rimossa — centro, dispositivi, accessi, note e scanner si comandano a voce o scrivendo. " +
+          sayF("Sono Jarvis V107, Signore: stessa estetica, barra laterale rimossa — centro, dispositivi, accessi, note e scanner si comandano a voce o scrivendo. " +
             "App aperte subito senza conferma, Comandi Rapidi iOS con ritorno immediato qui, cassaforte credenziali cifrata solo su questo dispositivo, " +
             "scanner con qualità inquadratura e scatto automatico, e cervello solo Groq che pianifica ed esegue tutto Jarvis.");
           return Promise.resolve();
@@ -19951,7 +19951,7 @@ body.v102lowfx .v101orbit{animation:none!important}
           logU(raw);
           return groqPlannerF(raw);
         }
-      }catch(e){ console.warn("[Jarvis V102 final]",e); }
+      }catch(e){ console.warn("[Jarvis V107 final]",e); }
       return prevRun.apply(this,arguments);
     };
     window.run.__v102final = true;
@@ -20027,7 +20027,7 @@ body.v102lowfx .v101orbit{animation:none!important}
   }
 
   window.jarvisFinal = {
-    version:"V102",
+    version:"V107",
     openApp:openAppInstant,
     runShortcut:runShortcutF,
     planner:groqPlannerF,
@@ -20036,14 +20036,14 @@ body.v102lowfx .v101orbit{animation:none!important}
         return vaultUnlocked()?vaultItems.length:0; } },
     railRemoved:function(){ return !$("v101rail"); }
   };
-  console.log("[JARVIS V102] controllo finale: barra rimossa, app istantanee, Comandi Rapidi con ritorno, cassaforte cifrata, scanner potenziato, cervello Groq esecutivo");
+  console.log("[JARVIS V107] controllo finale: barra rimossa, app istantanee, Comandi Rapidi con ritorno, cassaforte cifrata, scanner potenziato, cervello Groq esecutivo");
 })();
 </script>
 
 <!-- ============================================================
      V103 — IL TUO CERVELLO COME CERVELLO PRINCIPALE
      Cervello Jarvis 2.0 (locale, senza chiave) dentro Jarvis
-     V102, stessa estetica. Groq resta disponibile a comando:
+     V107, stessa estetica. Groq resta disponibile a comando:
      «usa il mio cervello» / «usa Groq» / «cambia cervello».
      Scelta e memoria del cervello salvate sul dispositivo.
      Piu': coda comandi anti-doppioni, watchdog anti-blocco,
@@ -20278,7 +20278,7 @@ var KB = [
  ex:"Loro sono enciclopedie parlanti. Io voglio diventare il tuo assistente personale.",
  deep:"Usarli come riferimento va bene, ma la tua idea è giusta: un cervello tuo, che impara dalle tue correzioni e non dipende da chiavi altrui."},
 {t:"Jarvis V101",k:["jarvis v101","v101","jarvis","moduli","centro di controllo","scanner jarvis","orbe","particelle"],
- a:"Jarvis V102 è il tuo assistente: orbe di 12.900 particelle, voce e ascolto, note complete, scanner per testo/documenti/QR, centro di controllo, moduli fissi PC, Alexa e Telegram, telemetria e comandi in sequenza.\nIl cervello principale sono io, il tuo Cervello Jarvis 2.0 locale; Groq si attiva solo se lo chiedi tu, senza cambiare l'estetica.",
+ a:"Jarvis V107 è il tuo assistente: orbe di 12.900 particelle, voce e ascolto, note complete, scanner per testo/documenti/QR, centro di controllo, moduli fissi PC, Alexa e Telegram, telemetria e comandi in sequenza.\nIl cervello principale sono io, il tuo Cervello Jarvis 2.0 locale; Groq si attiva solo se lo chiedi tu, senza cambiare l'estetica.",
  ex:"Dimmi «come miglioriamo Jarvis» e ti do la lista delle priorità in ordine.",
  deep:"Le aree critiche di Jarvis: audio e microfono su iPad (permessi Safari), stabilità delle animazioni, memoria che non si perde, comandi che non si rompono con frasi diverse, e un cervello che capisce anche quando parli in modo naturale."},
 {t:"modulo PC e ponte Windows",k:["ponte","bridge","modulo pc","controllo pc","windows jarvis","screenshot pc"],
@@ -21367,10 +21367,10 @@ function think(raw, depth){
       "5. Scanner veloce e affidabile, con conferma prima di salvare.\n"+
       "6. Centro di controllo chiaro: dispositivi, accessi senza password salvate, permessi e routine.\n"+
       "7. Cervello tuo principale con Groq a comando, estetica invariata.\n"+
-      "Dimmi un numero e approfondiamo quel punto.", null, "Jarvis V102");
+      "Dimmi un numero e approfondiamo quel punto.", null, "Jarvis V107");
   if(/(inserisci|inserire|metti|sostituisci).*(cervello|groq)|al posto di groq/.test(n))
-    return R("Già fatto, "+name+": sono dentro Jarvis come cervello principale, con la stessa estetica V102.\n"+
-      "Groq non è sparito: lo attivi tu dicendo «usa Groq» e torni a me con «usa il mio cervello». La scelta resta salvata su questo dispositivo.", null, "Jarvis V102");
+    return R("Già fatto, "+name+": sono dentro Jarvis come cervello principale, con la stessa estetica V107.\n"+
+      "Groq non è sparito: lo attivi tu dicendo «usa Groq» e torni a me con «usa il mio cervello». La scelta resta salvata su questo dispositivo.", null, "Jarvis V107");
 
   /* --- comandi dispositivi (instradamento ai moduli) --- */
   if(/(accendi|spegni) (le luci|la luce|la tv|il televisore|il climatizzatore|il condizionatore)/.test(n))
@@ -21877,7 +21877,7 @@ function thinkSequence(raw){
     if(/^(aiuto|comandi|cosa sai fare|help)$/.test(n)){ logU(text); helpAll(); return Promise.resolve(); }
     if(/^(versione|che versione sei|novita)$/.test(n)){
       logU(text);
-      sayJ("Sono Jarvis V102, Signore, stessa estetica. Ora il cervello principale è il tuo, locale e senza chiave; Groq si attiva solo se lo chiedi tu con «usa Groq». "+
+      sayJ("Sono Jarvis V107, Signore, stessa estetica. Ora il cervello principale è il tuo, locale e senza chiave; Groq si attiva solo se lo chiedi tu con «usa Groq». "+
         "Barra laterale rimossa, app istantanee, Comandi Rapidi con ritorno, cassaforte cifrata, scanner potenziato, note, centro di controllo e moduli comandati a voce o scrivendo.");
       return Promise.resolve();
     }
@@ -22546,11 +22546,9 @@ function renderLinkbar(){
     '<span class="dev detail">Sync: '+esc(lastSyncAt?ago(lastSyncAt):"mai")+'</span>'+
     '<span class="sp"></span>'+
     '<button type="button" class="b" id="v104syncBtn">↻ Sincronizza</button>'+
-    '<button type="button" class="b g" id="v104callBtn">📞 Chiama</button>'+
     '<button type="button" class="b" id="v104modeBtn">'+(effectivePhone()?"📱 Telefono":"🖥 Computer")+'</button>'+
     '<button type="button" class="b g" id="v104linkBtn">🔗 Collegamenti</button>';
   $("v104syncBtn").onclick=function(){syncNow(true)};
-  $("v104callBtn").onclick=function(){openCall("","",true)};
   $("v104modeBtn").onclick=function(){setModePref(effectivePhone()?"computer":"telefono",true)};
   $("v104linkBtn").onclick=function(){openPanel()};
   bar.title="PC: "+pc.detail+" Telefono: "+ph.detail+" Alexa: "+al.detail;
@@ -22581,7 +22579,7 @@ function buildChrome(){
     g.setAttribute("aria-label","Tutte le funzioni Jarvis");
     g.innerHTML=
       '<button type="button" class="b g" data-f="listen">🎙 Ascolto</button>'+
-      '<button type="button" class="b g" data-f="call">📞 Chiama</button>'+
+      '<button type="button" class="b g" data-f="segr">📼 Segreteria</button>'+
       '<button type="button" class="b" data-f="notes">📝 Note</button>'+
       '<button type="button" class="b" data-f="scan">🔎 Scanner</button>'+
       '<button type="button" class="b" data-f="link">🔗 PC · Telefono · Alexa</button>'+
@@ -22603,7 +22601,7 @@ function buildChrome(){
       if(a==="tel"){try{M("tel")}catch(x){}return}
       try{X()}catch(x){}
       if(a==="listen"){try{toggleMic()}catch(x){}}
-      else if(a==="call")openCall("","",true);
+      else if(a==="segr")prevRunSafe("segreteria");
       else if(a==="notes")prevRunSafe("apri le note");
       else if(a==="scan")prevRunSafe("scanner");
       else if(a==="link")openPanel();
@@ -23117,6 +23115,7 @@ function saveContact(name,phone,silent){
 /* ---------- chiamate: Jarvis si dichiara e chiama per Cristian ---------- */
 var callState={name:"",phone:"",message:"",jarvisSpeaks:true,startedAt:0,tappedAt:0,timer:null,autoSaved:"",voiceAutoDone:false};
 function buildCall(){
+  return; /* V107: schermata chiamata rimossa, resta solo la segreteria */
   if($("v104call"))return;
   var d=document.createElement("div");d.id="v104call";d.className="v104overlay";
   d.setAttribute("role","dialog");d.setAttribute("aria-label","Chiamata Jarvis");
@@ -23338,6 +23337,9 @@ function startCallTimer(){
   },1000);
 }
 function openCall(name,message,jarvisSpeaks){
+  if(window.jarvisSegreteria)window.jarvisSegreteria.open("archivio");
+  sayJ("Funzione chiamata rimossa, Signore: resta la Segreteria Jarvis quando non rispondi, con l'elenco delle chiamate non risposte per giornata.");
+  return;
   buildCall();
   var c=name?findContact(name):null;
   callState.name=c?c.name:prettyContactName(name);
@@ -23473,8 +23475,8 @@ function fixVersion105(){
     [document.querySelector(".box.hd"),$("gate")].forEach(function(root){
       if(!root)return;
       Array.prototype.forEach.call(root.querySelectorAll("*"),function(el){
-        if(el.children.length===0&&/V102/.test(el.textContent||""))
-          el.textContent=el.textContent.replace(/V102/g,"V105");
+        if(el.children.length===0&&/V107/.test(el.textContent||""))
+          el.textContent=el.textContent.replace(/V107/g,"V105");
       });
     });
     Array.prototype.forEach.call(document.body.children,function(el){
@@ -23748,14 +23750,13 @@ function renderArchive(){
   if(!shown.length){
     list.innerHTML='<div class="v106empty">'+(a.length?
       "Nessuna chiamata con questo filtro.":
-      "Archivio vuoto. Quando qualcuno ti chiama e non rispondi, aggiungilo qui sopra oppure dimmi: «segna chiamata persa di Mario».<br>Da qui poi tocchi <b>Richiama</b> tu, oppure <b>Fai chiamare Jarvis</b> e parlo io presentandomi come Jarvis.")+"</div>";
+      "Archivio vuoto. Quando qualcuno ti chiama e non rispondi, aggiungilo qui sopra oppure dimmi: «segna chiamata persa di Mario».<br>Qui resta l'elenco diviso per giornata: dimmi «chiamate perse di oggi» quando vuoi rivederlo.")+"</div>";
     return;
   }
   list.innerHTML=shown.map(function(e){
     var who=e.name||e.phone||"Sconosciuto";
     var acts="";
     if(e.phone)acts+='<a class="b v106call" href="tel:'+esc(e.phone)+'">📞 Richiama</a>';
-    acts+='<button type="button" class="b g" data-act="jarvis" data-id="'+e.id+'">🤖 Fai chiamare Jarvis</button>';
     if(e.phone)acts+='<button type="button" class="b" data-act="whats" data-id="'+e.id+'">💬 WhatsApp</button>';
     acts+='<button type="button" class="b" data-act="done" data-id="'+e.id+'">'+(e.done?"↩ Riapri":"✓ Gestita")+"</button>";
     acts+='<button type="button" class="b" data-act="del" data-id="'+e.id+'">🗑 Elimina</button>';
@@ -23787,7 +23788,7 @@ function summaryText(){
   return "Archivio chiamate, Signore: "+a.length+" in tutto, "+pend.length+" da gestire. "+
     "L’ultima: "+(last.name||last.phone||"sconosciuto")+", "+(TYPES[last.type]||"chiamata").toLowerCase()+", "+fmtWhen(last.at)+
     (last.note?". Nota: "+last.note:"")+
-    ". Nell’archivio tocchi Richiama, oppure Fai chiamare Jarvis e parlo io.";
+    ". Elenco completo in archivio, diviso per giornata.";
 }
 
 /* ---------- pannello ---------- */
@@ -23894,7 +23895,7 @@ function buildSegr(){
     var e=addEntry({name:name,phone:phone,type:$("v106type").value,at:when,note:$("v106note").value.trim()});
     $("v106name").value="";$("v106phone").value="";$("v106note").value="";setWhenNow();
     archStatus("✅ Segnato in archivio: "+(e.name||e.phone)+". Da gestire ora: "+pendingCount()+".");
-    sayJ("Segnato in archivio, Signore: "+(e.name||e.phone)+". Quando vuoi, Richiama tu oppure Fai chiamare Jarvis.");
+    sayJ("Segnato in archivio, Signore: "+(e.name||e.phone)+". Lo ritrovi nell'elenco della giornata.");
   };
   $("v106search").addEventListener("input",renderArchive);
   $("v106filter").addEventListener("change",renderArchive);
@@ -24048,7 +24049,7 @@ function handle106(raw){
     if(window.jarvisLink&&window.jarvisLink.findContact)cc=window.jarvisLink.findContact(who);
     var e2=addEntry({name:cc?cc.name:who,phone:cc?cc.phone:"",type:"persa",at:Date.now(),note:(m[2]||"").trim()});
     openSegr("archivio");
-    sayJ("Segnato, Signore: "+(e2.name||who)+" ti ha chiamato. Lo trovi in archivio: Richiama tu, o Fai chiamare Jarvis.");
+    sayJ("Segnato, Signore: "+(e2.name||who)+" ti ha chiamato. Lo trovi nell'elenco di oggi in archivio.");
     return true;
   }
   if(m=text.match(/^richiama\s+(.+)$/i)){
@@ -24079,17 +24080,17 @@ if(prevRun106&&!window.run.__v106){
 /* ---------- versione V106 ---------- */
 function fixVersion106(){
   try{
-    if(document.title!=="JARVIS V106")document.title="JARVIS V106";
+    if(document.title!=="JARVIS V107")document.title="JARVIS V107";
     var head=document.querySelector(".box.hd .t");
-    if(head&&head.textContent!=="J.A.R.V.I.S. V106")head.textContent="J.A.R.V.I.S. V106";
+    if(head&&head.textContent!=="J.A.R.V.I.S. V107")head.textContent="J.A.R.V.I.S. V107";
     var gate=document.querySelector("#gate .t");
-    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V106";
+    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V107";
     Array.prototype.forEach.call(document.querySelectorAll("body *"),function(el){
       if(el.children.length||el.closest("#log,#v106segr,#v104call,#v104panel"))return;
       var t=el.textContent||"";
       if(/^JARVIS V10[0-9]\b/.test(t)||/^J\.A\.R\.V\.I\.S\. V10[0-9]\b/.test(t)||
          /^V10[0-9] ·/.test(t)||/\bV10[0-9] · \d/.test(t))
-        el.textContent=t.replace(/V10[0-9]/g,"V106");
+        el.textContent=t.replace(/V10[0-9]/g,"V107");
     });
   }catch(e){}
 }
@@ -24099,6 +24100,1068 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSegr()}
 window.jarvisSegreteria={open:openSegr,close:closeSegr,play:speakGreeting,
   archive:archive,add:addEntry,pending:pendingCount,summary:summaryText};
 console.log("[JARVIS V106] Segreteria Jarvis: benvenuto ascoltabile/registrabile, guida operatore sul numero di Cristian, archivio chiamate con richiama e fai chiamare Jarvis");
+})();
+</script>
+
+<!-- ============================================================
+     JARVIS V107 — NIENTE CHIAMATE IN USCITA · CERVELLO ML LOCALE
+     · Funzione chiamata rimossa (schermata, pulsanti, comandi,
+       richiama / fai chiamare Jarvis): resta solo la Segreteria
+       Jarvis quando Cristian non risponde, con archivio delle
+       chiamate non risposte diviso per giornata («chiamate perse
+       di oggi / di ieri / ultimi 7 giorni»).
+     · Cervello locale potenziato con machine learning sul
+       dispositivo: classificatore Naive Bayes degli intenti che
+       si allena a ogni comando, memoria associativa TF-IDF con
+       recupero per somiglianza, apprendimento da correzioni,
+       insegnamenti, note, archivio e abitudini per ora del
+       giorno, grafo di entità, feedback bravo/sbagliato.
+       Tutto dentro Jarvis, nessun dato esce dal dispositivo.
+     · Siti: apre qualsiasi sito richiesto (nome, dominio o URL),
+       registro dei siti aperti con focus/chiusura, messaggi ai
+       siti aperti via postMessage/BroadcastChannel e lettura
+       quando il browser lo consente (stessa origine o sito che
+       risponde). Limite onesto: i siti di altre origini non si
+       possono leggere né comandare dall'interno.
+     ============================================================ -->
+<style>
+#v104call,#v104callBtn,[data-f="call"],.v106call,button[data-act="jarvis"]{display:none!important}
+.v107bar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.v107bar .b{min-height:46px;flex:1 1 30%}
+.v107day{border:1px solid rgba(0,229,255,.32);border-radius:14px;padding:11px 12px;background:rgba(0,44,80,.30);margin-top:9px}
+.v107day h5{margin:0 0 7px;color:#fff;font-size:.82rem;letter-spacing:.6px;text-transform:capitalize}
+.v107day ul{margin:0;padding-left:18px;line-height:1.65;color:#dff8ff;font-size:.84rem}
+.v107stat{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.v107stat span{border:1px solid rgba(0,229,255,.35);border-radius:99px;padding:6px 12px;font-size:.72rem;color:#bdf3ff;background:rgba(0,44,80,.35)}
+.v107stat b{color:#fff}
+.v107row2{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid rgba(0,229,255,.28);border-radius:12px;padding:10px 12px;margin-top:8px;background:rgba(0,44,80,.28);flex-wrap:wrap}
+.v107row2 .who{color:#fff;font-weight:700;overflow-wrap:anywhere}
+.v107row2 small{display:block;color:#9fdcff;margin-top:2px;overflow-wrap:anywhere}
+.v107row2 .acts{display:flex;gap:7px;flex-wrap:wrap}
+.v107row2 .acts .b{min-height:44px}
+.v107meter{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;flex:1 1 120px;min-width:90px}
+.v107meter i{display:block;height:100%;background:linear-gradient(90deg,#00e5ff,#35f2a6)}
+.v107empty{border:1px dashed rgba(125,249,255,.5);border-radius:14px;padding:14px;line-height:1.6;color:#b9eaff;background:rgba(0,0,0,.25);margin-top:9px}
+#v107ml .v104card,#v107sites .v104card{width:min(96vw,820px)}
+body.jarvis-phone .v107bar .b{flex:1 1 44%}
+@media(prefers-reduced-motion:reduce){.v107meter i{transition:none}}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV107) return;
+window.__jarvisV107=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/[^a-z0-9\s.:/-]/g," ").replace(/\s+/g," ").trim()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function statusJ(t,err){try{status(t,err)}catch(e){}}
+function infoJ(t,x){try{if(typeof info==="function")info(t,x);else logJ(x)}catch(e){logJ(x)}}
+function cap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function dayKey(ts){var d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayLabel(key){
+  var today=dayKey(Date.now()),yest=dayKey(Date.now()-864e5);
+  var d=new Date(key+"T12:00:00");
+  var s=d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+  if(key===today)return "Oggi · "+s;
+  if(key===yest)return "Ieri · "+s;
+  return s;
+}
+function timeLabel(ts){return new Date(ts).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}
+
+/* ============================================================
+   1 · VIA LA CHIAMATA IN USCITA
+   ============================================================ */
+function stripCallUI(){
+  try{
+    var dead=["v104call","v104callBtn","v106callBtn"];
+    dead.forEach(function(id){var el=$(id);if(el)el.remove()});
+    document.querySelectorAll('[data-f="call"],.v106call,button[data-act="jarvis"]').forEach(function(el){el.remove()});
+    document.querySelectorAll("button,a").forEach(function(el){
+      var t=(el.textContent||"").trim();
+      if(/^(📞\s*)?(chiama|chiama ora|richiama|fai chiamare jarvis)\b/i.test(t)&&!/112/.test(t))el.remove();
+    });
+    document.querySelectorAll('a[href^="tel:"]').forEach(function(a){a.removeAttribute("href");a.style.display="none"});
+    if(window.jarvisLink&&!window.jarvisLink.__v107){
+      window.jarvisLink.call=function(){openSegr107();sayJ("La funzione chiamata è stata rimossa, Signore, come hai chiesto. Resta la Segreteria Jarvis: quando non rispondi parla lei, e qui trovi l'archivio delle chiamate non risposte.")};
+      window.jarvisLink.voice=function(){};
+      window.jarvisLink.stopVoice=function(){};
+      window.jarvisLink.__v107=true;
+    }
+  }catch(e){}
+}
+document.addEventListener("click",function(ev){
+  var a=ev.target&&ev.target.closest?ev.target.closest('a[href^="tel:"]'):null;
+  if(a){ev.preventDefault();ev.stopPropagation();
+    sayJ("Chiamate in uscita rimosse, Signore. La segreteria resta attiva quando non rispondi: dimmi «chiamate perse di oggi» per l'elenco.");}
+},true);
+function isCallCommand(n){
+  return /^(chiama|telefona|richiama|fai chiamare|chiamalo|chiamala|richiamalo|richiamala|componi il numero|apri la schermata chiamata|schermata chiamata|chiama ora)\b/.test(n)
+    || /^jarvis chiama\b/.test(n);
+}
+function refuseCall(text){
+  logU(text);
+  sayJ("Funzione chiamata rimossa, Signore, come hai deciso: non compongo più numeri e non parlo in chiamata. "+
+    "Quando non rispondi scatta la Segreteria Jarvis sul tuo numero e parla lei presentandosi come tuo assistente. "+
+    "Dimmi «chiamate perse di oggi» o «di ieri» e ti do l'elenco delle chiamate non risposte di quella giornata.");
+  statusJ("SEGRETERIA ATTIVA · NIENTE CHIAMATE");
+  return true;
+}
+
+/* ============================================================
+   2 · ARCHIVIO PER GIORNATA (chiamate non risposte)
+   ============================================================ */
+var TYPES107={persa:"Chiamata persa",segreteria:"Messaggio in segreteria",richiamare:"Da richiamare",ricevuta:"Ricevuta"};
+function archive107(){var a=lsGet("v106_segr_archive",[]);return Array.isArray(a)?a:[]}
+function missed107(){return archive107().filter(function(e){return e.type!=="ricevuta"})}
+function groupByDay(list){
+  var g={};
+  list.forEach(function(e){var k=dayKey(e.at||Date.now());(g[k]=g[k]||[]).push(e)});
+  return Object.keys(g).sort().reverse().map(function(k){
+    return {key:k,items:g[k].sort(function(a,b){return b.at-a.at})};
+  });
+}
+function entryLine(e){
+  return timeLabel(e.at)+" · "+(e.name||e.phone||"Sconosciuto")+
+    (e.phone&&e.name?" ("+e.phone+")":"")+" · "+(TYPES107[e.type]||"Chiamata")+
+    (e.note?" — "+e.note:"")+(e.done?" [gestita]":"");
+}
+function dayReport(offsetDays,label){
+  var key=dayKey(Date.now()-offsetDays*864e5);
+  var items=missed107().filter(function(e){return dayKey(e.at)===key}).sort(function(a,b){return b.at-a.at});
+  var pend=items.filter(function(e){return !e.done}).length;
+  if(!items.length)
+    return {key:key,items:items,text:"Nessuna chiamata non risposta "+label+", Signore. "+
+      "Se qualcuno ti ha cercato e non è segnato, dimmi «segna chiamata persa di…» e lo registro subito nell'archivio di quella giornata."};
+  var lines=items.map(entryLine).join("\n");
+  return {key:key,items:items,
+    text:"Chiamate non risposte "+label+" ("+dayLabel(key)+"), Signore: "+items.length+
+      (items.length===1?" chiamata":" chiamate")+", "+pend+" da gestire.\n"+lines};
+}
+function rangeReport(days,label){
+  var from=Date.now()-(days-1)*864e5;
+  var start=new Date(from);start.setHours(0,0,0,0);
+  var items=missed107().filter(function(e){return e.at>=start.getTime()});
+  var groups=groupByDay(items);
+  if(!items.length)return "Nessuna chiamata non risposta "+label+", Signore.";
+  var out="Chiamate non risposte "+label+", Signore: "+items.length+" in tutto, divise per giornata.";
+  groups.forEach(function(g){
+    out+="\n\n"+cap(dayLabel(g.key))+" — "+g.items.length+":\n"+g.items.map(entryLine).join("\n");
+  });
+  return out;
+}
+function openSegr107(section){
+  if(window.jarvisSegreteria&&window.jarvisSegreteria.open)window.jarvisSegreteria.open(section||"archivio");
+  setTimeout(function(){injectDaySection();stripCallUI()},120);
+}
+function renderDaySection(days){
+  var box=$("v107days");if(!box)return;
+  var from=new Date(Date.now()-(days-1)*864e5);from.setHours(0,0,0,0);
+  var items=missed107().filter(function(e){return e.at>=from.getTime()});
+  var groups=groupByDay(items);
+  if(!groups.length){
+    box.innerHTML='<div class="v107empty">Nessuna chiamata non risposta in questo periodo. '+
+      'Quando non rispondi, la Segreteria Jarvis parla sul tuo numero; poi segna qui chi ti ha cercato, oppure dimmi «segna chiamata persa di Mario».</div>';
+    return;
+  }
+  box.innerHTML=groups.map(function(g){
+    var pend=g.items.filter(function(e){return !e.done}).length;
+    return '<div class="v107day"><h5>'+esc(dayLabel(g.key))+' · '+g.items.length+
+      (g.items.length===1?" chiamata":" chiamate")+' · '+pend+' da gestire</h5><ul>'+
+      g.items.map(function(e){return "<li>"+esc(entryLine(e))+"</li>"}).join("")+"</ul></div>";
+  }).join("");
+}
+function injectDaySection(){
+  var card=document.querySelector("#v106segr .v104card");
+  if(!card||$("v107daySec")){if($("v107days"))renderDaySection(+(($("v107daySec")||{}).dataset||{}).days||7);return}
+  var sec=document.createElement("div");
+  sec.id="v107daySec";sec.dataset.days="7";
+  sec.innerHTML='<h4>4 · Chiamate non risposte, giornata per giornata</h4>'+
+    '<p><small>Quando non rispondi scatta la segreteria e parla Jarvis. Qui trovi l\'elenco diviso per giorno: '+
+    'a voce dimmi «chiamate perse di oggi», «di ieri» o «ultimi 7 giorni».</small></p>'+
+    '<div class="v107bar">'+
+    '<button type="button" class="b g" data-days="1">Oggi</button>'+
+    '<button type="button" class="b" data-days="2">Oggi e ieri</button>'+
+    '<button type="button" class="b" data-days="7">Ultimi 7 giorni</button>'+
+    '<button type="button" class="b" data-days="30">Ultimo mese</button></div>'+
+    '<div id="v107days"></div>'+
+    '<div class="v107bar"><button type="button" class="b" id="v107exportCalls">⬇ Esporta elenco (CSV)</button>'+
+    '<button type="button" class="b" id="v107allDone">✓ Segna tutte gestite</button></div>';
+  card.appendChild(sec);
+  sec.querySelectorAll("button[data-days]").forEach(function(b){
+    b.onclick=function(){sec.dataset.days=b.dataset.days;renderDaySection(+b.dataset.days)};
+  });
+  $("v107exportCalls").onclick=exportCalls;
+  $("v107allDone").onclick=function(){
+    var a=archive107();a.forEach(function(e){e.done=true});
+    lsSet("v106_segr_archive",a);renderDaySection(+sec.dataset.days);
+    sayJ("Tutte le chiamate in archivio segnate come gestite, Signore.");
+    if(window.jarvisSegreteria)openSegr107("archivio");
+  };
+  renderDaySection(7);
+}
+function exportCalls(){
+  var a=archive107();
+  if(!a.length){sayJ("Archivio vuoto, Signore: niente da esportare.");return}
+  var csv="giorno;ora;tipo;nome;numero;nota;gestita\n"+a.map(function(e){
+    return [dayKey(e.at),timeLabel(e.at),TYPES107[e.type]||e.type,e.name||"",e.phone||"",
+      String(e.note||"").replace(/;/g,","),e.done?"si":"no"].join(";");
+  }).join("\n");
+  download("chiamate-jarvis.csv",csv,"text/csv");
+  sayJ("Elenco chiamate esportato, Signore: "+a.length+" voci divise per giornata.");
+}
+function download(name,text,type){
+  try{
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));
+    a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  }catch(e){logJ(text)}
+}
+function handleMissed(text,n){
+  var m;
+  if(/^(segna|registra|annota|aggiungi)\b/.test(n))return false; /* lo fa la segreteria V106 */
+  var wantsList=/(chiamate|chiamata|chi mi ha|chi ha|elenco|non rispost|perse|persa)/.test(n);
+  if(!wantsList)return false;
+  if(/(ultimi|ultime) (7|sette) giorni|questa settimana|settimana/.test(n)&&/chiamat|perse|non rispost/.test(n)){
+    logU(text);var t7=rangeReport(7,"negli ultimi 7 giorni");logJ(t7);
+    sayJ(t7.split("\n")[0]+" Elenco completo a schermo, diviso per giornata.");
+    openSegr107("archivio");return true;
+  }
+  if(/(ultimo mese|ultimi 30 giorni|questo mese)/.test(n)&&/chiamat|perse|non rispost/.test(n)){
+    logU(text);var t30=rangeReport(30,"nell'ultimo mese");logJ(t30);
+    sayJ(t30.split("\n")[0]+" Elenco completo a schermo, diviso per giornata.");
+    openSegr107("archivio");return true;
+  }
+  var off=null,label="";
+  if(/\boggi\b|di oggi|giornata di oggi/.test(n)){off=0;label="oggi"}
+  else if(/altro ieri|l altro ieri/.test(n)){off=2;label="l'altro ieri"}
+  else if(/\bieri\b/.test(n)){off=1;label="ieri"}
+  if(off!==null&&/(chiamat|perse|non rispost|chi mi ha|chi ha chiamato|elenco)/.test(n)){
+    logU(text);
+    var r=dayReport(off,label);
+    logJ(r.text);
+    sayJ(r.items.length
+      ? "Chiamate non risposte "+label+", Signore: "+r.items.length+". "+
+        r.items.slice(0,3).map(function(e){return (e.name||e.phone||"sconosciuto")+" alle "+timeLabel(e.at)}).join(", ")+
+        (r.items.length>3?". Le altre sono nell'elenco a schermo, diviso per giornata.":".")
+      : r.text);
+    openSegr107("archivio");
+    return true;
+  }
+  if(/^(chiamate perse|chiamate non risposte|elenco chiamate|archivio chiamate|chi mi ha chiamato|chi ha chiamato|chi mi ha cercato|quante chiamate perse)$/.test(n)){
+    logU(text);
+    var today=dayReport(0,"oggi"),yest=dayReport(1,"ieri");
+    logJ(today.text+"\n\n"+yest.text);
+    sayJ("Oggi "+today.items.length+" chiamate non risposte, ieri "+yest.items.length+
+      ", Signore. Elenco a schermo e in archivio, diviso per giornata. Dimmi «chiamate perse di ieri» o «ultimi 7 giorni» per gli altri giorni.");
+    openSegr107("archivio");
+    return true;
+  }
+  if(m=n.match(/^quante chiamate (perse|non risposte)( di)? (oggi|ieri)$/)){
+    logU(text);var rr=dayReport(m[3]==="oggi"?0:1,m[3]);
+    sayJ(rr.items.length+" chiamate non risposte "+m[3]+", Signore.");return true;
+  }
+  return false;
+}
+
+/* ============================================================
+   3 · CERVELLO ML LOCALE
+   Naive Bayes (intenti) + TF-IDF (memoria associativa) +
+   abitudini per ora + entità + feedback. Tutto sul dispositivo.
+   ============================================================ */
+var ML_KEY="jarvis_ml107";
+var STOP={il:1,lo:1,la:1,i:1,gli:1,le:1,un:1,uno:1,una:1,di:1,a:1,da:1,in:1,con:1,su:1,per:1,tra:1,fra:1,e:1,o:1,ma:1,che:1,chi:1,cosa:1,come:1,quando:1,dove:1,perche:1,non:1,si:1,no:1,mi:1,ti:1,ci:1,vi:1,ne:1,del:1,della:1,dei:1,delle:1,al:1,alla:1,ai:1,alle:1,nel:1,nella:1,sul:1,sulla:1,questo:1,questa:1,quello:1,quella:1,sono:1,sei:1,ecco:1,jarvis:1,signore:1,fammi:1,dimmi:1,dire:1};
+function stem(w){
+  if(w.length>5)w=w.replace(/(amente|azione|azioni|ando|endo|are|ere|ire|ato|ata|ati|ate|uto|uta|ano|ono|erai|erei|erei|ita|ito|iva|ivo|iche|ichi|ica|ico|ezza|anza|enza|mento|menti)$/,"");
+  if(w.length>4)w=w.replace(/[aeio]$/,"");
+  return w;
+}
+function tokens(s){
+  return norm(s).split(/\s+/).filter(function(w){return w.length>2&&!STOP[w]}).map(stem);
+}
+var SEED=[
+ ["apri youtube","sito"],["apri il sito della gazzetta","sito"],["vai su zalando","sito"],["apri google maps","sito"],
+ ["che tempo fa domani","meteo"],["meteo di oggi","meteo"],["previsioni del weekend","meteo"],
+ ["ricorda che domani ho il dentista","memoria"],["segna questa nota","memoria"],["cosa sai di me","memoria"],
+ ["chiamate perse di oggi","segreteria"],["chi mi ha chiamato ieri","segreteria"],["apri la segreteria","segreteria"],
+ ["spiegami la fotosintesi","studio"],["aiutami a studiare informatica","studio"],["quiz di storia","studio"],
+ ["quanto fa 25 per 4","calcolo"],["converti 10 miglia in chilometri","calcolo"],
+ ["scrivi un messaggio per mamma","scrittura"],["riassumi questo testo","scrittura"],["traduci in inglese","scrittura"],
+ ["accendi la torcia","dispositivo"],["alza il volume","dispositivo"],["attiva il bluetooth","dispositivo"],
+ ["dove sono","posizione"],["vista satellitare","posizione"],["cosa c e intorno a me","posizione"],
+ ["piano di oggi","organizzazione"],["aggiungi al piano","organizzazione"],["promemoria tra un ora","organizzazione"],
+ ["notizie di oggi","notizie"],["ultime notizie","notizie"],["cosa e successo oggi","notizie"],
+ ["insegnami una cosa nuova","apprendimento"],["correggi la risposta","apprendimento"],["cosa hai imparato","apprendimento"]
+];
+function freshML(){
+  return {v:1,examples:SEED.map(function(s){return{text:s[0],intent:s[1],w:1,at:0}}),
+    docs:[],habits:{},topics:{},entities:{},feedback:{good:0,bad:0},
+    corrections:[],dayLog:{},lastIntent:"",lastQuery:"",trained:0,created:Date.now()};
+}
+var ml=lsGet(ML_KEY,null);
+if(!ml||ml.v!==1)ml=freshML();
+["examples","docs","corrections"].forEach(function(k){if(!Array.isArray(ml[k]))ml[k]=[]});
+["habits","topics","entities","dayLog"].forEach(function(k){if(!ml[k]||typeof ml[k]!=="object")ml[k]={}});
+if(!ml.feedback)ml.feedback={good:0,bad:0};
+var saveTimer107=null;
+function saveML(){
+  if(saveTimer107)clearTimeout(saveTimer107);
+  saveTimer107=setTimeout(function(){
+    ml.examples=ml.examples.slice(-600);
+    ml.docs=ml.docs.slice(-900);
+    ml.corrections=ml.corrections.slice(-200);
+    var keys=Object.keys(ml.dayLog).sort();
+    while(keys.length>31){delete ml.dayLog[keys.shift()]}
+    lsSet(ML_KEY,ml);
+  },150);
+}
+/* --- Naive Bayes sugli intenti --- */
+function classify(text){
+  var toks=tokens(text);if(!toks.length)return{intent:"generale",conf:0};
+  var intents={},vocab={},total=0;
+  ml.examples.forEach(function(ex){
+    var w=ex.w||1;total+=w;
+    var it=intents[ex.intent]||(intents[ex.intent]={n:0,words:{},tot:0});
+    it.n+=w;
+    tokens(ex.text).forEach(function(t){it.words[t]=(it.words[t]||0)+w;it.tot+=w;vocab[t]=1});
+  });
+  var V=Math.max(1,Object.keys(vocab).length),best=null,second=-1e18;
+  Object.keys(intents).forEach(function(name){
+    var it=intents[name],score=Math.log((it.n+1)/(total+Object.keys(intents).length));
+    toks.forEach(function(t){score+=Math.log(((it.words[t]||0)+1)/(it.tot+V))});
+    if(!best||score>best.score){if(best)second=best.score;best={intent:name,score:score}}
+    else if(score>second)second=score;
+  });
+  var conf=best?1/(1+Math.exp(-(best.score-second))):0;
+  return{intent:best?best.intent:"generale",conf:Math.round(conf*100)/100};
+}
+function trainExample(text,intent,w){
+  var n=norm(text);if(!n||n.length<3)return;
+  var found=null;
+  for(var i=0;i<ml.examples.length;i++)if(norm(ml.examples[i].text)===n){found=ml.examples[i];break}
+  if(found){found.intent=intent;found.w=Math.min(6,(found.w||1)+(w||1));found.at=Date.now()}
+  else ml.examples.push({text:String(text).slice(0,160),intent:intent,w:w||1,at:Date.now()});
+  ml.trained=(ml.trained||0)+1;saveML();
+}
+/* --- Memoria associativa TF-IDF --- */
+function docHash(kind,text){return kind+"|"+norm(text).slice(0,180)}
+function addDoc(kind,title,text,w){
+  text=String(text||"").trim();if(text.length<4)return false;
+  if(/password|pin\b|chiave api|gsk_/i.test(text))return false;
+  var h=docHash(kind,text);
+  for(var i=0;i<ml.docs.length;i++)if(ml.docs[i].h===h){ml.docs[i].w=Math.min(5,(ml.docs[i].w||1)+0.2);return false}
+  ml.docs.push({h:h,kind:kind,title:String(title||kind).slice(0,80),text:text.slice(0,600),w:w||1,at:Date.now()});
+  saveML();return true;
+}
+function recall(query,k){
+  var q=tokens(query);if(!q.length||!ml.docs.length)return[];
+  var df={};
+  var docToks=ml.docs.map(function(d){
+    var t=tokens(d.title+" "+d.text),seen={};
+    t.forEach(function(x){if(!seen[x]){seen[x]=1;df[x]=(df[x]||0)+1}});
+    return t;
+  });
+  var N=ml.docs.length;
+  function vec(toks){
+    var tf={},v={},norm2=0;
+    toks.forEach(function(t){tf[t]=(tf[t]||0)+1});
+    Object.keys(tf).forEach(function(t){
+      var idf=Math.log(1+N/(1+(df[t]||0)));
+      v[t]=(1+Math.log(tf[t]))*idf;norm2+=v[t]*v[t];
+    });
+    return{v:v,n:Math.sqrt(norm2)||1};
+  }
+  var qv=vec(q),out=[];
+  ml.docs.forEach(function(d,i){
+    var dv=vec(docToks[i]),dot=0;
+    Object.keys(qv.v).forEach(function(t){if(dv.v[t])dot+=qv.v[t]*dv.v[t]});
+    var score=(dot/(qv.n*dv.n))*(0.7+0.3*Math.min(3,d.w||1)/3);
+    if(score>0.08)out.push({doc:d,score:Math.round(score*1000)/1000});
+  });
+  return out.sort(function(a,b){return b.score-a.score}).slice(0,k||5);
+}
+/* indicizza cervello, note, archivio, siti salvati */
+function indexAll(){
+  var added=0;
+  var b=lsGet("jarvis_cervello2",{});
+  (b.facts||[]).forEach(function(f){if(addDoc("ricordo","Ricordo",f,2))added++});
+  (b.prefs||[]).forEach(function(f){if(addDoc("preferenza","Preferenza",f,2))added++});
+  (b.likes||[]).forEach(function(f){if(addDoc("gusto","Ti piace","A Cristian piace: "+f,2))added++});
+  (b.dislikes||[]).forEach(function(f){if(addDoc("gusto","Non ti piace","A Cristian non piace: "+f,2))added++});
+  (b.notes||[]).forEach(function(f){if(addDoc("nota","Nota",typeof f==="string"?f:(f.testo||f.text||""),1.5))added++});
+  (b.tasks||[]).forEach(function(t){if(addDoc("attivita","Attività",(t.text||t)+(t.done?" (fatta)":" (da fare)"),1.2))added++});
+  Object.keys(b.taught||{}).forEach(function(k){if(addDoc("insegnamento","Insegnato","Quando dici «"+k+"» rispondo: "+b.taught[k],2.5))added++});
+  if(b.profile)Object.keys(b.profile).forEach(function(k){if(addDoc("profilo","Profilo",k+": "+b.profile[k],2))added++});
+  missed107().forEach(function(e){
+    if(addDoc("chiamata","Chiamata non risposta",dayLabel(dayKey(e.at))+" "+entryLine(e),1))added++;
+  });
+  (lsGet("v99_sites",[])||[]).forEach(function(s){
+    if(s&&s.url&&addDoc("sito","Sito salvato",s.name+" — "+s.url,1))added++;
+  });
+  return added;
+}
+/* apprende da ogni comando: intento, abitudine, argomento, entità */
+var SENSITIVE=/password|pin\b|chiave|gsk_|codice segreto/i;
+function learnFromCommand(text){
+  if(SENSITIVE.test(text))return classify(text);
+  var c=classify(text);
+  ml.lastIntent=c.intent;ml.lastQuery=text;
+  var hour=new Date().getHours();
+  ml.habits[hour]=ml.habits[hour]||{};
+  ml.habits[hour][c.intent]=(ml.habits[hour][c.intent]||0)+1;
+  tokens(text).slice(0,6).forEach(function(t){ml.topics[t]=(ml.topics[t]||0)+1});
+  var dk=dayKey(Date.now());
+  ml.dayLog[dk]=(ml.dayLog[dk]||[]).concat([{at:Date.now(),text:String(text).slice(0,140),intent:c.intent}]).slice(-120);
+  var m=text.match(/^(?:ricorda che|ricordati che|segnati che|impara che|sappi che)\s+(.+)$/i);
+  if(m)addDoc("ricordo","Ricordo insegnato",m[1],3);
+  m=text.match(/^(?:mi piace|adoro|amo)\s+(.+)$/i);
+  if(m)addDoc("gusto","Ti piace","A Cristian piace: "+m[1],3);
+  m=text.match(/^(?:non mi piace|odio|detesto)\s+(.+)$/i);
+  if(m)addDoc("gusto","Non ti piace","A Cristian non piace: "+m[1],3);
+  m=text.match(/^(.{2,40}?)\s+(?:è|e)\s+(.{2,80})$/i);
+  if(m&&!/^(chi|cosa|come|quando|dove|perche|quanto)/i.test(norm(m[1]))){
+    var ent=norm(m[1]);
+    ml.entities[ent]={value:m[2].trim(),at:Date.now()};
+    addDoc("entita",cap(m[1]),m[1]+" è "+m[2],2);
+  }
+  if(c.conf>=0.55)trainExample(text,c.intent,0.5);
+  saveML();
+  return c;
+}
+function habitSuggestion(){
+  var hour=new Date().getHours(),h=ml.habits[hour]||{};
+  var top=Object.keys(h).sort(function(a,b){return h[b]-h[a]})[0];
+  var pend=missed107().filter(function(e){return !e.done}).length;
+  var b=lsGet("jarvis_cervello2",{});
+  var open=(b.tasks||[]).filter(function(t){return t&&!t.done}).length;
+  var parts=[];
+  if(pend)parts.push(pend+" chiamate non risposte da gestire in archivio («chiamate perse di oggi»)");
+  if(open)parts.push(open+" attività aperte nel piano («piano di oggi»)");
+  if(top&&h[top]>=2)parts.push("a quest'ora di solito mi chiedi cose di tipo «"+top+"» ("+h[top]+" volte): dimmi pure, sono pronto");
+  if(!parts.length)parts.push("nessuna pendenza, Signore: segreteria attiva, archivio in ordine. Dimmi «novità» per le nuove funzioni o insegnami qualcosa con «insegnami»");
+  return "Suggerimento del tuo cervello, Signore: "+parts.join("; ")+".";
+}
+function mlStats(){
+  var intents={};
+  ml.examples.forEach(function(e){intents[e.intent]=(intents[e.intent]||0)+(e.w||1)});
+  var kinds={};
+  ml.docs.forEach(function(d){kinds[d.kind]=(kinds[d.kind]||0)+1});
+  var topTopics=Object.keys(ml.topics).sort(function(a,b){return ml.topics[b]-ml.topics[a]}).slice(0,8);
+  return{intents:intents,kinds:kinds,topTopics:topTopics,
+    examples:ml.examples.length,docs:ml.docs.length,
+    corrections:ml.corrections.length,entities:Object.keys(ml.entities).length,
+    good:ml.feedback.good,bad:ml.feedback.bad,trained:ml.trained||0};
+}
+function mlReport(){
+  var s=mlStats();
+  return "CERVELLO JARVIS ML — locale, tuo, dentro Jarvis\n\n"+
+    "• Esempi di addestramento: "+s.examples+" (intenti: "+
+      Object.keys(s.intents).sort(function(a,b){return s.intents[b]-s.intents[a]})
+        .map(function(k){return k+" "+Math.round(s.intents[k])}).join(", ")+")\n"+
+    "• Memoria associativa: "+s.docs+" ricordi indicizzati ("+
+      Object.keys(s.kinds).map(function(k){return k+" "+s.kinds[k]}).join(", ")+")\n"+
+    "• Entità conosciute: "+s.entities+" · Correzioni ML: "+s.corrections+"\n"+
+    "• Feedback: "+s.good+" positivi, "+s.bad+" negativi · Allenamenti totali: "+s.trained+"\n"+
+    "• Argomenti più frequenti: "+(s.topTopics.join(", ")||"ancora pochi dati")+"\n\n"+
+    "Come impara: classificatore Naive Bayes che si allena a ogni comando, memoria TF-IDF che ritrova i ricordi per somiglianza, "+
+    "abitudini per ora del giorno, correzioni e insegnamenti tuoi. Più lo usi e lo correggi, più diventa preciso. "+
+    "Comandi: «cosa hai imparato», «cerca nella memoria…», «allenati», «suggerisci», «esporta cervello ML».";
+}
+function buildMLPanel(){
+  if($("v107ml"))return;
+  var d=document.createElement("div");
+  d.id="v107ml";d.className="v104overlay";
+  d.setAttribute("role","dialog");d.setAttribute("aria-label","Cervello Jarvis machine learning locale");
+  d.innerHTML='<div class="v104card">'+
+    '<h3><span>🧠 CERVELLO JARVIS · ML LOCALE</span><button type="button" class="b v104close" id="v107mlClose">✕ Chiudi</button></h3>'+
+    '<p>Il tuo cervello, dentro Jarvis e solo su questo dispositivo: impara da correzioni, insegnamenti, note, archivio e abitudini. '+
+    'Nessun dato esce dal telefono o dal computer.</p>'+
+    '<div class="v107stat" id="v107mlStats"></div>'+
+    '<h4>Intenti che riconosce</h4><div id="v107mlIntents"></div>'+
+    '<h4>Cerca nella memoria associativa</h4>'+
+    '<div class="v104row"><input type="text" id="v107mlQ" class="grow" placeholder="Es. dentista, mamma, Jarvis…" autocomplete="off">'+
+    '<button type="button" class="b g" id="v107mlSearch">Cerca</button></div>'+
+    '<div id="v107mlResults"></div>'+
+    '<h4>Allenamento e backup</h4>'+
+    '<div class="v107bar"><button type="button" class="b g" id="v107mlTrain">🏋 Allenati ora</button>'+
+    '<button type="button" class="b" id="v107mlExport">⬇ Esporta cervello ML</button>'+
+    '<button type="button" class="b" id="v107mlImportBtn">⬆ Importa</button>'+
+    '<input type="file" id="v107mlImport" accept="application/json" style="display:none"></div>'+
+    '<p class="v106status" id="v107mlStatus" aria-live="polite"></p></div>';
+  document.body.appendChild(d);
+  $("v107mlClose").onclick=function(){d.classList.remove("open")};
+  d.addEventListener("click",function(e){if(e.target===d)d.classList.remove("open")});
+  $("v107mlTrain").onclick=function(){
+    var added=indexAll();
+    $("v107mlStatus").textContent="Allenamento fatto: "+added+" nuovi ricordi indicizzati, "+ml.docs.length+" in memoria, "+ml.examples.length+" esempi.";
+    renderMLPanel();
+    sayJ("Allenamento completato, Signore: "+ml.docs.length+" ricordi in memoria associativa e "+ml.examples.length+" esempi di addestramento.");
+  };
+  $("v107mlExport").onclick=function(){
+    download("cervello-jarvis-ml.json",JSON.stringify(ml,null,2),"application/json");
+    sayJ("Cervello ML esportato, Signore: è tuo, conservalo dove vuoi.");
+  };
+  $("v107mlImportBtn").onclick=function(){$("v107mlImport").click()};
+  $("v107mlImport").addEventListener("change",function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var data=JSON.parse(String(r.result));
+        if(!data||data.v!==1||!Array.isArray(data.examples))throw new Error("formato");
+        ml=data;saveML();renderMLPanel();
+        $("v107mlStatus").textContent="Cervello ML importato: "+ml.examples.length+" esempi, "+ml.docs.length+" ricordi.";
+        sayJ("Cervello ML importato, Signore.");
+      }catch(e){$("v107mlStatus").textContent="File non valido: serve un export del cervello ML di Jarvis."}
+    };
+    r.readAsText(f);
+  });
+  function doSearch(){
+    var q=$("v107mlQ").value.trim();if(!q)return;
+    var hits=recall(q,6),box=$("v107mlResults");
+    box.innerHTML=hits.length?hits.map(function(h){
+      return '<div class="v107row2"><div><span class="who">'+esc(h.doc.title)+'</span><small>'+esc(h.doc.text)+'</small></div>'+
+        '<div class="v107meter"><i style="width:'+Math.round(h.score*100)+'%"></i></div><b>'+Math.round(h.score*100)+'%</b></div>';
+    }).join(""):'<div class="v107empty">Nessun ricordo simile. Insegnamelo con «ricorda che…» e lo ritroverò.</div>';
+  }
+  $("v107mlSearch").onclick=doSearch;
+  $("v107mlQ").addEventListener("keydown",function(e){if(e.key==="Enter")doSearch()});
+}
+function renderMLPanel(){
+  buildMLPanel();
+  var s=mlStats();
+  var st=$("v107mlStats");
+  if(st)st.innerHTML="<span>Esempi <b>"+s.examples+"</b></span><span>Ricordi <b>"+s.docs+"</b></span>"+
+    "<span>Entità <b>"+s.entities+"</b></span><span>Correzioni <b>"+s.corrections+"</b></span>"+
+    "<span>Feedback <b>"+s.good+"✓ / "+s.bad+"✗</b></span>";
+  var box=$("v107mlIntents");
+  if(box){
+    var max=Math.max.apply(null,Object.keys(s.intents).map(function(k){return s.intents[k]}).concat([1]));
+    box.innerHTML=Object.keys(s.intents).sort(function(a,b){return s.intents[b]-s.intents[a]}).map(function(k){
+      return '<div class="v107row2"><span class="who">'+esc(k)+'</span>'+
+        '<div class="v107meter"><i style="width:'+Math.round(s.intents[k]/max*100)+'%"></i></div><b>'+Math.round(s.intents[k])+'</b></div>';
+    }).join("");
+  }
+}
+function openML(){indexAll();renderMLPanel();$("v107ml").classList.add("open");statusJ("CERVELLO ML LOCALE")}
+
+/* ============================================================
+   4 · SITI: APRI QUALSIASI SITO + REGISTRO + MESSAGGI
+   ============================================================ */
+var KNOWN_SITES={
+ "google":"https://www.google.com","gmail":"https://mail.google.com","posta":"https://mail.google.com",
+ "youtube":"https://www.youtube.com","spotify":"https://open.spotify.com","whatsapp web":"https://web.whatsapp.com",
+ "telegram web":"https://web.telegram.org","github":"https://github.com","instagram":"https://www.instagram.com",
+ "facebook":"https://www.facebook.com","netflix":"https://www.netflix.com","amazon":"https://www.amazon.it",
+ "ebay":"https://www.ebay.it","vinted":"https://www.vinted.it","bidoo":"https://it.bidoo.com",
+ "zalando":"https://www.zalando.it","wikipedia":"https://it.wikipedia.org","maps":"https://maps.google.com",
+ "google maps":"https://maps.google.com","drive":"https://drive.google.com","calendario":"https://calendar.google.com",
+ "traduttore":"https://translate.google.com","chatgpt":"https://chatgpt.com","gemini":"https://gemini.google.com",
+ "tiktok":"https://www.tiktok.com","twitch":"https://www.twitch.tv","x":"https://x.com","twitter":"https://x.com",
+ "linkedin":"https://www.linkedin.com","reddit":"https://www.reddit.com","pinterest":"https://www.pinterest.it",
+ "gazzetta":"https://www.gazzetta.it","corriere":"https://www.corriere.it","repubblica":"https://www.repubblica.it",
+ "ansa":"https://www.ansa.it","rai":"https://www.raiplay.it","mediaset":"https://mediasetinfinity.mediaset.it",
+ "sky":"https://www.sky.it","dazn":"https://www.dazn.com","booking":"https://www.booking.com",
+ "airbnb":"https://www.airbnb.it","trenitalia":"https://www.trenitalia.com","italo":"https://www.italotreno.it",
+ "poste":"https://www.poste.it","inps":"https://www.inps.it","agenzia entrate":"https://www.agenziaentrate.gov.it",
+ "mediaworld":"https://www.mediaworld.it","unieuro":"https://www.unieuro.it","ikea":"https://www.ikea.com/it/it/",
+ "shein":"https://it.shein.com","aliexpress":"https://it.aliexpress.com","subito":"https://www.subito.it",
+ "immobiliare":"https://www.immobiliare.it","idealista":"https://www.idealista.it","meteo":"https://www.meteo.it",
+ "3bmeteo":"https://www.3bmeteo.com","ilmeteo":"https://www.ilmeteo.it"
+};
+var openSites=[]; /* {id,name,url,host,win,at,msgs} */
+var bc=null;
+try{if("BroadcastChannel" in window)bc=new BroadcastChannel("jarvis-sites")}catch(e){}
+function siteNameFromUrl(url){
+  try{return new URL(url).hostname.replace(/^www\./,"")}catch(e){return url}
+}
+function resolveSite(query){
+  var q=norm(query).replace(/^(il|lo|la|un|una|sito|pagina|web|di|del|della|dei|delle)\s+/g,"").trim();
+  q=q.replace(/\s+(per favore|grazie)$/,"").trim();
+  if(!q)return null;
+  if(/^https?:\/\//i.test(query.trim()))return{name:siteNameFromUrl(query.trim()),url:query.trim()};
+  if(KNOWN_SITES[q])return{name:cap(q),url:KNOWN_SITES[q]};
+  var saved=(lsGet("v99_sites",[])||[]).filter(function(s){
+    return s&&s.url&&(norm(s.name)===q||norm(s.host||"").replace(/^www\./,"")===q||
+      norm(s.name).indexOf(q)>=0);
+  })[0];
+  if(saved)return{name:saved.name,url:saved.url};
+  if(/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(q.replace(/\s/g,"")))
+    return{name:q.replace(/\s/g,""),url:"https://"+q.replace(/\s/g,"")};
+  if(/^[a-z0-9-]+$/.test(q))return{name:cap(q),url:"https://www."+q+".it",guess:true};
+  return{name:"Ricerca: "+query.trim(),
+    url:"https://www.google.com/search?q="+encodeURIComponent(query.trim()),search:true};
+}
+function registerSite(name,url,win){
+  var host=siteNameFromUrl(url);
+  var old=openSites.filter(function(s){return s.url===url})[0];
+  if(old){old.win=win||old.win;old.at=Date.now();return old}
+  var s={id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    name:name||host,url:url,host:host,win:win||null,at:Date.now(),msgs:[]};
+  openSites.unshift(s);openSites=openSites.slice(0,30);
+  addDoc("sito","Sito aperto",s.name+" — "+url,0.8);
+  return s;
+}
+function siteAlive(s){try{return !!(s.win&&!s.win.closed)}catch(e){return false}}
+function openAnySite(query,quiet){
+  var r=resolveSite(query);
+  if(!r){sayJ("Dimmi quale sito aprire, Signore: nome, dominio o indirizzo completo.");return null}
+  var win=null;
+  try{win=window.open(r.url,"_blank")}catch(e){}
+  var s=registerSite(r.name,r.url,win);
+  trainExample("apri "+query,"sito",1);
+  if(win){
+    if(!quiet)sayJ("Apro "+r.name+", Signore"+(r.guess?": ho provato l'indirizzo .it, se non è quello dimmi il dominio esatto, per esempio «apri "+norm(query)+".com»":"")+
+      ". Lo trovi nel registro «siti aperti»: posso riportartelo davanti, chiuderlo o mandargli un messaggio.");
+    statusJ("APERTO: "+r.name.toUpperCase());
+  }else{
+    var el=$("log");
+    if(el){
+      var d=document.createElement("div");d.className="j";
+      var a=document.createElement("a");a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";
+      a.textContent="◆ Tocca per aprire "+r.name+" ↗";
+      a.style.cssText="color:var(--g);text-decoration:underline;font-weight:700";
+      a.addEventListener("click",function(){setTimeout(function(){s.win=null},400)});
+      d.appendChild(a);el.appendChild(d);
+      while(el.children.length>40)el.firstChild.remove();
+      requestAnimationFrame(function(){el.scrollTop=el.scrollHeight});
+    }
+    if(!quiet)sayJ("Il browser vuole un tuo tocco per aprire "+r.name+", Signore: tocca il collegamento in chat e lo registro tra i siti aperti.");
+  }
+  renderSitesPanel();
+  return s;
+}
+function findOpenSite(query){
+  var q=norm(query);
+  return openSites.filter(function(s){return norm(s.name)===q||norm(s.host)===q})[0]||
+    openSites.filter(function(s){return norm(s.name).indexOf(q)>=0||norm(s.host).indexOf(q)>=0||q.indexOf(norm(s.host))>=0})[0]||null;
+}
+function messageSite(s,text){
+  var payload={type:"jarvis-message",from:"Jarvis, assistente personale di Cristian",text:text,at:Date.now()};
+  var sent=[];
+  try{if(siteAlive(s)){s.win.postMessage(payload,"*");sent.push("finestra del sito")}}catch(e){}
+  try{if(bc){bc.postMessage(Object.assign({to:s.host},payload));sent.push("canale Jarvis")}}catch(e){}
+  try{localStorage.setItem("jarvis_site_msg",JSON.stringify(Object.assign({to:s.host},payload)))}catch(e){}
+  s.msgs.push({text:text,at:Date.now()});
+  addDoc("sito","Messaggio a "+s.name,text,0.8);
+  return sent;
+}
+function readSite(s){
+  if(!siteAlive(s))return null;
+  try{
+    var doc=s.win.document;
+    var title=doc.title||s.name;
+    var heads=Array.prototype.slice.call(doc.querySelectorAll("h1,h2")).slice(0,5)
+      .map(function(h){return h.textContent.trim()}).filter(Boolean);
+    var body=(doc.body?doc.body.innerText:"").replace(/\s+/g," ").trim().slice(0,500);
+    return "Sul sito "+s.name+" leggo: «"+title+"»."+
+      (heads.length?" Sezioni: "+heads.join(" · ")+".":"")+(body?" Inizio pagina: "+body:"");
+  }catch(e){return null}
+}
+window.addEventListener("message",function(ev){
+  var d=ev.data;
+  if(d&&d.type==="jarvis-reply"&&d.text){
+    logJ("Risposta da un sito aperto: "+String(d.text).slice(0,400));
+    addDoc("sito","Risposta da sito",String(d.text).slice(0,400),1);
+  }
+});
+if(bc)bc.onmessage=function(ev){
+  var d=ev.data;
+  if(d&&d.type==="jarvis-reply"&&d.text)logJ("Risposta dal canale Jarvis: "+String(d.text).slice(0,400));
+};
+function buildSitesPanel(){
+  if($("v107sites"))return;
+  var d=document.createElement("div");
+  d.id="v107sites";d.className="v104overlay";
+  d.setAttribute("role","dialog");d.setAttribute("aria-label","Siti aperti da Jarvis");
+  d.innerHTML='<div class="v104card">'+
+    '<h3><span>🌐 SITI APERTI</span><button type="button" class="b v104close" id="v107sitesClose">✕ Chiudi</button></h3>'+
+    '<p>Dimmi «apri» seguito da qualsiasi nome, dominio o indirizzo e lo apro io. Da qui riporti un sito davanti, lo chiudi o gli mandi un messaggio. '+
+    '<small>Onesto: i siti di altre origini il browser non me li lascia leggere né comandare dall\'interno; il messaggio arriva ai siti che ascoltano Jarvis e alle altre copie di Jarvis aperte.</small></p>'+
+    '<div class="v104row"><input type="text" id="v107siteQ" class="grow" placeholder="Nome, dominio o URL. Es. zalando, gazzetta.it…" autocomplete="off">'+
+    '<button type="button" class="b g" id="v107siteOpen">Apri sito</button></div>'+
+    '<div id="v107sitesList"></div>'+
+    '<div class="v107bar"><button type="button" class="b" id="v107sitesCheck">↻ Controlla quali sono aperti</button>'+
+    '<button type="button" class="b" id="v107sitesCloseAll">Chiudi tutti</button></div></div>';
+  document.body.appendChild(d);
+  $("v107sitesClose").onclick=function(){d.classList.remove("open")};
+  d.addEventListener("click",function(e){if(e.target===d)d.classList.remove("open")});
+  function go(){var q=$("v107siteQ").value.trim();if(q){openAnySite(q);$("v107siteQ").value=""}}
+  $("v107siteOpen").onclick=go;
+  $("v107siteQ").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+  $("v107sitesCheck").onclick=function(){renderSitesPanel();
+    var alive=openSites.filter(siteAlive).length;
+    sayJ("Siti aperti da me e ancora vivi: "+alive+" su "+openSites.length+" nel registro, Signore.")};
+  $("v107sitesCloseAll").onclick=function(){
+    var n=0;openSites.forEach(function(s){if(siteAlive(s)){try{s.win.close();n++}catch(e){}}});
+    renderSitesPanel();sayJ(n?"Chiusi "+n+" siti, Signore.":"Nessun sito aperto da chiudere, Signore.")};
+  $("v107sitesList").addEventListener("click",function(ev){
+    var b=ev.target.closest?ev.target.closest("button[data-act]"):null;if(!b)return;
+    var s=openSites.filter(function(x){return x.id===b.dataset.id})[0];if(!s)return;
+    if(b.dataset.act==="focus"){
+      if(siteAlive(s)){try{s.win.focus()}catch(e){}sayJ("Ecco "+s.name+", Signore.")}
+      else openAnySite(s.url);
+    }
+    if(b.dataset.act==="close"){
+      if(siteAlive(s)){try{s.win.close()}catch(e){}}
+      openSites=openSites.filter(function(x){return x.id!==s.id});
+      renderSitesPanel();sayJ("Chiuso "+s.name+", Signore.");
+    }
+    if(b.dataset.act==="msg"){
+      var inp=document.querySelector('input[data-msg="'+s.id+'"]');
+      var text=inp?inp.value.trim():"";
+      if(!text){sayJ("Scrivi il messaggio per "+s.name+" nella casella accanto, Signore.");return}
+      var sent=messageSite(s,text);
+      sayJ(sent.length?"Messaggio trasmesso sul canale Jarvis verso "+s.name+", Signore. Onesto: un sito normale non conferma la ricezione; lo ricevono le pagine predisposte e le altre copie di Jarvis aperte."
+        :s.name+" non è più aperto: riaprilo e riprovo, Signore.");
+      if(inp)inp.value="";
+    }
+    if(b.dataset.act==="read"){
+      var r=readSite(s);
+      if(r){logJ(r);sayJ(r.slice(0,320))}
+      else{
+        messageSite(s,"Jarvis chiede: descrivi il contenuto di questa pagina.");
+        sayJ("Il browser non mi lascia leggere "+s.name+" dall'interno, Signore: gli ho mandato la richiesta, se il sito risponde te la riporto in chat.");
+      }
+    }
+  });
+}
+function renderSitesPanel(){
+  buildSitesPanel();
+  var box=$("v107sitesList");if(!box)return;
+  if(!openSites.length){
+    box.innerHTML='<div class="v107empty">Nessun sito aperto da Jarvis in questa sessione. Dimmi «apri zalando», «apri gazzetta.it» o qualsiasi altro sito.</div>';
+    return;
+  }
+  box.innerHTML=openSites.map(function(s){
+    var alive=siteAlive(s);
+    return '<div class="v107row2"><div><span class="who">'+(alive?"🟢 ":"⚪ ")+esc(s.name)+'</span>'+
+      '<small>'+esc(s.url)+' · aperto alle '+timeLabel(s.at)+(alive?"":" · chiuso o riaperto a mano")+'</small></div>'+
+      '<div class="acts"><button type="button" class="b g" data-act="focus" data-id="'+s.id+'">Riporta davanti</button>'+
+      '<button type="button" class="b" data-act="read" data-id="'+s.id+'">Leggi</button>'+
+      '<button type="button" class="b" data-act="close" data-id="'+s.id+'">Chiudi</button></div>'+
+      '<div class="v104row" style="flex:1 1 100%"><input type="text" class="grow" data-msg="'+s.id+'" placeholder="Messaggio per '+esc(s.name)+'…">'+
+      '<button type="button" class="b" data-act="msg" data-id="'+s.id+'">Invia al sito</button></div></div>';
+  }).join("");
+}
+function openSitesPanel(){renderSitesPanel();$("v107sites").classList.add("open");statusJ("SITI APERTI")}
+var NOT_SITE=/^(note|le note|moduli|scanner|centro|controllo|impostazioni|telemetria|segreteria|archivio|chiamate|cassaforte|accessi|dispositivi|collegamenti|calcolatrice|vault|skill|fotocamera|torcia|ascolto|microfono|dettatura|cervello|routine|strumenti|prestazioni|posizione|mappa|satellite|aiuto|comandi|novita|funzioni|siti aperti|registro siti|whatsapp|spotify|telegram|instagram|tiktok|netflix|facebook)$/;
+function handleSites(text,n){
+  var m;
+  if(/^(siti aperti|registro siti|quali siti (sono|hai) aperti|elenco siti|mostra siti)$/.test(n)){
+    logU(text);openSitesPanel();
+    var alive=openSites.filter(siteAlive);
+    sayJ(alive.length?"Siti aperti da me, Signore: "+alive.map(function(s){return s.name}).join(", ")+". Registro a schermo."
+      :"Nessun sito aperto da me in questa sessione, Signore. Dimmi «apri» e il nome di qualsiasi sito.");
+    return true;
+  }
+  if(m=text.match(/^(?:manda|invia|dì|di|scrivi)\s+(?:un\s+messaggio\s+)?(?:al|a|sul)\s+sito\s+(.+?)\s*[:,-]\s*(.+)$/i)){
+    logU(text);
+    var s=findOpenSite(m[1]);
+    if(!s){sayJ("Non ho "+m[1]+" tra i siti aperti, Signore: dimmi «apri "+m[1]+"» e poi gli mando il messaggio.");return true}
+    var sent=messageSite(s,m[2].trim());
+    sayJ(sent.length?"Messaggio trasmesso sul canale Jarvis verso "+s.name+", Signore. Un sito normale non conferma la ricezione: lo ricevono le pagine predisposte e le altre copie di Jarvis; se arriva una risposta te la riporto in chat."
+      :s.name+" risulta chiuso, Signore: riaprilo con «apri "+s.name+"».");
+    return true;
+  }
+  if(m=text.match(/^(?:cosa c'è|cosa ce|leggi|descrivi|riassumi)\s+(?:sul|nel|il)?\s*sito\s+(.+)$/i)){
+    logU(text);
+    var s2=findOpenSite(m[1]);
+    if(!s2){sayJ("Non ho "+m[1]+" tra i siti aperti, Signore: dimmi «apri "+m[1]+"» prima.");return true}
+    var r=readSite(s2);
+    if(r){logJ(r);sayJ(r.slice(0,320))}
+    else{
+      messageSite(s2,"Jarvis chiede: descrivi il contenuto di questa pagina.");
+      sayJ("Il browser non mi lascia leggere "+s2.name+" dall'interno, Signore, perché è di un'altra origine. Gli ho mandato la richiesta: se risponde, te la riporto. Intanto te lo riporto davanti.");
+      if(siteAlive(s2)){try{s2.win.focus()}catch(e){}}
+    }
+    return true;
+  }
+  if(m=text.match(/^chiudi\s+(?:il\s+)?sito\s+(.+)$/i)){
+    logU(text);
+    if(/^tutti$/.test(norm(m[1]))){
+      var cnt=0;openSites.forEach(function(x){if(siteAlive(x)){try{x.win.close();cnt++}catch(e){}}});
+      sayJ(cnt?"Chiusi "+cnt+" siti, Signore.":"Nessun sito aperto da chiudere, Signore.");return true;
+    }
+    var s3=findOpenSite(m[1]);
+    if(s3&&siteAlive(s3)){try{s3.win.close()}catch(e){}sayJ("Chiuso "+s3.name+", Signore.")}
+    else sayJ("Non trovo "+m[1]+" tra i siti aperti da me, Signore.");
+    renderSitesPanel();return true;
+  }
+  if(m=text.match(/^(?:torna|riporta|mostra|vai)\s+(?:a|su|al|sul)\s+(?:sito\s+)?(.+)$/i)){
+    var s4=findOpenSite(m[1]);
+    if(s4){logU(text);
+      if(siteAlive(s4)){try{s4.win.focus()}catch(e){}sayJ("Ecco "+s4.name+", Signore.")}
+      else openAnySite(s4.url);
+      return true;
+    }
+    if(/^vai\s+(a|su)\s+/i.test(text)&&!NOT_SITE.test(norm(m[1]))){
+      logU(text);openAnySite(m[1]);return true;
+    }
+    return false;
+  }
+  if(m=text.match(/^(?:apri|avvia|lancia|entra in|entra su)\s+(?:il\s+|lo\s+|la\s+)?(?:sito|pagina|web)\s+(?:di\s+|del\s+|della\s+)?(.+)$/i)){
+    logU(text);openAnySite(m[1]);return true;
+  }
+  if(m=text.match(/^(?:apri|avvia|lancia)\s+(https?:\/\/\S+|[a-z0-9-]+\.[a-z]{2,}(?:\/\S*)?)$/i)){
+    logU(text);openAnySite(m[1]);return true;
+  }
+  if(m=text.match(/^apri\s+(.+)$/i)){
+    var q=norm(m[1]);
+    if(NOT_SITE.test(q))return false;
+    if(KNOWN_SITES[q]&&!/^(whatsapp|spotify|telegram|instagram|tiktok|netflix|facebook)$/.test(q)){
+      logU(text);openAnySite(m[1]);return true;
+    }
+    /* nome sconosciuto: è un sito nuovo da aprire, come chiesto */
+    if(/^(centro|moduli|note|scanner|impostazioni|telemetria|segreteria|archivio|cassaforte|accessi|dispositivi|collegamenti|whatsapp|spotify|telegram|instagram|tiktok|netflix|facebook|fotocamera|torcia|ascolto|microfono|dettatura|routine|strumenti|prestazioni|calcolatrice|vault|skill)\b/.test(q))return false;
+    if(/^[a-z0-9 -]{2,40}$/.test(q)&&!/^(la|il|lo|le|gli|un|una)\s/.test(q)){
+      logU(text);openAnySite(m[1]);return true;
+    }
+  }
+  return false;
+}
+
+/* ============================================================
+   5 · FUNZIONI EXTRA + AIUTO AGGIORNATO
+   ============================================================ */
+var NOVITA107=
+ "NOVITÀ JARVIS V107\n\n"+
+ "📼 CHIAMATE: funzione chiamata in uscita rimossa del tutto (niente schermata, niente «chiama», niente richiama). "+
+ "Resta la Segreteria Jarvis: quando non rispondi, sul tuo numero parla Jarvis presentandosi come tuo assistente personale.\n"+
+ "🗂 ELENCO PER GIORNATA: «chiamate perse di oggi», «di ieri», «dell'altro ieri», «ultimi 7 giorni», «ultimo mese», "+
+ "«quante chiamate perse oggi», «esporta chiamate» (CSV), «segna tutte gestite». In segreteria trovi i pulsanti Oggi / Ieri / 7 giorni / Mese.\n\n"+
+ "🧠 CERVELLO ML LOCALE (tuo, dentro Jarvis, senza limiti di chiave):\n"+
+ "• classificatore Naive Bayes degli intenti, si allena a ogni comando\n"+
+ "• memoria associativa TF-IDF: «cerca nella memoria…», «cosa ricordi di…»\n"+
+ "• impara da correzioni («correggi: frase = risposta», «sbagliato, intendevo…»), insegnamenti, note, archivio, gusti ed entità («X è Y»)\n"+
+ "• abitudini per ora del giorno: «suggerisci» ti propone la prossima mossa\n"+
+ "• feedback: dimmi «bravo» o «sbagliato» e regolo i pesi\n"+
+ "• «cosa hai imparato», «allenati», «stato cervello», «diario di oggi», «esporta cervello ML» e importazione dal pannello 🧠 nei Moduli\n\n"+
+ "🌐 SITI:\n"+
+ "• «apri» + qualsiasi nome, dominio o URL: apro il sito nuovo che chiedi\n"+
+ "• «siti aperti»: registro con stato, riporta davanti, chiudi, leggi\n"+
+ "• «manda al sito NOME: testo»: messaggio al sito aperto; «cosa c'è sul sito NOME»: lettura quando il browser lo consente\n"+
+ "• «chiudi il sito NOME» / «chiudi tutti i siti»\n\n"+
+ "✨ EXTRA: «copia l'ultima risposta», «riassunto giornata», pannelli Cervello ML e Siti aperti nei Moduli (telefono semplice, PC completo come prima).";
+function handleExtra(text,n){
+  var m;
+  if(/^(novita|funzioni nuove|nuove funzioni|cosa hai aggiunto|aggiornamento|versione|che versione sei)$/.test(n)){
+    logU(text);infoJ("JARVIS V107",NOVITA107);
+    sayJ("Jarvis V107, Signore: chiamata in uscita rimossa, segreteria con elenco per giornata, cervello ML locale che impara da te e siti aperti sotto controllo. Dettaglio completo a schermo.");
+    return true;
+  }
+  if(/^(aiuto|comandi|cosa sai fare|help|funzioni)$/.test(n)){
+    logU(text);infoJ("COMANDI JARVIS V107",NOVITA107+
+      "\n\nRESTO DI JARVIS\n• «usa il mio cervello» / «usa Groq» / «cambia cervello»\n"+
+      "• note, scanner, moduli PC/Alexa/Telegram, centro di controllo, cassaforte\n"+
+      "• «dove sono», «vista satellitare», meteo, notizie, timer, promemoria\n"+
+      "• «segna chiamata persa di Mario», «segreteria», «archivio chiamate»\n"+
+      "• prova voce, dettatura, ASCOLTO, «ferma» zittisce la voce");
+    sayJ("Comandi a schermo, Signore. Le novità V107 sono in cima: segreteria per giornata, cervello ML e siti aperti.");
+    return true;
+  }
+  if(/^(stato cervello|stato del cervello|cervello ml|apri cervello|pannello cervello)$/.test(n)){
+    logU(text);indexAll();infoJ("CERVELLO ML",mlReport());openML();
+    var s=mlStats();
+    sayJ("Il tuo cervello ML, Signore: "+s.examples+" esempi di addestramento, "+s.docs+" ricordi in memoria associativa, "+
+      s.corrections+" correzioni. Impara a ogni comando, tutto in locale.");
+    return true;
+  }
+  if(/^(cosa hai imparato( oggi)?|cosa hai appreso( oggi)?|le tue conoscenze|quanto hai imparato)$/.test(n)){
+    logU(text);indexAll();
+    var today=(ml.dayLog[dayKey(Date.now())]||[]).length;
+    var recent=ml.docs.slice(-5).reverse().map(function(d){return "• ["+d.kind+"] "+d.text}).join("\n");
+    infoJ("COSA HO IMPARATO",mlReport()+"\n\nComandi di oggi: "+today+"\nUltimi ricordi:\n"+(recent||"ancora niente"));
+    sayJ("Oggi ho registrato "+today+" comandi e in memoria ho "+ml.docs.length+" ricordi, Signore. Dettaglio a schermo: correggimi o insegnami e miglioro subito.");
+    return true;
+  }
+  if(/^(allenati|addestrati|allenamento|allena il cervello|impara da tutto)$/.test(n)){
+    logU(text);var added=indexAll();
+    sayJ("Allenamento fatto, Signore: "+added+" nuovi ricordi indicizzati da note, insegnamenti, archivio e siti. "+
+      "Memoria associativa a "+ml.docs.length+" ricordi, "+ml.examples.length+" esempi per gli intenti.");
+    statusJ("CERVELLO ML ALLENATO");return true;
+  }
+  if(m=text.match(/^(?:cerca nella memoria|cosa ricordi di|cosa sai di|ricordi di|memoria di)\s+(.+)$/i)){
+    logU(text);indexAll();
+    var hits=recall(m[1],5);
+    if(hits.length){
+      var out="Dalla tua memoria, Signore, su «"+m[1]+"»:\n"+
+        hits.map(function(h){return "• "+h.doc.text+" ("+Math.round(h.score*100)+"%)"}).join("\n");
+      logJ(out);sayJ(out.replace(/\n/g," ").slice(0,340));
+    }else sayJ("Nella memoria associativa non ho ancora niente su «"+m[1]+"», Signore. Dimmi «ricorda che…» e lo imparo subito.");
+    return true;
+  }
+  if(/^(suggerisci|cosa mi consigli|consigliami|prossima mossa|cosa faccio ora)$/.test(n)){
+    logU(text);sayJ(habitSuggestion());return true;
+  }
+  if(/^(diario di oggi|riassunto giornata|riassunto di oggi|giornata di oggi)$/.test(n)){
+    logU(text);
+    var logToday=ml.dayLog[dayKey(Date.now())]||[];
+    var intents={};logToday.forEach(function(e){intents[e.intent]=(intents[e.intent]||0)+1});
+    var missed=dayReport(0,"oggi");
+    var txt="GIORNATA DI OGGI — "+dayLabel(dayKey(Date.now()))+"\n"+
+      "Comandi dati a Jarvis: "+logToday.length+
+      (Object.keys(intents).length?" ("+Object.keys(intents).map(function(k){return k+" "+intents[k]}).join(", ")+")":"")+"\n"+
+      "Chiamate non risposte oggi: "+missed.items.length+"\n"+
+      (missed.items.length?missed.items.map(entryLine).join("\n")+"\n":"")+
+      "Siti aperti da Jarvis: "+openSites.filter(siteAlive).length+"\n"+
+      habitSuggestion();
+    infoJ("DIARIO DI OGGI",txt);logJ(txt);
+    sayJ("Giornata di oggi, Signore: "+logToday.length+" comandi, "+missed.items.length+" chiamate non risposte. Dettaglio a schermo.");
+    return true;
+  }
+  if(/^(esporta cervello ml|backup cervello ml|esporta ml)$/.test(n)){
+    logU(text);download("cervello-jarvis-ml.json",JSON.stringify(ml,null,2),"application/json");
+    sayJ("Cervello ML esportato, Signore.");return true;
+  }
+  if(/^(esporta chiamate|scarica elenco chiamate|esporta archivio)$/.test(n)){
+    logU(text);exportCalls();return true;
+  }
+  if(/^(segna tutte gestite|tutte gestite|archivio pulito)$/.test(n)){
+    logU(text);
+    var a=archive107();a.forEach(function(e){e.done=true});lsSet("v106_segr_archive",a);
+    sayJ("Tutte le chiamate segnate come gestite, Signore. L'elenco per giornata resta in archivio.");return true;
+  }
+  if(/^(copia l ultima risposta|copia ultima risposta|copia la risposta)$/.test(n)){
+    logU(text);
+    var b=lsGet("jarvis_cervello2",{});
+    var last=(b.context&&b.context.lastAnswer)||ml.lastQuery||"";
+    if(navigator.clipboard&&navigator.clipboard.writeText&&last){
+      navigator.clipboard.writeText(last).then(function(){sayJ("Ultima risposta copiata, Signore.")})
+        .catch(function(){logJ(last)});
+    }else logJ(last||"Niente da copiare, Signore.");
+    return true;
+  }
+  if(/^(bravo|ottimo|perfetto|esatto|giusto|ben fatto)$/.test(n)){
+    logU(text);ml.feedback.good++;
+    if(ml.lastQuery)trainExample(ml.lastQuery,ml.lastIntent||"generale",1.5);
+    saveML();
+    sayJ("Grazie, Signore: rinforzo questo comportamento nel cervello ML. Feedback positivi: "+ml.feedback.good+".");
+    return true;
+  }
+  if(m=text.match(/^sbagliato[, ]+(?:intendevo|volevo dire|era)\s+(.+)$/i)){
+    logU(text);ml.feedback.bad++;
+    ml.corrections.push({wrong:ml.lastQuery,right:m[1],at:Date.now()});
+    addDoc("correzione","Correzione","Non «"+ml.lastQuery+"» ma: "+m[1],3);
+    trainExample(m[1],classify(m[1]).intent,2);
+    saveML();
+    sayJ("Correzione registrata nel cervello ML, Signore: la prossima volta farò meglio. Se vuoi fissarla come risposta, dimmi «correggi: "+(ml.lastQuery||"frase")+" = "+m[1]+"».");
+    return true;
+  }
+  if(/^sbagliato$/.test(n)){ml.feedback.bad++;saveML();return false} /* il cervello chiede la risposta giusta */
+  return false;
+}
+
+/* ============================================================
+   6 · PULSANTI NEI MODULI + VERSIONE + AVVIO
+   ============================================================ */
+function ensureButtons107(){
+  stripCallUI();
+  var grid=document.querySelector(".v105modgrid");
+  if(grid&&!grid.querySelector("[data-f='ml107']")){
+    var defs=[
+      ["ml107","🧠 Cervello ML · impara da te",function(){try{X()}catch(e){}openML()}],
+      ["sites107","🌐 Siti aperti · apri qualsiasi sito",function(){try{X()}catch(e){}openSitesPanel()}],
+      ["missed107","📼 Chiamate perse di oggi",function(){try{X()}catch(e){}handleMissed("chiamate perse di oggi","chiamate perse di oggi")}]
+    ];
+    defs.forEach(function(d){
+      var b=document.createElement("button");
+      b.type="button";b.className="b g wide";b.dataset.f=d[0];b.textContent=d[1];
+      b.onclick=function(ev){ev.stopPropagation();d[2]()};
+      grid.appendChild(b);
+    });
+  }
+  var g2=document.querySelector("#mod .g2");
+  if(g2&&!$("v107modML")){
+    [["v107modML","🧠 Cervello ML",openML],
+     ["v107modSites","🌐 Siti aperti",openSitesPanel],
+     ["v107modMissed","📼 Chiamate perse oggi",function(){handleMissed("chiamate perse di oggi","chiamate perse di oggi")}]]
+    .forEach(function(d){
+      var b=document.createElement("button");
+      b.type="button";b.className="b g";b.id=d[0];b.textContent=d[1];
+      b.onclick=function(){try{X()}catch(e){}d[2]()};
+      g2.appendChild(b);
+    });
+  }
+  var bar=$("v104linkbar");
+  if(bar&&!$("v107sitesBtn")){
+    var l=document.createElement("button");
+    l.type="button";l.className="b g";l.id="v107sitesBtn";l.textContent="🌐 Siti";
+    l.onclick=openSitesPanel;
+    bar.appendChild(l);
+  }
+  injectDaySection();
+}
+function fixVersion107(){
+  try{
+    if(document.title!=="JARVIS V107")document.title="JARVIS V107";
+    var head=document.querySelector(".box.hd .t");
+    if(head&&head.textContent!=="J.A.R.V.I.S. V107")head.textContent="J.A.R.V.I.S. V107";
+    var gate=document.querySelector("#gate .t");
+    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V107";
+    Array.prototype.forEach.call(document.querySelectorAll("body *"),function(el){
+      if(el.children.length||el.closest("#log,#v106segr,#v107ml,#v107sites,#info"))return;
+      var t=el.textContent||"";
+      if(/J\.?A\.?R\.?V\.?I\.?S\.? V10[0-9]\b/.test(t)&&!/V107/.test(t))
+        el.textContent=t.replace(/V10[0-9]/g,"V107");
+    });
+  }catch(e){}
+}
+
+/* instradamento: V107 prima di tutto il resto */
+var prevRun107=(typeof window.run==="function")?window.run:null;
+if(prevRun107&&!window.run.__v107){
+  window.run=async function(cmd){
+    var text=String(cmd||"").trim();
+    if(!text)return;
+    var n=norm(text).replace(/^(ehi|hey|ei|ok|ciao)\s+jarvis[, ]*/,"").trim();
+    try{
+      if(isCallCommand(n))return refuseCall(text);
+      if(handleMissed(text,n)){learnFromCommand(text);return}
+      if(handleExtra(text,n)){learnFromCommand(text);return}
+      if(handleSites(text,n)){learnFromCommand(text);return}
+    }catch(e){console.warn("[Jarvis V107]",e)}
+    learnFromCommand(text);
+    return prevRun107.apply(this,arguments);
+  };
+  window.run.__v107=true;
+}
+
+indexAll();
+ensureButtons107();fixVersion107();stripCallUI();
+setInterval(function(){ensureButtons107();fixVersion107()},450);
+setInterval(function(){indexAll();renderSitesPanel()},60000);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){["v107ml","v107sites"].forEach(function(id){var el=$(id);if(el)el.classList.remove("open")})}
+});
+/* riepilogo giornaliero in chat, una volta al giorno */
+(function dailyDigest(){
+  var key="v107_digest_"+dayKey(Date.now());
+  if(lsGet(key,false))return;
+  lsSet(key,true);
+  setTimeout(function(){
+    var today=dayReport(0,"oggi"),yest=dayReport(1,"ieri");
+    var pend=missed107().filter(function(e){return !e.done}).length;
+    if(pend||today.items.length||yest.items.length){
+      logJ("Segreteria Jarvis: oggi "+today.items.length+" chiamate non risposte, ieri "+yest.items.length+
+        ", da gestire "+pend+". Dimmi «chiamate perse di oggi» per l'elenco.");
+    }
+    logJ("V107: chiamata in uscita rimossa, segreteria attiva. Cervello ML locale in apprendimento ("+
+      ml.docs.length+" ricordi, "+ml.examples.length+" esempi). Dimmi «novità» per tutte le funzioni nuove.");
+  },2600);
+})();
+window.jarvisML={classify:classify,recall:recall,stats:mlStats,open:openML,
+  train:indexAll,suggest:habitSuggestion};
+window.jarvisSites={open:openAnySite,list:function(){return openSites.slice()},
+  panel:openSitesPanel,message:messageSite,find:findOpenSite};
+window.jarvisMissed={today:function(){return dayReport(0,"oggi")},
+  yesterday:function(){return dayReport(1,"ieri")},range:rangeReport};
+console.log("[JARVIS V107] chiamata in uscita rimossa; segreteria + elenco per giornata; cervello ML locale (Naive Bayes + TF-IDF + abitudini); siti aperti con registro e messaggi");
 })();
 </script>
 
