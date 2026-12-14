@@ -905,7 +905,7 @@ body.crit .wd{border-color:var(--r)}body.crit .wd b{color:#ff6b6b}body.crit .wd 
 <div id="micios" class="box m"><h3>[ MICROFONO SU iPHONE / iPAD ]<span onclick="X()">×</span></h3><div class="col" style="font-size:.78rem;line-height:1.55">
 <div>Se Safari mostra il microfono rosso ma Jarvis dice “bloccato”, il microfono funziona: è il <b>riconoscimento vocale</b> di iOS a essere spento o negato. Controlla:</div>
 <div>1) Impostazioni → Generali → Tastiera → attiva <b>Abilita dettatura</b>.<br>2) Impostazioni → Siri (o Apple Intelligence e Siri) → attiva Siri.<br>3) Impostazioni → Privacy e sicurezza → <b>Riconoscimento vocale</b> → Safari acceso.<br>4) Chiudi Safari del tutto, riaprilo dal link e tocca ASCOLTO.</div>
-<div><b style="color:var(--g)">Senza questi passaggi</b><br>Consenti il microfono, usa Chrome/Edge se puoi, e attiva ASCOLTO. Su iPhone Safari il riconoscimento è limitato: puoi anche usare il microfono della tastiera nella barra di scrittura. Serve la chiave Groq in Impostazioni per le risposte intelligenti.</div>
+<div><b style="color:var(--g)">Senza questi passaggi</b><br>Consenti il microfono, usa Chrome/Edge se puoi, e attiva ASCOLTO. Su iPhone Safari il riconoscimento è limitato: puoi anche usare il microfono della tastiera nella barra di scrittura. Il tuo cervello risponde in locale senza chiave; la chiave Groq in Impostazioni serve solo se scegli Groq con «usa Groq».</div>
 <div class="g2"><button class="b g" onclick="X();keep=true;try{$('mic').classList.add('on')}catch(e){};startRec();say('Ascolto attivo. Parla pure.')">🎤 ASCOLTO</button><button class="b" onclick="X()">CHIUDI</button></div></div></div>
 <div id="calc" class="box m"><h3>[ CALCOLATRICE QUANTISTICA ]<span onclick="X()">×</span></h3><div class="col"><input type="text" id="cs" readonly value="0" style="text-align:right;font-size:1.1rem">
  <div class="g4" id="ck"></div></div></div>
@@ -20043,5 +20043,2306 @@ body.v102lowfx .v101orbit{animation:none!important}
   console.log("[JARVIS V102] controllo finale: barra rimossa, app istantanee, Comandi Rapidi con ritorno, cassaforte cifrata, scanner potenziato, cervello Groq esecutivo");
 })();
 </script>
+
+<!-- ============================================================
+     V103 — IL TUO CERVELLO COME CERVELLO PRINCIPALE
+     Cervello Jarvis 2.0 (locale, senza chiave) dentro Jarvis
+     V102, stessa estetica. Groq resta disponibile a comando:
+     «usa il mio cervello» / «usa Groq» / «cambia cervello».
+     Scelta e memoria del cervello salvate sul dispositivo.
+     Piu': coda comandi anti-doppioni, watchdog anti-blocco,
+     sequenze miste azione+domanda, aiuto/versione aggiornati,
+     esportazione memoria, indicatore cervello sempre visibile.
+     ============================================================ -->
+<script>
+(function(){
+  "use strict";
+  if(window.__jarvisBrain103) return;
+  window.__jarvisBrain103 = true;
+
+  function $id(id){ return document.getElementById(id); }
+  function normCmd(s){
+    return String(s||"").toLowerCase()
+      .replace(/[àáâä]/g,"a").replace(/[èéêë]/g,"e").replace(/[ìíî]/g,"i")
+      .replace(/[òóô]/g,"o").replace(/[ùúû]/g,"u")
+      .replace(/['’`]/g," ").replace(/[^a-z0-9%\s]/g," ")
+      .replace(/\b(groku|groqo|grock|gi roc)\b/g,"groq")
+      .replace(/\b(jaris|jarvys|gjarvis|giarvis|gervis)\b/g,"jarvis")
+      .replace(/\s+/g," ").trim()
+      .replace(/^(ehi|hey|ei|ok|ciao)\s+jarvis[, ]*/,"").trim();
+  }
+  function cfgJ(){ try{ return cfg; }catch(e){ return window.cfg || {}; } }
+  function sayJ(t){ try{ if(typeof say==="function"){ say(t); return; } }catch(e){}
+    try{ if(typeof log==="function") log("j",t); }catch(e){} }
+  function logJ(t){ try{ if(typeof log==="function") log("j",t); }catch(e){} }
+  function logU(t){ try{ if(typeof log==="function") log("u",t); }catch(e){} }
+  function statusJ(t,err){ try{ if(typeof status==="function") status(t,err); }catch(e){} }
+  function infoJ(t,x){ try{ if(typeof info==="function") info(t,x); }catch(e){} }
+  function speakOnly(t){
+    if(!("speechSynthesis" in window)) return;
+    try{
+      var u=new SpeechSynthesisUtterance(String(t).replace(/[«»→✓⏰•]/g,""));
+      u.lang="it-IT"; u.pitch=.85; u.rate=1.02;
+      var c=cfgJ(); u.volume=Math.max(0,Math.min(1,c.vol==null?1:c.vol));
+      var vs=speechSynthesis.getVoices()||[];
+      var v=vs.filter(function(x){return x.name===c.voice;})[0] ||
+            vs.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase().indexOf("it")===0;})[0];
+      if(v) u.voice=v;
+      window._jarvisUtt=u;
+      var go=function(){ try{ if(speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
+        try{ speechSynthesis.speak(u); }catch(e){} };
+      if(speechSynthesis.speaking||speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(go,90); }
+      else go();
+    }catch(e){}
+  }
+  /* stub per i promemoria del cervello (nella pagina-cervello erano suoi) */
+  var voiceOn = true;
+  function pushAssistant(t){ sayJ(t); }
+  function speak(t){ speakOnly(t); }
+
+function cap(s){ s=(s||"").trim(); return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+function trimEnd(s){ return (s||"").trim().replace(/[.!?…]+$/,"").trim(); }
+/* ==================== BRAIN START ====================
+   Cervello Jarvis 2.0 — IA personale locale, senza Groq/Gemini/chiavi.
+   Comprensione italiano naturale con tolleranza agli errori, contesto,
+   memoria, apprendimento dalle correzioni, conoscenza incorporata,
+   ragionamento pratico: calcoli, scrittura, studio, piani, confronti. */
+
+var TYPO = {
+  "jaris":"jarvis","jarvys":"jarvis","jarviz":"jarvis","gjarvis":"jarvis",
+  "groku":"groq","groqo":"groq","groq":"groq","grok":"grok",
+  "wathsapp":"whatsapp","whatsap":"whatsapp","whasapp":"whatsapp","watsapp":"whatsapp","uatsapp":"whatsapp",
+  "youtub":"youtube","yutube":"youtube","iutub":"youtube","spotfy":"spotify","spotifai":"spotify",
+  "telegran":"telegram","instgram":"instagram","facebok":"facebook","gogle":"google","gugol":"google",
+  "perche":"perche","cosi":"cosi","aiutami":"aiutami","ricordami":"ricordami",
+  "quant":"quanto","qual":"quale","dimmelo":"dimmi","spiegamelo":"spiegami",
+  "insegnamelo":"insegnami","cancellalo":"cancella","eliminalo":"elimina",
+  "okay":"ok","okey":"ok","va bene":"ok","si":"si","no":"no"
+};
+function norm(s){
+  var t=(s||"").toLowerCase()
+    .replace(/[àáâä]/g,"a").replace(/[èéêë]/g,"e").replace(/[ìíî]/g,"i")
+    .replace(/[òóô]/g,"o").replace(/[ùúû]/g,"u")
+    .replace(/chat\s*gpt/g,"chatgpt").replace(/chat\s*g\.?p\.?t\.?/g,"chatgpt")
+    .replace(/['’`]/g," ").replace(/[^a-z0-9%\s]/g," ")
+    .replace(/\s+/g," ").trim();
+  if(!t) return t;
+  return t.split(" ").map(function(w){ return TYPO[w]||w; }).join(" ");
+}
+var STOP = {};
+("il lo la i gli le un uno una di a da in con su per tra fra e o ma che chi cosa come dove quando perche quanto quanta quanti quante " +
+ "del dello della dei degli delle al allo alla ai agli alle dal dallo dalla nel nello nella nei negli nelle sul sullo sulla " +
+ "mi ti ci vi si me te lui lei noi voi loro mio mia miei mie tuo tua tuoi tue suo sua suoi sue nostro vostra " +
+ "sono sei siamo siete era erano essere avere ho hai ha abbiamo avete hanno fatto fare fai fa " +
+ "questo questa questi queste quello quella quelli quelle cio questo qui qua li " +
+ "molto poco tanto troppo anche ancora gia sempre mai piu meno bene male " +
+ "dimmi spiegami raccontami parlami vorrei voglio puoi potresti sapresti sai " +
+ "jarvis cervello per favore grazie prego ciao")
+ .split(" ").forEach(function(w){ STOP[w]=1; });
+function tokens(n){ return n ? n.split(" ").filter(Boolean) : []; }
+function contentTokens(n){
+  return tokens(n).filter(function(w){ return w.length>2 && !STOP[w]; });
+}
+function stem(w){
+  if(w.length>7) w=w.replace(/(amente|azione|azioni|amente|mente)$/,"");
+  if(w.length>6) w=w.replace(/(ando|endo|are|ere|ire|ato|uto|ita|ito)$/,"");
+  if(w.length>4) w=w.replace(/[aeio]$/,"");
+  return w;
+}
+function lev(a,b){
+  if(Math.abs(a.length-b.length)>4) return 99;
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++){ d[i]=[i]; }
+  for(j=0;j<=n;j++){ d[0][j]=j; }
+  for(i=1;i<=m;i++) for(j=1;j<=n;j++){
+    d[i][j]=Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  }
+  return d[m][n];
+}
+function wordSim(a,b){
+  if(a===b) return 1;
+  if(stem(a)===stem(b)) return .92;
+  if(a.length>=4 && b.length>=4 && (a.indexOf(b)===0 || b.indexOf(a)===0)) return .85;
+  var d=lev(a,b), mx=Math.max(a.length,b.length);
+  return mx ? 1-d/mx : 0;
+}
+function phraseScore(n, key){
+  if(!n||!key) return 0;
+  if(n===key) return 1;
+  if(key.length>=4 && n.indexOf(key)!==-1) return .93;
+  if(n.length>=4 && key.indexOf(n)!==-1) return .88;
+  var a=contentTokens(n), b=contentTokens(key);
+  if(!a.length||!b.length){ a=tokens(n); b=tokens(key); }
+  if(!a.length||!b.length) return 0;
+  var hit=0;
+  b.forEach(function(bw){
+    var best=0;
+    a.forEach(function(aw){ best=Math.max(best, wordSim(aw,bw)); });
+    if(best>=.78) hit+=best;
+  });
+  return hit/Math.max(a.length,b.length);
+}
+function fuzzyLookup(n, dict, threshold){
+  var best=null, bestScore=0;
+  Object.keys(dict).forEach(function(k){
+    var s=phraseScore(n,k);
+    if(s>bestScore){ bestScore=s; best=k; }
+  });
+  return bestScore>=(threshold||.8) ? {key:best, score:bestScore} : null;
+}
+function containsAny(n, words){
+  var tk=tokens(n);
+  return words.some(function(w){
+    if(w.indexOf(" ")!==-1) return n.indexOf(w)!==-1;
+    return tk.some(function(t){ return wordSim(t,w)>=.85; });
+  });
+}
+
+var brain = {
+  version:2, name:"Cristian",
+  profile:{}, likes:[], dislikes:[],
+  facts:["Il tuo progetto principale è Jarvis, il tuo assistente personale, ora con il tuo cervello principale e Groq a comando."],
+  prefs:["Risposte brevi e dirette, in italiano."],
+  taught:{}, notes:[], tasks:[],
+  commands:0, corrections:0, brief:true, good:0, bad:0,
+  extensions:{}, routines:{},
+  context:{lastQuestion:"", lastAnswer:"", lastTopic:"", lastIntent:"", lastPlan:null, jokeIdx:0, factIdx:0},
+  pending:{}, lastVariant:{}
+};
+function vary(key, arr){
+  var last=brain.lastVariant[key], i;
+  do{ i=Math.floor(Math.random()*arr.length); }while(arr.length>1 && i===last);
+  brain.lastVariant[key]=i;
+  return arr[i];
+}
+function learn(phrase, answer, isCorrection){
+  var key=norm(phrase);
+  if(!key || !answer) return false;
+  if(isCorrection || Object.prototype.hasOwnProperty.call(brain.taught,key)) brain.corrections++;
+  brain.taught[key]=cap(String(answer).trim());
+  return true;
+}
+function addUnique(list, item){
+  var n=norm(item);
+  for(var i=0;i<list.length;i++) if(phraseScore(norm(list[i]), n)>.9) return false;
+  list.push(item); return true;
+}
+
+var SITES = {
+  "whatsapp":"https://web.whatsapp.com","wa":"https://web.whatsapp.com",
+  "gmail":"https://mail.google.com","posta":"https://mail.google.com","mail":"https://mail.google.com","email":"https://mail.google.com",
+  "youtube":"https://www.youtube.com","yt":"https://www.youtube.com",
+  "spotify":"https://open.spotify.com","telegram":"https://web.telegram.org",
+  "github":"https://github.com","google":"https://www.google.com",
+  "instagram":"https://www.instagram.com","facebook":"https://www.facebook.com",
+  "netflix":"https://www.netflix.com","amazon":"https://www.amazon.it",
+  "ebay":"https://www.ebay.it","vinted":"https://www.vinted.it","bidoo":"https://it.bidoo.com",
+  "maps":"https://maps.google.com","google maps":"https://maps.google.com","mappe":"https://maps.google.com",
+  "calendario":"https://calendar.google.com","drive":"https://drive.google.com",
+  "traduttore":"https://translate.google.com","wikipedia":"https://it.wikipedia.org",
+  "chatgpt":"https://chatgpt.com","gemini":"https://gemini.google.com",
+  "tiktok":"https://www.tiktok.com","twitch":"https://www.twitch.tv",
+  "reddit":"https://www.reddit.com","linkedin":"https://www.linkedin.com",
+  "icloud":"https://www.icloud.com","outlook":"https://outlook.live.com",
+  "disney":"https://www.disneyplus.com","prime video":"https://www.primevideo.com",
+  "notizie":"https://news.google.com","meteo":"https://www.google.com/search?q=meteo+oggi"
+};
+
+var CAPITALI = {
+  "italia":"Roma","francia":"Parigi","spagna":"Madrid","germania":"Berlino","portogallo":"Lisbona",
+  "regno unito":"Londra","inghilterra":"Londra","irlanda":"Dublino","olanda":"Amsterdam","belgio":"Bruxelles",
+  "svizzera":"Berna","austria":"Vienna","grecia":"Atene","polonia":"Varsavia","svezia":"Stoccolma",
+  "norvegia":"Oslo","danimarca":"Copenaghen","finlandia":"Helsinki","russia":"Mosca","ucraina":"Kiev",
+  "turchia":"Ankara","egitto":"Il Cairo","marocco":"Rabat","tunisia":"Tunisi","algeria":"Algeri",
+  "stati uniti":"Washington","usa":"Washington","america":"Washington","canada":"Ottawa","messico":"Città del Messico",
+  "brasile":"Brasilia","argentina":"Buenos Aires","cile":"Santiago","peru":"Lima","colombia":"Bogotà",
+  "cina":"Pechino","giappone":"Tokyo","corea del sud":"Seul","india":"Nuova Delhi","thailandia":"Bangkok",
+  "vietnam":"Hanoi","indonesia":"Giacarta","australia":"Canberra","nuova zelanda":"Wellington",
+  "arabia saudita":"Riad","iran":"Teheran","iraq":"Baghdad","israele":"Gerusalemme","sudafrica":"Pretoria",
+  "nigeria":"Abuja","kenya":"Nairobi","islanda":"Reykjavik","croazia":"Zagabria","romania":"Bucarest",
+  "bulgaria":"Sofia","ungheria":"Budapest","cechia":"Praga","slovacchia":"Bratislava","slovenia":"Lubiana"
+};
+
+/* Conoscenza incorporata: ogni voce ha parole chiave, risposta, esempio, approfondimento */
+var KB = [
+{t:"intelligenza artificiale",k:["intelligenza artificiale","ia","ai","machine learning","apprendimento automatico"],
+ a:"L'intelligenza artificiale è un sistema che svolge compiti che richiedono capacità simili a quelle umane: capire il linguaggio, riconoscere immagini, decidere, generare testi.\n• IA debole: specializzata in un compito (come me, per Jarvis).\n• IA generativa: crea testo, immagini, codice dai dati su cui è stata addestrata.\n• Il punto chiave: non «pensa» come una persona, calcola la risposta più probabile o più utile in base a regole e dati.",
+ ex:"Esempio: quando Jarvis capisce «apri WhatsApp e poi dimmi l'ora», l'IA deve riconoscere due comandi, l'ordine e gli strumenti da usare. È esattamente il lavoro che sto imparando a fare per te.",
+ deep:"Approfondimento: un'IA moderna combina tre ingredienti.\n1. Dati: esempi da cui impara schemi.\n2. Modello: la struttura matematica che collega ingressi e uscite.\n3. Obiettivo: la misura di cosa conta come «risposta giusta».\nPer Jarvis la strada migliore è un cervello su misura: memoria tua, comandi tuoi, strumenti tuoi, invece di un modello generico."},
+{t:"rete neurale e modelli linguistici",k:["rete neurale","modello linguistico","llm","transformer","token","addestramento"],
+ a:"Una rete neurale è un sistema di piccoli calcoli collegati, ispirato vagamente ai neuroni. Un modello linguistico (LLM) è addestrato su enormi quantità di testo per prevedere la parola successiva più sensata: da lì nascono risposte fluenti.\nI «token» sono i pezzi di testo che il modello legge. Più contesto gli dai, meglio capisce cosa vuoi.",
+ ex:"Esempio: se scrivi «il gatto dorme sul…», il modello prevede «divano» più probabile di «tetto».",
+ deep:"Il limite dei modelli generici è che non conoscono te: non sanno le tue note, i tuoi dispositivi, le tue abitudini. Per questo un cervello personale con memoria e strumenti può batterli nel tuo uso quotidiano, anche se è più piccolo."},
+{t:"Groq",k:["groq","groku"],
+ a:"Groq è un servizio che esegue modelli linguistici molto velocemente tramite chip specializzati (LPU). In Jarvis è il cervello alternativo: lo attivi dicendo «usa Groq» e torni al tuo dicendo «usa il mio cervello». Jarvis gli manda la tua frase con la chiave API e riceve la risposta.\nVantaggi: veloce e intelligente. Svantaggi: dipende da internet, da una chiave e da un servizio esterno che non è tuo.",
+ ex:"È come avere un cervello in affitto: potente, ma non tuo e non sempre disponibile. Per questo in Jarvis comandi tu quale cervello usare.",
+ deep:"Per sostituirlo bene servono tre cose: comprensione dei comandi, memoria personale e collegamento agli strumenti di Jarvis (note, scanner, moduli). È il percorso che stiamo facendo: il cervello tuo è ora dentro Jarvis come principale, Groq resta a comando, estetica invariata."},
+{t:"Gemini e ChatGPT",k:["gemini","chatgpt","gpt","openai"],
+ a:"Gemini è l'IA di Google, ChatGPT quella di OpenAI. Sono modelli generici molto capaci: conversazione, scrittura, codice, immagini.\nLa differenza con me: loro sanno un po' di tutto per tutti; io sono costruito per te e per Jarvis, con la tua memoria e i tuoi comandi.",
+ ex:"Loro sono enciclopedie parlanti. Io voglio diventare il tuo assistente personale.",
+ deep:"Usarli come riferimento va bene, ma la tua idea è giusta: un cervello tuo, che impara dalle tue correzioni e non dipende da chiavi altrui."},
+{t:"Jarvis V101",k:["jarvis v101","v101","jarvis","moduli","centro di controllo","scanner jarvis","orbe","particelle"],
+ a:"Jarvis V102 è il tuo assistente: orbe di 12.900 particelle, voce e ascolto, note complete, scanner per testo/documenti/QR, centro di controllo, moduli fissi PC, Alexa e Telegram, telemetria e comandi in sequenza.\nIl cervello principale sono io, il tuo Cervello Jarvis 2.0 locale; Groq si attiva solo se lo chiedi tu, senza cambiare l'estetica.",
+ ex:"Dimmi «come miglioriamo Jarvis» e ti do la lista delle priorità in ordine.",
+ deep:"Le aree critiche di Jarvis: audio e microfono su iPad (permessi Safari), stabilità delle animazioni, memoria che non si perde, comandi che non si rompono con frasi diverse, e un cervello che capisce anche quando parli in modo naturale."},
+{t:"modulo PC e ponte Windows",k:["ponte","bridge","modulo pc","controllo pc","windows jarvis","screenshot pc"],
+ a:"Il modulo PC è il ponte tra Jarvis e il tuo futuro computer Windows: un piccolo programma sul PC che riceve comandi sicuri da Jarvis.\nCon il ponte attivo Jarvis potrà fare screenshot, aprire programmi, siti e cartelle, cercare file, regolare volume e media, elencare le finestre e spegnere o bloccare il PC a tempo.\nRegole di sicurezza: token segreto, lista di azioni permesse, niente comandi liberi pericolosi.",
+ ex:"Esempio: «Jarvis, apri la cartella Download e fai uno screenshot» → il ponte esegue sul PC e rimanda il risultato.",
+ deep:"Finché non hai il PC, il ponte resta pronto da installare. La cosa importante ora è che il cervello sappia già instradare questi comandi: io li riconosco e li preparo."},
+{t:"Alexa e Telegram",k:["alexa","telegram","modulo alexa","modulo telegram","bot telegram"],
+ a:"Alexa e Telegram sono due dei tre moduli fissi di Jarvis.\n• Alexa: casa intelligente e comandi vocali in casa, quando avrai i dispositivi.\n• Telegram: un bot che ti permette di comandare Jarvis dal telefono anche fuori casa, e ricevere risposte e avvisi.\nIo so già riconoscere i comandi per entrambi e prepararli.",
+ ex:"Esempio: dal telefono scrivi al bot «rapporto completo» e Jarvis risponde con lo stato di tutto.",
+ deep:"HomeKit resta fuori per ora, come hai deciso: si aggiunge quando compri i dispositivi per la casa."},
+{t:"WhatsApp e Jarvis",k:["whatsapp jarvis","controllare whatsapp","messaggi whatsapp"],
+ a:"Jarvis può aprire WhatsApp e preparare messaggi pronti da inviare, ma Apple non permette a un sito di controllare WhatsApp dentro l'app, leggere le chat o inviare da solo dall'iPhone.\nQuello che posso fare io: scrivere il messaggio perfetto, con la tua regola per i messaggi inviati a tuo nome: grammatica corretta e nessuna punteggiatura. Dimmi «prepara messaggio WhatsApp: …» e te lo consegno pulito.",
+ ex:"Prova: «prepara messaggio WhatsApp per Marco: arrivo tra dieci minuti»."},
+{t:"internet e Wi-Fi",k:["internet","wifi","wi fi","router","connessione","fibra","5g","rete"],
+ a:"Internet è la rete mondiale che collega i dispositivi. Il Wi-Fi è il modo senza fili con cui i tuoi dispositivi si collegano al router di casa, e il router li collega a internet.\nSe il Wi-Fi è lento: avvicinati al router, riavvialo, controlla quanti dispositivi stanno scaricando, e preferisci la banda 5 GHz vicino al router, la 2,4 GHz più lontano.",
+ ex:"Analogia: internet è l'autostrada, il router è il casello, il Wi-Fi è la strada di casa tua.",
+ deep:"Il 5G è la rete mobile veloce del telefono. La fibra è il cavo che porta internet a casa: più è «vera» (FTTH, fino in casa), più è veloce e stabile."},
+{t:"computer: CPU, RAM e SSD",k:["cpu","processore","ram","ssd","memoria computer","scheda video","gpu","hard disk"],
+ a:"In un computer:\n• CPU (processore): il cervello che calcola.\n• RAM: la scrivania di lavoro, veloce ma si svuota allo spegnimento. 16 GB sono un buon minimo oggi.\n• SSD: l'armadio dove restano file e programmi, veloce e silenzioso.\n• GPU (scheda video): grafica, giochi e calcolo per l'IA.\nPer il tuo futuro PC Jarvis: CPU recente, 16–32 GB di RAM e SSD NVMe fanno la differenza vera.",
+ ex:"Se il PC è lento ad aprire tutto, di solito mancano RAM o un SSD."},
+{t:"sicurezza e password",k:["password","sicurezza","virus","malware","phishing","truffa","hacker","backup"],
+ a:"Regole d'oro:\n1. Password diverse per ogni servizio, lunghe, salvate in un gestore password.\n2. Verifica in due passaggi ovunque, soprattutto email e banca.\n3. Mai cliccare link urgenti che chiedono dati: vai tu sul sito ufficiale.\n4. Backup automatico: se perdi il telefono, non perdi le foto.\n5. Aggiornamenti sempre attivi: chiudono le falle.",
+ ex:"La tua email è la chiave di tutto: se entra qualcuno lì, può resettare le altre password. Proteggila per prima."},
+{t:"iPhone, iPad e iOS",k:["iphone","ipad","ios","apple","safari"],
+ a:"iPhone e iPad usano iOS/iPadOS: sistema chiuso ma stabile e sicuro. Safari ha regole severe su microfono e audio: servono un tocco dell'utente e il permesso esplicito, ed è per questo che in Jarvis su iPad servono i pulsanti «Prova voce» e «Dettatura» di riserva.\nLe scorciatoie di iOS possono aprire app come WhatsApp, Spotify e Telegram con un comando.",
+ ex:"Se Jarvis non parla su iPad, quasi sempre è un permesso audio, non un guasto."},
+{t:"Windows",k:["windows","microsoft","pc windows"],
+ a:"Windows è il sistema del tuo futuro PC: programmi, file, giochi e il ponte di Jarvis gireranno lì.\nConsigli pratici: tieni aggiornato, usa un account con password, attiva la protezione ransomware, e organizza Documenti/Download/Desktop perché Jarvis cercherà i file lì.",
+ ex:"Quando avrai il PC, la prima cosa da fare è installare il ponte e lasciare Jarvis aperto in background."},
+{t:"programmazione",k:["programmazione","codice","python","javascript","html","css","programmare","sviluppatore"],
+ a:"Programmare significa dare istruzioni precise a un computer.\n• HTML: la struttura di una pagina.\n• CSS: l'aspetto.\n• JavaScript: il comportamento, ed è il linguaggio di Jarvis e di questo cervello.\n• Python: ottimo per automazioni, dati e il ponte Windows.\nSi impara facendo progetti piccoli e veri, come stai facendo tu con Jarvis.",
+ ex:"Il tuo Jarvis è già un progetto serio: interfaccia, voce, scanner, moduli. Non è un giocattolo."},
+{t:"fotosintesi",k:["fotosintesi","piante ossigeno"],
+ a:"La fotosintesi è il processo con cui le piante trasformano luce, acqua e anidride carbonica in zuccheri (energia) e ossigeno.\nFormula semplificata: 6CO₂ + 6H₂O + luce → C₆H₁₂O₆ + 6O₂.\nÈ la base di quasi tutta la vita sulla Terra: l'ossigeno che respiri viene da lì."},
+{t:"gravità e relatività",k:["gravita","einstein","relativita","newton","caduta"],
+ a:"La gravità è l'attrazione tra masse: la Terra ti tiene a terra e tiene la Luna in orbita.\nNewton la descrisse come una forza; Einstein, con la relatività generale, come curvatura dello spazio-tempo: le masse piegano lo spazio e gli oggetti seguono quelle curve.\nSulla Luna la gravità è circa un sesto di quella terrestre: peseresti molto meno."},
+{t:"sistema solare e Luna",k:["sistema solare","pianeti","luna","sole","marte","terra","spazio","stelle"],
+ a:"Il sistema solare ha 8 pianeti, in ordine dal Sole: Mercurio, Venere, Terra, Marte, Giove, Saturno, Urano, Nettuno.\nLa Luna orbita intorno alla Terra in circa 27 giorni, stabilizza l'inclinazione terrestre e causa le maree. L'uomo è sbarcato sulla Luna il 20 luglio 1969 (Apollo 11).",
+ ex:"Giove è il gigante: dentro ci starebbero circa 1.300 Terre."},
+{t:"clima ed effetto serra",k:["clima","effetto serra","riscaldamento globale","inquinamento","co2"],
+ a:"L'effetto serra naturale tiene la Terra abbastanza calda per la vita: alcuni gas trattengono il calore del Sole.\nBruciando carbone, petrolio e gas aumentiamo CO₂ e metano, il «vetro» della serra si ispessisce e il pianeta si scalda: ondate di calore, piogge più violente, mari che salgono.\nLe soluzioni: energia pulita, efficienza, meno sprechi."},
+{t:"corpo umano e cervello",k:["corpo umano","cuore","cervello umano","dna","sangue","muscoli","ossa"],
+ a:"Il corpo umano è un sistema di sistemi: il cuore pompa circa 7.500 litri di sangue al giorno, il cervello ha circa 86 miliardi di neuroni e consuma circa il 20% dell'energia a riposo.\nIl DNA è il libretto di istruzioni in ogni cellula: decide come sei fatto e si copia a ogni divisione cellulare.",
+ ex:"Il tuo cervello e il mio funzionano in modo diverso, ma l'idea è simile: collegamenti che si rafforzano con l'uso. Per questo correggermi mi rende migliore."},
+{t:"sonno, alimentazione e allenamento",k:["sonno","dormire","alimentazione","dieta","allenamento","palestra","muscoli allenarsi","salute"],
+ a:"Le tre basi della salute:\n• Sonno: 7–9 ore, orari regolari, niente schermi luminosi prima di dormire.\n• Alimentazione: più cibi veri, proteine a ogni pasto, acqua, meno zuccheri e ultra-processati.\n• Allenamento: forza 2–4 volte a settimana più camminate quotidiane; la costanza batte l'intensità.\nDimmi «fammi un piano di allenamento» o «organizza la mia giornata» e te lo costruisco su misura."},
+{t:"storia: Impero Romano e Italia",k:["impero romano","roma antica","unita italia","risorgimento","garibaldi","rinascimento","leonardo da vinci"],
+ a:"Roma passò da città a impero che dominò il Mediterraneo: diritto, strade, acquedotti e latino sono la sua eredità. L'Impero d'Occidente cadde nel 476 d.C.\nL'Italia moderna nacque nel 1861 con l'Unità, dopo il Risorgimento di Cavour, Garibaldi e Mazzini.\nIl Rinascimento (XV–XVI secolo) fu l'esplosione di arte e scienza: Leonardo da Vinci ne è il simbolo, pittore, inventore e anatomista."},
+{t:"seconda guerra mondiale",k:["seconda guerra mondiale","guerra mondiale","hitler","mussolini","1945","resistenza"],
+ a:"La Seconda guerra mondiale (1939–1945) oppose l'Asse (Germania nazista, Italia fascista, Giappone) agli Alleati. Fu il conflitto più distruttivo della storia, con l'Olocausto e decine di milioni di morti.\nIn Italia: caduta di Mussolini nel 1943, Resistenza partigiana, liberazione il 25 aprile 1945. Da lì nacque la Repubblica e la Costituzione."},
+{t:"geografia",k:["geografia","continenti","oceani","everest","fiume piu lungo","montagna piu alta","deserto"],
+ a:"La Terra ha 7 continenti e 5 oceani; il Pacifico è il più grande.\n• Montagna più alta: Everest, 8.849 metri.\n• Fiume più lungo: il Nilo, circa 6.650 km (l'Amazzonia porta più acqua).\n• Deserto caldo più grande: il Sahara.\nChiedimi «capitale di…» per qualsiasi Paese, le so."},
+{t:"matematica: percentuali e frazioni",k:["percentuale","frazioni","pitagora","numeri primi","pi greco","equazioni","geometria"],
+ a:"Concetti chiave:\n• Percentuale: «il 20% di 80» = 80 × 0,20 = 16.\n• Frazione: parte di un intero; 3/4 = 0,75 = 75%.\n• Teorema di Pitagora: in un triangolo rettangolo, a² + b² = c².\n• Numeri primi: divisibili solo per 1 e per sé stessi (2, 3, 5, 7, 11…).\nDimmi pure un calcolo, anche a parole: «venti per cinque più tre»."},
+{t:"inglese",k:["inglese","traduzione inglese","imparare inglese"],
+ a:"Per l'inglese la regola è: poco ogni giorno, parlato ad alta voce.\nFrasi base: «How are you?» = come stai, «Thank you» = grazie, «I need help» = ho bisogno di aiuto, «Where is…?» = dov'è…\nDimmi «traduci in inglese: …» per qualsiasi frase, o «piano per imparare inglese» e te lo organizzo."},
+{t:"economia, inflazione e borsa",k:["inflazione","economia","borsa","azioni","bitcoin","criptovalute","soldi investire"],
+ a:"• Inflazione: i prezzi salgono, i soldi fermi perdono valore.\n• Azioni: pezzi di proprietà di aziende; la borsa è il mercato dove si scambiano. Salgono e scendono: nel lungo periodo hanno storicamente reso, ma senza garanzie.\n• Bitcoin e cripto: valute digitali molto volatili, rischio alto.\nRegola prudente: prima un fondo di emergenza, mai investire soldi che ti servono presto, diffida di chi promette guadagni sicuri."},
+{t:"calcio e sport",k:["calcio","fuorigioco","olimpiadi","serie a","mondiali"],
+ a:"Nel calcio il fuorigioco scatta quando un attaccante riceve palla oltre l'ultimo difensore (portiere escluso dal conteggio pratico) al momento del passaggio.\nI Mondiali si giocano ogni 4 anni; l'Italia li ha vinti 4 volte (1934, 1938, 1982, 2006). Le Olimpiadi moderne nascono nel 1896 ad Atene."},
+{t:"cucina",k:["cucina","ricetta","pasta","caffe","cucinare"],
+ a:"In cucina contano tre cose: sale al momento giusto, calore controllato, assaggiare sempre.\nPasta perfetta: acqua abbondante e salata, scolare un minuto prima e finire in padella con un po' di acqua di cottura.\nDimmi cosa hai in frigo e ti propongo una cena; o chiedimi una ricetta precisa."},
+{t:"metodo di studio e memoria",k:["metodo di studio","studiare","memoria studio","concentrazione","pomodoro","abitudini"],
+ a:"Studiare bene non è studiare tanto:\n1. Sessioni brevi e intense (25 minuti, tecnica Pomodoro) con pause vere.\n2. Ripetizione a distanza: ripassa dopo 1 giorno, 3 giorni, 1 settimana.\n3. Spiega ad alta voce come se insegnassi: se non sai spiegarlo, non l'hai capito.\n4. Telefono lontano, una cosa alla volta.\nDimmi «interrogami» o «fammi un quiz» e studiamo insieme."},
+{t:"elettricità",k:["elettricita","corrente","volt","batteria","energia elettrica"],
+ a:"L'elettricità è il movimento di elettroni in un conduttore.\n• Volt: la «pressione».\n• Ampere: quanta corrente scorre.\n• Watt: la potenza (volt × ampere).\nUna batteria immagazzina energia chimica e la restituisce come corrente. I kWh in bolletta misurano quanta energia hai consumato."},
+{t:"foto, video e social",k:["instagram foto","video","social","contenuti","reel","tiktok video"],
+ a:"Per foto e video che funzionano: luce buona prima di tutto, soggetto chiaro, primi 2 secondi forti nei video, una sola idea per contenuto.\nSui social vince la costanza con qualità decente, non il post perfetto una volta al mese. Dimmi «idee per contenuti» e te ne genero su misura."}
+];
+function kbSearch(n){
+  var best=null, bestScore=0, second=null, secondScore=0;
+  KB.forEach(function(e){
+    var score=0;
+    e.k.forEach(function(kw){
+      var s=phraseScore(n, norm(kw));
+      if(s>.55) score=Math.max(score, s + (kw.indexOf(" ")!==-1?.12:0));
+    });
+    var titleScore=phraseScore(n, norm(e.t));
+    score=Math.max(score, titleScore);
+    if(score>bestScore){ second=best; secondScore=bestScore; best=e; bestScore=score; }
+    else if(score>secondScore){ second=e; secondScore=score; }
+  });
+  return {best:best, score:bestScore, second:second, secondScore:secondScore};
+}
+
+/* ---------- numeri a parole e calcoli ---------- */
+var NUM_WORDS = {
+  "zero":0,"uno":1,"una":1,"un":1,"due":2,"tre":3,"quattro":4,"cinque":5,"sei":6,"sette":7,"otto":8,"nove":9,
+  "dieci":10,"undici":11,"dodici":12,"tredici":13,"quattordici":14,"quindici":15,"sedici":16,"diciassette":17,
+  "diciotto":18,"diciannove":19,"venti":20,"trenta":30,"quaranta":40,"cinquanta":50,"sessanta":60,
+  "settanta":70,"ottanta":80,"novanta":90,"cento":100,"mille":1000,"mezzo":0.5,"mezza":0.5
+};
+function italianNumber(phrase){
+  var tk=tokens(norm(phrase)).filter(function(w){ return w!=="e"; });
+  if(!tk.length) return null;
+  var total=0, current=0, seen=false;
+  for(var i=0;i<tk.length;i++){
+    var w=tk[i];
+    if(/^\d+([.,]\d+)?$/.test(w)){ current+=parseFloat(w.replace(",",".")); seen=true; continue; }
+    if(!(w in NUM_WORDS)) return null;
+    seen=true;
+    var v=NUM_WORDS[w];
+    if(v===100){ current=(current||1)*100; }
+    else if(v===1000){ total+=(current||1)*1000; current=0; }
+    else current+=v;
+  }
+  return seen ? total+current : null;
+}
+function wordsToExpression(n){
+  var tk=tokens(n), out=[], i=0;
+  while(i<tk.length){
+    var w=tk[i];
+    if(w in NUM_WORDS || /^\d+$/.test(w)){
+      var j=i, parts=[];
+      while(j<tk.length && (tk[j] in NUM_WORDS || /^\d+$/.test(tk[j]))){ parts.push(tk[j]); j++; }
+      var val=italianNumber(parts.join(" "));
+      out.push(val===null ? w : String(val));
+      i=j; continue;
+    }
+    if(w==="piu") out.push("+");
+    else if(w==="meno") out.push("-");
+    else if(w==="per"||w==="volte") out.push("*");
+    else if(w==="diviso") out.push("/");
+    else if(w==="fratto") out.push("/");
+    else out.push(w);
+    i++;
+  }
+  return out.join(" ");
+}
+function fmtNum(v){
+  if(typeof v!=="number" || !isFinite(v)) return String(v);
+  var r=Math.round(v*1e8)/1e8;
+  return String(r).replace(".",",");
+}
+function calc(expr){
+  var s=String(expr).toLowerCase()
+    .replace(/,/g,".").replace(/×/g,"*").replace(/÷/g,"/").replace(/\^/g,"^")
+    .replace(/(\d)\s*x\s*(\d)/g,"$1*$2")
+    .replace(/radice\s+(?:quadrata\s+)?di\s+(\d+(?:\.\d+)?)/g,"sqrt($1)")
+    .replace(/(\d+(?:\.\d+)?)\s+al\s+quadrato/g,"($1^2)")
+    .replace(/(\d+(?:\.\d+)?)\s+al\s+cubo/g,"($1^3)")
+    .replace(/(\d+(?:\.\d+)?)\s+alla\s+(\d+(?:\.\d+)?)/g,"($1^$2)")
+    .replace(/(\d+)\s*fattoriale/g,"$1!")
+    .replace(/\bpi\s*greco\b/g,"3.14159265358979").replace(/\bpi\b/g,"3.14159265358979")
+    .replace(/[^0-9+\-*/().%!^\s a-z]/g,"");
+  var i=0;
+  function peek(){ while(s[i]===" ") i++; return s[i]; }
+  function parseExpr(){ var v=parseTerm();
+    while(true){ var c=peek(); if(c==="+"||c==="-"){ i++; var r=parseTerm(); v=(c==="+")?v+r:v-r; } else break; } return v; }
+  function parseTerm(){ var v=parsePower();
+    while(true){ var c=peek(); if(c==="*"||c==="/"){ i++; var r=parsePower(); v=(c==="*")?v*r:v/r; } else break; } return v; }
+  function parsePower(){ var v=parseFactor();
+    if(peek()==="^"){ i++; var e=parsePower(); return Math.pow(v,e); } return v; }
+  function parseFactor(){ var c=peek();
+    if(c==="-"){ i++; return -parseFactor(); }
+    if(c==="+"){ i++; return parseFactor(); }
+    if(s.substr(i,4)==="sqrt"){ i+=4; var inner=parseFactor(); return pct(Math.sqrt(inner)); }
+    if(c==="("){ i++; var v=parseExpr(); if(peek()===")") i++; return pct(v); }
+    var start=i; while(i<s.length && /[0-9.]/.test(s[i])) i++;
+    if(start===i) throw new Error("bad");
+    var num=parseFloat(s.slice(start,i));
+    if(peek()==="!"){ i++; var f=1; for(var k=2;k<=num;k++) f*=k; num=f; }
+    return pct(num); }
+  function pct(v){ if(peek()==="%"){ i++; return v/100; } return v; }
+  var out=parseExpr();
+  if(peek()!==undefined || !isFinite(out)) throw new Error("bad");
+  return out;
+}
+function tryMath(text, n){
+  var m;
+  /* percentuale di, sconto, IVA, aumento */
+  m=n.match(/(\d+(?:[.,]\d+)?)\s*%\s*di\s*(\d+(?:[.,]\d+)?)/) ||
+    n.match(/percentuale\s+(\d+(?:[.,]\d+)?)\s+di\s+(\d+(?:[.,]\d+)?)/);
+  if(m){ var p=parseFloat(m[1].replace(",",".")), base=parseFloat(m[2].replace(",","."));
+    return "Il "+fmtNum(p)+"% di "+fmtNum(base)+" = "+fmtNum(base*p/100)+"."; }
+  m=n.match(/sconto\s+(?:del\s+)?(\d+(?:[.,]\d+)?)\s*%\s+(?:su|di)\s+(\d+(?:[.,]\d+)?)/);
+  if(m){ var sp=parseFloat(m[1].replace(",",".")), sb=parseFloat(m[2].replace(",","."));
+    return "Prezzo "+fmtNum(sb)+" con sconto del "+fmtNum(sp)+"%: paghi "+fmtNum(sb*(1-sp/100))+" (risparmi "+fmtNum(sb*sp/100)+")."; }
+  m=n.match(/iva\s+(?:del\s+)?(\d+(?:[.,]\d+)?)\s*%?\s+(?:su|di)\s+(\d+(?:[.,]\d+)?)/);
+  if(m){ var ip=parseFloat(m[1].replace(",",".")), ib=parseFloat(m[2].replace(",","."));
+    return fmtNum(ib)+" + IVA "+fmtNum(ip)+"% = "+fmtNum(ib*(1+ip/100))+" (IVA: "+fmtNum(ib*ip/100)+")."; }
+  m=n.match(/(?:aumenta|aumento)\s+(?:del\s+)?(\d+(?:[.,]\d+)?)\s*%\s+(?:su|di)\s+(\d+(?:[.,]\d+)?)/);
+  if(m){ var ap=parseFloat(m[1].replace(",",".")), ab=parseFloat(m[2].replace(",","."));
+    return fmtNum(ab)+" aumentato del "+fmtNum(ap)+"% = "+fmtNum(ab*(1+ap/100))+"."; }
+  /* media */
+  m=text.match(/media\s+(?:di\s+)?([\d\s.,;e]+)/i);
+  if(m && /media/.test(n)){
+    var nums=m[1].split(/[\s;]+/).map(function(x){ return parseFloat(x.replace(",",".")); })
+      .filter(function(x){ return isFinite(x); });
+    if(nums.length>=2){
+      var sum=nums.reduce(function(a,b){return a+b;},0);
+      return "Media di "+nums.map(fmtNum).join(", ")+" = "+fmtNum(sum/nums.length)+" (somma "+fmtNum(sum)+", "+nums.length+" numeri).";
+    }
+  }
+  /* equazione lineare ax+b=c */
+  m=text.replace(/\s+/g,"").match(/^(?:risolvi:?)?(-?\d*(?:[.,]\d+)?)x([+-]\d+(?:[.,]\d+)?)?=(-?\d+(?:[.,]\d+)?)$/i);
+  if(m){
+    var a=m[1]===""||m[1]==="-" ? (m[1]==="-"?-1:1) : parseFloat(m[1].replace(",","."));
+    var b=m[2]?parseFloat(m[2].replace(",",".")):0;
+    var c=parseFloat(m[3].replace(",","."));
+    if(a===0) return "Equazione senza x: non si può risolvere così.";
+    return "Risolvo: "+fmtNum(a)+"x "+(b>=0?"+ ":"− ")+fmtNum(Math.abs(b))+" = "+fmtNum(c)+
+      "\n"+fmtNum(a)+"x = "+fmtNum(c-b)+"\nx = "+fmtNum((c-b)/a);
+  }
+  /* conversioni */
+  var conv=tryConvert(n);
+  if(conv) return conv;
+  /* espressione diretta o a parole */
+  var expr=null;
+  m=text.match(/^(?:calcola|quanto fa|quanto viene|risolvi)[:\s]+(.+)$/i);
+  if(m) expr=m[1];
+  else if(/^[\d\s+\-*/×÷().,%^!]+$/.test(text.trim()) && /\d/.test(text) && /[+\-*/×÷^!]/.test(text)) expr=text.trim();
+  else if(/(quanto fa|calcola)/.test(n) || (/\b(piu|meno|per|diviso|volte)\b/.test(n) && contentTokens(n).length<=7)){
+    var we=wordsToExpression(n.replace(/^(quanto fa|calcola)\s+/,""));
+    if(/^[\d\s+\-*/().%]+$/.test(we) && /[+\-*/]/.test(we)) expr=we;
+  }
+  else if(/radice|al quadrato|al cubo|alla|fattoriale/.test(n)) expr=text;
+  if(expr){
+    var candidate=wordsToExpression(norm(expr));
+    var useExpr=/^[\d\s+\-*/().%]+$/.test(candidate) && /[+\-*/]/.test(candidate) ? candidate : expr;
+    try{ return trimEnd(expr)+" = "+fmtNum(calc(useExpr)); }
+    catch(e){
+      try{ return trimEnd(expr)+" = "+fmtNum(calc(expr)); }catch(e2){ return null; }
+    }
+  }
+  return null;
+}
+var CONVERSIONS = [
+  {from:["km","chilometri","chilometro"], to:["miglia","miglio"], f:0.621371, label:"miglia"},
+  {from:["miglia","miglio"], to:["km","chilometri"], f:1.60934, label:"km"},
+  {from:["kg","chili","chilogrammi"], to:["libbre","libbra","lb"], f:2.20462, label:"libbre"},
+  {from:["libbre","libbra"], to:["kg","chili"], f:0.453592, label:"kg"},
+  {from:["metri","metro","m"], to:["piedi","piede","ft"], f:3.28084, label:"piedi"},
+  {from:["piedi","piede"], to:["metri","metro"], f:0.3048, label:"metri"},
+  {from:["cm","centimetri"], to:["pollici","pollice"], f:0.393701, label:"pollici"},
+  {from:["pollici","pollice"], to:["cm","centimetri"], f:2.54, label:"cm"},
+  {from:["litri","litro","l"], to:["galloni","gallone"], f:0.264172, label:"galloni"},
+  {from:["ore","ora"], to:["minuti","minuto"], f:60, label:"minuti"},
+  {from:["minuti","minuto"], to:["secondi","secondo"], f:60, label:"secondi"},
+  {from:["giorni","giorno"], to:["ore","ora"], f:24, label:"ore"},
+  {from:["mb","megabyte"], to:["gb","gigabyte"], f:1/1024, label:"GB"},
+  {from:["gb","gigabyte"], to:["mb","megabyte"], f:1024, label:"MB"}
+];
+function tryConvert(n){
+  var m=n.match(/(\d+(?:[.,]\d+)?)\s*([a-z]+)\s+(?:in|a|sono|equivalgono a)\s+([a-z]+)/) ||
+        n.match(/quanti\s+([a-z]+)\s+(?:sono|in)\s+(\d+(?:[.,]\d+)?)\s*([a-z]+)/);
+  if(!m) return null;
+  var val, from, to;
+  if(/^\d/.test(m[1])){ val=parseFloat(m[1].replace(",",".")); from=m[2]; to=m[3]; }
+  else { to=m[1]; val=parseFloat(m[2].replace(",",".")); from=m[3]; }
+  if((from==="celsius"||from==="gradi") && (to==="fahrenheit")) return fmtNum(val)+" °C = "+fmtNum(val*9/5+32)+" °F.";
+  if(from==="fahrenheit" && (to==="celsius"||to==="gradi")) return fmtNum(val)+" °F = "+fmtNum((val-32)*5/9)+" °C.";
+  for(var i=0;i<CONVERSIONS.length;i++){
+    var c=CONVERSIONS[i];
+    if(c.from.indexOf(from)!==-1 && c.to.indexOf(to)!==-1)
+      return fmtNum(val)+" "+from+" = "+fmtNum(val*c.f)+" "+c.label+".";
+  }
+  return null;
+}
+
+/* ---------- date e tempo ---------- */
+var MESI = {"gennaio":0,"febbraio":1,"marzo":2,"aprile":3,"maggio":4,"giugno":5,"luglio":6,
+  "agosto":7,"settembre":8,"ottobre":9,"novembre":10,"dicembre":11};
+function fmtDate(d){
+  return d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+function tryDateTime(text, n){
+  var m, now=new Date();
+  if(/(che ora|che ore|ora esatta|ora e adesso|dimmi l ora)/.test(n))
+    return "Sono le "+now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+", "+brain.name+".";
+  if(/(che giorno|data di oggi|oggi e il|che data)/.test(n) && !/(ieri|domani)/.test(n))
+    return "Oggi è "+fmtDate(now)+".";
+  if(/che giorno (era|sara) ieri|ieri che giorno/.test(n)){
+    var y=new Date(now); y.setDate(y.getDate()-1); return "Ieri era "+fmtDate(y)+".";
+  }
+  if(/domani che giorno|che giorno (e|sara) domani/.test(n)){
+    var t=new Date(now); t.setDate(t.getDate()+1); return "Domani sarà "+fmtDate(t)+".";
+  }
+  m=n.match(/(?:tra|fra)\s+(\d+)\s+giorni/);
+  if(m){ var d=new Date(now); d.setDate(d.getDate()+parseInt(m[1],10));
+    return "Tra "+m[1]+" giorni sarà "+fmtDate(d)+"."; }
+  m=n.match(/(\d+)\s+giorni fa/);
+  if(m){ var d2=new Date(now); d2.setDate(d2.getDate()-parseInt(m[1],10));
+    return m[1]+" giorni fa era "+fmtDate(d2)+"."; }
+  m=n.match(/tra\s+(\d+)\s+(ore|ora|minuti|minuto)/);
+  if(m && /(che ora|ora sara|sara)/.test(n)){
+    var ms=parseInt(m[1],10)*(m[2].indexOf("ora")===0||m[2]==="ore"?3600000:60000);
+    return "Tra "+m[1]+" "+m[2]+" saranno le "+
+      new Date(now.getTime()+ms).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".";
+  }
+  if(/quanti giorni (mancano|restano).*(natale)/.test(n)){
+    var xmas=new Date(now.getFullYear(),11,25);
+    if(xmas<now) xmas=new Date(now.getFullYear()+1,11,25);
+    return "A Natale mancano "+Math.ceil((xmas-now)/86400000)+" giorni.";
+  }
+  if(/quanti giorni (mancano|restano).*(capodanno|anno nuovo)/.test(n)){
+    var ny=new Date(now.getFullYear()+1,0,1);
+    return "A Capodanno mancano "+Math.ceil((ny-now)/86400000)+" giorni.";
+  }
+  m=n.match(/nato il (\d{1,2}) ([a-z]+) (\d{4})/);
+  if(m && MESI[m[2]]!==undefined){
+    var birth=new Date(parseInt(m[3],10), MESI[m[2]], parseInt(m[1],10));
+    var age=now.getFullYear()-birth.getFullYear();
+    var md=now.getMonth()-birth.getMonth();
+    if(md<0 || (md===0 && now.getDate()<birth.getDate())) age--;
+    return "Se sei nato il "+fmtDate(birth)+", hai "+age+" anni.";
+  }
+  m=n.match(/quanti giorni (?:ci sono )?tra il (\d{1,2}) ([a-z]+) e il (\d{1,2}) ([a-z]+)/);
+  if(m && MESI[m[2]]!==undefined && MESI[m[4]]!==undefined){
+    var dA=new Date(now.getFullYear(),MESI[m[2]],parseInt(m[1],10));
+    var dB=new Date(now.getFullYear(),MESI[m[4]],parseInt(m[3],10));
+    return "Tra il "+m[1]+" "+m[2]+" e il "+m[3]+" "+m[4]+" ci sono "+
+      Math.abs(Math.round((dB-dA)/86400000))+" giorni.";
+  }
+  return null;
+}
+
+/* ---------- strumenti di testo ---------- */
+function summarize(text){
+  var clean=text.replace(/\s+/g," ").trim();
+  var sentences=clean.match(/[^.!?…]+[.!?…]+/g) || [clean];
+  sentences=sentences.map(function(s){return s.trim();}).filter(function(s){return s.length>15;});
+  if(sentences.length<=2) return "È già breve, "+brain.name+":\n"+clean;
+  var freq={};
+  contentTokens(norm(clean)).forEach(function(w){ var s=stem(w); freq[s]=(freq[s]||0)+1; });
+  var scored=sentences.map(function(s,idx){
+    var score=0;
+    contentTokens(norm(s)).forEach(function(w){ score+=freq[stem(w)]||0; });
+    return {s:s, idx:idx, score:score/Math.max(4,s.split(" ").length)};
+  });
+  var top=scored.slice().sort(function(a,b){return b.score-a.score;})
+    .slice(0,Math.min(3,sentences.length))
+    .sort(function(a,b){return a.idx-b.idx;});
+  var words=clean.split(" ").length;
+  return "Riassunto ("+words+" parole → "+top.length+" frasi chiave):\n"+
+    top.map(function(x){ return "• "+x.s; }).join("\n");
+}
+var GRAMMAR_FIXES = [
+  [/\bperche\b/gi,"perché"],[/\bcosi\b/gi,"così"],[/\bpiu\b/gi,"più"],[/\bgia\b/gi,"già"],
+  [/\bpuo\b/gi,"può"],[/\bpero\b/gi,"però"],[/\bcioe\b/gi,"cioè"],[/\bne\b(?=\s+(?:ho|hai|ha|abbiamo))/gi,"ne"],
+  [/\bun'altro\b/gi,"un altro"],[/\bqual'è\b/gi,"qual è"],[/\bcos'è\b/gi,"cos'è"],
+  [/\bda quando\b/gi,"da quando"],[/\ba posto\b/gi,"a posto"],
+  [/\bnon c'è la faccio\b/gi,"non ce la faccio"],[/\bce lo\b/gi,"ce l'ho"],
+  [/\bavvolte\b/gi,"a volte"],[/\bapposto\b/gi,"a posto"],[/\bsopratutto\b/gi,"soprattutto"],
+  [/\bpropio\b/gi,"proprio"],[/\bdaccordo\b/gi,"d'accordo"],[/\bqualcun'altro\b/gi,"qualcun altro"],
+  [/\bperchè\b/gi,"perché"],[/\bcosí\b/gi,"così"],[/\bè\s+stato\b/gi,"è stato"],
+  [/\s+([.,!?;:])/g,"$1"],[/([.,!?;:])([A-Za-zÀ-ÿ])/g,"$1 $2"],[/\s{2,}/g," "]
+];
+function correctText(text){
+  var out=text.trim(), changes=0;
+  GRAMMAR_FIXES.forEach(function(pair){
+    out=out.replace(pair[0], function(m0){
+      var r=typeof pair[1]==="string" ? pair[1].replace("$1", arguments[1]||"").replace("$2", arguments[2]||"") : m0;
+      if(r!==m0) changes++;
+      return r;
+    });
+  });
+  out=out.replace(/(^|[.!?]\s+)([a-zà-ÿ])/g, function(m0,p1,p2){ changes++; return p1+p2.toUpperCase(); });
+  if(out && !/[.!?…]$/.test(out)){ out+="."; changes++; }
+  return {text:out, changes:changes};
+}
+function rewriteText(text, mode){
+  var out=text.trim();
+  if(mode==="formale"){
+    out=out.replace(/\bciao\b/gi,"buongiorno").replace(/\bgrazie mille\b/gi,"la ringrazio molto")
+      .replace(/\bscusa\b/gi,"mi scusi").replace(/\bvoglio\b/gi,"desidero")
+      .replace(/\bpuoi\b/gi,"potrebbe").replace(/\bdimmi\b/gi,"mi dica")
+      .replace(/\bfammi sapere\b/gi,"mi faccia sapere").replace(/\bok\b/gi,"va bene");
+    return cap(out);
+  }
+  if(mode==="breve"){
+    out=out.replace(/\b(praticamente|in pratica|diciamo che|insomma|allora|ecco|cioè|tipo|comunque)\b[,\s]*/gi,"")
+      .replace(/\s{2,}/g," ").trim();
+    var s=out.match(/[^.!?…]+[.!?…]*/g)||[out];
+    return cap(s.slice(0,Math.max(1,Math.ceil(s.length/2))).join(" ").trim());
+  }
+  if(mode==="informale"){
+    out=out.replace(/\bbuongiorno\b/gi,"ciao").replace(/\bla ringrazio\b/gi,"grazie")
+      .replace(/\bdesidero\b/gi,"voglio").replace(/\bpotrebbe\b/gi,"puoi");
+    return cap(out);
+  }
+  return cap(out);
+}
+var DICT_IT_EN = {
+  "ciao":"hello","grazie":"thank you","prego":"you are welcome","scusa":"sorry","per favore":"please",
+  "si":"yes","no":"no","buongiorno":"good morning","buonasera":"good evening","buonanotte":"good night",
+  "come stai":"how are you","bene":"well","male":"bad","casa":"house","amico":"friend","amore":"love",
+  "lavoro":"work","tempo":"time","giorno":"day","notte":"night","acqua":"water","cibo":"food",
+  "mangiare":"to eat","bere":"to drink","andare":"to go","venire":"to come","vedere":"to see",
+  "parlare":"to speak","capire":"to understand","volere":"to want","potere":"can","dovere":"must",
+  "grande":"big","piccolo":"small","bello":"beautiful","buono":"good","nuovo":"new","vecchio":"old",
+  "veloce":"fast","lento":"slow","felice":"happy","triste":"sad","stanco":"tired","pronto":"ready",
+  "domani":"tomorrow","ieri":"yesterday","oggi":"today","adesso":"now","dopo":"later","sempre":"always",
+  "mai":"never","dove":"where","quando":"when","perche":"why","come":"how","quanto":"how much",
+  "telefono":"phone","computer":"computer","macchina":"car","strada":"street","citta":"city",
+  "scuola":"school","libro":"book","musica":"music","film":"movie","soldi":"money","prezzo":"price",
+  "aiuto":"help","problema":"problem","domanda":"question","risposta":"answer","idea":"idea",
+  "jarvis":"Jarvis","assistente":"assistant","intelligenza artificiale":"artificial intelligence",
+  "ti amo":"I love you","mi manchi":"I miss you","a presto":"see you soon","buona fortuna":"good luck",
+  "complimenti":"congratulations","auguri":"best wishes","buon compleanno":"happy birthday",
+  "non capisco":"I do not understand","parli italiano":"do you speak Italian","dov e":"where is"
+};
+function translate(text, toEnglish){
+  var n=norm(text);
+  var dict={}, k;
+  if(toEnglish){ dict=DICT_IT_EN; }
+  else { for(k in DICT_IT_EN) dict[norm(DICT_IT_EN[k])]=k; }
+  if(dict[n]) return cap(dict[n])+".";
+  var phrases=Object.keys(dict).filter(function(p){ return p.indexOf(" ")!==-1; })
+    .sort(function(a,b){ return b.length-a.length; });
+  var work=" "+n+" ", unknown=[];
+  phrases.forEach(function(p){
+    if(work.indexOf(" "+p+" ")!==-1) work=work.split(" "+p+" ").join(" "+dict[p]+" ");
+  });
+  var out=tokens(work.trim()).map(function(w){
+    if(dict[w]) return dict[w];
+    if(STOP[w]||w.length<=2) return w;
+    unknown.push(w); return w;
+  }).join(" ");
+  var res=cap(out)+".";
+  if(unknown.length) res+="\n(Traduzione parola per parola: «"+unknown.slice(0,4).join(", ")+"» non è nel mio vocabolario, l'ho lasciato com'era.)";
+  return res;
+}
+function noPunctuation(text){
+  return text.replace(/[.,!?;:…«»"“”()]/g,"").replace(/\s{2,}/g," ").trim();
+}
+
+/* ---------- scrittura, idee, piani, confronti ---------- */
+function draftMessage(request, n){
+  var recipient=null, m=request.match(/\bper\s+([A-ZÀ-Þ][a-zà-ÿ]+)/);
+  if(m) recipient=m[1];
+  var hi=recipient ? "Ciao "+recipient+"," : "Ciao,";
+  var formal=/email|formale|lavoro|azienda|ufficio|professore|dottore/.test(n);
+  if(formal) hi=recipient ? "Buongiorno "+recipient+"," : "Buongiorno,";
+  var sign=formal ? "\n\nCordiali saluti,\n"+brain.name : "\n\n"+brain.name;
+  var body;
+  if(/scus/.test(n))
+    body="ti scrivo per chiederti scusa. Mi dispiace davvero per come sono andate le cose: non era mia intenzione crearti un problema. Farò in modo che non succeda di nuovo, e se posso rimediare in qualche modo dimmelo pure.";
+  else if(/ringrazi|grazie/.test(n))
+    body="volevo ringraziarti di cuore per il tuo aiuto. Non era scontato e l'ho apprezzato davvero tanto. Spero di poterti restituire il favore presto.";
+  else if(/compleanno|auguri/.test(n))
+    body="tantissimi auguri di buon compleanno! Ti auguro una giornata bellissima e un anno pieno di soddisfazioni, salute e momenti da ricordare.";
+  else if(/sollecit|risposta|attesa/.test(n))
+    body="ti scrivo per un gentile sollecito riguardo alla mia richiesta precedente. Quando hai un momento, potresti darmi un aggiornamento? Te ne sarei molto grato.";
+  else if(/invit|cena|festa|uscire/.test(n))
+    body="mi farebbe molto piacere invitarti. Ho pensato a una serata tranquilla insieme: dimmi quando sei libero e organizziamo tutto.";
+  else if(/rifiut|non posso|declin/.test(n))
+    body="grazie mille per aver pensato a me. Purtroppo in questo momento non riesco ad accettare, ma spero ci saranno altre occasioni in futuro.";
+  else if(/present|chi sono/.test(n))
+    body="sono "+brain.name+". Sto costruendo Jarvis, il mio assistente personale, e mi piace lavorare su progetti concreti che migliorano la vita di tutti i giorni. Sarei felice di raccontarti di più.";
+  else if(/informazion|chiedere|domanda/.test(n))
+    body="ti scrivo per chiederti un'informazione. Potresti aiutarmi a capire meglio come funziona e quali sono i prossimi passi? Grazie in anticipo per la disponibilità.";
+  else
+    body="ti scrivo perché volevo parlarti di una cosa importante. Quando hai cinque minuti, sentiamoci: preferisco spiegartelo bene a voce.";
+  if(formal) body=body.replace(/\bti scrivo\b/,"le scrivo").replace(/\bdimmelo\b/,"me lo dica")
+    .replace(/\bpotresti\b/,"potrebbe").replace(/\bsentiamoci\b/,"sentirci");
+  return "Ecco una bozza pronta, "+brain.name+":\n\n"+hi+"\n"+cap(body)+sign+
+    "\n\nVuoi che la renda più breve, più formale o più personale? Dimmi «riscrivi più breve» oppure a chi va e perché, e la perfeziono.";
+}
+function ideasFor(topic, n){
+  var t=topic||"questo progetto";
+  if(/regalo/.test(n))
+    return "Idee regalo per "+t+":\n1. Un'esperienza insieme (cena, gita, concerto): si ricorda più di un oggetto.\n2. Qualcosa legato a una sua passione, scelto bene.\n3. Un oggetto utile ogni giorno, di qualità.\n4. Una sorpresa fatta da te: messaggio, video, raccolta di foto.\nDimmi per chi è e il budget, e te le restringo a tre perfette.";
+  if(/cena|mangiare|cucinare/.test(n))
+    return "Idee per cena:\n1. Pasta aglio, olio e peperoncino con pangrattato croccante: 15 minuti.\n2. Frittata di verdure e insalata: leggera e veloce.\n3. Pollo al limone con patate al forno.\n4. Bruschette miste e una zuppa calda.\nDimmi cosa hai in frigo e ti dico cosa cucinare davvero.";
+  if(/video|contenut|social|reel|youtube|tiktok/.test(n))
+    return "Idee contenuti su "+t+":\n1. «Prima e dopo»: mostra il cambiamento in 20 secondi.\n2. Errori comuni che tutti fanno (e come evitarli).\n3. Dietro le quinte: come costruisci davvero le cose.\n4. Rispondi a una domanda vera dei commenti.\n5. Sfida di 7 giorni con aggiornamento quotidiano.\nLa regola: un'idea per video, gancio nei primi 2 secondi.";
+  if(/weekend|gita|uscire|fare oggi|annoiato/.test(n))
+    return "Idee per non sprecare la giornata:\n1. Gita breve in un posto nuovo vicino a casa.\n2. Allenamento + doccia fredda: riparti carico.\n3. Un'ora sul progetto Jarvis: una sola miglioria, finita bene.\n4. Chiama una persona che non senti da tempo.\n5. Impara una cosa piccola e utile: una ricetta, 20 parole d'inglese, un trucco del telefono.";
+  return "Idee per "+t+", da angolazioni diverse:\n"+
+    "1. Versione minima: la cosa più piccola che funziona già oggi.\n"+
+    "2. Versione coraggiosa: se non avessi paura di sbagliare, cosa faresti?\n"+
+    "3. Copia intelligente: chi lo fa già bene? Cosa puoi prendere e migliorare?\n"+
+    "4. Elimina: cosa puoi togliere senza perdere valore?\n"+
+    "5. Automatizza: cosa si ripete e può farlo Jarvis per te?\n"+
+    "6. Rendi visibile: mostra il progresso, ti motiva e crea fiducia.\n"+
+    "Dimmi quale direzione ti accende e la sviluppiamo insieme, passo passo.";
+}
+function makePlan(goal, n){
+  var g=goal||"il tuo obiettivo";
+  var steps, title;
+  if(/inglese|lingua/.test(n)){
+    title="Piano inglese, 20 minuti al giorno";
+    steps=["5 minuti: 10 parole nuove con frasi tue, non liste a memoria",
+      "5 minuti: ascolta un video breve con sottotitoli in inglese",
+      "5 minuti: parla ad alta voce descrivendo la tua giornata",
+      "5 minuti: ripassa le parole di ieri e di 3 giorni fa",
+      "Ogni domenica: una conversazione vera o un film in inglese"];
+  } else if(/allen|palestra|muscol|forma|dimagr|correre/.test(n)){
+    title="Piano allenamento semplice e sostenibile";
+    steps=["3 allenamenti a settimana: spinta, tirata, gambe (o corpo intero se inizi)",
+      "Ogni giorno: camminata di almeno 30 minuti",
+      "Proteine a ogni pasto e acqua durante la giornata",
+      "Sonno 7–9 ore: i muscoli crescono dormendo",
+      "Segna i progressi ogni settimana: peso, foto, carichi"];
+  } else if(/giornata|giorno|organizza|routine/.test(n)){
+    title="La tua giornata organizzata";
+    steps=["Mattina: luce, acqua, 5 minuti per scegliere le 3 priorità del giorno",
+      "Blocco di lavoro profondo: 90 minuti senza telefono sulla cosa più importante",
+      "Pausa vera: movimento e aria, niente scroll",
+      "Pomeriggio: attività secondarie e messaggi, raggruppati",
+      "Sera: chiudi la giornata, prepara domani, schermi spenti prima di dormire"];
+  } else if(/jarvis|progetto|app|sito|impresa|lavoro/.test(n)){
+    title="Piano progetto: "+g;
+    steps=["Definisci il risultato finale in una frase: cosa deve fare, per chi",
+      "Elenca le funzioni indispensabili e taglia tutto il resto per la prima versione",
+      "Costruisci la versione minima funzionante e provala tu stesso ogni giorno",
+      "Raccogli gli errori veri e correggi in ordine di gravità, non di gusto",
+      "Aggiungi una funzione alla volta, solo quando la base è stabile",
+      "Documenta e fai backup: il progetto non deve dipendere da un solo file"];
+  } else if(/stud|esame|scuola|imparare/.test(n)){
+    title="Piano di studio: "+g;
+    steps=["Dividi il materiale in blocchi piccoli e assegna una data a ciascuno",
+      "Sessioni Pomodoro da 25 minuti, telefono in un'altra stanza",
+      "Dopo ogni blocco: spiega ad alta voce senza guardare",
+      "Ripassi a distanza: domani, tra 3 giorni, tra una settimana",
+      "Ultimi giorni: solo simulazioni e punti deboli"];
+  } else {
+    title="Piano per: "+g;
+    steps=["Chiarisci il risultato: come saprai di avercela fatta?",
+      "Trova il primo passo ridicolmente piccolo e fallo oggi",
+      "Blocca tempo in agenda: 30 minuti al giorno battono le maratone rare",
+      "Elimina il principale ostacolo prima che ti fermi",
+      "Controlla ogni settimana: cosa ha funzionato, cosa cambio"];
+  }
+  brain.context.lastPlan=steps.slice();
+  return title+":\n"+steps.map(function(s,i){ return (i+1)+". "+s; }).join("\n")+
+    "\n\nVuoi che li aggiunga al tuo piano? Dimmi «aggiungili al piano».";
+}
+var KNOWN_COMPARISONS = {
+  "iphone|android":"iPhone: sistema fluido, aggiornamenti lunghi, ottima integrazione con iPad e AirPods, ma chiuso e costoso.\nAndroid: più libertà, scelta enorme di prezzi e funzioni, ma qualità e aggiornamenti variabili.\nPer te, che hai già iPad e vivi nell'ecosistema Apple, iPhone ha senso; Android vince se vuoi personalizzare tutto.",
+  "groq|cervello":"Groq: intelligente subito, veloce, ma esterno, con chiave e internet obbligatori.\nCervello Jarvis: tuo, locale, impara da te, conosce i tuoi comandi e strumenti, ma va fatto crescere.\nLa strategia giusta è quella che hai scelto: farmi crescere qui e inserirmi quando sono pronto.",
+  "pc|mac":"PC Windows: libertà totale, giochi, programmi di ogni tipo, perfetto per il ponte di Jarvis.\nMac: fluidità e batteria eccellenti, ma più chiuso e costoso.\nPer il tuo obiettivo, controllo totale con Jarvis, Windows è la scelta giusta, come hai già deciso.",
+  "chatgpt|gemini":"ChatGPT: fortissimo in scrittura e codice. Gemini: integrato con Google e i suoi servizi.\nEntrambi generici. Il tuo vantaggio competitivo è un cervello personale che conosce te."
+};
+function compareThings(a, b){
+  var ka=norm(a), kb=norm(b);
+  var keys=Object.keys(KNOWN_COMPARISONS);
+  for(var i=0;i<keys.length;i++){
+    var parts=keys[i].split("|");
+    if((ka.indexOf(parts[0])!==-1 && kb.indexOf(parts[1])!==-1) ||
+       (ka.indexOf(parts[1])!==-1 && kb.indexOf(parts[0])!==-1))
+      return KNOWN_COMPARISONS[keys[i]];
+  }
+  return "Confronto onesto tra "+cap(a.trim())+" e "+cap(b.trim())+", "+brain.name+":\n"+
+    "• Costo totale: non solo il prezzo, ma tempo, abbonamenti e manutenzione.\n"+
+    "• Uso reale: quale useresti davvero ogni giorno, senza sforzo?\n"+
+    "• Libertà futura: quale ti lascia più strade aperte?\n"+
+    "• Rischio: se sbagli scelta, quanto ti costa tornare indietro?\n"+
+    "Dimmi per cosa ti serve esattamente e ti do una raccomandazione netta, non un elenco generico.";
+}
+
+/* ---------- quiz e studio ---------- */
+var QUIZ_GENERAL = [
+  {q:"Qual è la capitale dell'Australia?", a:"canberra"},
+  {q:"In che anno l'uomo è sbarcato sulla Luna?", a:"1969"},
+  {q:"Qual è il pianeta più grande del sistema solare?", a:"giove"},
+  {q:"Chi ha dipinto la Gioconda?", a:"leonardo da vinci"},
+  {q:"Quanti lati ha un esagono?", a:"6"},
+  {q:"Qual è l'elemento chimico con simbolo O?", a:"ossigeno"},
+  {q:"In che anno è caduto il Muro di Berlino?", a:"1989"},
+  {q:"Qual è l'oceano più grande?", a:"pacifico"},
+  {q:"Chi ha scritto la Divina Commedia?", a:"dante"},
+  {q:"Quanti minuti ci sono in 2 ore e mezza?", a:"150"},
+  {q:"Qual è la montagna più alta del mondo?", a:"everest"},
+  {q:"In che anno l'Italia è diventata unita?", a:"1861"}
+];
+function nextQuizQuestion(type){
+  if(type==="capitali"){
+    var countries=Object.keys(CAPITALI);
+    var c=countries[Math.floor(Math.random()*countries.length)];
+    return {q:"Qual è la capitale di "+cap(c)+"?", a:norm(CAPITALI[c]), display:CAPITALI[c]};
+  }
+  if(type==="matematica"){
+    var a=3+Math.floor(Math.random()*40), b=2+Math.floor(Math.random()*12);
+    var ops=["+","-","×"], op=ops[Math.floor(Math.random()*ops.length)];
+    var val=op==="+"?a+b:(op==="-"?a-b:a*b);
+    return {q:"Quanto fa "+a+" "+op+" "+b+"?", a:String(val), display:String(val)};
+  }
+  var item=QUIZ_GENERAL[Math.floor(Math.random()*QUIZ_GENERAL.length)];
+  return {q:item.q, a:norm(item.a), display:cap(item.a)};
+}
+function startQuiz(type){
+  brain.pending.quiz={type:type, score:0, total:0, current:nextQuizQuestion(type)};
+  return "Quiz di "+type+", "+brain.name+". Rispondi e ti correggo subito. Dimmi «basta» per fermarti.\n\n"+
+    "Domanda 1: "+brain.pending.quiz.current.q;
+}
+
+/* ---------- diagnosi problemi ---------- */
+function troubleshoot(n){
+  if(/microfono|ascolto|non mi sente|non ascolta/.test(n))
+    return "Diagnosi microfono, in ordine:\n1. Tocca prima «Prova voce»: su iPad l'audio parte solo dopo un tocco.\n2. Controlla il permesso microfono di Safari per il sito.\n3. Se il riconoscimento non parte, usa il pulsante «Dettatura» o il microfono della tastiera.\n4. Chiudi le altre schede che usano audio e ricarica la pagina.\n5. Prova con le cuffie: se così funziona, è il microfono del dispositivo.\nDimmi a che punto si blocca e andiamo a fondo.";
+  if(/audio|voce|non parla|muto|suono/.test(n))
+    return "Diagnosi audio:\n1. Volume del dispositivo alzato e interruttore silenzioso spento.\n2. Tocca «Prova voce» prima di tutto: i browser bloccano l'audio automatico.\n3. Controlla che l'uscita audio non vada a cuffie Bluetooth dimenticate.\n4. Ricarica la pagina e riprova.\nSe la prova voce funziona ma Jarvis no, il problema è nel codice e lo correggiamo lì.";
+  if(/wifi|wi fi|internet|connessione|rete/.test(n))
+    return "Diagnosi connessione:\n1. Riavvia il router, aspetta 2 minuti pieni.\n2. Avvicinati al router: se migliora, è copertura, non guasto.\n3. Dimentica la rete sul dispositivo e ricollegati.\n4. Controlla se altri dispositivi navigano: se no, è la linea.\n5. Evita di mettere il router dentro mobili chiusi o vicino a microonde e metallo.";
+  if(/batteria|scarica/.test(n))
+    return "Batteria che dura poco:\n1. Controlla in impostazioni quali app consumano di più.\n2. Luminosità automatica e schermo che si spegne presto.\n3. Aggiorna il sistema: spesso corregge consumi anomali.\n4. Se la batteria è vecchia e gonfia o cala a picchi, va sostituita: è sicurezza, non solo comodità.";
+  if(/lento|lenta|scatta|blocc/.test(n))
+    return "Dispositivo lento, in ordine di efficacia:\n1. Riavvia: risolve più di quanto sembri.\n2. Libera spazio: sotto il 10% libero tutto rallenta.\n3. Chiudi le app pesanti in background.\n4. Aggiorna sistema e app.\n5. Per Jarvis: riduci le particelle se il dispositivo scalda, l'orbe deve restare fluido.";
+  return null;
+}
+var JOKES = [
+  "Perché il computer è andato dal dottore? Aveva un virus.",
+  "Cosa dice un bit all'altro? Ci vediamo nel bus.",
+  "Perché i programmatori confondono Halloween e Natale? Perché OCT 31 è uguale a DEC 25.",
+  "Ho chiesto a Jarvis di raccontarmi una barzelletta sulla privacy. Ha detto: non posso, è personale.",
+  "Perché la batteria era triste? Si sentiva scarica di energie.",
+  "Cosa fa un elettrone in palestra? Si carica."
+];
+var FUN_FACTS = [
+  "Il miele non scade praticamente mai: ne hanno trovato di commestibile in tombe egizie di 3.000 anni fa.",
+  "Il tuo cervello genera circa 20 watt di potenza elettrica: abbastanza per accendere una lampadina debole.",
+  "Le banane sono bacche, le fragole no, botanicamente parlando.",
+  "Su Venere un giorno dura più di un anno.",
+  "Il cuore di una balenottera azzurra è grande come una piccola auto.",
+  "Ci sono più combinazioni in una partita a scacchi che atomi nell'universo osservabile."
+];
+
+/* ---------- memoria, rapporto, fatti diretti ---------- */
+function memorySummary(){
+  var lines=["Nome: "+brain.name+"."];
+  var prof=Object.keys(brain.profile);
+  if(prof.length) lines.push("Profilo: "+prof.map(function(k){ return k+": "+brain.profile[k]; }).join(", ")+".");
+  if(brain.likes.length) lines.push("Ti piace: "+brain.likes.join(", ")+".");
+  if(brain.dislikes.length) lines.push("Non ti piace: "+brain.dislikes.join(", ")+".");
+  if(brain.facts.length) lines.push("Fatti ricordati:\n"+brain.facts.map(function(f){return "• "+f;}).join("\n"));
+  if(brain.prefs.length) lines.push("Preferenze: "+brain.prefs.join(" "));
+  var tk=Object.keys(brain.taught);
+  lines.push(tk.length ? "Frasi imparate da te: "+tk.length+" ("+tk.slice(-5).join(", ")+")."
+                       : "Frasi imparate da te: nessuna ancora. Insegnamene una e divento più tuo.");
+  lines.push("Note: "+brain.notes.length+" · Attività nel piano: "+brain.tasks.length+
+    " · Correzioni ricevute: "+brain.corrections+".");
+  return lines.join("\n");
+}
+function report(){
+  var open=brain.tasks.filter(function(t){return !t.done;}).length;
+  var now=new Date();
+  return "Rapporto completo, "+brain.name+".\n"+
+    "Ora: "+now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+
+    " · "+fmtDate(now)+".\n"+
+    "Cervello: il tuo, versione 2.0, locale e principale. Groq solo a comando (di' «usa Groq»).\n"+
+    "Memoria: "+(brain.facts.length+brain.prefs.length)+" ricordi, "+
+    Object.keys(brain.taught).length+" frasi imparate, "+brain.corrections+" correzioni, "+
+    brain.good+" risposte approvate.\n"+
+    "Note: "+brain.notes.length+" · Piano: "+open+" attività aperte su "+brain.tasks.length+".\n"+
+    "Funzioni registrate: "+Object.keys(brain.extensions).length+
+    " · Routine: "+Object.keys(brain.routines).length+".\n"+
+    "Ultimo argomento: "+(brain.context.lastTopic||"nessuno")+".";
+}
+var DIRECT_QA = [
+  {k:["cielo blu","perche il cielo"], a:"Il cielo è blu perché l'aria diffonde soprattutto la luce blu del Sole (diffusione di Rayleigh): le onde corte, blu, vengono sparse in tutte le direzioni molto più di quelle rosse. Al tramonto la luce attraversa più aria, il blu si perde e restano arancio e rosso."},
+  {k:["mare salato","acqua del mare"], a:"Il mare è salato perché i fiumi portano sali disciolti dalle rocce da milioni di anni; l'acqua evapora e ricade come pioggia dolce, ma i sali restano e si accumulano."},
+  {k:["stagioni","perche ci sono le stagioni"], a:"Le stagioni esistono perché l'asse terrestre è inclinato di circa 23,5°: durante l'anno ogni emisfero riceve i raggi del Sole più diretti o più obliqui. Non è la distanza dal Sole a fare l'estate, è l'inclinazione."},
+  {k:["arcobaleno"], a:"L'arcobaleno nasce quando la luce del Sole attraversa le gocce di pioggia: si rifrange, si riflette dentro la goccia e si separa nei colori. Per vederlo devi avere il Sole alle spalle e la pioggia davanti."},
+  {k:["fulmine","tuono","temporale"], a:"Il fulmine è una scarica elettrica tra nube e terra o tra nubi, calda fino a circa 30.000 °C. Il tuono è il rumore dell'aria che si espande di colpo per quel calore. Se conti i secondi tra lampo e tuono e dividi per 3, ottieni circa i chilometri di distanza."},
+  {k:["terremoto"], a:"Un terremoto è il rilascio improvviso di energia accumulata nelle rocce lungo una faglia: le placche si muovono lentamente, si incastrano, e quando cedono la terra trema. La magnitudo misura l'energia rilasciata."},
+  {k:["fasi della luna","luna piena","perche la luna cambia"], a:"Le fasi lunari dipendono da quanta parte della metà illuminata della Luna vediamo dalla Terra mentre lei ci orbita intorno, in circa 29,5 giorni: luna nuova, crescente, piena, calante."},
+  {k:["chi ha inventato il telefono"], a:"Il telefono è legato ad Antonio Meucci, che ne realizzò i primi prototipi e depositò un caveat nel 1871, e ad Alexander Graham Bell, che ottenne il brevetto nel 1876. La storia è contesa, e Meucci è oggi riconosciuto come pioniere fondamentale."},
+  {k:["chi ha inventato internet","nascita di internet"], a:"Internet nasce da ARPANET, rete militare americana del 1969. Il Web, invece, lo inventò Tim Berners-Lee al CERN nel 1989–1991: pagine collegate da link, che è ciò che usiamo ogni giorno."},
+  {k:["chi ha scritto la divina commedia","divina commedia"], a:"La Divina Commedia l'ha scritta Dante Alighieri, tra il 1308 circa e il 1321: Inferno, Purgatorio e Paradiso, il viaggio più famoso della letteratura italiana."},
+  {k:["sbarco sulla luna","primo uomo sulla luna"], a:"Il primo uomo sulla Luna fu Neil Armstrong, il 20 luglio 1969, con la missione Apollo 11. Con lui Buzz Aldrin sul suolo lunare e Michael Collins in orbita."},
+  {k:["quanti abitanti","popolazione mondiale","quante persone nel mondo"], a:"Siamo oltre 8 miliardi di persone nel mondo. L'Italia ne ha circa 59 milioni. Sono numeri che cambiano lentamente: per il dato esatto di oggi serve una ricerca aggiornata."},
+  {k:["velocita della luce"], a:"La luce viaggia a circa 300.000 chilometri al secondo nel vuoto: è il limite di velocità dell'universo secondo la relatività di Einstein."},
+  {k:["acqua bolle","ebollizione"], a:"L'acqua bolle a 100 °C al livello del mare. In montagna, con meno pressione, bolle prima, anche a 90 °C: per questo la pasta in alta quota cuoce più lentamente."}
+];
+function directQA(n){
+  for(var i=0;i<DIRECT_QA.length;i++){
+    for(var j=0;j<DIRECT_QA[i].k.length;j++){
+      if(phraseScore(n, norm(DIRECT_QA[i].k[j]))>.62) return DIRECT_QA[i].a;
+    }
+  }
+  return null;
+}
+function searchLink(q, engine){
+  if(engine==="youtube") return {href:"https://www.youtube.com/results?search_query="+encodeURIComponent(q), label:"Cerca su YouTube ↗"};
+  if(engine==="wikipedia") return {href:"https://it.wikipedia.org/w/index.php?search="+encodeURIComponent(q), label:"Cerca su Wikipedia ↗"};
+  if(engine==="maps") return {href:"https://maps.google.com/?q="+encodeURIComponent(q), label:"Apri in Maps ↗"};
+  return {href:"https://www.google.com/search?q="+encodeURIComponent(q), label:"Cerca su Google ↗"};
+}
+function parseDuration(n){
+  var m=n.match(/tra\s+(?:una\s+)?mezz\s*ora/) || n.match(/tra\s+mezzora/);
+  if(m) return {ms:30*60000, label:"mezz'ora"};
+  m=n.match(/tra\s+un\s*(?:ora|minuto)/);
+  if(m) return n.indexOf("ora")!==-1 ? {ms:3600000,label:"un'ora"} : {ms:60000,label:"un minuto"};
+  m=n.match(/tra\s+(\d+)\s*(secondi|secondo|minuti|minuto|ore|ora)/);
+  if(m){
+    var q=parseInt(m[1],10), u=m[2];
+    var mult=u.indexOf("ora")===0||u==="ore" ? 3600000 : u.indexOf("second")===0 ? 1000 : 60000;
+    return {ms:q*mult, label:q+" "+u};
+  }
+  m=n.match(/tra\s+([a-z ]+?)\s+(minuti|minuto|ore|ora|secondi)/);
+  if(m){
+    var val=italianNumber(m[1]);
+    if(val!==null){
+      var mult2=m[2].indexOf("ora")===0||m[2]==="ore" ? 3600000 : m[2]==="secondi" ? 1000 : 60000;
+      return {ms:val*mult2, label:fmtNum(val)+" "+m[2]};
+    }
+  }
+  return null;
+}
+function setReminder(dur, what){
+  setTimeout(function(){
+    pushAssistant("⏰ "+what, null, true);
+    if(typeof voiceOn!=="undefined" && voiceOn) speak("Promemoria: "+what);
+  }, dur.ms);
+  return "Promemoria impostato tra "+dur.label+": "+what;
+}
+
+/* ==================== IL PENSIERO ==================== */
+function R(text, link, topic, intent){
+  return {text:text, link:link||null, topic:topic||"", intent:intent||""};
+}
+function think(raw, depth){
+  depth=depth||0;
+  var text=String(raw||"").trim(), n=norm(text), name=brain.name, m;
+  if(!n) return R(vary("empty",["Dimmi pure, "+name+".","Ti ascolto, "+name+".","Sono qui: da dove partiamo?"]));
+
+  /* sicurezza prima di tutto */
+  if(/(voglio morire|uccidermi|suicid|farla finita|non voglio piu vivere)/.test(n))
+    return R(name+", fermiamoci un attimo. Quello che senti conta, e non devi affrontarlo da solo.\n"+
+      "Se sei in pericolo immediato chiama il 112. In Italia puoi anche chiamare il Telefono Amico al 02 2327 2327, anonimo e gratuito.\n"+
+      "Io resto qui con te: dimmi cosa sta succedendo, senza fretta.");
+
+  /* --- dialoghi in corso: il cervello ricorda cosa stava facendo --- */
+  var P=brain.pending;
+  if(P.correctionFor){
+    var q0=P.correctionFor; P.correctionFor=null;
+    if(/^(annulla|lascia stare|niente|no)$/.test(n)) return R("Va bene, nessuna correzione salvata.");
+    learn(q0, text, true);
+    return R("Grazie, "+name+": ho imparato. Alla domanda «"+q0+"» d'ora in poi risponderò:\n"+cap(text)+
+      "\nProva a richiedermelo e vedrai.");
+  }
+  if(P.teachStage===1){
+    if(/^(annulla|lascia stare)$/.test(n)){ P.teachStage=0; return R("Insegnamento annullato."); }
+    P.teachPhrase=text; P.teachStage=2;
+    return R("Perfetto. E cosa devo rispondere quando dici «"+text+"»?");
+  }
+  if(P.teachStage===2){
+    var phrase=P.teachPhrase; P.teachStage=0; P.teachPhrase=null;
+    learn(phrase, text, false);
+    return R("Imparato, "+name+". Quando dirai «"+phrase+"», risponderò: "+cap(text));
+  }
+  if(P.action){
+    var act=P.action; P.action=null;
+    if(/^(annulla|lascia stare|niente)$/.test(n)) return R("Annullato.");
+    if(act==="note"){ brain.notes.push(cap(text)); return R("Nota salvata ("+brain.notes.length+"): "+cap(text)); }
+    if(act==="task"){ brain.tasks.push({text:cap(text),done:false}); return R("Aggiunto al piano: "+cap(text)); }
+    if(act==="remember"){ addUnique(brain.facts, cap(trimEnd(text))+"."); return R("Ricordato, "+name+"."); }
+    if(act==="open") return think("apri "+text, depth+1);
+    if(act==="search") return R("Ecco la ricerca per «"+text+"».", searchLink(text));
+  }
+  if(P.choice){
+    var ch=P.choice;
+    if(/^(1|si|ok|vai|la prima)$/.test(n)){
+      P.choice=null;
+      if(ch.entry){ brain.context.lastTopic=ch.entry.t; return R(ch.entry.a, null, ch.entry.t); }
+      return R("Ecco la ricerca per «"+ch.query+"».", searchLink(ch.query));
+    }
+    if(/^(2|la seconda|insegnami)$/.test(n)){
+      P.choice=null; P.teachStage=2; P.teachPhrase=ch.query;
+      return R("Volentieri. Cosa devo rispondere quando dici «"+ch.query+"»?");
+    }
+    if(/^(3|la terza|cerca)$/.test(n)){
+      P.choice=null;
+      return R("Ecco la ricerca per «"+ch.query+"».", searchLink(ch.query));
+    }
+    P.choice=null; /* ha cambiato argomento: si prosegue normalmente */
+  }
+  if(P.quiz){
+    if(/^(basta|stop|fine|fermati|smetti|annulla)/.test(n)){
+      var done=P.quiz; P.quiz=null;
+      return R("Quiz finito, "+name+": "+done.score+" risposte giuste su "+done.total+
+        (done.total && done.score===done.total ? ". Perfetto, campione." :
+         done.total && done.score/done.total>=.7 ? ". Ottimo lavoro." : ". Si migliora riprovando: dimmi «quiz» quando vuoi."));
+    }
+    var quiz=P.quiz, cur=quiz.current;
+    var ok=phraseScore(n, cur.a)>.75 || n===cur.a ||
+      (cur.a.length<=3 && tokens(n).indexOf(cur.a)!==-1);
+    quiz.total++; if(ok) quiz.score++;
+    quiz.current=nextQuizQuestion(quiz.type);
+    return R((ok ? vary("quizok",["Esatto! ","Giusto! ","Perfetto! "]) :
+                   "Non proprio: la risposta era "+cur.display+". ")+
+      "Punteggio "+quiz.score+"/"+quiz.total+".\n\nDomanda "+(quiz.total+1)+": "+quiz.current.q);
+  }
+  if(P.forget){
+    P.forget=false;
+    if(/^(si|confermo|ok|vai|fallo|cancella)/.test(n)){
+      brain.facts=[]; brain.prefs=[]; brain.taught={}; brain.notes=[]; brain.tasks=[];
+      brain.extensions={}; brain.routines={}; brain.profile={}; brain.likes=[]; brain.dislikes=[];
+      return R("Memoria cancellata, "+name+". Ripartiamo da zero: insegnami di nuovo chi sei.");
+    }
+    return R("Annullato. La memoria resta com'è.");
+  }
+
+  /* parola di attivazione: «Jarvis, apri Gmail» funziona come «apri Gmail» */
+  if(n==="jarvis" || n==="cervello jarvis")
+    return R(vary("wake",["Dimmi pure, "+name+".","Sono qui, "+name+". Cosa facciamo?"]));
+  if(/^jarvis\s+/.test(n)){ n=n.replace(/^jarvis\s+/,""); text=text.replace(/^\s*jarvis[,:\s]+/i,""); }
+  if(/^ehi jarvis\s+/.test(n)){ n=n.replace(/^ehi jarvis\s+/,""); text=text.replace(/^\s*ehi\s+jarvis[,:\s]+/i,""); }
+
+  /* --- frasi insegnate da Cristian: vincono su tutto, anche con errori di battitura --- */
+  var isTeaching=/^(insegnami|impara|correggi)\b/.test(n);
+  if(!isTeaching && Object.keys(brain.taught).length){
+    var hit=fuzzyLookup(n, brain.taught, .82);
+    if(hit) return R(brain.taught[hit.key], null, brain.context.lastTopic, "taught");
+  }
+  if(Object.keys(brain.routines).length){
+    var rh=fuzzyLookup(n, brain.routines, .85);
+    if(rh && depth<3){
+      var outs=brain.routines[rh.key].map(function(c){ return think(c, depth+1).text; });
+      return R(outs.join("\n"));
+    }
+  }
+  if(Object.keys(brain.extensions).length){
+    var eh=fuzzyLookup(n, brain.extensions, .85);
+    if(eh) return R("Funzione «"+eh.key+"»: "+brain.extensions[eh.key]+
+      "\nÈ registrata nel cervello: la eseguo da dentro Jarvis.");
+  }
+
+  /* --- insegnamento e correzione --- */
+  m=text.match(/quando dico\s+["«“]?(.+?)["»”]?\s+(?:rispondi|di|dici)\s+(.+)/i);
+  if(m){ learn(m[1],m[2],false);
+    return R("Imparato, "+name+". Quando dirai «"+m[1].trim()+"», risponderò: "+cap(m[2].trim())); }
+  m=text.match(/^(?:insegnami|impara)[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
+  if(m){ learn(m[1],m[2],false);
+    return R("Imparato: «"+m[1].trim()+"» → "+cap(m[2].trim())+"\nDillo pure, anche con parole leggermente diverse: lo riconosco."); }
+  m=text.match(/^correggi[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
+  if(m){ learn(m[1],m[2],true);
+    return R("Corretto, grazie. Da ora «"+m[1].trim()+"» vuol dire: "+cap(m[2].trim())); }
+  if(/^(insegnami|impara|voglio insegnarti)/.test(n)){
+    P.teachStage=1;
+    return R("Volentieri, "+name+". Che frase vuoi insegnarmi? Dimmela come la diresti normalmente.");
+  }
+  if(/^(cosa ti ho insegnato|frasi imparate|cosa hai imparato)/.test(n)){
+    var tk2=Object.keys(brain.taught);
+    return R(tk2.length ? "Mi hai insegnato "+tk2.length+" frasi:\n"+
+      tk2.map(function(k){ return "• «"+k+"» → "+brain.taught[k]; }).join("\n")
+      : "Non mi hai ancora insegnato frasi tue. Dimmi «insegnami» e partiamo.");
+  }
+  m=n.match(/^(?:dimentica|cancella|elimina) la frase (.+)$/);
+  if(m){
+    var fh=fuzzyLookup(m[1], brain.taught, .7);
+    if(fh){ delete brain.taught[fh.key]; return R("Frase dimenticata: «"+fh.key+"»."); }
+    return R("Non trovo quella frase tra quelle imparate.");
+  }
+
+  /* --- feedback: il modo più veloce per farmi crescere --- */
+  if(/(^|\b)(sbagliato|hai sbagliato|risposta sbagliata|non e vero|non e cosi|sei stupida|sei stupido|sei inutile|non capisci niente|che stupidata)(\b|$)/.test(n)){
+    brain.bad++;
+    if(brain.context.lastQuestion){
+      P.correctionFor=brain.context.lastQuestion;
+      return R(vary("sorry",[
+        "Hai ragione a dirmelo, "+name+": voglio imparare, non fingere. ",
+        "Ricevuto, e grazie per la franchezza. ",
+        "Ok, questa l'ho sbagliata. Correggiamola insieme. "])+
+        "Alla domanda «"+brain.context.lastQuestion+"» cosa avrei dovuto rispondere? Scrivi la risposta giusta e la imparo per sempre.");
+    }
+    return R("Dimmi dove ho sbagliato e cosa avrei dovuto dire: lo imparo subito e non lo ripeto.");
+  }
+  if(/^(bravo|bravissimo|ottimo|perfetto|esatto|giusto|grande|complimenti|ben fatto)\b/.test(n) && n.split(" ").length<=5){
+    brain.good++;
+    return R(vary("thanks",["Grazie, "+name+". Così cresco bene.",
+      "Grazie. Segno che questa risposta era giusta.",
+      "Ottimo. Continua a correggermi quando sbaglio: è così che divento tuo."]));
+  }
+
+  /* --- contesto: segui il filo della conversazione --- */
+  var ctx=brain.context;
+  if(/^(spiega meglio|approfondisci|dimmi di piu|continua|e quindi|perche|come mai|spiegami meglio)\b/.test(n) &&
+     tokens(n).length<=4 && ctx.lastTopic){
+    var found=KB.filter(function(e){ return e.t===ctx.lastTopic; })[0];
+    if(found && found.deep) return R(found.deep, null, found.t);
+    if(found && found.ex) return R(found.ex, null, found.t);
+  }
+  if(/^(un esempio|esempio|fammi un esempio|tipo)\b/.test(n) && ctx.lastTopic){
+    var fe=KB.filter(function(e){ return e.t===ctx.lastTopic; })[0];
+    if(fe && fe.ex) return R(fe.ex, null, fe.t);
+    if(fe) return R("Pensa a «"+fe.t+"» così: "+fe.a.split("\n")[0], null, fe.t);
+  }
+  if(/^(piu semplice|semplifica|in parole semplici|non ho capito|spiega facile)/.test(n) && ctx.lastAnswer){
+    var first=ctx.lastAnswer.split("\n").filter(Boolean).slice(0,2).join(" ");
+    return R("In parole semplici, "+name+": "+first+
+      "\nSe vuoi, dimmi «un esempio» e te lo mostro con una situazione concreta.");
+  }
+  if(/^riassumi$/.test(n) && ctx.lastAnswer) return R(summarize(ctx.lastAnswer));
+  if(/^(salvalo|salvala) come nota/.test(n) && ctx.lastAnswer){
+    brain.notes.push(ctx.lastAnswer);
+    return R("Salvato nelle note ("+brain.notes.length+").");
+  }
+  if(/^aggiungili al piano/.test(n) && ctx.lastPlan){
+    ctx.lastPlan.forEach(function(s){ brain.tasks.push({text:s,done:false}); });
+    var count=ctx.lastPlan.length; ctx.lastPlan=null;
+    return R("Fatto: "+count+" attività aggiunte al piano. Dimmi «piano di oggi» per vederle.");
+  }
+  if(/^(piu breve|accorcia|in breve)$/.test(n) && ctx.lastAnswer)
+    return R(rewriteText(ctx.lastAnswer,"breve"));
+  if(/^(piu lungo|allunga|dettaglia)$/.test(n) && ctx.lastTopic){
+    var fl=KB.filter(function(e){ return e.t===ctx.lastTopic; })[0];
+    if(fl) return R(fl.a+(fl.deep?"\n\n"+fl.deep:"")+(fl.ex?"\n\n"+fl.ex:""), null, fl.t);
+  }
+
+  /* --- memoria personale naturale --- */
+  m=text.match(/^(?:il mio nome (?:è|e)|chiamami|mi chiamo|sono)\s+([A-ZÀ-Þ][a-zà-ÿ]+)\s*$/i);
+  if(m && !/^(sono stanco|sono felice|sono triste)/.test(n)){
+    brain.name=cap(m[1]); return R("Perfetto. Da ora ti chiamo "+brain.name+".");
+  }
+  if(/(come mi chiamo|il mio nome)/.test(n)) return R("Ti chiami "+name+", e non me lo dimentico.");
+  m=text.match(/^(?:abito|vivo) (?:a|in)\s+(.+)$/i);
+  if(m){ brain.profile["città"]=cap(trimEnd(m[1])); return R("Ricordato: abiti a "+brain.profile["città"]+"."); }
+  if(/dove (abito|vivo)/.test(n))
+    return R(brain.profile["città"] ? "Abiti a "+brain.profile["città"]+"." :
+      "Non me l'hai ancora detto. Dimmi «abito a …» e lo ricordo.");
+  m=n.match(/^ho (\d{1,3}) anni/);
+  if(m){ brain.profile["età"]=m[1]+" anni"; return R("Ricordato: hai "+m[1]+" anni."); }
+  if(/quanti anni ho/.test(n))
+    return R(brain.profile["età"] ? "Hai "+brain.profile["età"]+"." :
+      "Non lo so ancora: dimmi «ho … anni» oppure la tua data di nascita.");
+  m=text.match(/^(?:lavoro come|faccio il|faccio la|sono un|sono una)\s+(.+)$/i);
+  if(m && m[1].split(" ").length<=5){ brain.profile["lavoro"]=trimEnd(m[1]);
+    return R("Ricordato: "+trimEnd(m[1])+"."); }
+  m=text.match(/^(?:mi piace|adoro|amo)\s+(.+)$/i);
+  if(m && !/^(mi piace quando|mi piacerebbe)/.test(n)){
+    var like=trimEnd(m[1]).toLowerCase();
+    addUnique(brain.likes, like);
+    return R(vary("like",["Segnato: ti piace "+like+".","Ricordato, "+name+": "+like+" ti piace."]));
+  }
+  m=text.match(/^(?:non mi piace|odio|detesto)\s+(.+)$/i);
+  if(m){ var dis=trimEnd(m[1]).toLowerCase(); addUnique(brain.dislikes, dis);
+    return R("Segnato: non ti piace "+dis+". Ne terrò conto."); }
+  if(/cosa mi piace/.test(n))
+    return R(brain.likes.length ? "Ti piace: "+brain.likes.join(", ")+"." :
+      "Non me l'hai ancora detto. Dimmi «mi piace …» e lo ricordo.");
+  m=text.match(/^ricorda(?:ti)? che\s+(.+)$/i) || text.match(/^ricorda[:\s]+(.+)$/i) ||
+    text.match(/^segnati che\s+(.+)$/i) || text.match(/^tieni a mente che\s+(.+)$/i);
+  if(m){
+    var fact=cap(trimEnd(m[1]))+".";
+    return R(addUnique(brain.facts, fact) ? "Ricordato, "+name+": "+fact :
+      "Lo sapevo già, "+name+": è nella mia memoria.");
+  }
+  if(/^ricorda$|^ricordati$/.test(n)){ P.action="remember"; return R("Cosa devo ricordare, "+name+"?"); }
+  m=text.match(/^preferisco\s+(.+)$/i);
+  if(m){
+    addUnique(brain.prefs, "Preferisci "+trimEnd(m[1])+".");
+    if(/brev|cort|dirett/.test(norm(m[1]))) brain.brief=true;
+    if(/lung|dettagliat|complet/.test(norm(m[1]))) brain.brief=false;
+    return R("Preferenza salvata, "+name+".");
+  }
+  if(/parla (piu) (breve|corto)|risposte brevi/.test(n)){ brain.brief=true; return R("Ricevuto: risposte più brevi e dirette."); }
+  if(/parla (piu) (lungo|dettagliato)|risposte dettagliate/.test(n)){ brain.brief=false; return R("Ricevuto, "+name+": più dettaglio quando serve."); }
+  if(/(cosa ricordi|che cosa ricordi|cosa sai di me|la tua memoria|mostra.*memoria|cosa sai su di me)/.test(n))
+    return R("Ecco cosa ricordo di te, "+name+":\n"+memorySummary());
+  m=n.match(/^cosa sai (?:su|di|del|della) (.+)$/);
+  if(m){
+    var topicQ=m[1];
+    var memHits=brain.facts.concat(brain.notes).filter(function(f){
+      return phraseScore(norm(f), topicQ)>.35 || norm(f).indexOf(topicQ)!==-1;
+    });
+    if(memHits.length) return R("Dalla mia memoria su «"+topicQ+"»:\n"+
+      memHits.map(function(f){return "• "+f;}).join("\n"));
+    /* altrimenti cade nella conoscenza generale più sotto */
+  }
+  if(/(dimentica tutto|cancella (la )?memoria|azzera tutto)/.test(n)){
+    P.forget=true;
+    return R("Vuoi davvero cancellare tutta la memoria, "+name+"? Fatti, frasi imparate, note e piano. Rispondi «sì» per confermare.");
+  }
+  m=n.match(/^dimentica (?:che )?(.+)$/);
+  if(m){
+    var target=m[1], before=brain.facts.length;
+    brain.facts=brain.facts.filter(function(f){ return phraseScore(norm(f),target)<.5; });
+    if(brain.facts.length<before) return R("Dimenticato, "+name+".");
+    return R("Non trovo quel ricordo preciso. Dimmi «cosa ricordi di me» e te li mostro tutti.");
+  }
+
+  /* --- funzioni future e routine --- */
+  m=text.match(/^aggiungi funzione[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
+  if(m){ brain.extensions[norm(m[1])]=cap(m[2].trim());
+    return R("Funzione registrata: «"+m[1].trim()+"». È attiva nel tuo cervello dentro Jarvis."); }
+  m=text.match(/^routine[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
+  if(m){
+    brain.routines[norm(m[1])]=m[2].split(/\s+e poi\s+/i).map(function(s){return s.trim();}).filter(Boolean);
+    return R("Routine «"+m[1].trim()+"» salvata con "+brain.routines[norm(m[1])].length+" passi. Dilla quando vuoi e la eseguo.");
+  }
+  if(/^(le mie routine|mostra.*routine)/.test(n)){
+    var rk=Object.keys(brain.routines);
+    return R(rk.length ? "Le tue routine:\n"+rk.map(function(k){
+      return "• "+k+": "+brain.routines[k].join(" → "); }).join("\n")
+      : "Nessuna routine. Creane una: «routine: buonanotte = dimmi l'ora e poi rapporto completo».");
+  }
+
+  /* --- note --- */
+  m=text.match(/^(?:nota|salva nota|scrivi nota|appunta|segnati)[:\s]+(.+)$/i);
+  if(m && !/^che\s/i.test(m[1])){
+    brain.notes.push(cap(m[1].trim()));
+    return R("Nota salvata ("+brain.notes.length+"): "+cap(m[1].trim()));
+  }
+  if(/^nota$|^appunta$/.test(n)){ P.action="note"; return R("Cosa scrivo nella nota, "+name+"?"); }
+  m=n.match(/^(?:cerca|trova) (?:nelle note|tra le note) (.+)$/);
+  if(m){
+    var noteHits=brain.notes.filter(function(x){ return phraseScore(norm(x), m[1])>.3 || norm(x).indexOf(m[1])!==-1; });
+    return R(noteHits.length ? "Trovato nelle note:\n"+noteHits.map(function(x){return "• "+x;}).join("\n")
+      : "Nessuna nota su «"+m[1]+"».");
+  }
+  if(/^(le mie )?note$|mostra.*note|elenca.*note|leggi.*note/.test(n)){
+    if(!brain.notes.length) return R("Nessuna nota, "+name+". Dimmi «nota: …» e la salvo.");
+    return R("Le tue note:\n"+brain.notes.map(function(x,i){return (i+1)+". "+x;}).join("\n"));
+  }
+  m=text.match(/^(?:modifica|cambia) nota (\d+)[:\s]+(.+)$/i);
+  if(m){
+    var ni=parseInt(m[1],10)-1;
+    if(brain.notes[ni]){ brain.notes[ni]=cap(m[2].trim()); return R("Nota "+m[1]+" aggiornata: "+brain.notes[ni]); }
+    return R("Non esiste una nota numero "+m[1]+".");
+  }
+  m=n.match(/^(?:elimina|cancella) nota (\d+)$/);
+  if(m){ var di=parseInt(m[1],10)-1;
+    if(brain.notes[di]){ var gone=brain.notes.splice(di,1)[0]; return R("Nota eliminata: "+gone); }
+    return R("Non esiste una nota numero "+m[1]+"."); }
+
+  /* --- piano e attività --- */
+  m=text.match(/^(?:aggiungi al piano|piano)[:\s]+(.+)$/i) ||
+    text.match(/^ricordami di\s+(.+)$/i) ||
+    text.match(/^devo ricordarmi di\s+(.+)$/i);
+  if(m && !/^(di oggi|del giorno)/.test(norm(m[1])) &&
+     !(/^piano\s/.test(n) && /^(per |inglese|studio|allenamento|giornata)/.test(norm(m[1]))) &&
+     !parseDuration(n)){
+    brain.tasks.push({text:cap(trimEnd(m[1])),done:false});
+    return R("Aggiunto al piano: "+cap(trimEnd(m[1]))+
+      ". Hai "+brain.tasks.filter(function(t){return !t.done;}).length+" attività aperte.");
+  }
+  if(/^(aggiungi|metti) (?:al piano|nella lista)$/.test(n)){ P.action="task"; return R("Cosa aggiungo al piano?"); }
+  if(/(piano di oggi|piano del giorno|^piano$|cosa devo fare|le mie attivita|lista delle cose)/.test(n)){
+    if(!brain.tasks.length) return R("Piano vuoto, "+name+". Dimmi «aggiungi al piano …» oppure «organizza la mia giornata».");
+    return R("Il tuo piano:\n"+brain.tasks.map(function(t,i){
+      return (i+1)+". "+(t.done?"✓ ":"")+t.text; }).join("\n")+"\nDimmi «fatto 1» per completare un'attività.");
+  }
+  m=n.match(/^fatto (\d+)$/) || n.match(/^(?:segna|marca) (?:come )?fatto (?:il )?(\d+)$/);
+  if(m){ var ti=parseInt(m[1],10)-1;
+    if(brain.tasks[ti]){ brain.tasks[ti].done=true;
+      var left=brain.tasks.filter(function(t){return !t.done;}).length;
+      return R("Fatto: "+brain.tasks[ti].text+" ✓"+(left?" Ti restano "+left+" attività.":" Piano completato, "+name+".")); }
+    return R("Non esiste un'attività numero "+m[1]+"."); }
+  m=n.match(/^(?:elimina|cancella|togli) (?:attivita|dal piano) (\d+)$/);
+  if(m){ var ei=parseInt(m[1],10)-1;
+    if(brain.tasks[ei]){ var eg=brain.tasks.splice(ei,1)[0]; return R("Rimossa dal piano: "+eg.text); }
+    return R("Non esiste un'attività numero "+m[1]+"."); }
+
+  /* --- promemoria e timer naturali --- */
+  var dur=parseDuration(n);
+  if(dur && /(promemoria|ricordami|svegliami|avvisami|timer|conto alla rovescia|chiamami)/.test(n)){
+    var whatM=text.match(/:\s*(.+)$/) || text.match(/\bdi\s+(.+)$/i);
+    var what=whatM && !/^\d/.test(whatM[1]) ? cap(trimEnd(whatM[1])) : "Promemoria";
+    if(/timer|conto alla rovescia/.test(n)) what="Timer finito ("+dur.label+")";
+    return R(setReminder(dur, what));
+  }
+  m=n.match(/^timer (\d+)\s*(minuti|minuto|secondi|ore)?/);
+  if(m){
+    var q2=parseInt(m[1],10), u2=m[2]||"minuti";
+    var ms2=q2*(u2==="secondi"?1000:(u2==="ore"?3600000:60000));
+    return R(setReminder({ms:ms2,label:q2+" "+u2}, "Timer finito ("+q2+" "+u2+")"));
+  }
+  if(/^promemoria$/.test(n))
+    return R("Certo: dimmelo così, «promemoria tra 10 minuti: chiama Marco», oppure «ricordami tra un'ora di uscire».");
+
+  /* --- calcoli, date, conversioni --- */
+  var mathRes=tryMath(text, n);
+  if(mathRes) return R(mathRes, null, "matematica");
+  var dateRes=tryDateTime(text, n);
+  if(dateRes) return R(dateRes);
+  if(/^(calcola|quanto fa)/.test(n))
+    return R("Non ho capito l'espressione, "+name+". Prova «calcola 128 × 4 + 15», «il 20% di 80» o «venti per cinque».");
+
+  /* --- rapporto e stato --- */
+  if(/(rapporto completo|^rapporto$|stato generale|come va il sistema)/.test(n)) return R(report());
+  if(/(stato moduli|moduli collegati|pc collegato|alexa collegata)/.test(n))
+    return R("Stato moduli, "+name+":\n• PC Windows: ponte pronto, in attesa del computer.\n"+
+      "• Alexa: modulo pronto, dispositivi da aggiungere.\n• Telegram: bot da collegare.\n"+
+      "Io riconosco già i comandi per tutti e tre: quando li colleghi, li eseguo senza dovermi reimparare nulla.");
+
+  /* --- migliorare Jarvis / inserire il cervello --- */
+  if(/(miglior[a-z]*|problemi).*(jarvis|v101)|cosa.*miglior[a-z]* in jarvis|roadmap/.test(n))
+    return R("Priorità per Jarvis, in ordine, "+name+":\n"+
+      "1. Audio e microfono su iPad blindati: prova voce, dettatura di riserva, messaggi chiari sui permessi.\n"+
+      "2. Stabilità: niente blocchi, particelle adattive se il dispositivo scalda.\n"+
+      "3. Memoria che non si perde: backup ed esportazione di note, impostazioni e cervello.\n"+
+      "4. Comandi tolleranti: capire frasi naturali e con errori, come faccio io ora.\n"+
+      "5. Scanner veloce e affidabile, con conferma prima di salvare.\n"+
+      "6. Centro di controllo chiaro: dispositivi, accessi senza password salvate, permessi e routine.\n"+
+      "7. Cervello tuo principale con Groq a comando, estetica invariata.\n"+
+      "Dimmi un numero e approfondiamo quel punto.", null, "Jarvis V102");
+  if(/(inserisci|inserire|metti|sostituisci).*(cervello|groq)|al posto di groq/.test(n))
+    return R("Già fatto, "+name+": sono dentro Jarvis come cervello principale, con la stessa estetica V102.\n"+
+      "Groq non è sparito: lo attivi tu dicendo «usa Groq» e torni a me con «usa il mio cervello». La scelta resta salvata su questo dispositivo.", null, "Jarvis V102");
+
+  /* --- comandi dispositivi (instradamento ai moduli) --- */
+  if(/(accendi|spegni) (le luci|la luce|la tv|il televisore|il climatizzatore|il condizionatore)/.test(n))
+    return R("Comando capito, "+name+": lo instrado al modulo Alexa/casa. Appena i dispositivi saranno collegati, lo eseguirò davvero; qui non fingo di averlo fatto.", null, "Alexa e Telegram");
+  if(/(alza|abbassa|aumenta|diminuisci) (il )?volume/.test(n))
+    return R("Volume: comando riconosciuto per il modulo PC/Alexa. Con il ponte Windows attivo lo regolerò sul computer in tempo reale.", null, "modulo PC e ponte Windows");
+  if(/(fai uno screenshot|screenshot|blocca il pc|spegni il pc|apri il programma|apri la cartella)/.test(n))
+    return R("Comando PC riconosciuto, "+name+". Con il ponte Windows attivo lo eseguirò sul computer e ti rimanderò il risultato qui. Il ponte è pronto: manca solo il PC.", null, "modulo PC e ponte Windows");
+
+  /* --- WhatsApp: prepara messaggio con la tua regola --- */
+  m=text.match(/^(?:prepara|scrivi) (?:un )?messaggio (?:whatsapp|wa)(?: per ([A-ZÀ-Þ][a-zà-ÿ]+))?[:\s]+(.+)$/i);
+  if(m){
+    var cleanMsg=noPunctuation(cap(m[2].trim()));
+    return R("Messaggio pronto"+(m[1]?" per "+m[1]:"")+", con la tua regola (grammatica corretta, nessuna punteggiatura):\n\n"+cleanMsg+
+      "\n\nAprilo e incollalo, oppure dimmi di cambiarlo.", searchLink("whatsapp","google") && {href:SITES.whatsapp,label:"Apri WhatsApp ↗"});
+  }
+
+  /* --- aprire siti e cercare --- */
+  if(/^apri$|^vai su$/.test(n)){ P.action="open"; return R("Cosa apro, "+name+"? WhatsApp, Gmail, YouTube, Spotify…"); }
+  m=n.match(/^(?:apri|vai su|portami su|entra in|entra su)\s+(.+)$/);
+  if(m){
+    var target=m[1].replace(/^(il|la|lo|le|gli|un|una)\s+/,"").trim();
+    if(/scanner/.test(target)) return R("Scanner: comando capito. La fotocamera la gestisce lo scanner di Jarvis; io so già leggere il risultato e salvarlo nelle note.");
+    if(/^note/.test(target)) return R(brain.notes.length
+      ? "Le tue note:\n"+brain.notes.map(function(x,i){return (i+1)+". "+x;}).join("\n")
+      : "Nessuna nota ancora. Dimmi «nota: …» e la salvo.");
+    if(/^(moduli|pc|alexa)$/.test(target))
+      return R("Modulo "+cap(target)+": so già instradare i suoi comandi. In Jarvis lo configuri nella sezione Collegamenti (di' «moduli»); io instrado già i comandi.");
+    var siteHit=SITES[target] ? {key:target} : fuzzyLookup(target, SITES, .8);
+    if(siteHit) return R(vary("open",["Apro ","Ecco "])+cap(siteHit.key)+".",
+      {href:SITES[siteHit.key], label:"Apri "+cap(siteHit.key)+" ↗"});
+    return R("Non conosco ancora «"+target+"», "+name+". Posso cercarlo per te, oppure insegnami: «insegnami: apri "+target+" = …».",
+      searchLink(target));
+  }
+  m=text.match(/^cerca\s+(.+?)\s+su\s+(youtube|wikipedia|google|maps|google maps)$/i);
+  if(m) return R("Cerco «"+m[1].trim()+"» su "+cap(m[2])+".",
+    searchLink(m[1].trim(), norm(m[2]).replace("google maps","maps")));
+  m=text.match(/^(?:cerca|cercami|trova)[:\s]+(.+)$/i);
+  if(m && !/nelle note/.test(n))
+    return R("Ecco la ricerca per «"+trimEnd(m[1])+"».", searchLink(trimEnd(m[1])));
+  if(/^cerca$/.test(n)){ P.action="search"; return R("Cosa cerco, "+name+"?"); }
+
+  /* --- strumenti di testo --- */
+  m=text.match(/^riassumi[:\s]+(.+)$/i);
+  if(m && m[1].length>40) return R(summarize(m[1]));
+  m=text.match(/^(?:correggi|controlla) (?:questo )?(?:testo|frase|messaggio)?[:\s]+(.+)$/i);
+  if(m && !/^(insegnami|correggi\s+\S+\s*=)/.test(n)){
+    var corr=correctText(m[1]);
+    return R("Testo corretto ("+corr.changes+" ritocchi):\n\n"+corr.text);
+  }
+  m=text.match(/^riscrivi (?:più|piu) (formale|breve|informale)[:\s]+(.+)$/i);
+  if(m) return R("Ecco la versione più "+m[1].toLowerCase()+":\n\n"+rewriteText(m[2], norm(m[1])));
+  m=text.match(/^traduci (?:in inglese|in italiano)?[:\s]+(.+)$/i);
+  if(m){
+    var toEn=!/(in italiano)/.test(n);
+    return R("Traduzione:\n"+translate(m[1], toEn));
+  }
+  if(/^traduci$/.test(n) && ctx.lastAnswer) return R("Traduzione dell'ultima risposta:\n"+translate(ctx.lastAnswer, true));
+  m=text.match(/^(?:conta|quante) (?:parole|lettere)(?: ci sono)?(?: in)?[:\s]+(.+)$/i);
+  if(m){
+    var words=m[1].trim().split(/\s+/).length, letters=m[1].replace(/\s/g,"").length;
+    return R("Sono "+words+" parole e "+letters+" lettere (spazi esclusi).");
+  }
+
+  /* --- quiz, studio, piani, idee, scrittura, confronti --- */
+  m=n.match(/(?:quiz|interrogami|testami|domande)(?: di| su| sulle| sui)?\s*(capitali|matematica|geografia|storia|generale)?/);
+  if(m && /(quiz|interrogami|testami)/.test(n)){
+    var qtype=m[1]==="geografia" ? "capitali" : (m[1]==="storia" ? "generale" : (m[1]||"generale"));
+    return R(startQuiz(qtype));
+  }
+  if(/(organizza la mia giornata|organizzami la giornata|piano per|piano di studio|fammi un piano|come organizzo|aiutami a organizzare)/.test(n)){
+    var goalM=text.match(/(?:piano per|piano di|organizza(?:mi)?(?: la mia giornata)?|aiutami a organizzare)\s*(.*)$/i);
+    return R(makePlan(goalM?trimEnd(goalM[1]):"", n));
+  }
+  if(/(idee per|idee su|dammi idee|brainstorming|non so cosa fare|cosa posso fare)/.test(n)){
+    var ideaM=text.match(/idee (?:per|su)\s+(.+)$/i);
+    return R(ideasFor(ideaM?trimEnd(ideaM[1]):"", n));
+  }
+  m=text.match(/^(?:scrivi|prepara|redigi|componi)\s+(?:un|una|il|la)?\s*(messaggio|email|mail|lettera|testo|post)?\s*(.*)$/i);
+  if(m && /(messaggio|email|mail|lettera|scus|ringrazi|auguri|compleanno|sollecit|invit|present)/.test(n))
+    return R(draftMessage(text, n));
+  m=text.match(/(?:differenza tra|meglio|confronta|paragona)\s+(.+?)\s+(?:e|o|oppure|vs|contro)\s+(.+)$/i) ||
+    text.match(/^(.+?)\s+o\s+(.+?)\?$/i);
+  if(m && m[1].split(" ").length<=4 && m[2].split(" ").length<=4)
+    return R(compareThings(trimEnd(m[1]), trimEnd(m[2])));
+  if(/(dovrei|mi conviene|vale la pena|non so se)/.test(n))
+    return R("Ragioniamoci bene, "+name+", senza fretta:\n"+
+      "1. Cosa guadagni se lo fai? E cosa perdi se non lo fai?\n"+
+      "2. È reversibile? Se sì, prova in piccolo e misura.\n"+
+      "3. Tra un mese, quale scelta ti renderebbe più fiero?\n"+
+      "Dimmi i dettagli concreti e ti do un parere netto, non generico.");
+
+  /* --- diagnosi problemi --- */
+  if(/(non funziona|non parte|non va|problema|guasto|rotto|errore|bloccato|non risponde)/.test(n)){
+    var diag=troubleshoot(n);
+    if(diag) return R(diag);
+    return R("Capito, c'è un problema. Per diagnosticarlo bene dimmi tre cose, "+name+":\n"+
+      "1. Cosa stavi facendo esattamente?\n2. Cosa è successo invece di quello che ti aspettavi?\n"+
+      "3. Succede sempre o solo a volte?\nCon queste risposte andiamo alla causa, non a tentativi.");
+  }
+
+  /* --- dati in tempo reale: onestà, niente invenzioni --- */
+  if(/(meteo|tempo che fa|che tempo|piovera|previsioni)/.test(n))
+    return R("Il meteo in tempo reale non posso leggerlo da qui, "+name+", e non voglio inventarlo. Ecco le previsioni aggiornate:",
+      {href:"https://www.google.com/search?q=meteo+oggi", label:"Meteo aggiornato ↗"});
+  if(/(notizie|news|ultim ora|cosa e successo oggi)/.test(n))
+    return R("Non ho accesso alle notizie in diretta da questa pagina, "+name+". Ecco le ultime aggiornate:",
+      {href:"https://news.google.com", label:"Ultime notizie ↗"});
+  if(/(prezzo di|quanto costa|quotazione|borsa oggi|risultato della partita|chi ha vinto ieri)/.test(n))
+    return R("Prezzi e risultati in tempo reale non li invento, "+name+": ecco dove vederli aggiornati.",
+      searchLink(trimEnd(text)));
+
+  /* --- salute e temi delicati: aiuto generale, professionisti per il resto --- */
+  if(/(mal di testa|mal di pancia|febbre|dolore|mi fa male|sto male|nausea|vertigini)/.test(n))
+    return R("Mi dispiace, "+name+". In generale: riposo, acqua, e osserva come evolve.\n"+
+      "Se il dolore è forte, nuovo, peggiora, o hai febbre alta, difficoltà a respirare o svenimenti, chiama subito il 112 o vai al pronto soccorso. Per il resto, il medico di base è la persona giusta: io non posso fare diagnosi.");
+  if(/(avvocato|contratto|legale|denuncia|tasse|fisco)/.test(n) && /(devo|posso|conviene|come)/.test(n))
+    return R("Su temi legali e fiscali posso darti l'orientamento generale, "+name+", ma la decisione va presa con un professionista che veda i tuoi documenti. Dimmi il caso concreto e ti preparo le domande giuste da fargli.");
+
+  /* --- fatti diretti e capitali --- */
+  m=n.match(/capitale (?:di|del|della|dello|dei|delle)?\s*(.+)$/);
+  if(m){
+    var country=m[1].trim();
+    if(CAPITALI[country]) return R("La capitale di "+cap(country)+" è "+CAPITALI[country]+".");
+    var capHit=fuzzyLookup(country, CAPITALI, .78);
+    if(capHit) return R("La capitale di "+cap(capHit.key)+" è "+CAPITALI[capHit.key]+".");
+  }
+  var direct=directQA(n);
+  if(direct) return R(direct);
+
+  /* --- conoscenza generale --- */
+  var isQuestion=/(^|\b)(cosa|cos|che|chi|come|dove|quando|perche|quanto|quale|quali|spiega|spiegami|parlami|raccontami|dimmi|descri|significa|vuol dire|funziona|differenza)(\b|$)/.test(n) ||
+    /\?$/.test(text);
+  var kb=kbSearch(n);
+  if(kb.best && kb.score>.58 && (isQuestion || kb.score>.8)){
+    var ans=kb.best.a;
+    if(!brain.brief && kb.best.deep) ans+="\n\n"+kb.best.deep;
+    else if(kb.best.ex && /(esempio|spiega|come funziona)/.test(n)) ans+="\n\n"+kb.best.ex;
+    if(kb.second && kb.secondScore>.55 && kb.score-kb.secondScore<.12)
+      ans+="\n\nCollegato: dimmi «parlami di "+kb.second.t+"» se vuoi anche quello.";
+    return R(ans, null, kb.best.t);
+  }
+  if(/(cosa ne pensi|la tua opinione|secondo te)/.test(n)){
+    if(kb.best && kb.score>.5) return R("La penso così, "+name+": "+kb.best.a.split("\n")[0]+
+      "\nMa la tua esperienza conta più della mia teoria: tu come la vedi?", null, kb.best.t);
+    return R("Non ho un'opinione preconfezionata su questo, "+name+", e preferisco non fingere. Dimmi i fatti che hai tu e ragioniamo insieme: pro, contro e cosa conta davvero per te.");
+  }
+
+  /* --- identità e capacità --- */
+  if(/(chi sei|come ti chiami|cosa sei|chi ti ha creato|chi ti ha fatto|sei umano|sei cosciente|sei vivo)/.test(n))
+    return R("Sono il Cervello Jarvis 2.0, la tua IA personale, "+name+". Mi hai voluto tu, e ora sono il cervello principale di Jarvis al posto di Groq.\n"+
+      "Non sono umano e non sono cosciente: sono un cervello locale che capisce l'italiano naturale, ricorda il contesto, impara dalle tue correzioni e conosce i tuoi strumenti. Non uso Groq né Gemini e non ho chiavi: penso qui, sul dispositivo. Se vuoi Groq, di' «usa Groq»; per tornare a me, «usa il mio cervello».");
+  if(/(cosa sai fare|che sai fare|aiuto|comandi|funzioni|come funzioni tu|istruzioni)/.test(n))
+    return R("Ecco cosa so fare ora, "+name+", parlando normale:\n"+
+      "• Capire e ricordare il contesto: «spiega meglio», «un esempio», «riassumi»\n"+
+      "• Imparare: «insegnami», «correggi: frase = risposta», oppure dimmi «sbagliato» e ti chiedo la risposta giusta\n"+
+      "• Memoria personale: «ricorda che…», «mi piace…», «cosa sai di me?»\n"+
+      "• Conoscenza: scienza, storia, geografia, tecnologia, Jarvis e i suoi moduli\n"+
+      "• Calcoli anche a parole, percentuali, conversioni, date\n"+
+      "• Scrittura: messaggi, email, correzione testi, riassunti, traduzioni\n"+
+      "• Studio: spiegazioni con esempi, quiz di capitali, matematica e cultura generale\n"+
+      "• Organizzazione: note, piano, promemoria, timer, routine, idee e confronti\n"+
+      "• Azione: «apri WhatsApp», «cerca…», comandi per PC, Alexa e Telegram\n"+
+      "Prova a chiedermi qualcosa di vero: è così che cresco.");
+  if(/(quanti anni hai|dove vivi|dove abiti tu)/.test(n))
+    return R("Non ho età né casa, "+name+": vivo dentro Jarvis, su questo dispositivo. La mia «crescita» si misura in correzioni tue: finora "+brain.corrections+".");
+
+  /* --- conversazione naturale ed emozioni --- */
+  if(/^(ciao|buongiorno|buonasera|hey|ehi|salve|buon pomeriggio)\b/.test(n)){
+    var h=new Date().getHours();
+    var sal=h<12?"Buongiorno":(h<18?"Buon pomeriggio":"Buonasera");
+    return R(vary("hello",[sal+", "+name+". Dimmi pure: cosa facciamo?",
+      sal+", "+name+". Sono pronto: comandi, domande o idee?",
+      "Ciao "+name+". Da dove partiamo oggi?"]));
+  }
+  if(/(come stai|come va|tutto bene)/.test(n))
+    return R(vary("howru",["Sto bene, "+name+": memoria in ordine e voglia di imparare. Tu come stai?",
+      "Pronto e lucido. E tu, "+name+", come va davvero?"]));
+  if(/(sono stanco|sono triste|sono giu|sono stressato|sono arrabbiato|ho paura|sono preoccupato|mi sento solo)/.test(n))
+    return R("Mi dispiace sentirlo, "+name+". A volte aiuta dirlo ad alta voce, e tu l'hai fatto.\n"+
+      "Vuoi che ne parliamo un po', oppure preferisci distrarti con qualcosa di concreto? Posso organizzarti la giornata in modo leggero, raccontarti qualcosa di interessante o aiutarti con un passo piccolo alla volta.");
+  if(/(sono felice|sono contento|ottima giornata|alla grande)/.test(n))
+    return R("Grande, "+name+". Le giornate così vanno usate: c'è qualcosa che vuoi portare avanti finché hai questa energia? Un'idea, un progetto, Jarvis?");
+  if(/(barzelletta|fammi ridere|raccontami qualcosa di divertente)/.test(n)){
+    var j=JOKES[brain.context.jokeIdx % JOKES.length]; brain.context.jokeIdx++;
+    return R(j);
+  }
+  if(/(qualcosa di interessante|curiosita|dimmi un fatto|lo sapevi)/.test(n)){
+    var f=FUN_FACTS[brain.context.factIdx % FUN_FACTS.length]; brain.context.factIdx++;
+    return R(f+"\nDimmi «ancora» per un'altra curiosità.");
+  }
+  if(/^ancora$/.test(n)){
+    var f2=FUN_FACTS[brain.context.factIdx % FUN_FACTS.length]; brain.context.factIdx++;
+    return R(f2);
+  }
+  if(/^(grazie|grazie mille|ti ringrazio)\b/.test(n))
+    return R(vary("yw",["Di nulla, "+name+".","Prego. È il mio lavoro, e mi piace.","Quando vuoi, "+name+"."]));
+  if(/^(arrivederci|a dopo|a presto|buonanotte|ci sentiamo|vado)\b/.test(n))
+    return R("A presto, "+name+". Io resto qui, con la memoria pronta. Buonanotte" .replace(" Buonanotte", new Date().getHours()>=21?" e buonanotte":"")+".");
+  if(/^(si|ok|va bene|perfetto|d accordo)$/.test(n))
+    return R(vary("ack",["Perfetto. Andiamo avanti: dimmi pure.","Ricevuto, "+name+". Prossima mossa?"]));
+  if(/^no$/.test(n)) return R("Va bene, cambiamo strada. Cosa preferisci fare?");
+
+  /* --- chiarimenti intelligenti invece di risposte stupide --- */
+  if(/^(aiutami|aiuto|ho bisogno di aiuto)$/.test(n))
+    return R("Certo, "+name+". Con cosa esattamente?\n1. Capire o studiare qualcosa\n2. Scrivere un messaggio o un testo\n3. Organizzare giornata, note o piano\n4. Jarvis e i suoi moduli\nDimmi il numero o descrivi il problema con parole tue.");
+  if(/^(migliora|migliorati|diventa piu intelligente)$/.test(n))
+    return R("È il mio obiettivo, "+name+". Il modo più veloce: usami per cose vere e correggimi quando sbaglio, dicendomi «sbagliato».\n"+
+      "Intanto dimmi: vuoi che migliori su Jarvis, sulla conoscenza generale o sui comandi quotidiani?");
+  if(tokens(n).length===1 && n.length>=3){
+    var oneKb=kbSearch(n);
+    if(oneKb.best && oneKb.score>.6) return R(oneKb.best.a, null, oneKb.best.t);
+    return R("«"+cap(n)+"»: vuoi che te lo spieghi, che lo cerchi, o che lo salvi come nota? Dimmi una parola in più e faccio la cosa giusta.");
+  }
+
+  /* --- fallback onesto e mai uguale: capisce, propone, impara --- */
+  var understood=contentTokens(n).slice(0,4).join(", ");
+  if(kb.best && kb.score>.38){
+    P.choice={entry:kb.best, query:trimEnd(text)};
+    return R(vary("fallback",[
+      "Su questo non voglio inventare, "+name+". ",
+      "Qui devo essere onesto: non ho ancora la risposta precisa. ",
+      "Questa mi manca ancora, e non fingo. "])+
+      "Però ho capito che parli di: "+understood+".\n"+
+      "1. Ti spiego l'argomento più vicino che conosco: "+kb.best.t+"\n"+
+      "2. Me lo insegni tu, e lo ricordo per sempre\n"+
+      "3. Lo cerchiamo insieme su Google\nDimmi 1, 2 o 3.");
+  }
+  P.choice={entry:null, query:trimEnd(text)};
+  return R(vary("fallback2",[
+    "Questo non lo so ancora, "+name+", e non voglio inventare. ",
+    "Qui la mia conoscenza si ferma, per ora. ",
+    "Non ho ancora imparato questo, e preferisco dirtelo. "])+
+    "Ho capito le parole chiave: "+(understood||n)+".\n"+
+    "1. Lo cerchiamo su Google\n2. Me lo insegni tu e lo imparo per sempre\n3. Riformulalo con altre parole e riprovo\nDimmi 1, 2 o 3, oppure vai pure avanti con altro.");
+}
+function thinkSequence(raw){
+  var text=String(raw||"").trim();
+  if(/^(scrivi|riassumi|correggi|traduci|riscrivi|nota|insegnami|ricorda che|routine|aggiungi funzione)/i.test(text))
+    return think(text,0);
+  var parts=text.split(/\s+e poi\s+|\s*;\s*/i).map(function(s){return s.trim();}).filter(Boolean);
+  if(parts.length<2) return think(text,0);
+  var texts=[], link=null, topic="";
+  parts.forEach(function(p){
+    var r=think(p,1);
+    texts.push(r.text);
+    if(r.link) link=r.link;
+    if(r.topic) topic=r.topic;
+  });
+  return {text:texts.join("\n"), link:link, topic:topic};
+}
+
+  /* ---------- memoria del cervello: salvata sul dispositivo ---------- */
+  var BRAIN_KEY="jarvis_cervello2", MODE_KEY="jarvis_brain_choice";
+  function lsGet(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  (function loadBrain(){
+    var d=lsGet(BRAIN_KEY,null); if(!d||typeof d!=="object") return;
+    function arr(v){ return Array.isArray(v)?v:[]; }
+    function obj(v){ return v&&typeof v==="object"&&!Array.isArray(v)?v:{}; }
+    if(typeof d.name==="string"&&d.name) brain.name=d.name;
+    brain.profile=obj(d.profile); brain.likes=arr(d.likes); brain.dislikes=arr(d.dislikes);
+    if(arr(d.facts).length) brain.facts=arr(d.facts);
+    if(arr(d.prefs).length) brain.prefs=arr(d.prefs);
+    brain.taught=obj(d.taught); brain.notes=arr(d.notes); brain.tasks=arr(d.tasks);
+    brain.extensions=obj(d.extensions); brain.routines=obj(d.routines);
+    brain.commands=+d.commands||0; brain.corrections=+d.corrections||0;
+    brain.good=+d.good||0; brain.bad=+d.bad||0; brain.brief=d.brief!==false;
+    if(d.context&&typeof d.context==="object"){
+      brain.context.lastTopic=d.context.lastTopic||"";
+      brain.context.lastQuestion=d.context.lastQuestion||"";
+      brain.context.lastAnswer=d.context.lastAnswer||"";
+    }
+    brain.pending={};
+  })();
+  var saveTimer=null;
+  function saveBrain(){
+    if(saveTimer) clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){
+      lsSet(BRAIN_KEY,{version:2,name:brain.name,profile:brain.profile,
+        likes:brain.likes,dislikes:brain.dislikes,facts:brain.facts,prefs:brain.prefs,
+        taught:brain.taught,notes:brain.notes,tasks:brain.tasks,
+        extensions:brain.extensions,routines:brain.routines,
+        commands:brain.commands,corrections:brain.corrections,
+        good:brain.good,bad:brain.bad,brief:brain.brief,
+        context:{lastTopic:brain.context.lastTopic,
+          lastQuestion:brain.context.lastQuestion,lastAnswer:brain.context.lastAnswer}});
+    },120);
+  }
+  window.addEventListener("beforeunload",function(){ if(saveTimer){clearTimeout(saveTimer);} 
+    try{ localStorage.setItem(BRAIN_KEY,JSON.stringify({version:2,name:brain.name,
+      profile:brain.profile,likes:brain.likes,dislikes:brain.dislikes,facts:brain.facts,
+      prefs:brain.prefs,taught:brain.taught,notes:brain.notes,tasks:brain.tasks,
+      extensions:brain.extensions,routines:brain.routines,commands:brain.commands,
+      corrections:brain.corrections,good:brain.good,bad:brain.bad,brief:brain.brief,
+      context:{lastTopic:brain.context.lastTopic,lastQuestion:brain.context.lastQuestion,
+        lastAnswer:brain.context.lastAnswer}})); }catch(e){} });
+
+  /* ---------- scelta cervello: tua, salvata ---------- */
+  var mode = lsGet(MODE_KEY,"mine")==="groq" ? "groq" : "mine";
+  function modeLabel(){ return mode==="mine" ? "il tuo cervello" : "Groq"; }
+  function refreshIndicator(){
+    var chip=$id("v103brainChip");
+    if(chip){
+      var txt = mode==="mine" ? "🧠 MIO CERVELLO" : "⚡ GROQ";
+      if(chip.textContent!==txt) chip.textContent=txt;
+      chip.className = "b" + (mode==="mine" ? " g" : "");
+      chip.setAttribute("aria-label","Cervello attivo: "+modeLabel()+". Tocca per cambiare cervello");
+      chip.setAttribute("aria-pressed", mode==="groq" ? "true" : "false");
+      chip.title = "Cervello attivo: "+modeLabel()+" — tocca per cambiare";
+    }
+    var kb=$id("kb");
+    if(kb){
+      var kt = mode==="mine"
+        ? "🧠 CERVELLO TUO · locale, senza chiave · dì «usa Groq» per cambiare"
+        : "⚡ GROQ · "+String(cfgJ().lmodel||"openai/gpt-oss-120b").replace(/^openai\//,"")+" · dì «usa il mio cervello» per tornare";
+      if(kb.textContent!==kt) kb.textContent=kt;
+    }
+    var bMine=$id("v103setMine"), bGroq=$id("v103setGroq");
+    if(bMine) bMine.className="b"+(mode==="mine"?" g":"");
+    if(bGroq) bGroq.className="b"+(mode==="groq"?" g":"");
+  }
+  function setMode(next, announce){
+    mode = next==="groq" ? "groq" : "mine";
+    lsSet(MODE_KEY,mode);
+    try{ var c=cfgJ(); c.brainChoice=mode; if(typeof saveCfg==="function") saveCfg(); }catch(e){}
+    refreshIndicator();
+    statusJ(mode==="mine" ? "CERVELLO TUO ATTIVO" : "CERVELLO GROQ ATTIVO");
+    if(announce){
+      if(mode==="mine") sayJ("Fatto, Signore: ora penso con il tuo cervello, locale e senza chiave. Groq resta pronto: dimmi «usa Groq» quando lo vuoi.");
+      else if(cfgJ().lkey) sayJ("Fatto, Signore: cervello Groq attivo. Per tornare al tuo, dimmi «usa il mio cervello».");
+      else sayJ("Cervello Groq selezionato, Signore, ma manca la chiave gsk_ in Impostazioni. Intanto il tuo cervello resta pronto: dimmi «usa il mio cervello».");
+    }
+  }
+  function injectBrainUI(){
+    try{
+      var row=document.querySelector(".box.hd .row");
+      if(row && !$id("v103brainChip")){
+        var chip=document.createElement("button");
+        chip.type="button"; chip.id="v103brainChip";
+        chip.addEventListener("click",function(){ setMode(mode==="mine"?"groq":"mine",true); });
+        row.insertBefore(chip,row.firstChild);
+      }
+      var setCol=document.querySelector("#set .col");
+      if(setCol && !$id("v103brainSet")){
+        var box=document.createElement("div");
+        box.id="v103brainSet";
+        box.innerHTML =
+          '<div style="color:var(--g)">🧠 Cervello di Jarvis <small>(la scelta è tua e resta salvata)</small></div>' +
+          '<div class="g2"><button type="button" class="b g" id="v103setMine">🧠 Il mio cervello</button>' +
+          '<button type="button" class="b" id="v103setGroq">⚡ Groq</button></div>' +
+          '<small>Comandi: «usa il mio cervello» · «usa Groq» · «cambia cervello» · «che cervello usi».</small>' +
+          '<button type="button" class="b" id="v103export">⬇ Esporta memoria del cervello</button>';
+        setCol.insertBefore(box,setCol.firstChild);
+        $id("v103setMine").addEventListener("click",function(){ setMode("mine",true); });
+        $id("v103setGroq").addEventListener("click",function(){ setMode("groq",true); });
+        $id("v103export").addEventListener("click",exportBrain);
+      }
+      refreshIndicator();
+    }catch(e){}
+  }
+  function exportBrain(){
+    try{
+      var data=JSON.stringify({version:2,name:brain.name,profile:brain.profile,
+        likes:brain.likes,dislikes:brain.dislikes,facts:brain.facts,prefs:brain.prefs,
+        taught:brain.taught,notes:brain.notes,tasks:brain.tasks,
+        extensions:brain.extensions,routines:brain.routines,
+        corrections:brain.corrections,good:brain.good,bad:brain.bad,brief:brain.brief},null,2);
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+      a.download="memoria-cervello-jarvis.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+      sayJ("Memoria del cervello esportata, Signore.");
+    }catch(e){ sayJ("Esportazione non riuscita su questo browser, Signore."); }
+  }
+  window.kbUpdate = function(){ refreshIndicator(); };
+  injectBrainUI();
+  setTimeout(injectBrainUI,900);
+  setTimeout(injectBrainUI,2600);
+  setInterval(function(){ injectBrainUI(); },4000);
+
+  /* ---------- instradamento: azioni Jarvis vs pensiero ---------- */
+  var prevRun = (typeof window.run==="function") ? window.run : null;
+  function pendingActive(){
+    var P=brain.pending||{};
+    return !!(P.correctionFor||P.teachStage||P.action||P.choice||P.quiz||P.forget);
+  }
+  function isBrainFirst(n){
+    return /^(insegnami|impara|correggi|ricorda che|ricordati che|segnati che|mi piace|non mi piace|adoro|odio|cosa sai di me|cosa ricordi|le mie note|leggi le note|mostra le note|cerca nelle note|trova nelle note|nota[: ]|salva nota|scrivi nota|appunta|piano di oggi|piano del giorno|aggiungi al piano|quiz|interrogami|testami|prepara messaggio|scrivi messaggio|traduci|riassumi|routine[: ]|aggiungi funzione|cosa ti ho insegnato|frasi imparate|sbagliato|hai sbagliato|spiega meglio|approfondisci|un esempio|fammi un esempio|piu semplice|rapporto completo|stato cervello|esporta cervello|esporta memoria)/.test(n);
+  }
+  function isJarvisAction(n){
+    return /^(centro di controllo|centro controllo|centro|controllo|dispositivi|stato dispositivi|accessi|apri accessi|siti|i miei siti|cassaforte|apri cassaforte|sblocca cassaforte|blocca cassaforte|chiudi cassaforte|credenziali|strumenti|permessi|routine|le mie routine|mostra routine|prestazioni|telemetria|impostazioni|apri impostazioni|moduli|apri moduli|collegamenti|scanner|apri scanner|scansiona|scannerizza|chiudi scanner|note|apri note|apri le note|chiudi note|modalita note|prova voce|dettatura|ascolto|microfono|test microfono|diagnostica|stato sistemi|pulisci chat|fine chat|vai in fondo|particelle|guida comandi rapidi|comando rapido|volume su|volume giu|volume al|luminosita|torcia|muto|wifi|bluetooth|non disturbare|modalita aereo|screenshot|meteo|che tempo|previsioni|notizie|ultime notizie|chiama|telefona|manda messaggio|invia messaggio|naviga|direzioni|portami a|timer|sveglia|promemoria tra|ricordami tra|ricordami domani|accendi|spegni|alza il volume|abbassa il volume|bot telegram|collega|configura)/.test(n)
+      || /^(apri|avvia|lancia|vai su|vai a|entra in|entra su|accedi a|login|autologin)\s+\S/.test(n)
+      || /^(whatsapp|spotify|youtube|instagram|telegram|netflix|gmail|tiktok|facebook)$/.test(n);
+  }
+  var lastAnswer="";
+  function answerBrain(raw, logUser){
+    if(logUser!==false) logU(raw);
+    statusJ("PENSO · TUO CERVELLO");
+    var reply;
+    try{ brain.commands++; reply=thinkSequence(raw); }
+    catch(e){ reply={text:"Ho avuto un intoppo interno, "+brain.name+", e non voglio fingere. Riformula la richiesta e riprovo subito.",link:null,topic:""}; }
+    var full=String(reply&&reply.text||"");
+    brain.context.lastQuestion=raw;
+    brain.context.lastAnswer=full;
+    if(reply&&reply.topic) brain.context.lastTopic=reply.topic;
+    lastAnswer=full;
+    saveBrain();
+    if(full.length>380){
+      logJ(full);
+      var sentences=full.replace(/\n+/g," ").match(/[^.!?…]+[.!?…]+/g)||[full.slice(0,300)];
+      var spoken="", i=0;
+      while(i<sentences.length && (spoken+sentences[i]).length<=320){ spoken+=sentences[i]; i++; }
+      speakOnly((spoken||full.slice(0,300)).trim()+" Il dettaglio completo è a schermo, Signore.");
+    }else{
+      sayJ(full);
+    }
+    if(reply&&reply.link&&reply.link.href){
+      try{
+        var el=$id("log");
+        if(el){
+          var d=document.createElement("div"); d.className="j";
+          var a=document.createElement("a");
+          a.href=reply.link.href; a.target="_blank"; a.rel="noopener noreferrer";
+          a.textContent="◆ "+(reply.link.label||"Apri ↗");
+          a.style.cssText="color:var(--g);text-decoration:underline";
+          d.appendChild(a); el.appendChild(d);
+          while(el.children.length>40) el.firstChild.remove();
+          requestAnimationFrame(function(){ el.scrollTop=el.scrollHeight; });
+        }
+      }catch(e){}
+    }
+    statusJ("COMANDO PRONTO · TUO CERVELLO");
+    return Promise.resolve();
+  }
+  function helpAll(){
+    var txt =
+      "COMANDI JARVIS — CERVELLO A SCELTA TUA\n\n" +
+      "CERVELLO (indicatore in alto e in basso)\n" +
+      "• «usa il mio cervello» → Cervello Jarvis 2.0, locale, senza chiave, impara da te\n" +
+      "• «usa Groq» → cervello Groq (chiave gsk_ in Impostazioni)\n" +
+      "• «cambia cervello» · «che cervello usi» · tocca l'indicatore 🧠/⚡\n" +
+      "• la scelta resta salvata su questo dispositivo\n\n" +
+      "CON IL TUO CERVELLO\n" +
+      "• domande e spiegazioni in italiano naturale, anche con errori\n" +
+      "• «insegnami» · «correggi: frase = risposta» · «sbagliato» e ti chiede la risposta giusta\n" +
+      "• «ricorda che…» · «mi piace…» · «cosa sai di me» · «esporta cervello»\n" +
+      "• calcoli a parole, scrittura, riassunti, traduzioni, quiz, piani, idee\n" +
+      "• «nota: …» · «le mie note» · «piano di oggi» · «rapporto completo»\n\n" +
+      "AZIONI JARVIS (sempre attive, con entrambi i cervelli)\n" +
+      "• centro di controllo · dispositivi · accessi · cassaforte · strumenti · routine · prestazioni\n" +
+      "• note / scanner / moduli (PC, Alexa, Telegram) — tutto a voce o scrivendo, niente barra laterale\n" +
+      "• «apri whatsapp/spotify/youtube…» istantaneo, senza conferma · «accedi a NOME»\n" +
+      "• Comandi Rapidi iOS con ritorno immediato: volume, luminosità, torcia…\n" +
+      "• meteo, notizie, timer, sveglie, sequenze con «e poi»\n" +
+      "• «dove sono» / «vista satellitare» / «cosa c'è davanti a me»: posizione solo su richiesta e con permesso, vista satellitare dentro Jarvis, bussola e luoghi vicini, niente salvato\n\n" +
+      "AUDIO\n• prova voce · dettatura · pulsante ASCOLTO · «ferma» zittisce la voce · «ripeti»";
+    infoJ("AIUTO JARVIS",txt);
+    sayJ("Comandi a schermo, Signore. Cervello attivo: "+modeLabel()+". Dimmi «usa Groq» o «usa il mio cervello» per cambiare quando vuoi.");
+  }
+  function brainState(){
+    var txt="Cervello attivo: "+modeLabel()+".\n"+
+      "Il tuo cervello: "+Object.keys(brain.taught).length+" frasi imparate, "+
+      brain.corrections+" correzioni, "+brain.facts.length+" ricordi, "+
+      brain.notes.length+" note, "+brain.tasks.filter(function(t){return !t.done;}).length+" attività aperte.\n"+
+      "Groq: "+(cfgJ().lkey?("chiave presente, modello "+(cfgJ().lmodel||"openai/gpt-oss-120b")):"chiave mancante (Impostazioni)")+".\n"+
+      "Cambia con «usa il mio cervello», «usa Groq» o «cambia cervello».";
+    infoJ("STATO CERVELLO",txt);
+    sayJ("Cervello attivo: "+modeLabel()+", Signore. Dettaglio a schermo.");
+  }
+  function handleSwitch(n, raw, noLog){
+    if(/^(cambia|inverti|alterna)( il)? cervello$/.test(n) || n==="cambia cervello"){
+      if(!noLog) logU(raw); setMode(mode==="mine"?"groq":"mine",true); return true;
+    }
+    if(/^(che|quale) cervello (usi|stai usando|e attivo)$/.test(n) || /^(cervello attivo|quale cervello|che cervello usi)$/.test(n)){
+      logU(raw);
+      sayJ(mode==="mine"
+        ? "Sto usando il tuo cervello, Signore: locale, senza chiave, e impara dalle tue correzioni. Dimmi «usa Groq» per cambiare."
+        : "Sto usando Groq, Signore. Dimmi «usa il mio cervello» per tornare al tuo.");
+      return true;
+    }
+    if(/^(usa|attiva|passa a|metti|voglio|parla con|torna a|torna al)\s+(il\s+)?(mio cervello|cervello mio|cervello jarvis|tuo cervello|ia personale|mia ia|cervello locale|mio|locale)(\s+come cervello)?$/.test(n)
+       || /^cervello (mio|jarvis|locale)$/.test(n)){
+      logU(raw);
+      if(mode==="mine") sayJ("Il tuo cervello è già attivo, Signore.");
+      else setMode("mine",true);
+      return true;
+    }
+    if(/^(usa|attiva|passa a|metti|voglio|parla con|torna a)\s+(groq|grok)(\s+come cervello)?$/.test(n) || n==="cervello groq"){
+      logU(raw);
+      if(mode==="groq") sayJ(cfgJ().lkey ? "Groq è già il cervello attivo, Signore."
+        : "Groq è già selezionato, Signore, ma manca la chiave gsk_ in Impostazioni.");
+      else setMode("groq",true);
+      return true;
+    }
+    return false;
+  }
+  function handle(raw){
+    var text=String(raw||"").replace(/\s+/g," ").trim();
+    if(!text) return Promise.resolve();
+    var n=normCmd(text);
+    if(handleSwitch(n,text)) return Promise.resolve();
+    if(/^(aiuto|comandi|cosa sai fare|help)$/.test(n)){ logU(text); helpAll(); return Promise.resolve(); }
+    if(/^(versione|che versione sei|novita)$/.test(n)){
+      logU(text);
+      sayJ("Sono Jarvis V102, Signore, stessa estetica. Ora il cervello principale è il tuo, locale e senza chiave; Groq si attiva solo se lo chiedi tu con «usa Groq». "+
+        "Barra laterale rimossa, app istantanee, Comandi Rapidi con ritorno, cassaforte cifrata, scanner potenziato, note, centro di controllo e moduli comandati a voce o scrivendo.");
+      return Promise.resolve();
+    }
+    if(/^(stato cervello|stato del cervello)$/.test(n)){ logU(text); brainState(); return Promise.resolve(); }
+    if(/^(esporta cervello|esporta memoria|backup cervello)$/.test(n)){ logU(text); exportBrain(); return Promise.resolve(); }
+    if(/^(ripeti|ripetilo|cosa hai detto)$/.test(n)){
+      logU(text);
+      if(lastAnswer||brain.context.lastAnswer){ var la=lastAnswer||brain.context.lastAnswer; logJ(la); speakOnly(la.length>380?la.slice(0,320):la); }
+      else sayJ("Non ho ancora detto nulla da ripetere, Signore.");
+      return Promise.resolve();
+    }
+    if(/^(parla piu piano|abbassa la tua voce|voce piu bassa)$/.test(n) || /^(parla piu forte|alza la tua voce|voce piu alta)$/.test(n)){
+      logU(text);
+      try{ var c=cfgJ(); var up=/forte|alza|alta/.test(n);
+        c.vol=Math.max(0,Math.min(1,(c.vol==null?1:c.vol)+(up?0.2:-0.2)));
+        if(typeof saveCfg==="function") saveCfg();
+        sayJ("Volume voce al "+Math.round(c.vol*100)+"%, Signore.");
+      }catch(e){}
+      return Promise.resolve();
+    }
+    if(mode==="groq"){
+      return prevRun ? Promise.resolve(prevRun(text)) : answerBrain(text,true);
+    }
+    /* modalità tuo cervello */
+    if(pendingActive()) return answerBrain(text,true);
+    var parts=text.split(/\s+e poi\s+|\s*;\s*/i).map(function(s){return s.trim();}).filter(Boolean);
+    if(parts.length>=2 && !isBrainFirst(n)){
+      logU(text);
+      var chain=Promise.resolve();
+      parts.forEach(function(p){
+        chain=chain.then(function(){
+          var pn=normCmd(p);
+          if(handleSwitch(pn,p,true)) return null;
+          if(isJarvisAction(pn) && !isBrainFirst(pn)) return prevRun ? prevRun(p) : null;
+          return answerBrain(p,false);
+        });
+      });
+      return chain;
+    }
+    if(isBrainFirst(n)) return answerBrain(text,true);
+    if(isJarvisAction(n)) return prevRun ? Promise.resolve(prevRun(text)) : answerBrain(text,true);
+    return answerBrain(text,true);
+  }
+
+  /* coda comandi: niente doppioni, niente sovrapposizioni, stop immediato */
+  var queue=Promise.resolve(), lastCmd="", lastAt=0;
+  if(prevRun && !window.run.__v103brain){
+    window.run=function(cmd){
+      var text=String(cmd||"").replace(/\s+/g," ").trim();
+      if(!text) return Promise.resolve();
+      var n=normCmd(text);
+      if(/^(ferma|stop|silenzio|zitto|ferma voce|basta parlare)$/.test(n) && !(brain.pending&&brain.pending.quiz)){
+        try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+        statusJ("COMANDO PRONTO · "+(mode==="mine"?"TUO CERVELLO":"GROQ"));
+        logU(text); logJ("Voce fermata, Signore.");
+        return Promise.resolve();
+      }
+      var now=Date.now();
+      if(n===lastCmd && now-lastAt<900 && !/^(si|no|ok|ancora|1|2|3)$/.test(n)){
+        return Promise.resolve();
+      }
+      lastCmd=n; lastAt=now;
+      queue=queue.then(function(){ return handle(text); }).catch(function(e){
+        console.warn("[Jarvis cervello]",e);
+        statusJ("COMANDO PRONTO");
+        sayJ("Qualcosa si è inceppato, Signore, ma sono ancora operativo. Riprova pure.");
+      });
+      return queue;
+    };
+    window.run.__v103brain=true;
+  }
+
+  /* ---------- stabilità generale ---------- */
+  var lastErrAt=0;
+  function onErr(msg){
+    var now=Date.now(); if(now-lastErrAt<10000) return; lastErrAt=now;
+    console.warn("[Jarvis] errore recuperato:",msg);
+    statusJ("ERRORE RECUPERATO · OPERATIVO",true);
+    setTimeout(function(){ statusJ("COMANDO PRONTO · "+(mode==="mine"?"TUO CERVELLO":"GROQ")); },1800);
+  }
+  window.addEventListener("error",function(e){ onErr(e&&e.message); });
+  window.addEventListener("unhandledrejection",function(e){ onErr(e&&e.reason&&e.reason.message||e&&e.reason); });
+  var stuckText="", stuckSince=Date.now();
+  setInterval(function(){
+    var st=$id("st"); if(!st) return;
+    var t=st.textContent||"";
+    if(t!==stuckText){ stuckText=t; stuckSince=Date.now(); return; }
+    if(/PENSO|ELABOR|CARICAMENTO/.test(t) && Date.now()-stuckSince>30000){
+      statusJ("COMANDO PRONTO · "+(mode==="mine"?"TUO CERVELLO":"GROQ"));
+      stuckSince=Date.now();
+    }
+  },5000);
+  window.addEventListener("offline",function(){
+    statusJ(mode==="mine" ? "OFFLINE · TUO CERVELLO OPERATIVO" : "OFFLINE · GROQ NON RAGGIUNGIBILE", mode!=="mine");
+    if(mode!=="mine") logJ("Connessione assente, Signore: Groq non risponde offline. Dimmi «usa il mio cervello» e continuo in locale.");
+    refreshIndicator();
+  });
+  window.addEventListener("online",function(){
+    statusJ("ONLINE · "+(mode==="mine"?"TUO CERVELLO":"GROQ")); refreshIndicator();
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden){
+      try{ if("speechSynthesis" in window && speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
+      injectBrainUI();
+    }
+  });
+
+  window.jarvisBrain={
+    mode:function(){ return mode; },
+    setMode:function(m){ setMode(m,true); },
+    think:function(t){ return thinkSequence(t); },
+    state:function(){ return {mode:mode,taught:Object.keys(brain.taught).length,
+      corrections:brain.corrections,facts:brain.facts.length,
+      notes:brain.notes.length,tasks:brain.tasks.length}; },
+    exportMemory:exportBrain
+  };
+  refreshIndicator();
+  setTimeout(function(){
+    statusJ(mode==="mine" ? "TUO CERVELLO ATTIVO" : "CERVELLO GROQ ATTIVO");
+    logJ(mode==="mine"
+      ? "Cervello attivo: il tuo, locale e senza chiave. Dimmi «usa Groq» per cambiare, «aiuto» per i comandi."
+      : "Cervello attivo: Groq. Dimmi «usa il mio cervello» per tornare al tuo, «aiuto» per i comandi.");
+  },1400);
+  console.log("[JARVIS] Cervello Jarvis 2.0 principale, Groq a comando. Scelta salvata sul dispositivo.");
+})();
+</script>
+<!-- ============================================================
+     POSIZIONE — vista satellitare dentro Jarvis, solo su richiesta
+     Comandi: «dove sono» · «posizione» · «vista satellitare» ·
+     «cosa c'è davanti a me» · «cosa c'è intorno a me» · «bussola»
+     Geolocalizzazione solo quando la chiedi e con il permesso del
+     browser; niente posizione salvata. Le coordinate vanno a
+     Google (vista satellitare) e OpenStreetMap/Overpass
+     (indirizzo e luoghi vicini) solo in quel momento.
+     ============================================================ -->
+<style>
+#v103geo{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;
+  background:rgba(1,5,14,.97);color:var(--c);
+  padding:10px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#v103geo.open{display:flex}
+#v103geo .ghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#v103geo .gtitle{font:700 .8rem Orbitron,sans-serif;letter-spacing:2px;color:#7ff}
+#v103geo .grow{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+#v103geo .gmain{flex:1;display:flex;gap:10px;min-height:0}
+#v103geo .gmap{flex:1;min-width:0;border:1px solid rgba(0,240,255,.4);border-radius:14px;overflow:hidden;background:#02101f}
+#v103geo iframe{width:100%;height:100%;border:0;display:block}
+#v103geo .gside{width:min(320px,38vw);overflow:auto;border:1px solid rgba(0,240,255,.3);
+  border-radius:14px;padding:12px;background:rgba(0,20,40,.55);font-size:.78rem;line-height:1.55}
+#v103geo .gaddr{color:#eafcff;font-size:.86rem;margin-bottom:6px;overflow-wrap:anywhere}
+#v103geo .gmeta{opacity:.85;margin-bottom:10px;overflow-wrap:anywhere}
+#v103geo .gcompass{display:flex;align-items:center;gap:12px;margin:10px 0}
+#v103geo .grose{width:74px;height:74px;flex:none;border:1px solid rgba(0,240,255,.5);border-radius:50%;
+  position:relative;background:radial-gradient(circle,rgba(0,240,255,.12),transparent 70%)}
+#v103geo .gneedle{position:absolute;left:50%;top:50%;width:2px;height:32px;margin-left:-1px;
+  background:linear-gradient(var(--g),transparent);transform-origin:50% 100%;
+  transform:translateY(-100%) rotate(0deg)}
+#v103geo .grose b{position:absolute;left:50%;top:3px;transform:translateX(-50%);color:var(--g);font-size:.62rem}
+#v103geo h4{margin:12px 0 6px;color:var(--g);font-size:.72rem;letter-spacing:1.5px}
+#v103geo ul{margin:0;padding-left:16px}
+#v103geo li{margin:3px 0;overflow-wrap:anywhere}
+#v103geo .gpriv{opacity:.7;font-size:.68rem;margin-top:12px}
+@media(max-width:760px){
+  #v103geo .gmain{flex-direction:column}
+  #v103geo .gmap{flex:none;height:52dvh}
+  #v103geo .gside{width:auto;flex:1}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__jarvisGeo103) return;
+  window.__jarvisGeo103 = true;
+  function $id(id){ return document.getElementById(id); }
+  function normCmd(s){
+    return String(s||"").toLowerCase()
+      .replace(/[àáâä]/g,"a").replace(/[èéêë]/g,"e").replace(/[ìíî]/g,"i")
+      .replace(/[òóô]/g,"o").replace(/[ùúû]/g,"u")
+      .replace(/['’`]/g," ").replace(/[^a-z0-9%\s]/g," ")
+      .replace(/\b(jaris|jarvys|gjarvis|giarvis|gervis)\b/g,"jarvis")
+      .replace(/\s+/g," ").trim()
+      .replace(/^(ehi|hey|ei|ok|ciao)\s+jarvis[, ]*/,"").trim();
+  }
+  function sayJ(t){ try{ if(typeof say==="function"){ say(t); return; } }catch(e){}
+    try{ if(typeof log==="function") log("j",t); }catch(e){} }
+  function logU(t){ try{ if(typeof log==="function") log("u",t); }catch(e){} }
+  function statusJ(t,err){ try{ if(typeof status==="function") status(t,err); }catch(e){} }
+
+  var watchId=null, lastPos=null, heading=null, headingSrc="",
+      mapType="k", zoom=18, lastFrameKey="", address="", nearby=[],
+      described=false, wantFront=false, orientOn=false;
+
+  function cardinal(deg){
+    return ["nord","nord-est","est","sud-est","sud","sud-ovest","ovest","nord-ovest"][Math.round(((deg%360)+360)%360/45)%8];
+  }
+  function haversine(lat1,lon1,lat2,lon2){
+    var R=6371000, p=Math.PI/180;
+    var a=Math.sin((lat2-lat1)*p/2)*Math.sin((lat2-lat1)*p/2)+
+      Math.cos(lat1*p)*Math.cos(lat2*p)*Math.sin((lon2-lon1)*p/2)*Math.sin((lon2-lon1)*p/2);
+    return 2*R*Math.asin(Math.sqrt(a));
+  }
+  function bearing(lat1,lon1,lat2,lon2){
+    var p=Math.PI/180, y=Math.sin((lon2-lon1)*p)*Math.cos(lat2*p),
+        x=Math.cos(lat1*p)*Math.sin(lat2*p)-Math.sin(lat1*p)*Math.cos(lat2*p)*Math.cos((lon2-lon1)*p);
+    return (Math.atan2(y,x)*180/Math.PI+360)%360;
+  }
+  function fmtDist(m){ return m<1000 ? Math.round(m)+" metri" : (m/1000).toFixed(1).replace(".",",")+" km"; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function buildPanel(){
+    if($id("v103geo")) return;
+    var d=document.createElement("div");
+    d.id="v103geo"; d.setAttribute("role","dialog");
+    d.setAttribute("aria-label","Posizione e vista satellitare");
+    d.innerHTML =
+      '<div class="ghead"><span class="gtitle">🛰 POSIZIONE · VISTA SATELLITARE</span>' +
+      '<div class="grow">' +
+      '<button type="button" class="b g" id="v103geoSat">Satellite</button>' +
+      '<button type="button" class="b" id="v103geoMap">Mappa</button>' +
+      '<button type="button" class="b" id="v103geoHybrid">Ibrida</button>' +
+      '<button type="button" class="b" id="v103geoZoomOut" aria-label="Allontana">−</button>' +
+      '<button type="button" class="b" id="v103geoZoomIn" aria-label="Avvicina">+</button>' +
+      '<button type="button" class="b" id="v103geoCompass">🧭 Bussola</button>' +
+      '<button type="button" class="b" id="v103geoRefresh">↻ Aggiorna</button>' +
+      '<button type="button" class="b g" id="v103geoClose">Chiudi</button>' +
+      '</div></div>' +
+      '<div class="gmain"><div class="gmap"><iframe id="v103geoFrame" title="Vista satellitare della tua posizione" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>' +
+      '<div class="gside"><div class="gaddr" id="v103geoAddr">Cerco la tua posizione…</div>' +
+      '<div class="gmeta" id="v103geoMeta">Serve il permesso di geolocalizzazione del browser.</div>' +
+      '<div class="gcompass"><div class="grose"><b>N</b><div class="gneedle" id="v103geoNeedle"></div></div>' +
+      '<div id="v103geoHeading">Orientamento non ancora disponibile.<br>Tocca «Bussola» e consenti, oppure muoviti: la direzione di marcia la leggo dal GPS.</div></div>' +
+      '<h4>DAVANTI A TE</h4><ul id="v103geoFront"><li>In attesa di posizione e orientamento…</li></ul>' +
+      '<h4>INTORNO A TE</h4><ul id="v103geoAround"><li>Cerco i luoghi vicini…</li></ul>' +
+      '<p class="gpriv">Privacy: la posizione è usata solo ora, su tua richiesta, e non viene salvata. ' +
+      'Le coordinate vanno a Google per la vista satellitare e a OpenStreetMap per indirizzo e luoghi vicini. ' +
+      'Chiudendo il pannello, il rilevamento si ferma.</p>' +
+      '</div></div>';
+    document.body.appendChild(d);
+    function setType(t){
+      mapType=t; lastFrameKey="";
+      ["Sat","Map","Hybrid"].forEach(function(k){ var b=$id("v103geo"+k); if(b) b.className="b"; });
+      var active=$id(t==="k"?"v103geoSat":t==="h"?"v103geoHybrid":"v103geoMap");
+      if(active) active.className="b g";
+      if(lastPos) updateFrame(lastPos,true);
+    }
+    $id("v103geoSat").addEventListener("click",function(){ setType("k"); });
+    $id("v103geoMap").addEventListener("click",function(){ setType("m"); });
+    $id("v103geoHybrid").addEventListener("click",function(){ setType("h"); });
+    $id("v103geoZoomIn").addEventListener("click",function(){ zoom=Math.min(21,zoom+1); lastFrameKey=""; if(lastPos) updateFrame(lastPos,true); });
+    $id("v103geoZoomOut").addEventListener("click",function(){ zoom=Math.max(3,zoom-1); lastFrameKey=""; if(lastPos) updateFrame(lastPos,true); });
+    $id("v103geoRefresh").addEventListener("click",function(){ described=false; locate(true); });
+    $id("v103geoCompass").addEventListener("click",function(){ startCompass(true); });
+    $id("v103geoClose").addEventListener("click",closePanel);
+  }
+  function updateFrame(pos,force){
+    var key=pos.latitude.toFixed(4)+","+pos.longitude.toFixed(4)+","+zoom+","+mapType;
+    if(!force && key===lastFrameKey) return;
+    lastFrameKey=key;
+    var f=$id("v103geoFrame");
+    if(f) f.src="https://maps.google.com/maps?q="+pos.latitude+","+pos.longitude+
+      "&z="+zoom+"&t="+mapType+"&output=embed";
+  }
+  function renderInfo(){
+    if(!lastPos) return;
+    var a=$id("v103geoAddr"), m=$id("v103geoMeta");
+    if(a) a.textContent=address||"Posizione rilevata, indirizzo in arrivo…";
+    if(m){
+      var parts=["Coordinate "+lastPos.latitude.toFixed(6)+", "+lastPos.longitude.toFixed(6),
+        "precisione ±"+Math.round(lastPos.accuracy||0)+" m"];
+      if(lastPos.altitude!=null) parts.push("altitudine "+Math.round(lastPos.altitude)+" m");
+      if(lastPos.speed!=null && lastPos.speed>0.5) parts.push("velocità "+Math.round(lastPos.speed*3.6)+" km/h");
+      m.textContent=parts.join(" · ");
+    }
+    renderHeading(); renderNearby();
+  }
+  function renderHeading(){
+    var n=$id("v103geoNeedle"), t=$id("v103geoHeading");
+    if(heading==null){
+      if(t) t.innerHTML="Orientamento non ancora disponibile.<br>Tocca «Bussola» e consenti, oppure muoviti: la direzione di marcia la leggo dal GPS.";
+      return;
+    }
+    if(n) n.style.transform="translateY(-100%) rotate("+heading+"deg)";
+    if(t) t.innerHTML="Sei rivolto verso <b>"+cardinal(heading)+"</b> ("+Math.round(heading)+"°)"+
+      (headingSrc?"<br><small>"+esc(headingSrc)+"</small>":"");
+  }
+  function frontList(){
+    if(heading==null) return [];
+    return nearby.filter(function(p){
+      var diff=Math.abs(((p.bearing-heading+540)%360)-180);
+      return diff<=50 && p.dist<=450;
+    }).slice(0,5);
+  }
+  function renderNearby(){
+    var fl=$id("v103geoFront"), ar=$id("v103geoAround");
+    if(!fl||!ar) return;
+    var front=frontList();
+    fl.innerHTML = heading==null
+      ? "<li>Senza bussola non so dove guardi: attiva «Bussola» qui sopra.</li>"
+      : front.length
+        ? front.map(function(p){ return "<li><b>"+esc(p.name)+"</b> — "+fmtDist(p.dist)+", verso "+cardinal(p.bearing)+"</li>"; }).join("")
+        : "<li>Nessun luogo noto proprio davanti entro 450 metri.</li>";
+    ar.innerHTML = nearby.length
+      ? nearby.slice(0,8).map(function(p){
+          return "<li><b>"+esc(p.name)+"</b> — "+fmtDist(p.dist)+", a "+cardinal(p.bearing)+"</li>"; }).join("")
+      : "<li>Nessun luogo noto nelle vicinanze, oppure ricerca ancora in corso.</li>";
+  }
+  function describe(){
+    if(!lastPos) return;
+    var front=frontList();
+    var txt="Sei qui, Signore"+(address?": "+address:"")+". ";
+    if(heading!=null) txt+="Sei rivolto verso "+cardinal(heading)+". ";
+    if(front.length) txt+="Davanti a te: "+front.slice(0,3).map(function(p){
+      return p.name+" a "+fmtDist(p.dist); }).join(", ")+". ";
+    else if(nearby.length) txt+="Intorno a te, il più vicino è "+nearby[0].name+
+      " a "+fmtDist(nearby[0].dist)+", verso "+cardinal(nearby[0].bearing)+". ";
+    txt+="Vista satellitare aperta dentro Jarvis: puoi zoomare e passare a mappa o ibrida.";
+    sayJ(txt);
+  }
+  function fetchAddress(pos){
+    fetch("https://nominatim.openstreetmap.org/reverse?format=json&accept-language=it&lat="+
+      pos.latitude+"&lon="+pos.longitude)
+      .then(function(r){ return r.json(); })
+      .then(function(j){ address=(j&&j.display_name)||""; renderInfo(); })
+      .catch(function(){});
+  }
+  function fetchNearby(pos){
+    var q="[out:json][timeout:12];(node[\"name\"][\"amenity\"](around:450,"+pos.latitude+","+pos.longitude+");"+
+      "node[\"name\"][\"shop\"](around:450,"+pos.latitude+","+pos.longitude+");"+
+      "node[\"name\"][\"leisure\"](around:450,"+pos.latitude+","+pos.longitude+");"+
+      "node[\"name\"][\"tourism\"](around:450,"+pos.latitude+","+pos.longitude+"););out body 60;";
+    fetch("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var seen={}, list=[];
+        ((j&&j.elements)||[]).forEach(function(e){
+          var name=e.tags&&e.tags.name;
+          if(!name||seen[name]||e.lat==null||e.lon==null) return;
+          seen[name]=1;
+          list.push({name:name,
+            dist:haversine(pos.latitude,pos.longitude,e.lat,e.lon),
+            bearing:bearing(pos.latitude,pos.longitude,e.lat,e.lon)});
+        });
+        list.sort(function(a,b){ return a.dist-b.dist; });
+        nearby=list.slice(0,12);
+        renderNearby();
+        if(!described){ described=true; describe(); }
+      })
+      .catch(function(){ renderNearby(); if(!described){ described=true; describe(); } });
+  }
+  function onPos(p){
+    var pos=p.coords, moved=!lastPos ||
+      haversine(lastPos.latitude,lastPos.longitude,pos.latitude,pos.longitude)>25;
+    lastPos=pos;
+    if(pos.heading!=null && !isNaN(pos.heading) && pos.speed>0.5){
+      heading=pos.heading; headingSrc="direzione di marcia dal GPS";
+    }
+    updateFrame(pos,false);
+    renderInfo();
+    if(moved){ fetchAddress(pos); fetchNearby(pos); }
+    statusJ("POSIZIONE · VISTA SATELLITARE");
+  }
+  function onErr(e){
+    var msg = e&&e.code===1
+      ? "Permesso di posizione negato, Signore. Su iPhone/iPad: Impostazioni, Privacy, Localizzazione, Safari, e consenti; poi ridimmi «dove sono»."
+      : "Posizione non disponibile in questo momento, Signore. Controlla GPS e connessione, poi ridimmi «dove sono».";
+    var a=$id("v103geoAddr"); if(a) a.textContent=msg;
+    statusJ("POSIZIONE NON DISPONIBILE",true);
+    sayJ(msg);
+  }
+  function locate(force){
+    if(!navigator.geolocation){
+      sayJ("Questo browser non offre la geolocalizzazione, Signore.");
+      return;
+    }
+    statusJ("CERCO LA TUA POSIZIONE…");
+    navigator.geolocation.getCurrentPosition(onPos,onErr,
+      {enableHighAccuracy:true,timeout:14000,maximumAge:force?0:10000});
+    if(watchId==null){
+      watchId=navigator.geolocation.watchPosition(onPos,function(){},
+        {enableHighAccuracy:true,timeout:20000,maximumAge:5000});
+    }
+  }
+  function onOrient(e){
+    var h=null;
+    if(e.webkitCompassHeading!=null) h=e.webkitCompassHeading;
+    else if(e.absolute && e.alpha!=null) h=360-e.alpha;
+    else if(e.alpha!=null) h=360-e.alpha;
+    if(h==null||isNaN(h)) return;
+    heading=((h%360)+360)%360;
+    headingSrc="bussola del dispositivo";
+    renderHeading(); renderNearby();
+  }
+  function startCompass(announce){
+    function attach(){
+      if(orientOn) return;
+      orientOn=true;
+      window.addEventListener("deviceorientationabsolute",onOrient,true);
+      window.addEventListener("deviceorientation",onOrient,true);
+      if(announce) sayJ("Bussola attiva, Signore: gira il dispositivo e ti dico cosa hai davanti.");
+    }
+    if(window.DeviceOrientationEvent &&
+       typeof DeviceOrientationEvent.requestPermission==="function"){
+      DeviceOrientationEvent.requestPermission().then(function(r){
+        if(r==="granted") attach();
+        else if(announce) sayJ("Permesso bussola negato, Signore. Senza, ti descrivo cosa c'è intorno ma non proprio davanti.");
+      }).catch(function(){
+        if(announce) sayJ("Tocca il pulsante Bussola nel pannello posizione per consentire l'orientamento, Signore.");
+      });
+    }else attach();
+  }
+  function openPanel(front){
+    buildPanel();
+    wantFront=!!front; described=false;
+    $id("v103geo").classList.add("open");
+    sayJ("Cerco la tua posizione, Signore: consenti la geolocalizzazione se il browser la chiede.");
+    locate(false);
+    startCompass(false);
+    if(lastPos) setTimeout(function(){ if(!described){ described=true; describe(); } },700);
+  }
+  function closePanel(){
+    var p=$id("v103geo");
+    if(p) p.classList.remove("open");
+    if(watchId!=null && navigator.geolocation){
+      navigator.geolocation.clearWatch(watchId); watchId=null;
+    }
+    if(orientOn){
+      window.removeEventListener("deviceorientationabsolute",onOrient,true);
+      window.removeEventListener("deviceorientation",onOrient,true);
+      orientOn=false;
+    }
+    statusJ("COMANDO PRONTO");
+  }
+  function isGeoCommand(n){
+    if(/^(chiudi|nascondi) (mappa|posizione|bussola|vista satellitare)$/.test(n)) return "close";
+    if(/^(aggiorna posizione|ricalcola posizione)$/.test(n)) return "refresh";
+    if(/(cosa c e|che cosa c e|cosa ho|che cosa ho) davanti/.test(n) ||
+       /^davanti a me$/.test(n)) return "front";
+    if(/(cosa c e|che cosa c e) intorno/.test(n) || /^intorno a me$/.test(n)) return "around";
+    if(/^(dove sono|dove mi trovo|posizione|la mia posizione|mostrami dove sono|mostra dove sono|mappa|apri mappa|mostra mappa|vista satellitare|satellite|google earth|bussola|orientamento|dove sto)$/.test(n)) return "open";
+    return null;
+  }
+  var prevRun=(typeof window.run==="function")?window.run:null;
+  if(prevRun && !window.run.__v103geo){
+    window.run=function(cmd){
+      var text=String(cmd||"").replace(/\s+/g," ").trim();
+      var kind=isGeoCommand(normCmd(text));
+      if(!kind) return prevRun.apply(this,arguments);
+      logU(text);
+      if(kind==="close"){ closePanel(); sayJ("Pannello posizione chiuso, Signore. Rilevamento fermato."); }
+      else if(kind==="refresh"){ buildPanel(); $id("v103geo").classList.add("open"); described=false; locate(true); }
+      else openPanel(kind==="front");
+      return Promise.resolve();
+    };
+    window.run.__v103geo=true;
+  }
+  window.jarvisGeo={open:function(){ openPanel(false); },close:closePanel,
+    state:function(){ return {open:!!($id("v103geo")&&$id("v103geo").classList.contains("open")),
+      heading:heading,nearby:nearby.length,hasPos:!!lastPos}; }};
+  console.log("[JARVIS] Posizione su richiesta: vista satellitare interna, bussola, davanti/intorno. Niente salvato.");
+})();
+</script>
 </body></html>
+
+
 
