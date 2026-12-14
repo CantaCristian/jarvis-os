@@ -915,7 +915,7 @@ const $=id=>document.getElementById(id);
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let vault=LS('sv',[]),skills=LS('sk',[]),hist=LS('hist',[]),chat=[],pending=null;
-let cfg=Object.assign({key:'',model:'gemini-2.5-flash',lkey:'',lmodel:'openai/gpt-oss-120b',lprov:'groq',brain:'l',vol:1,wake:false,clap:false,voice:'',autoinst:false},LS('cfg',{}));
+let cfg=Object.assign({lkey:'',lmodel:'openai/gpt-oss-120b',lprov:'groq',brain:'l',vol:1,wake:false,clap:false,voice:'',autoinst:false},LS('cfg',{}));
 var saveCfg=()=>SV('cfg',cfg);
 let keep=false,listening=false,speaking=false,awake=0,rec=null,an=null,buf=null,actx=null,level=0,mood='idle',t0=Date.now(),fps=0,lastClap=0,quiet=true;
 
@@ -7814,7 +7814,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     zoom:'zoomus://', teams:'msteams://', slack:'slack://',
     canva:'canva://', notion:'notion://', dropbox:'dropbox://',
     // ai
-    chatgpt:'chatgpt://', gemini:'googleapp://'
+    chatgpt:'chatgpt://'
   };
   var WEB = {
     whatsapp:'https://web.whatsapp.com', telegram:'https://web.telegram.org',
@@ -11638,7 +11638,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
         answer = data && data.choices && data.choices[0] && data.choices[0].message.content;
       }
       speak(answer ? String(answer).trim()
-        : "Vedo lo schermo, Signore, ma per descriverlo serve la chiave Gemini o Groq nelle impostazioni.");
+        : "Vedo lo schermo, Signore, ma per descriverlo serve la chiave Groq nelle impostazioni.");
     } catch (e) {
       speak("Non sono riuscito ad analizzare lo schermo, Signore. Controlli connessione e chiave AI.");
     }
@@ -13235,7 +13235,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
         speak(out.replace(/\s+/g, " ").slice(0, 240));
       } else {
         setScanResult("", "");
-        scanMeta("Per descrivere gli oggetti serve la chiave Groq o Gemini in Impostazioni. Intanto puoi usare la modalità Testo, che funziona anche senza chiave.");
+        scanMeta("Per descrivere gli oggetti serve la chiave Groq in Impostazioni. Intanto puoi usare la modalità Testo, che funziona anche senza chiave.");
         speak("Per l'analisi oggetto serve una chiave AI nelle impostazioni, Signore.");
       }
     } catch (e) {
@@ -17698,6 +17698,305 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
     else window.toggleMic();
   },true);
   console.log("[JARVIS] header compatto, audio/microfono iPad e prova voce attivi");
+})();
+</script>
+<!-- ============================================================
+     GEMINI RIMOSSO — cervello solo Groq (richiesta di Cristian)
+     Nessuna opzione Gemini in Impostazioni, nessuna chiamata
+     verso Google: la vecchia chiave salvata sul dispositivo
+     viene cancellata e ogni residuo percorso legacy viene
+     deviato su Groq o fermato. Nessun nuovo cervello inserito.
+     ============================================================ -->
+<script>
+(function(){
+  "use strict";
+  if(window.__jarvisNoGemini) return;
+  window.__jarvisNoGemini = true;
+
+  function purgeCfg(){
+    try{
+      if(typeof cfg !== "undefined" && cfg){
+        cfg.key = "";
+        delete cfg.model;
+        delete cfg.vmodel;
+        cfg.brain = "l";
+        cfg.lprov = "groq";
+        if(!cfg.lmodel) cfg.lmodel = "openai/gpt-oss-120b";
+        if(typeof saveCfg === "function") saveCfg();
+      }
+    }catch(e){}
+    try{
+      var raw = localStorage.getItem("cfg");
+      if(raw){
+        var c = JSON.parse(raw) || {};
+        if(c.key || c.model || c.vmodel){
+          delete c.key; delete c.model; delete c.vmodel;
+          c.brain = "l"; c.lprov = "groq";
+          localStorage.setItem("cfg", JSON.stringify(c));
+        }
+      }
+    }catch(e){}
+  }
+  purgeCfg();
+
+  /* ---------- testi: Jarvis non propone più quel motore ---------- */
+  function cleanText(t){
+    var s = String(t == null ? "" : t);
+    if(!/gemini|aistudio/i.test(s)) return s;
+    return s
+      .replace(/aistudio\.google\.com/gi, "console.groq.com")
+      .replace(/chiave Gemini o Claude/gi, "chiave Groq")
+      .replace(/chiave Gemini\/Claude/gi, "chiave Groq")
+      .replace(/Gemini o Claude/gi, "Groq")
+      .replace(/Gemini\/Claude/gi, "Groq")
+      .replace(/chiave Gemini/gi, "chiave Groq")
+      .replace(/modello Gemini/gi, "modello Groq")
+      .replace(/\bGemini\b/g, "Groq")
+      .replace(/\bGEMINI\b/g, "GROQ");
+  }
+  try{
+    var prevSay = window.say;
+    if(typeof prevSay === "function" && !prevSay.__noGemini){
+      window.say = function(t){ return prevSay.call(this, cleanText(t)); };
+      window.say.__noGemini = true;
+    }
+  }catch(e){}
+  try{
+    var prevInfo = window.info;
+    if(typeof prevInfo === "function" && !prevInfo.__noGemini){
+      window.info = function(t, x){ return prevInfo.call(this, cleanText(t), cleanText(x)); };
+      window.info.__noGemini = true;
+    }
+  }catch(e){}
+  try{
+    var prevStatus = window.status;
+    if(typeof prevStatus === "function" && !prevStatus.__noGemini){
+      window.status = function(t, err){ return prevStatus.call(this, cleanText(t), err); };
+      window.status.__noGemini = true;
+    }
+  }catch(e){}
+
+  /* ---------- interfaccia: via opzioni e campi residui ---------- */
+  function purgeUI(){
+    try{
+      ["key", "model"].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el){
+          var prev = el.previousElementSibling;
+          if(prev && /gemini/i.test(prev.textContent || "")) prev.remove();
+          el.remove();
+        }
+      });
+      Array.prototype.forEach.call(
+        document.querySelectorAll("#set div, #set label, #set option"),
+        function(el){
+          if(/gemini|aistudio/i.test(el.textContent || "") &&
+             !el.querySelector("input,select,button")) el.remove();
+        });
+      Array.prototype.forEach.call(document.querySelectorAll("option"), function(el){
+        if(/gemini/i.test(el.textContent || "") || /gemini/i.test(el.value || "")) el.remove();
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("button"), function(el){
+        var t = el.textContent || "";
+        if(/gemini/i.test(t))
+          el.textContent = t.replace(/\s*\(?\s*gemini\s*\)?/gi, "").trim() || "Parla";
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("input[placeholder]"), function(el){
+        if(/gemini/i.test(el.placeholder)) el.placeholder = "";
+      });
+    }catch(e){}
+  }
+  purgeUI();
+  setTimeout(purgeUI, 800);
+  setTimeout(purgeUI, 2200);
+  setInterval(purgeUI, 4000);
+  try{
+    var prevM = window.M;
+    if(typeof prevM === "function" && !prevM.__noGemini){
+      window.M = function(id){
+        var r = prevM.apply(this, arguments);
+        if(id === "set"){ purgeCfg(); purgeUI(); }
+        return r;
+      };
+      window.M.__noGemini = true;
+    }
+  }catch(e){}
+
+  /* ---------- nessuna chiamata verso Google, mai ----------
+     Qualsiasi residuo percorso legacy che provi a chiamare
+     l'endpoint rimosso viene fermato qui: testo e immagini
+     vanno a Groq (stessa forma di risposta attesa), l'audio
+     torna errore così scatta la trascrizione locale. */
+  var prevFetch = window.fetch;
+  function groqKeyNow(){
+    try{ return (typeof cfg !== "undefined" && cfg.lkey) || ""; }catch(e){ return ""; }
+  }
+  function jsonResponse(obj, status){
+    return new Response(JSON.stringify(obj), {
+      status: status || 200,
+      headers: { "Content-Type": "application/json" }
+    });
+  }
+  async function rerouteToGroq(opts){
+    var key = groqKeyNow();
+    if(!key)
+      return jsonResponse({ error: { message: "Motore rimosso: inserisci la chiave Groq in Impostazioni" } }, 400);
+    var body = {};
+    try{ body = JSON.parse(opts && opts.body || "{}") || {}; }catch(e){}
+    var sys = "";
+    try{
+      sys = ((body.systemInstruction || {}).parts || [])
+        .map(function(p){ return p.text || ""; }).join(" ").trim();
+    }catch(e){}
+    var texts = [], image = null, hasAudio = false;
+    (body.contents || []).forEach(function(c){
+      (c.parts || []).forEach(function(p){
+        if(p.text) texts.push(p.text);
+        var d = p.inlineData || p.inline_data;
+        if(d && d.data){
+          var mime = d.mimeType || d.mime_type || "";
+          if(mime.indexOf("image/") === 0) image = "data:" + mime + ";base64," + d.data;
+          else if(mime.indexOf("audio/") === 0) hasAudio = true;
+        }
+      });
+    });
+    if(hasAudio && !image)
+      return jsonResponse({ error: { message: "Trascrizione audio: usa il motore locale" } }, 400);
+    var prompt = texts.join("\n").trim() || "Descrivi in italiano.";
+    var messages = [];
+    if(sys) messages.push({ role: "system", content: sys });
+    if(image){
+      messages.push({ role: "user", content: [
+        { type: "text", text: prompt },
+        { type: "image_url", image_url: { url: image } }
+      ]});
+    }else{
+      messages.push({ role: "user", content: prompt });
+    }
+    var model = image ? "meta-llama/llama-4-scout-17b-16e-instruct"
+      : ((typeof cfg !== "undefined" && cfg.lmodel) || "openai/gpt-oss-120b");
+    var r = await prevFetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({ model: model, messages: messages, max_tokens: 1200 })
+    });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok)
+      return jsonResponse({ error: { message: (j.error && j.error.message) || ("Groq " + r.status) } }, r.status);
+    var out = (j.choices && j.choices[0] && j.choices[0].message &&
+               j.choices[0].message.content) || "";
+    return jsonResponse({ candidates: [{ content: { parts: [{ text: String(out) }] } }] });
+  }
+  window.fetch = function(url, opts){
+    var u = String(url || "");
+    if(u.indexOf("generativelanguage.googleapis.com") !== -1){
+      if(u.indexOf("generateContent") !== -1) return rerouteToGroq(opts || {});
+      return Promise.resolve(jsonResponse(
+        { error: { message: "Motore rimosso: Jarvis usa solo Groq" } }, 400));
+    }
+    return prevFetch(url, opts);
+  };
+
+  /* ---------- funzioni legacy: reindirizzate su Groq ---------- */
+  function partsText(p){
+    var texts = [], image = null, hasAudio = false;
+    (Array.isArray(p) ? p : []).forEach(function(c){
+      (c.parts || []).forEach(function(part){
+        if(part.text) texts.push(part.text);
+        var d = part.inlineData || part.inline_data;
+        if(d && d.data){
+          var mime = d.mimeType || d.mime_type || "";
+          if(mime.indexOf("image/") === 0) image = "data:" + mime + ";base64," + d.data;
+          else if(mime.indexOf("audio/") === 0) hasAudio = true;
+        }
+      });
+    });
+    return { text: texts.join("\n").trim(), image: image, hasAudio: hasAudio };
+  }
+  async function groqVision(dataUrl, prompt){
+    var key = groqKeyNow();
+    if(!key) throw new Error("serve la chiave Groq in Impostazioni");
+    var r = await prevFetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({
+        model: "meta-llama/llama-4-scout-17b-16e-instruct", max_tokens: 1200,
+        messages: [{ role: "user", content: [
+          { type: "text", text: prompt || "Descrivi in italiano." },
+          { type: "image_url", image_url: { url: dataUrl } }
+        ]}]
+      })
+    });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error((j.error && j.error.message) || ("Groq " + r.status));
+    return String((j.choices && j.choices[0] && j.choices[0].message &&
+                   j.choices[0].message.content) || "").trim();
+  }
+  try{
+    gem = async function(p, sys){
+      var q = partsText(p);
+      if(q.hasAudio && !q.image) throw new Error("trascrizione locale");
+      if(q.image) return groqVision(q.image, q.text);
+      var msg = (sys ? sys + "\n\n" : "") + (q.text || String(p || ""));
+      if(typeof window.brainChat === "function") return window.brainChat(msg);
+      throw new Error("serve la chiave Groq in Impostazioni");
+    };
+  }catch(e){}
+  try{
+    gemSearch = async function(q){
+      if(typeof window.brainChat !== "function")
+        throw new Error("serve la chiave Groq in Impostazioni");
+      return { txt: await window.brainChat(String(q || "")), src: [] };
+    };
+  }catch(e){}
+  try{
+    checkKey = async function(){
+      if(typeof checkLlama === "function") return checkLlama();
+      if(typeof window.say === "function")
+        window.say(groqKeyNow() ? "Cervello Groq attivo, Signore."
+                                : "Inserisci la chiave Groq in Impostazioni, Signore.");
+    };
+  }catch(e){}
+  try{
+    listenG = function(){
+      if(typeof window.toggleMic === "function" &&
+         !(typeof keep !== "undefined" && keep)) window.toggleMic();
+    };
+  }catch(e){}
+  try{
+    makeVideo = async function(p){
+      if(typeof localVideo === "function") return localVideo(p);
+      if(typeof window.say === "function")
+        window.say("Video realistici non disponibili, Signore: creo un'animazione olografica.");
+    };
+  }catch(e){}
+
+  /* ---------- comandi: quel motore non è più un'opzione ---------- */
+  try{
+    var prevRun = window.run;
+    if(typeof prevRun === "function" && !prevRun.__noGemini){
+      window.run = async function(cmd){
+        var raw = String(cmd || "").trim();
+        var n = raw.toLowerCase().normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/^(ehi |hey |ok )?(jarvis)[, ]*/, "").trim();
+        if(/\bgemini\b/.test(n) &&
+           (/^(apri|avvia|usa|attiva|passa|parla con)\b/.test(n) ||
+            /(chiave|modello|cervello|come cervello)/.test(n))){
+          try{ if(typeof log === "function") log("u", raw); }catch(e){}
+          purgeCfg();
+          if(typeof window.say === "function")
+            window.say("Quel motore è stato rimosso, Signore: il mio cervello è solo Groq. " +
+              (groqKeyNow() ? "È già attivo." : "Inserisci la chiave Groq in Impostazioni."));
+          return;
+        }
+        return prevRun.apply(this, arguments);
+      };
+      window.run.__noGemini = true;
+    }
+  }catch(e){}
+
+  console.log("[JARVIS] Gemini rimosso: cervello solo Groq, nessuna chiamata verso Google");
 })();
 </script>
 </body></html>
