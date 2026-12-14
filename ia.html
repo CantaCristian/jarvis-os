@@ -3,1339 +3,813 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Jarvis V101 — Laboratorio del Cervello IA di Cristian</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Cervello Jarvis</title>
 <style>
   :root{
-    --bg:#04070f; --bg2:#071021; --panel:rgba(10,22,42,.78); --panel2:rgba(13,30,56,.85);
-    --line:rgba(56,189,248,.35); --line-gold:rgba(245,176,65,.55);
-    --cyan:#38e1ff; --cyan-dim:#7dd3fc; --gold:#f5b041; --gold2:#ffd27d;
-    --text:#e8f4ff; --muted:#9db8d2; --faint:#6b87a3;
-    --ok:#34d399; --danger:#fb7185;
-    --radius:16px;
+    --bg:#ffffff; --sidebar:#f9f9f9; --text:#0d0d0d; --muted:#5d5d5d; --faint:#8e8e8e;
+    --line:#e5e5e5; --hover:#ececec; --active:#e3e3e3; --bubble:#f4f4f4;
+    --composer:#ffffff; --composer-line:#d9d9d9; --send:#0d0d0d; --send-text:#ffffff;
+    --accent:#1a73e8; --danger:#d93025;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#212121; --sidebar:#171717; --text:#ececec; --muted:#b4b4b4; --faint:#8e8e8e;
+      --line:#2f2f2f; --hover:#2a2a2a; --active:#333333; --bubble:#2f2f2f;
+      --composer:#2f2f2f; --composer-line:#424242; --send:#ececec; --send-text:#0d0d0d;
+      --accent:#8ab4f8; --danger:#f28b82;
+    }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html,body{height:100%}
   body{
-    margin:0; color:var(--text); background:
-      radial-gradient(1100px 600px at 18% -10%, rgba(14,116,233,.28), transparent 60%),
-      radial-gradient(900px 520px at 92% 0%, rgba(245,176,65,.12), transparent 55%),
-      radial-gradient(700px 700px at 50% 115%, rgba(8,145,178,.16), transparent 60%),
-      linear-gradient(180deg, var(--bg2), var(--bg) 55%);
-    font-family:"Chakra Petch", system-ui, -apple-system, "Segoe UI", sans-serif;
-    min-height:100vh;
-    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size:16px; line-height:1.55; overflow:hidden;
   }
-  /* star dust */
-  body::before{content:""; position:fixed; inset:0; pointer-events:none; opacity:.55;
-    background-image:
-      radial-gradient(1px 1px at 12% 22%, #bfe9ff 50%, transparent 51%),
-      radial-gradient(1px 1px at 78% 14%, #ffe3ae 50%, transparent 51%),
-      radial-gradient(1.4px 1.4px at 34% 68%, #9fdcff 50%, transparent 51%),
-      radial-gradient(1px 1px at 62% 44%, #ffffff 50%, transparent 51%),
-      radial-gradient(1px 1px at 88% 72%, #bfe9ff 50%, transparent 51%),
-      radial-gradient(1.2px 1.2px at 6% 84%, #ffe3ae 50%, transparent 51%),
-      radial-gradient(1px 1px at 46% 10%, #ffffff 50%, transparent 51%),
-      radial-gradient(1px 1px at 24% 42%, #9fdcff 50%, transparent 51%);
-  }
-  .wrap{max-width:1180px; margin:0 auto; padding:10px 14px 34px; position:relative}
-  button{font:inherit; cursor:pointer; min-height:38px}
-  button:focus-visible, input:focus-visible, a:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  button{font:inherit; color:inherit; background:none; border:none; cursor:pointer}
+  button:focus-visible, textarea:focus-visible, a:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .app{display:flex; height:100dvh}
 
-  /* ---------- compact top bar ---------- */
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    width:264px; flex:0 0 264px; background:var(--sidebar); display:flex; flex-direction:column;
+    padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    border-right:1px solid var(--line); z-index:30;
+  }
+  .side-head{display:flex; align-items:center; justify-content:space-between; padding:2px 4px 8px}
+  .logo{display:flex; align-items:center; gap:9px; font-weight:600; font-size:15px}
+  .logo-mark{
+    width:28px; height:28px; border-radius:50%; flex:0 0 28px;
+    background:conic-gradient(from 210deg,#4285f4,#9b72cb,#d96570,#4285f4);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:700;
+  }
+  .icon-btn{
+    width:38px; height:38px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center;
+    color:var(--muted); flex:0 0 auto;
+  }
+  .icon-btn:hover{background:var(--hover); color:var(--text)}
+  .icon-btn svg{width:20px; height:20px}
+  .new-chat{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    padding:10px 12px; border-radius:12px; font-size:14.5px; font-weight:500;
+  }
+  .new-chat:hover{background:var(--hover)}
+  .new-chat svg{width:19px; height:19px; flex:0 0 auto}
+  .side-label{font-size:12px; font-weight:600; color:var(--faint); padding:16px 12px 6px}
+  .conv-list{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:2px; scrollbar-width:thin}
+  .conv{
+    display:flex; align-items:center; gap:6px; width:100%; text-align:left;
+    padding:9px 10px 9px 12px; border-radius:10px; font-size:14px; color:var(--text);
+  }
+  .conv:hover{background:var(--hover)}
+  .conv.active{background:var(--active)}
+  .conv .t{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .conv .del{
+    width:28px; height:28px; border-radius:8px; color:var(--faint); font-size:15px; line-height:1;
+    display:none; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .conv:hover .del, .conv.active .del{display:inline-flex}
+  .conv .del:hover{color:var(--danger)}
+  .side-foot{border-top:1px solid var(--line); padding-top:10px; margin-top:8px}
+  .side-foot .row{display:flex; align-items:center; gap:10px; padding:6px 10px; font-size:14px}
+  .avatar{
+    width:30px; height:30px; border-radius:50%; flex:0 0 30px; background:#1a73e8; color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:600; font-size:14px;
+  }
+  .side-foot .sub{font-size:12px; color:var(--faint)}
+  .side-actions{display:flex; gap:6px; padding:8px 4px 0}
+  .side-actions button{
+    flex:1; font-size:12.5px; padding:7px 4px; border:1px solid var(--line); border-radius:9px; color:var(--muted);
+    min-height:36px;
+  }
+  .side-actions button:hover{background:var(--hover); color:var(--text)}
+  .scrim{display:none}
+
+  /* ---------- main ---------- */
+  .main{flex:1; min-width:0; display:flex; flex-direction:column}
   .topbar{
-    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
-    padding:8px 12px; border:1px solid var(--line); border-radius:14px;
-    background:linear-gradient(90deg, rgba(8,25,52,.92), rgba(10,20,38,.88));
-    box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.35);
+    display:flex; align-items:center; gap:8px; padding:10px 16px;
   }
-  .brand{display:flex; flex-direction:column; line-height:1.15; margin-right:auto}
-  .brand b{font-size:17px; letter-spacing:.22em; font-weight:700}
-  .brand b .alt{color:var(--gold2)}
-  .brand span{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.14em; color:var(--gold)}
-  .pill{
-    font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.08em;
-    border:1px solid var(--line); border-radius:999px; padding:5px 10px; color:var(--cyan-dim);
-    display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+  .model-btn{
+    display:inline-flex; align-items:center; gap:7px; font-size:17px; font-weight:600;
+    padding:7px 10px; border-radius:10px;
   }
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
-  .dot.busy{background:var(--gold);box-shadow:0 0 8px var(--gold)}
-  .btn{
-    border:1px solid var(--line-gold); color:var(--gold2); background:rgba(245,176,65,.08);
-    border-radius:10px; padding:7px 13px; font-size:12.5px; font-weight:600; letter-spacing:.1em;
+  .model-btn:hover{background:var(--hover)}
+  .model-btn .chev{color:var(--faint); font-size:13px}
+  .model-btn .tag{font-size:12px; font-weight:500; color:var(--faint)}
+  .topbar .spacer{flex:1}
+  .pill-btn{
+    display:inline-flex; align-items:center; gap:7px; font-size:13.5px; color:var(--muted);
+    border:1px solid var(--line); border-radius:999px; padding:7px 13px; min-height:38px;
   }
-  .btn:hover{background:rgba(245,176,65,.18)}
-  .btn.cyan{border-color:var(--line); color:var(--cyan); background:rgba(56,225,255,.06)}
-  .btn.cyan:hover{background:rgba(56,225,255,.14)}
-  .btn[aria-pressed="true"]{background:rgba(245,176,65,.28); color:#fff3d6}
-  .btn.small{min-height:36px; padding:5px 10px; font-size:11.5px}
+  .pill-btn:hover{background:var(--hover); color:var(--text)}
+  .pill-btn[aria-pressed="true"]{color:var(--text); border-color:var(--faint)}
+  #btnMenu{display:none}
 
-  /* ---------- hero grid ---------- */
-  .hero{display:grid; grid-template-columns:1.05fr .95fr; gap:14px; margin-top:14px}
-  .panel{
-    border:1px solid var(--line); border-radius:var(--radius); background:var(--panel);
-    box-shadow:inset 0 0 40px rgba(14,116,233,.07), 0 14px 34px rgba(0,0,0,.35);
-    padding:14px; position:relative; overflow:hidden;
-  }
-  .panel.gold-edge{border-color:var(--line-gold)}
-  .panel h2{margin:0 0 4px; font-size:15px; letter-spacing:.16em; text-transform:uppercase}
-  .panel h2 .g{color:var(--gold2)}
-  .sub{color:var(--muted); font-size:13.5px; margin:0 0 10px; line-height:1.45}
+  .scroll{flex:1; overflow-y:auto; scrollbar-width:thin}
+  .thread{max-width:768px; margin:0 auto; padding:10px 20px 30px}
 
-  .orb-box{position:relative; display:flex; align-items:center; justify-content:center; min-height:330px}
-  #orb{width:min(430px,86vw); height:min(430px,86vw); display:block}
-  .orb-state{
-    position:absolute; bottom:2px; left:50%; transform:translateX(-50%);
-    font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.22em; color:var(--cyan);
-    border:1px solid var(--line); border-radius:999px; padding:4px 12px; background:rgba(4,10,22,.75);
-    white-space:nowrap;
+  /* empty state */
+  .empty{padding-top:12vh; text-align:left}
+  .empty h1{
+    font-size:clamp(28px,5vw,40px); font-weight:500; letter-spacing:-.01em; margin:0 0 6px; line-height:1.2;
+    background:linear-gradient(74deg,#4285f4 0,#9b72cb 45%,#d96570 80%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
   }
-  .telemetry{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px}
-  .telemetry .pill{color:var(--muted)}
-  .telemetry .pill b{color:var(--text); font-weight:600}
+  .empty p{color:var(--muted); font-size:17px; margin:0 0 30px}
+  .suggest{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+  .suggest button{
+    text-align:left; border:1px solid var(--line); border-radius:16px; padding:16px;
+    font-size:14.5px; line-height:1.45; color:var(--text); min-height:96px;
+    display:flex; flex-direction:column; gap:8px; background:var(--bg);
+  }
+  .suggest button:hover{background:var(--hover)}
+  .suggest .ic{font-size:19px}
+  .suggest .hint{color:var(--faint); font-size:13px}
 
-  /* ---------- small chat ---------- */
-  .chat-panel{display:flex; flex-direction:column}
-  .chat-head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
-  .chat-head .hint{margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--faint); letter-spacing:.06em}
-  #chat{
-    height:308px; overflow-y:auto; padding:10px 4px 6px; display:flex; flex-direction:column; gap:8px;
-    scrollbar-width:thin; scrollbar-color:rgba(56,189,248,.4) transparent;
+  /* messages */
+  .msg{display:flex; gap:14px; padding:16px 0}
+  .msg .who-avatar{
+    width:30px; height:30px; border-radius:50%; flex:0 0 30px; margin-top:2px;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff;
+    background:conic-gradient(from 210deg,#4285f4,#9b72cb,#d96570,#4285f4);
   }
-  .msg{max-width:88%; padding:8px 11px; border-radius:12px; font-size:13.5px; line-height:1.45; white-space:pre-wrap; word-break:break-word}
-  .msg.jarvis{align-self:flex-start; background:rgba(14,42,78,.85); border:1px solid rgba(56,189,248,.28); border-bottom-left-radius:4px}
-  .msg.jarvis .who{display:block; font-family:"IBM Plex Mono",monospace; font-size:9.5px; letter-spacing:.2em; color:var(--gold); margin-bottom:3px}
-  .msg.user{align-self:flex-end; background:rgba(245,176,65,.16); border:1px solid rgba(245,176,65,.4); border-bottom-right-radius:4px}
+  .msg .body{flex:1; min-width:0; white-space:pre-wrap; word-break:break-word; padding-top:3px}
+  .msg.user{justify-content:flex-end}
+  .msg.user .body{
+    flex:0 1 auto; max-width:75%; background:var(--bubble); border-radius:22px;
+    padding:10px 16px;
+  }
   .msg a.open-link{
-    display:inline-flex; align-items:center; min-height:36px; margin-top:7px; padding:4px 12px;
-    border:1px solid var(--line-gold); border-radius:9px; color:var(--gold2); text-decoration:none;
-    font-size:12.5px; font-weight:600; letter-spacing:.05em;
+    display:inline-flex; align-items:center; min-height:38px; margin-top:10px; padding:6px 14px;
+    border:1px solid var(--line); border-radius:999px; color:var(--accent); text-decoration:none;
+    font-size:14px; font-weight:500;
   }
-  .msg a.open-link:hover{background:rgba(245,176,65,.16)}
-  .typing{align-self:flex-start; color:var(--cyan-dim); font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.14em; padding:4px 6px}
-  .chips{display:flex; flex-wrap:wrap; gap:7px; padding:8px 0 2px}
-  .chip{
-    border:1px solid var(--line); background:rgba(56,225,255,.05); color:var(--cyan-dim);
-    border-radius:999px; padding:6px 12px; font-size:12.5px; min-height:36px;
+  .msg a.open-link:hover{background:var(--hover)}
+  .msg-actions{display:flex; gap:2px; margin-top:8px}
+  .msg-actions button{
+    width:34px; height:34px; border-radius:9px; color:var(--faint); font-size:15px;
+    display:inline-flex; align-items:center; justify-content:center;
   }
-  .chip:hover{background:rgba(56,225,255,.15); color:#dff6ff}
-  .composer{display:flex; gap:8px; margin-top:10px}
-  .composer input{
-    flex:1; min-width:0; min-height:44px; border-radius:11px; border:1px solid var(--line);
-    background:rgba(3,9,20,.85); color:var(--text); padding:10px 13px; font:inherit; font-size:15px;
-  }
-  .composer input::placeholder{color:var(--faint)}
-  .composer .btn{min-height:44px; padding:8px 16px}
-  .voice-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:9px; align-items:center}
-  .voice-row .note{font-size:12px; color:var(--faint)}
+  .msg-actions button:hover{background:var(--hover); color:var(--text)}
+  .typing{display:flex; gap:5px; padding:10px 0 4px 44px}
+  .typing span{width:8px; height:8px; border-radius:50%; background:var(--faint); animation:blink 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){ .typing span{animation:none} }
 
-  /* ---------- lower panels ---------- */
-  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px}
-  .list{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:6px}
-  .list li{
-    font-size:13.5px; line-height:1.4; padding:7px 10px; border-radius:9px;
-    background:rgba(8,20,40,.65); border:1px solid rgba(56,189,248,.16);
-    display:flex; gap:8px; align-items:flex-start;
+  /* composer */
+  .composer-zone{padding:6px 20px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .composer-wrap{max-width:768px; margin:0 auto}
+  .composer{
+    display:flex; align-items:flex-end; gap:6px; background:var(--composer);
+    border:1px solid var(--composer-line); border-radius:28px; padding:8px 8px 8px 18px;
+    box-shadow:0 2px 12px rgba(0,0,0,.06);
   }
-  .list li .tag{font-family:"IBM Plex Mono",monospace; font-size:9.5px; letter-spacing:.14em; color:var(--gold);
-    border:1px solid rgba(245,176,65,.4); border-radius:5px; padding:2px 5px; margin-top:1px; white-space:nowrap}
-  .list li.done{opacity:.55}
-  .list li.done .txt{text-decoration:line-through}
-  .list li .txt{flex:1; min-width:0}
-  .list li button.mini{
-    min-height:32px; min-width:36px; padding:2px 8px; font-size:12px; border-radius:8px;
-    border:1px solid var(--line); background:transparent; color:var(--cyan-dim);
+  .composer:focus-within{border-color:var(--faint)}
+  .composer textarea{
+    flex:1; min-width:0; border:none; background:none; color:var(--text); resize:none;
+    font:inherit; font-size:16px; line-height:1.45; padding:7px 0; max-height:180px; outline:none;
   }
-  .empty{color:var(--faint); font-size:13px; padding:8px 2px}
-  .mem-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
-  .examples{display:flex; flex-direction:column; gap:7px; margin-top:8px}
-  .examples button{
-    text-align:left; border:1px solid rgba(56,189,248,.22); background:rgba(8,20,40,.6); color:var(--text);
-    border-radius:10px; padding:9px 11px; font-size:13px; line-height:1.4; min-height:40px;
+  .composer textarea::placeholder{color:var(--faint)}
+  .round-btn{
+    width:40px; height:40px; border-radius:50%; flex:0 0 40px;
+    display:inline-flex; align-items:center; justify-content:center; color:var(--muted);
   }
-  .examples button:hover{border-color:var(--line-gold)}
-  .examples button code{font-family:"IBM Plex Mono",monospace; color:var(--gold2); font-size:12.5px}
+  .round-btn:hover{background:var(--hover); color:var(--text)}
+  .round-btn svg{width:20px; height:20px}
+  .round-btn.listening{background:var(--danger); color:#fff}
+  .send-btn{background:var(--send); color:var(--send-text)}
+  .send-btn:hover{background:var(--send); color:var(--send-text); opacity:.85}
+  .send-btn:disabled{opacity:.3; cursor:default}
+  .disclaimer{text-align:center; font-size:12px; color:var(--faint); padding:9px 8px 0}
 
-  /* ---------- explanation ---------- */
-  .explain{margin-top:14px}
-  .explain-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px}
-  .explain h3{margin:0 0 6px; font-size:14px; letter-spacing:.12em; text-transform:uppercase; color:var(--cyan)}
-  .explain h3.gold{color:var(--gold2)}
-  .explain p, .explain li{font-size:14px; line-height:1.55; color:#cfe4f7}
-  .explain ul{margin:6px 0 0; padding-left:18px}
-  .explain li{margin:4px 0}
-  .vs{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-top:12px}
-  .vs>div{padding:12px 14px}
-  .vs>div:first-child{background:rgba(8,20,40,.7); border-right:1px solid var(--line)}
-  .vs>div:last-child{background:rgba(245,176,65,.06)}
-  .vs h4{margin:0 0 6px; font-size:13px; letter-spacing:.14em; text-transform:uppercase}
-  .vs ul{margin:0; padding-left:17px}
-  .vs li{font-size:13.5px; line-height:1.5; color:#cfe4f7; margin:3px 0}
-  .road{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px}
-  .road .step{border:1px solid rgba(56,189,248,.22); border-radius:12px; padding:12px; background:rgba(8,20,40,.55)}
-  .road .step.now{border-color:var(--line-gold); background:rgba(245,176,65,.07)}
-  .road .lvl{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.18em; color:var(--gold)}
-  .road h4{margin:5px 0 5px; font-size:14.5px}
-  .road p{margin:0; font-size:13.5px; line-height:1.5; color:var(--muted)}
-  footer{margin-top:18px; text-align:center; color:var(--faint); font-size:12.5px; line-height:1.6; padding:0 8px}
   .toast{
-    position:fixed; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; transition:.25s;
-    background:rgba(6,16,34,.96); border:1px solid var(--line-gold); color:var(--gold2);
-    padding:10px 16px; border-radius:11px; font-size:13.5px; z-index:50; max-width:92vw; text-align:center;
+    position:fixed; left:50%; bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px); opacity:0; pointer-events:none; transition:.25s;
+    background:#1f1f1f; color:#f2f2f2; padding:11px 18px; border-radius:12px; font-size:14px;
+    z-index:60; max-width:92vw; text-align:center; box-shadow:0 8px 28px rgba(0,0,0,.3);
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion:reduce){ .toast{transition:none} }
 
-  /* ---------- laboratorio del cervello ---------- */
-  .topnav{display:flex; gap:7px; flex-wrap:wrap}
-  .topnav a{
-    display:inline-flex; align-items:center; min-height:38px; padding:6px 12px; border-radius:10px;
-    border:1px solid var(--line); color:var(--cyan); background:rgba(56,225,255,.06);
-    font-size:12px; font-weight:600; letter-spacing:.1em; text-decoration:none;
-  }
-  .topnav a.gold{border-color:var(--line-gold); color:var(--gold2); background:rgba(245,176,65,.08)}
-  .topnav a:hover{background:rgba(56,225,255,.15)}
-  .trace{
-    display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; padding:9px 10px;
-    border:1px dashed rgba(245,176,65,.45); border-radius:11px; background:rgba(245,176,65,.05);
-    font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.06em; color:var(--muted);
-  }
-  .trace b{color:var(--gold2); font-weight:600}
-  .trace .lab{color:var(--cyan); letter-spacing:.16em}
-  .modules{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px}
-  .module .state{
-    font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.16em; color:var(--ok);
-    border:1px solid rgba(52,211,153,.45); border-radius:999px; padding:3px 8px; white-space:nowrap;
-  }
-  .module .state.wait{color:var(--gold2); border-color:var(--line-gold)}
-  .module-head{display:flex; align-items:flex-start; gap:8px; justify-content:space-between}
-  .module p{font-size:13.5px; line-height:1.5; color:var(--muted); margin:7px 0 10px}
-  .module ul{margin:0 0 12px; padding-left:17px; font-size:13px; line-height:1.55; color:#cfe4f7}
-  .compat{margin-top:14px}
-  .compat-rows{display:flex; flex-direction:column; margin-top:10px; border:1px solid var(--line); border-radius:12px; overflow:hidden}
-  .compat-row{display:grid; grid-template-columns:1.1fr 1.7fr .85fr; gap:12px; padding:10px 13px; align-items:center}
-  .compat-row:nth-child(odd){background:rgba(8,20,40,.65)}
-  .compat-row.head{background:rgba(14,42,78,.9); font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.16em; color:var(--cyan)}
-  .compat-row .fn{font-weight:600; font-size:14px}
-  .compat-row .how{font-size:13.5px; line-height:1.45; color:var(--muted)}
-  .compat-row .st{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.1em; color:var(--ok)}
-  .compat-row .st.wait{color:var(--gold2)}
-  .contract{
-    font-family:"IBM Plex Mono",monospace; font-size:12.5px; line-height:1.65; color:#bfe9ff;
-    background:rgba(3,9,20,.85); border:1px solid var(--line); border-radius:12px;
-    padding:13px 15px; overflow-wrap:anywhere; margin-top:10px;
-  }
-  .contract .g{color:var(--gold2)}
-  .test-results{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:6px}
-  .test-results li{font-size:13.5px; padding:7px 10px; border-radius:9px; background:rgba(8,20,40,.65); border:1px solid rgba(56,189,248,.16)}
-  .test-results li b{color:var(--ok)}
-  .phase{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px}
-  @media (max-width:900px){
-    .modules{grid-template-columns:1fr}
-    .phase{grid-template-columns:1fr}
-    .compat-row{grid-template-columns:1fr; gap:3px}
-    .compat-row.head{display:none}
-  }
-  @media (max-width:900px){
-    .hero{grid-template-columns:1fr}
-    .grid3{grid-template-columns:1fr}
-    .explain-grid{grid-template-columns:1fr}
-    .road{grid-template-columns:1fr}
-    .orb-box{min-height:270px}
-    #orb{width:min(320px,84vw); height:min(320px,84vw)}
-    #chat{height:272px}
-    .brand b{font-size:15px}
-  }
-  @media (max-width:560px){
-    .vs{grid-template-columns:1fr}
-    .vs>div:first-child{border-right:none; border-bottom:1px solid var(--line)}
-    .topbar{gap:7px}
-    .pill.clock{display:none}
-    .msg{max-width:94%}
-  }
-  @media (prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto}
-    .toast{transition:none}
+  @media (max-width:820px){
+    .sidebar{
+      position:fixed; top:0; bottom:0; left:0; display:none;
+      box-shadow:0 0 40px rgba(0,0,0,.25);
+    }
+    .sidebar.open{display:flex; animation:slideIn .25s ease}
+    @keyframes slideIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+    .scrim{
+      display:block; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:20;
+      opacity:0; pointer-events:none; transition:opacity .25s;
+    }
+    .scrim.show{opacity:1; pointer-events:auto}
+    #btnMenu{display:inline-flex}
+    .suggest{grid-template-columns:1fr}
+    .suggest button{min-height:0}
+    .empty{padding-top:6vh}
+    .msg.user .body{max-width:88%}
+    .model-btn .tag{display:none}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
 
-  <header class="topbar">
-    <div class="brand">
-      <b>J.A.R.V.I.S. V101 <span class="alt">· LABORATORIO CERVELLO</span></b>
-      <span>IA PERSONALE DI CRISTIAN · DA INSERIRE IN V101 · ESTETICA INVARIATA</span>
-    </div>
-    <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">IN ATTESA</span></span>
-    <span class="pill clock" id="clock">--:--:--</span>
-    <nav class="topnav" aria-label="Sezioni del laboratorio">
-      <a class="gold" href="#console">CONSOLE DI PROVA</a>
-      <a href="#moduli">MODULI</a>
-      <a href="#compatibilita">COMPATIBILITÀ V101</a>
-      <a class="gold" href="#integrazione">INTEGRAZIONE</a>
-    </nav>
-    <button class="btn cyan" id="btnVoiceTest" type="button">PROVA VOCE</button>
-    <button class="btn" id="btnListen" type="button" aria-pressed="false">🎙 ASCOLTO</button>
-  </header>
+  <div class="scrim" id="scrim"></div>
 
-  <section class="phase" aria-label="Percorso in tre fasi">
-    <div class="panel gold-edge">
-      <h2>Fase 1 <span class="g">· ora, qui</span></h2>
-      <p class="sub" style="margin:0">Creiamo e proviamo <b>il cervello separatamente</b>, in questo laboratorio. Jarvis V101 non viene toccato: resta com'è, con Groq, in background.</p>
+  <aside class="sidebar" id="sidebar" aria-label="Conversazioni">
+    <div class="side-head">
+      <div class="logo"><span class="logo-mark">J</span> Cervello Jarvis</div>
+      <button class="icon-btn" id="btnCloseSide" type="button" aria-label="Chiudi barra laterale">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
     </div>
-    <div class="panel">
-      <h2>Fase 2 <span class="g">· quando ti piace</span></h2>
-      <p class="sub" style="margin:0">Inseriamo questo cervello <b>dentro Jarvis V101 al posto di Groq</b>. Stessa estetica, stesso orbe, stessa barra, stessi pannelli: cambia solo chi pensa.</p>
-    </div>
-    <div class="panel">
-      <h2>Fase 3 <span class="g">· per sempre</span></h2>
-      <p class="sub" style="margin:0">Ogni funzione futura di Jarvis si registra nel cervello come <b>nuovo strumento</b>, senza rifare l'IA: note, scanner, dispositivi, routine e quello che verrà.</p>
-    </div>
-  </section>
-
-  <section class="hero">
-    <div class="panel gold-edge">
-      <h2>Orbe V101 <span class="g">· cervello in prova</span></h2>
-      <p class="sub">Stesso orbe di Jarvis V101, perché l'estetica non si tocca. Sotto, però, non c'è Groq: c'è la tua IA personale, in prova nel laboratorio prima dell'inserimento.</p>
-      <div class="orb-box">
-        <canvas id="orb" aria-label="Orbe di particelle di Jarvis"></canvas>
-        <div class="orb-state" id="orbState">PRONTO</div>
+    <button class="new-chat" id="btnNew" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      Nuova chat
+    </button>
+    <div class="side-label">Conversazioni</div>
+    <nav class="conv-list" id="convList" aria-label="Elenco conversazioni"></nav>
+    <div class="side-foot">
+      <div class="row">
+        <span class="avatar" id="userAvatar">C</span>
+        <span><span id="userName">Cristian</span><br><span class="sub" id="memInfo">Memoria del cervello</span></span>
       </div>
-      <div class="telemetry" id="telemetry">
-        <span class="pill">PARTICELLE <b id="tParticles">—</b></span>
-        <span class="pill">FPS <b id="tFps">—</b></span>
-        <span class="pill">RICORDI <b id="tMem">0</b></span>
-        <span class="pill">FRASI IMPARATE <b id="tTaught">0</b></span>
-        <span class="pill">COMANDI <b id="tCmd">0</b></span>
-        <span class="pill">CORREZIONI <b id="tFix">0</b></span>
-        <span class="pill">MODULI CERVELLO <b>6</b></span>
-        <span class="pill">FUNZIONI FUTURE <b id="tExt">0</b></span>
-        <span class="pill">ROUTINE <b id="tRoutines">0</b></span>
-      </div>
-    </div>
-
-    <div class="panel chat-panel" id="console">
-      <div class="chat-head">
-        <h2>Console di prova <span class="g">del cervello</span></h2>
-        <span class="hint">NON È UN ALTRO JARVIS · È IL CERVELLO DA INSERIRE IN V101</span>
-      </div>
-      <div id="chat" aria-live="polite"></div>
-      <div class="trace" id="trace" aria-live="polite">
-        <span><span class="lab">INTENTO</span> <b id="traceIntent">in attesa di un comando</b></span>
-        <span><span class="lab">MODULO</span> <b id="traceModule">—</b></span>
-        <span><span class="lab">AZIONE IN V101</span> <b id="traceAction">—</b></span>
-      </div>
-      <div class="chips" id="chips">
-        <button class="chip" type="button" data-say="Rapporto completo">Rapporto completo</button>
-        <button class="chip" type="button" data-say="Cosa sai fare?">Cosa sai fare?</button>
-        <button class="chip" type="button" data-say="Cosa ricordi di me?">Cosa ricordi di me?</button>
-        <button class="chip" type="button" data-fill="Insegnami: quando dico &quot;modalità studio&quot; rispondi ">Insegnami una frase…</button>
-        <button class="chip" type="button" data-fill="Ricorda che ">Ricorda che…</button>
-        <button class="chip" type="button" data-fill="Nota: ">Nuova nota…</button>
-        <button class="chip" type="button" data-say="Piano di oggi">Piano di oggi</button>
-        <button class="chip" type="button" data-say="Apri scanner">Apri scanner</button>
-        <button class="chip" type="button" data-say="Moduli">Moduli PC · Alexa · Telegram</button>
-        <button class="chip" type="button" data-say="Centro di controllo">Centro di controllo</button>
-        <button class="chip" type="button" data-say="Esegui test del cervello">▶ Test del cervello</button>
-        <button class="chip" type="button" data-fill="Aggiungi funzione: " >Nuova funzione futura…</button>
-        <button class="chip" type="button" data-fill="Routine: ">Nuova routine…</button>
-      </div>
-      <form class="composer" id="composer">
-        <input id="input" type="text" autocomplete="off" enterkeyhint="send"
-               placeholder="Scrivi o detta un comando… es. «apri WhatsApp e poi dimmi l'ora»" aria-label="Messaggio per Jarvis">
-        <button class="btn" type="submit">INVIA</button>
-      </form>
-      <div class="voice-row">
-        <button class="btn cyan small" id="btnVoiceToggle" type="button" aria-pressed="false">VOCE: OFF</button>
-        <button class="btn cyan small" id="btnDictate" type="button">DETTATURA</button>
-        <span class="note">Audio e microfono partono solo dal tuo tocco, come deve essere su iPad e iPhone.</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="grid3">
-    <div class="panel">
-      <h2>Memoria <span class="g">&amp; apprendimento</span></h2>
-      <p class="sub">Quello che Jarvis sa di te in questa sessione. Esportala per conservarla e reimportarla quando vuoi: è tua, resta nelle tue mani.</p>
-      <ul class="list" id="memoryList"></ul>
-      <div class="mem-actions">
-        <button class="btn small" id="btnExport" type="button">ESPORTA MEMORIA</button>
-        <button class="btn cyan small" id="btnImport" type="button">IMPORTA</button>
+      <div class="side-actions">
+        <button id="btnExport" type="button">Esporta memoria</button>
+        <button id="btnImport" type="button">Importa</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
-        <button class="btn cyan small" id="btnForget" type="button">DIMENTICA TUTTO</button>
       </div>
     </div>
+  </aside>
 
-    <div class="panel">
-      <h2>Note <span class="g">&amp; piano</span></h2>
-      <p class="sub">Detta «nota: …» per salvare, «aggiungi al piano …» per pianificare, «fatto 1» per completare.</p>
-      <ul class="list" id="notesList"></ul>
-      <ul class="list" id="tasksList" style="margin-top:10px"></ul>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="btnMenu" type="button" aria-label="Apri barra laterale">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="model-btn" id="btnModel" type="button" aria-label="Modello Cervello Jarvis">
+        Cervello Jarvis <span class="tag">personale · in prova</span> <span class="chev">▾</span>
+      </button>
+      <span class="spacer"></span>
+      <button class="pill-btn" id="btnVoice" type="button" aria-pressed="false">🔊 Voce: off</button>
+    </header>
+
+    <div class="scroll" id="scroll">
+      <div class="thread" id="thread"></div>
     </div>
 
-    <div class="panel">
-      <h2>Insegnami <span class="g">così</span></h2>
-      <p class="sub">Tocca un esempio, completalo e invialo. Ogni correzione rende questo cervello più tuo.</p>
-      <div class="examples">
-        <button type="button" data-fill="Insegnami: quando dico &quot;buonanotte&quot; rispondi Buonanotte Cristian, a domani."><code>Insegnami:</code> quando dico “buonanotte” rispondi …</button>
-        <button type="button" data-fill="Correggi: modalità lavoro = Preparo tutto per lavorare, Cristian."><code>Correggi:</code> modalità lavoro = …</button>
-        <button type="button" data-fill="Ricorda che il mio progetto principale è "><code>Ricorda che</code> il mio progetto principale è …</button>
-        <button type="button" data-fill="Preferisco risposte "><code>Preferisco</code> risposte …</button>
-        <button type="button" data-fill="Aggiungi al piano "><code>Aggiungi al piano</code> …</button>
-        <button type="button" data-fill="Promemoria tra 10 minuti: "><code>Promemoria tra</code> 10 minuti: …</button>
-        <button type="button" data-fill="Calcola "><code>Calcola</code> 128 × 4 + 15</button>
-        <button type="button" data-fill="Cerca su Google "><code>Cerca su Google</code> …</button>
-        <button type="button" data-fill="Aggiungi funzione: meteo casa = mostra il meteo di casa"><code>Aggiungi funzione:</code> nome = cosa fa (per le aggiunte future)</button>
-        <button type="button" data-fill="Routine: buongiorno = dimmi l'ora e poi rapporto completo"><code>Routine:</code> nome = comando e poi comando</button>
-        <button type="button" data-say="Apri scanner"><code>Apri scanner</code> · instradato allo scanner V101</button>
+    <div class="composer-zone">
+      <div class="composer-wrap">
+        <form class="composer" id="composer">
+          <textarea id="input" rows="1" placeholder="Chiedi qualcosa al Cervello Jarvis" aria-label="Messaggio" enterkeyhint="send"></textarea>
+          <button class="round-btn" id="btnMic" type="button" aria-label="Parla con il microfono" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+          </button>
+          <button class="round-btn send-btn" id="btnSend" type="submit" aria-label="Invia" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+          </button>
+        </form>
+        <div class="disclaimer">Il Cervello Jarvis è la tua IA personale in prova: impara da «insegnami», «correggi» e «ricorda che». Può sbagliare — correggilo.</div>
       </div>
     </div>
-  </section>
-
-  <section id="moduli">
-    <div class="modules">
-      <div class="panel module">
-        <div class="module-head"><h2>1 · Memoria</h2><span class="state">ATTIVO</span></div>
-        <p>Chi sei, cosa conta per te, le tue preferenze. In V101 alimenterà note, piano e risposte personalizzate.</p>
-        <ul><li>Fatti: «ricorda che…»</li><li>Preferenze e nome</li><li>Esporta / importa la memoria in un file tuo</li></ul>
-        <button class="btn cyan small" type="button" data-say="Cosa ricordi di me?">PROVA IL MODULO</button>
-      </div>
-      <div class="panel module">
-        <div class="module-head"><h2>2 · Personalità</h2><span class="state">ATTIVO</span></div>
-        <p>Jarvis in italiano: breve, diretto, senza annunciare modalità o specialisti. Cambia solo se glielo chiedi tu.</p>
-        <ul><li>«Parla più breve» / «parla più dettagliato»</li><li>«Tono amichevole» / «tono formale»</li><li>«Chiamami …»</li></ul>
-        <button class="btn cyan small" type="button" data-say="Chi sei?">PROVA IL MODULO</button>
-      </div>
-      <div class="panel module">
-        <div class="module-head"><h2>3 · Ragionamento</h2><span class="state">ATTIVO</span></div>
-        <p>Capisce l'intento, spezza i comandi in sequenza e decide quale strumento di V101 deve agire. La traccia sopra la console te lo mostra.</p>
-        <ul><li>«Apri WhatsApp e poi dimmi l'ora»</li><li>Calcoli, ora, data, rapporto completo</li><li>Se non sa, lo dice: non inventa</li></ul>
-        <button class="btn cyan small" type="button" data-say="Calcola 128 × 4 + 15 e poi dimmi l'ora">PROVA IL MODULO</button>
-      </div>
-      <div class="panel module">
-        <div class="module-head"><h2>4 · Strumenti</h2><span class="state">ATTIVO</span></div>
-        <p>Le mani del cervello: ogni funzione di Jarvis è uno strumento che il cervello sa chiamare con nome, intenti e permessi.</p>
-        <ul><li>Note, piano, promemoria, timer</li><li>Apertura siti e ricerca</li><li>Scanner, controllo e moduli: instradati a V101</li></ul>
-        <button class="btn cyan small" type="button" data-say="Cosa sai fare?">PROVA IL MODULO</button>
-      </div>
-      <div class="panel module">
-        <div class="module-head"><h2>5 · Apprendimento</h2><span class="state">ATTIVO</span></div>
-        <p>Il cervello cresce con te: ogni frase insegnata e ogni correzione restano, e hanno la precedenza su tutto il resto.</p>
-        <ul><li>«Insegnami: quando dico… rispondi…»</li><li>«Correggi: frase = risposta»</li><li>Le frasi tue vincono sempre</li></ul>
-        <button class="btn cyan small" type="button" data-fill="Insegnami: quando dico &quot;modalità studio&quot; rispondi ">PROVA IL MODULO</button>
-      </div>
-      <div class="panel module gold-edge">
-        <div class="module-head"><h2>6 · Compatibilità</h2><span class="state wait">PRONTO PER V101</span></div>
-        <p>Il ponte verso Jarvis V101 e verso il futuro: nuove funzioni si registrano qui senza rifare il cervello.</p>
-        <ul><li>«Aggiungi funzione: nome = cosa fa»</li><li>«Routine: nome = comando e poi comando»</li><li>Stesso contratto per ogni aggiunta futura</li></ul>
-        <button class="btn small" type="button" data-say="Esegui test del cervello">▶ TEST COMPLETO</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel compat" id="compatibilita">
-    <h2>Compatibilità con <span class="g">Jarvis V101</span></h2>
-    <p class="sub">Ogni funzione presente e futura di Jarvis, e come questo cervello la gestirà una volta inserito. «Pronto» = il cervello lo fa già qui. «Da collegare» = il cervello capisce già il comando e lo instrada; l'esecuzione fisica resta alla parte di V101 che ha fotocamera, ponte PC o account — il cervello non finge di averla fatta.</p>
-    <div class="compat-rows">
-      <div class="compat-row head"><span>FUNZIONE V101</span><span>COSA FA IL CERVELLO</span><span>STATO</span></div>
-      <div class="compat-row"><span class="fn">Chat e voce</span><span class="how">Risponde in italiano, breve e diretto; ascolto e sintesi vocale restano quelli di V101</span><span class="st">PRONTO</span></div>
-      <div class="compat-row"><span class="fn">Orbe e telemetria</span><span class="how">Comunica i suoi stati (attesa, ascolto, pensiero, parola) all'orbe da 12.900 particelle</span><span class="st">PRONTO</span></div>
-      <div class="compat-row"><span class="fn">Note</span><span class="how">Crea, elenca, cerca ed elimina note da comando vocale o scritto</span><span class="st">PRONTO</span></div>
-      <div class="compat-row"><span class="fn">Piano e promemoria</span><span class="how">Attività, completamento, promemoria e timer a tempo</span><span class="st">PRONTO</span></div>
-      <div class="compat-row"><span class="fn">Scanner</span><span class="how">Capisce «apri scanner», «leggi il QR», «codice a barre» e passa il comando allo scanner di V101, che usa la fotocamera</span><span class="st wait">DA COLLEGARE</span></div>
-      <div class="compat-row"><span class="fn">Centro di controllo</span><span class="how">Instrada dispositivi, accessi, permessi e routine; chiede conferma prima delle azioni delicate</span><span class="st wait">DA COLLEGARE</span></div>
-      <div class="compat-row"><span class="fn">Modulo PC Windows</span><span class="how">Prepara i comandi per il ponte (screenshot, programmi, file, volume): li eseguirà il PC quando ci sarà</span><span class="st wait">DA COLLEGARE</span></div>
-      <div class="compat-row"><span class="fn">Modulo Alexa</span><span class="how">Riconosce i comandi casa e li passa al modulo Alexa di V101</span><span class="st wait">DA COLLEGARE</span></div>
-      <div class="compat-row"><span class="fn">Modulo Telegram</span><span class="how">Prepara messaggi e comandi per il bot; invio solo dal modulo collegato</span><span class="st wait">DA COLLEGARE</span></div>
-      <div class="compat-row"><span class="fn">Accessi ai siti</span><span class="how">Conosce i tuoi siti e li apre; le password non le conserva mai nel cervello</span><span class="st">PRONTO</span></div>
-      <div class="compat-row"><span class="fn">Routine e permessi</span><span class="how">Routine registrate ed eseguite in sequenza; ogni strumento dichiara i permessi che richiede</span><span class="st">PRONTO</span></div>
-      <div class="compat-row"><span class="fn">Comandi in sequenza</span><span class="how">«… e poi …»: spezza, ordina ed esegue un passo alla volta</span><span class="st">PRONTO</span></div>
-      <div class="compat-row"><span class="fn">Rapporto completo</span><span class="how">Memoria, note, piano, moduli e stato in un'unica risposta</span><span class="st">PRONTO</span></div>
-      <div class="compat-row"><span class="fn">Funzioni future</span><span class="how">Si registrano con «aggiungi funzione»: nome, descrizione e comandi, senza rifare l'IA</span><span class="st">PRONTO</span></div>
-    </div>
-  </section>
-
-  <section class="panel explain gold-edge" id="integrazione">
-    <h2>Come entra in <span class="g">Jarvis V101</span></h2>
-    <p class="sub">L'estetica di V101 resta identica: barra, orbe, pannelli, colori. Cambia una sola cosa sotto il cofano: invece di chiamare Groq, V101 chiama questo cervello. Il contratto è semplice e vale per ogni funzione futura:</p>
-    <div class="contract">V101 invia → <span class="g">cervello.pensa(comando, contesto)</span><br>
-    cervello risponde → <span class="g">{ testo, modulo, azione, link }</span><br>
-    V101 mostra il testo, anima l'orbe e, se c'è un'azione, la esegue con i suoi strumenti (scanner, ponte PC, moduli).</div>
-    <div class="mem-actions">
-      <button class="btn small" type="button" data-say="Esegui test del cervello">▶ ESEGUI TEST DEL CERVELLO</button>
-      <button class="btn cyan small" type="button" data-say="Rapporto completo">RAPPORTO COMPLETO</button>
-    </div>
-    <ul class="test-results" id="testResults"></ul>
-  </section>
-
-  <section class="panel explain gold-edge">
-    <h2>L'intelligenza artificiale che stiamo creando, <span class="g">spiegata onesta</span></h2>
-    <p class="sub" style="max-width:70ch">Cristian, questo è il <b>laboratorio del cervello</b>: qui creiamo e proviamo la tua IA separatamente, senza toccare Jarvis. Il V101 con Groq resta intatto in background. Quando il cervello ti piace, lo inseriamo in V101 al posto di Groq, con l'estetica invariata.</p>
-
-    <div class="explain-grid">
-      <div>
-        <h3>Cos'è questa IA</h3>
-        <ul>
-          <li><b>Un cervello personale locale:</b> gira interamente nel browser del tuo dispositivo. Nessuna chiave API, nessuna chiamata a Groq, nessuna chiamata a Gemini.</li>
-          <li><b>Personalità Jarvis in italiano:</b> risposte brevi e dirette, senza annunci inutili su quale “modalità” sta usando.</li>
-          <li><b>Memoria su misura:</b> ricorda fatti, preferenze e frasi che gli insegni; la puoi esportare in un file e reimportarla.</li>
-          <li><b>Impara da te:</b> ogni «insegnami», ogni «correggi» e ogni «ricorda che» lo rende più preciso sui tuoi comandi e sulle tue abitudini.</li>
-          <li><b>Sa agire:</b> note, piano della giornata, promemoria, calcoli, apertura di siti e app, ricerca, comandi in sequenza («… e poi …»).</li>
-        </ul>
-      </div>
-      <div>
-        <h3 class="gold">Cosa non è (e non fingiamo che lo sia)</h3>
-        <ul>
-          <li><b>Non è un modello gigante addestrato da zero.</b> Quelli richiedono enormi quantità di dati e potenza di calcolo, e all'inizio sarebbero molto più deboli di Groq.</li>
-          <li><b>Non sa tutto.</b> Se gli chiedi qualcosa che non conosce, te lo dice chiaro invece di inventare, e ti offre due strade: insegnarglielo oppure cercarlo su Google.</li>
-          <li><b>Cresce con l'uso.</b> Il primo giorno è un cervello giovane e preciso sui tuoi comandi; con le tue correzioni diventa sempre più “tuo”.</li>
-          <li><b>La memoria di questa pagina vive nella sessione</b> finché non la esporti: il file esportato è la sua memoria portatile, da ricaricare con «Importa».</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="vs">
-      <div>
-        <h4>Jarvis con Groq (quello attuale)</h4>
-        <ul>
-          <li>Usa modelli grandi di altri, serviti da un'azienda esterna</li>
-          <li>Serve connessione internet e la tua chiave API</li>
-          <li>Risponde su quasi tutto, ma non è tuo e non impara da te</li>
-          <li>Resta attivo e separato, come riserva</li>
-        </ul>
-      </div>
-      <div>
-        <h4>Jarvis V101 con la tua IA (dopo l'inserimento)</h4>
-        <ul>
-          <li>Cervello locale, progettato solo per te e per Jarvis</li>
-          <li>Nessuna chiave API, funziona anche senza servizi esterni</li>
-          <li>Conosce te, le tue note, il tuo piano e le tue frasi</li>
-          <li>Migliora con ogni correzione che gli dai</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="road">
-      <div class="step now">
-        <span class="lvl">LIVELLO 1 · ORA</span>
-        <h4>Cervello su misura</h4>
-        <p>Questo laboratorio: personalità, memoria, apprendimento dalle correzioni e strumenti, pronti da inserire in V101. È la via più veloce per avere un'IA davvero tua dentro Jarvis.</p>
-      </div>
-      <div class="step">
-        <span class="lvl">LIVELLO 2 · COL PC WINDOWS</span>
-        <h4>Modello locale addestrato da noi</h4>
-        <p>Quando avrai il PC, prendiamo un modello aperto, lo facciamo girare in locale e lo alleniamo con i tuoi comandi, le tue risposte e le tue abitudini.</p>
-      </div>
-      <div class="step">
-        <span class="lvl">LIVELLO 3 · IN TEORIA</span>
-        <h4>IA da zero</h4>
-        <p>Possibile in teoria, ma richiede dati e potenza enormi e partirebbe molto più debole. Non è la strada intelligente per il tuo Jarvis.</p>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    Laboratorio del Cervello — qui l'IA si crea e si prova separatamente. Jarvis V101 resta intatto finché non decidiamo di inserirla.<br>
-    Nessuna chiave API nel cervello: è locale e la memoria esportata resta nelle tue mani.
-  </footer>
+  </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 (function(){
 "use strict";
-/* ================= stato / memoria ================= */
-var state = {
-  name: "Cristian",
-  facts: ["Il tuo progetto principale è Jarvis, il tuo assistente personale."],
-  prefs: ["Risposte brevi e dirette, in italiano."],
-  taught: {},            /* frase normalizzata -> risposta */
-  notes: [],
-  tasks: [],             /* {text, done} */
-  commands: 0,
-  corrections: 0,
-  voiceOn: false,
-  brief: true,
-  tone: "diretto",       /* diretto | amichevole | formale */
-  extensions: {},        /* funzioni future registrate: nome normalizzato -> descrizione */
-  routines: {},          /* nome normalizzato -> [comandi] */
-  pendingForget: false
-};
-var SITES = {
-  "whatsapp":"https://web.whatsapp.com", "gmail":"https://mail.google.com",
-  "youtube":"https://www.youtube.com", "spotify":"https://open.spotify.com",
-  "telegram":"https://web.telegram.org", "github":"https://github.com",
-  "google":"https://www.google.com", "instagram":"https://www.instagram.com",
-  "facebook":"https://www.facebook.com", "netflix":"https://www.netflix.com",
-  "amazon":"https://www.amazon.it", "ebay":"https://www.ebay.it",
-  "vinted":"https://www.vinted.it", "bidoo":"https://it.bidoo.com",
-  "maps":"https://maps.google.com", "google maps":"https://maps.google.com",
-  "calendario":"https://calendar.google.com", "drive":"https://drive.google.com",
-  "traduttore":"https://translate.google.com", "meteo":"https://www.google.com/search?q=meteo"
-};
 function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function cap(s){ s=(s||"").trim(); return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
 function norm(s){
   return (s||"").toLowerCase()
     .replace(/[àáâ]/g,"a").replace(/[èéê]/g,"e").replace(/[ìí]/g,"i")
     .replace(/[òó]/g,"o").replace(/[ùú]/g,"u")
     .replace(/[?!.,;:"'«»“”()]/g," ").replace(/\s+/g," ").trim();
 }
-function cap(s){ s=(s||"").trim(); return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
-function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 var toastTimer=null;
 function toast(msg){
   var t=$("toast"); t.textContent=msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show"); }, 3400);
 }
 
-/* ================= chat UI ================= */
-var chatEl=$("chat"), inputEl=$("input");
-var orbMode="idle"; /* idle | listening | thinking | speaking */
-function setStatus(text, busy, mode){
-  $("statusText").textContent=text;
-  $("statusDot").className="dot"+(busy?" busy":"");
-  $("orbState").textContent=text;
-  if(mode) orbMode=mode;
-}
-function addMsg(who, text, link){
-  var d=document.createElement("div");
-  d.className="msg "+who;
-  var html = (who==="jarvis" ? '<span class="who">JARVIS · IA PERSONALE</span>' : "") + esc(text);
-  d.innerHTML=html;
-  if(link){
-    var a=document.createElement("a");
-    a.className="open-link"; a.href=link.href; a.target="_blank"; a.rel="noopener";
-    a.textContent=link.label;
-    d.appendChild(document.createElement("br")); d.appendChild(a);
-  }
-  chatEl.appendChild(d);
-  chatEl.scrollTop=chatEl.scrollHeight;
-  return d;
-}
-function refreshPanels(){
-  $("tMem").textContent = state.facts.length + state.prefs.length;
-  $("tTaught").textContent = Object.keys(state.taught).length;
-  $("tCmd").textContent = state.commands;
-  $("tFix").textContent = state.corrections;
-  $("tExt").textContent = Object.keys(state.extensions).length;
-  $("tRoutines").textContent = Object.keys(state.routines).length;
+/* ================= IL CERVELLO =================
+   Cervello Jarvis: IA personale locale.
+   Niente Groq, niente Gemini, nessuna chiave.
+   Impara da insegnami / correggi / ricorda che. */
+var brain = {
+  name:"Cristian",
+  facts:["Il tuo progetto principale è Jarvis, il tuo assistente personale."],
+  prefs:["Risposte brevi e dirette, in italiano."],
+  taught:{}, notes:[], tasks:[],
+  commands:0, corrections:0, brief:true,
+  extensions:{}, routines:{}, pendingForget:false
+};
+var SITES = {
+  "whatsapp":"https://web.whatsapp.com","gmail":"https://mail.google.com",
+  "youtube":"https://www.youtube.com","spotify":"https://open.spotify.com",
+  "telegram":"https://web.telegram.org","github":"https://github.com",
+  "google":"https://www.google.com","instagram":"https://www.instagram.com",
+  "facebook":"https://www.facebook.com","netflix":"https://www.netflix.com",
+  "amazon":"https://www.amazon.it","ebay":"https://www.ebay.it",
+  "vinted":"https://www.vinted.it","bidoo":"https://it.bidoo.com",
+  "maps":"https://maps.google.com","google maps":"https://maps.google.com",
+  "calendario":"https://calendar.google.com","drive":"https://drive.google.com",
+  "traduttore":"https://translate.google.com"
+};
 
-  var ml=$("memoryList"); ml.innerHTML="";
-  var items=[];
-  state.facts.forEach(function(f){ items.push({tag:"FATTO", txt:f}); });
-  state.prefs.forEach(function(p){ items.push({tag:"PREFERENZA", txt:p}); });
-  Object.keys(state.taught).forEach(function(k){
-    items.push({tag:"IMPARATA", txt:"«"+k+"» → "+state.taught[k]});
-  });
-  Object.keys(state.extensions).forEach(function(k){
-    items.push({tag:"FUNZIONE", txt:"«"+k+"» → "+state.extensions[k]});
-  });
-  Object.keys(state.routines).forEach(function(k){
-    items.push({tag:"ROUTINE", txt:"«"+k+"» → "+state.routines[k].join(" e poi ")});
-  });
-  if(!items.length) ml.innerHTML='<li class="empty">Memoria vuota. Dimmi «ricorda che…».</li>';
-  items.slice(-14).forEach(function(it){
-    var li=document.createElement("li");
-    li.innerHTML='<span class="tag">'+it.tag+'</span><span class="txt">'+esc(it.txt)+'</span>';
-    ml.appendChild(li);
-  });
-
-  var nl=$("notesList"); nl.innerHTML="";
-  if(!state.notes.length) nl.innerHTML='<li class="empty">Nessuna nota. Detta «nota: …».</li>';
-  state.notes.forEach(function(n,i){
-    var li=document.createElement("li");
-    li.innerHTML='<span class="tag">NOTA '+(i+1)+'</span><span class="txt">'+esc(n)+'</span>';
-    var b=document.createElement("button"); b.className="mini"; b.type="button"; b.textContent="✕";
-    b.setAttribute("aria-label","Elimina nota "+(i+1));
-    b.addEventListener("click",function(){ state.notes.splice(i,1); refreshPanels(); toast("Nota eliminata."); });
-    li.appendChild(b); nl.appendChild(li);
-  });
-
-  var tl=$("tasksList"); tl.innerHTML="";
-  if(!state.tasks.length) tl.innerHTML='<li class="empty">Piano vuoto. Detta «aggiungi al piano …».</li>';
-  state.tasks.forEach(function(t,i){
-    var li=document.createElement("li"); if(t.done) li.className="done";
-    li.innerHTML='<span class="tag">PIANO '+(i+1)+'</span><span class="txt">'+esc(t.text)+'</span>';
-    var b=document.createElement("button"); b.className="mini"; b.type="button";
-    b.textContent=t.done?"↩":"✓"; b.setAttribute("aria-label",(t.done?"Riapri":"Completa")+" attività "+(i+1));
-    b.addEventListener("click",function(){ t.done=!t.done; refreshPanels(); });
-    li.appendChild(b); tl.appendChild(li);
-  });
-}
-
-/* ================= voce ================= */
-function speak(text){
-  if(!("speechSynthesis" in window)) return false;
-  try{
-    window.speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(text.replace(/[«»→✓✕]/g,""));
-    u.lang="it-IT"; u.rate=1.02; u.pitch=0.92;
-    var voices=window.speechSynthesis.getVoices()||[];
-    for(var i=0;i<voices.length;i++){ if(/^it/i.test(voices[i].lang)){ u.voice=voices[i]; break; } }
-    u.onstart=function(){ setStatus("STO PARLANDO", true, "speaking"); };
-    u.onend=function(){ setStatus("IN ATTESA", false, "idle"); };
-    u.onerror=function(){ setStatus("IN ATTESA", false, "idle"); };
-    window.speechSynthesis.speak(u);
-    return true;
-  }catch(e){ return false; }
-}
-function setVoice(on, announce){
-  state.voiceOn=on;
-  var b=$("btnVoiceToggle");
-  b.textContent="VOCE: "+(on?"ON":"OFF");
-  b.setAttribute("aria-pressed", on?"true":"false");
-  if(announce) toast(on?"Voce attiva.":"Voce disattivata.");
-}
-$("btnVoiceToggle").addEventListener("click",function(){ setVoice(!state.voiceOn,true); });
-$("btnVoiceTest").addEventListener("click",function(){
-  setVoice(true,false);
-  var ok=speak("Certo, "+state.name+". Sono Jarvis, con la tua intelligenza artificiale personale. Nessun Groq, nessuna chiave: penso qui, con te.");
-  if(!ok) toast("Sintesi vocale non disponibile su questo browser.");
-});
-
-var recognition=null, listening=false;
-function startListening(){
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){
-    toast("Ascolto vocale non supportato qui: tocca il campo e usa il microfono della tastiera (Dettatura).");
-    inputEl.focus(); return;
-  }
-  if(listening){ try{recognition.stop();}catch(e){} return; }
-  recognition=new SR();
-  recognition.lang="it-IT"; recognition.interimResults=false; recognition.maxAlternatives=1;
-  recognition.onstart=function(){
-    listening=true; $("btnListen").setAttribute("aria-pressed","true");
-    $("btnListen").textContent="⏺ STO ASCOLTANDO…";
-    setStatus("TI ASCOLTO", true, "listening");
-  };
-  recognition.onresult=function(ev){
-    var txt=ev.results[0][0].transcript;
-    inputEl.value=txt; submitText(txt);
-  };
-  recognition.onerror=function(ev){
-    listening=false; $("btnListen").setAttribute("aria-pressed","false");
-    $("btnListen").textContent="🎙 ASCOLTO"; setStatus("IN ATTESA",false,"idle");
-    if(ev.error==="not-allowed"||ev.error==="service-not-allowed")
-      toast("Microfono bloccato: consenti l'accesso, oppure usa la Dettatura della tastiera.");
-    else if(ev.error!=="aborted"&&ev.error!=="no-speech")
-      toast("Ascolto interrotto ("+ev.error+"). Riprova o usa la Dettatura.");
-  };
-  recognition.onend=function(){
-    listening=false; $("btnListen").setAttribute("aria-pressed","false");
-    $("btnListen").textContent="🎙 ASCOLTO";
-    if(orbMode==="listening") setStatus("IN ATTESA",false,"idle");
-  };
-  try{ recognition.start(); }catch(e){ toast("Non riesco ad avviare il microfono. Usa la Dettatura."); }
-}
-$("btnListen").addEventListener("click",startListening);
-$("btnDictate").addEventListener("click",function(){
-  inputEl.focus();
-  toast("Tocca il microfono sulla tastiera e detta: Jarvis riceverà il testo.");
-});
-
-/* ================= calcolatrice sicura (niente eval) ================= */
 function calc(expr){
-  var s=expr.replace(/,/g,".").replace(/×|x(?=\d|\s*\d)/gi,"*").replace(/÷/g,"/")
-            .replace(/[^0-9+\-*/().%\s]/g,"");
+  var s=expr.replace(/,/g,".").replace(/×/g,"*").replace(/÷/g,"/")
+            .replace(/(\d)\s*x\s*(\d)/gi,"$1*$2").replace(/[^0-9+\-*/().%\s]/g,"");
   var i=0;
   function peek(){ while(s[i]===" ") i++; return s[i]; }
-  function parseExpr(){
-    var v=parseTerm();
-    while(true){ var c=peek(); if(c==="+"||c==="-"){ i++; var r=parseTerm(); v=(c==="+")?v+r:v-r; } else break; }
-    return v;
-  }
-  function parseTerm(){
-    var v=parseFactor();
-    while(true){ var c=peek(); if(c==="*"||c==="/"){ i++; var r=parseFactor(); v=(c==="*")?v*r:v/r; } else break; }
-    return v;
-  }
-  function parseFactor(){
-    var c=peek();
+  function parseExpr(){ var v=parseTerm();
+    while(true){ var c=peek(); if(c==="+"||c==="-"){ i++; var r=parseTerm(); v=(c==="+")?v+r:v-r; } else break; } return v; }
+  function parseTerm(){ var v=parseFactor();
+    while(true){ var c=peek(); if(c==="*"||c==="/"){ i++; var r=parseFactor(); v=(c==="*")?v*r:v/r; } else break; } return v; }
+  function parseFactor(){ var c=peek();
     if(c==="-"){ i++; return -parseFactor(); }
     if(c==="+"){ i++; return parseFactor(); }
     if(c==="("){ i++; var v=parseExpr(); if(peek()===")") i++; return pct(v); }
-    var start=i;
-    while(i<s.length && /[0-9.]/.test(s[i])) i++;
+    var start=i; while(i<s.length && /[0-9.]/.test(s[i])) i++;
     if(start===i) throw new Error("bad");
-    return pct(parseFloat(s.slice(start,i)));
-  }
+    return pct(parseFloat(s.slice(start,i))); }
   function pct(v){ if(peek()==="%"){ i++; return v/100; } return v; }
   var out=parseExpr();
-  if(peek()!==undefined) throw new Error("bad");
-  if(!isFinite(out)) throw new Error("bad");
+  if(peek()!==undefined || !isFinite(out)) throw new Error("bad");
   return Math.round(out*1e10)/1e10;
-}
-
-/* ================= il cervello ================= */
-function memorySummary(){
-  var lines=[];
-  lines.push("Nome: "+state.name+".");
-  if(state.facts.length) lines.push("Fatti: "+state.facts.join(" "));
-  if(state.prefs.length) lines.push("Preferenze: "+state.prefs.join(" "));
-  var tk=Object.keys(state.taught);
-  lines.push(tk.length ? "Frasi imparate da te: "+tk.length+" ("+tk.slice(-4).join(", ")+")."
-                       : "Frasi imparate da te: nessuna, per ora. Insegnamene una.");
-  return lines.join("\n");
-}
-function report(){
-  var open=state.tasks.filter(function(t){return !t.done;}).length;
-  var now=new Date();
-  return "Rapporto completo, "+state.name+".\n"+
-    "Ora: "+now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+
-    " · "+now.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+".\n"+
-    "Memoria: "+(state.facts.length+state.prefs.length)+" ricordi, "+
-    Object.keys(state.taught).length+" frasi imparate, "+state.corrections+" correzioni ricevute.\n"+
-    "Note: "+state.notes.length+" · Piano: "+open+" attività aperte su "+state.tasks.length+".\n"+
-    "Moduli cervello: memoria, personalità, ragionamento, strumenti, apprendimento, compatibilità.\n"+
-    "Funzioni future registrate: "+Object.keys(state.extensions).length+
-    " · Routine: "+Object.keys(state.routines).length+".\n"+
-    "Stato: cervello in prova nel laboratorio, pronto da inserire in V101 senza cambiare l'estetica.";
 }
 function learn(phrase, answer, isCorrection){
   var key=norm(phrase);
-  if(!key||!answer) return null;
-  var existed=Object.prototype.hasOwnProperty.call(state.taught,key);
-  state.taught[key]=cap(answer.trim());
-  if(isCorrection||existed) state.corrections++;
-  return existed;
+  if(!key || !answer) return;
+  if(isCorrection || Object.prototype.hasOwnProperty.call(brain.taught,key)) brain.corrections++;
+  brain.taught[key]=cap(answer.trim());
+}
+function memorySummary(){
+  var lines=["Nome: "+brain.name+"."];
+  if(brain.facts.length) lines.push("Fatti: "+brain.facts.join(" "));
+  if(brain.prefs.length) lines.push("Preferenze: "+brain.prefs.join(" "));
+  var tk=Object.keys(brain.taught);
+  lines.push(tk.length ? "Frasi imparate da te: "+tk.length+" ("+tk.slice(-4).join(", ")+")."
+                       : "Frasi imparate da te: nessuna, per ora. Insegnamene una.");
+  if(brain.notes.length) lines.push("Note salvate: "+brain.notes.length+".");
+  return lines.join("\n");
+}
+function report(){
+  var open=brain.tasks.filter(function(t){return !t.done;}).length;
+  var now=new Date();
+  return "Rapporto completo, "+brain.name+".\n"+
+    "Ora: "+now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+
+    " · "+now.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+".\n"+
+    "Memoria: "+(brain.facts.length+brain.prefs.length)+" ricordi, "+
+    Object.keys(brain.taught).length+" frasi imparate, "+brain.corrections+" correzioni.\n"+
+    "Note: "+brain.notes.length+" · Piano: "+open+" attività aperte su "+brain.tasks.length+".\n"+
+    "Funzioni registrate: "+Object.keys(brain.extensions).length+
+    " · Routine: "+Object.keys(brain.routines).length+".";
 }
 
 function think(raw){
-  var text=raw.trim();
-  var n=norm(text);
-  var name=state.name;
+  var text=raw.trim(), n=norm(text), name=brain.name, m;
   if(!n) return {text:"Dimmi pure, "+name+"."};
 
-  /* conferma cancellazione memoria */
-  if(state.pendingForget){
-    state.pendingForget=false;
+  if(brain.pendingForget){
+    brain.pendingForget=false;
     if(/^(si|confermo|ok|vai|fallo)/.test(n)){
-      state.facts=[]; state.prefs=[]; state.taught={}; state.notes=[]; state.tasks=[];
-      state.extensions={}; state.routines={};
+      brain.facts=[]; brain.prefs=[]; brain.taught={}; brain.notes=[]; brain.tasks=[];
+      brain.extensions={}; brain.routines={};
       return {text:"Memoria cancellata. Ripartiamo da zero, "+name+": insegnami di nuovo."};
     }
     return {text:"Annullato. La memoria resta com'è."};
   }
 
-  /* frasi imparate: prima di tutto, sono la tua voce */
-  if(Object.prototype.hasOwnProperty.call(state.taught,n))
-    return {text:state.taught[n]};
-  var keys=Object.keys(state.taught);
-  for(var k=0;k<keys.length;k++){
-    if(keys[k].length>=4 && n.indexOf(keys[k])!==-1) return {text:state.taught[keys[k]]};
+  /* le frasi insegnate da Cristian vincono su tutto */
+  if(Object.prototype.hasOwnProperty.call(brain.taught,n)) return {text:brain.taught[n]};
+  var keys=Object.keys(brain.taught);
+  for(var k=0;k<keys.length;k++)
+    if(keys[k].length>=4 && n.indexOf(keys[k])!==-1) return {text:brain.taught[keys[k]]};
+  if(Object.prototype.hasOwnProperty.call(brain.routines,n)){
+    var steps=brain.routines[n].map(function(c){ return think(c).text; });
+    return {text:steps.join("\n")};
   }
+  if(Object.prototype.hasOwnProperty.call(brain.extensions,n))
+    return {text:"Funzione «"+n+"»: "+brain.extensions[n]+"\nÈ registrata nel cervello: quando sarà collegata a Jarvis, la eseguirò da lì."};
 
-  /* --- insegnamento e correzioni --- */
-  var m;
+  /* insegnamento */
   m=text.match(/quando dico\s+["«“]?(.+?)["»”]?\s+rispondi\s+(.+)/i);
   if(m){ learn(m[1],m[2],false); return {text:"Imparato. Quando dirai «"+m[1].trim()+"», risponderò così."}; }
   m=text.match(/^(?:insegnami|impara)[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
   if(m){ learn(m[1],m[2],false); return {text:"Imparato: «"+m[1].trim()+"» → "+cap(m[2].trim())}; }
   m=text.match(/^correggi[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
   if(m){ learn(m[1],m[2],true); return {text:"Corretto, grazie. Da ora «"+m[1].trim()+"» vuol dire: "+cap(m[2].trim())}; }
-  m=text.match(/^(?:insegnami|impara)[:\s]+(.+)$/i);
-  if(m) return {text:"Volentieri. Dimmelo così: «insegnami: quando dico “frase” rispondi …» oppure «correggi: frase = risposta»."};
+  if(/^(insegnami|impara)\b/.test(n))
+    return {text:"Volentieri. Dimmelo così:\n«insegnami: quando dico “modalità studio” rispondi …»\noppure «correggi: frase = risposta»."};
 
-  /* --- memoria personale --- */
+  /* memoria personale */
   m=text.match(/^ricorda(?:ti)? che\s+(.+)$/i) || text.match(/^ricorda[:\s]+(.+)$/i);
-  if(m){ state.facts.push(cap(m[1].replace(/\.$/,""))+"."); return {text:"Ricordato, "+name+"."}; }
+  if(m){ brain.facts.push(cap(m[1].replace(/\.$/,""))+"."); return {text:"Ricordato, "+name+"."}; }
   m=text.match(/^(?:il mio nome (?:è|e)|chiamami|mi chiamo)\s+(.+)$/i);
-  if(m){ state.name=cap(m[1].replace(/[.!]$/,"").trim()); return {text:"Perfetto. Da ora ti chiamo "+state.name+"."}; }
+  if(m){ brain.name=cap(m[1].replace(/[.!]$/,"").trim()); return {text:"Perfetto. Da ora ti chiamo "+brain.name+"."}; }
   m=text.match(/^preferisco\s+(.+)$/i);
   if(m){
-    state.prefs.push("Preferisci "+m[1].replace(/\.$/,"")+".");
-    if(/brev|cort|dirett/.test(norm(m[1]))) state.brief=true;
-    if(/lung|dettagliat|complet/.test(norm(m[1]))) state.brief=false;
+    brain.prefs.push("Preferisci "+m[1].replace(/\.$/,"")+".");
+    if(/brev|cort|dirett/.test(norm(m[1]))) brain.brief=true;
+    if(/lung|dettagliat|complet/.test(norm(m[1]))) brain.brief=false;
     return {text:"Preferenza salvata, "+name+"."};
   }
-  if(/parla (piu|più) (breve|corto)/.test(n)){ state.brief=true; state.prefs.push("Preferisci risposte ancora più brevi."); return {text:"Ricevuto: più breve."}; }
-  if(/parla (piu|più) (lungo|dettagliato)/.test(n)){ state.brief=false; return {text:"Ricevuto, "+name+": da ora spiego con più dettaglio quando serve."}; }
+  if(/parla (piu|più) (breve|corto)/.test(n)){ brain.brief=true; return {text:"Ricevuto: più breve."}; }
+  if(/parla (piu|più) (lungo|dettagliato)/.test(n)){ brain.brief=false; return {text:"Ricevuto, "+name+": più dettaglio quando serve."}; }
   if(/cosa ricordi|che cosa ricordi|la tua memoria|mostra.*memoria/.test(n))
     return {text:"Ecco cosa ricordo di te:\n"+memorySummary()};
   if(/dimentica tutto|cancella (la )?memoria|azzera/.test(n)){
-    state.pendingForget=true;
-    return {text:"Sicuro, "+name+"? Cancello ricordi, frasi imparate, note e piano. Rispondi «sì, conferma» oppure «no»."};
-  }
-  if(/esporta (la )?memoria/.test(n)){ exportMemory(); return {text:"Memoria esportata in un file. Conservalo: è il mio cervello portatile."}; }
-
-  /* --- note --- */
-  m=text.match(/^(?:nota|appunta|scrivi nota)[:\s]+(.+)$/i);
-  if(m){ state.notes.push(cap(m[1])); return {text:"Nota salvata ("+state.notes.length+"): "+cap(m[1])}; }
-  if(/^(note|mostra.*note|le mie note|leggi.*note)/.test(n)){
-    if(!state.notes.length) return {text:"Nessuna nota per ora. Detta «nota: …» e la salvo."};
-    return {text:"Le tue note:\n"+state.notes.map(function(x,i){return (i+1)+". "+x;}).join("\n")};
-  }
-  m=text.match(/cerca (?:nelle )?note?\s+(.+)$/i);
-  if(m){
-    var q=norm(m[1]);
-    var found=state.notes.filter(function(x){ return norm(x).indexOf(q)!==-1; });
-    return {text: found.length ? "Trovato:\n"+found.map(function(x){return "• "+x;}).join("\n")
-                                : "Nessuna nota contiene «"+m[1]+"»."};
-  }
-  m=text.match(/elimina nota\s+(\d+)/);
-  if(m){
-    var idx=parseInt(m[1],10)-1;
-    if(state.notes[idx]){ var gone=state.notes.splice(idx,1)[0]; return {text:"Nota eliminata: "+gone}; }
-    return {text:"Non esiste una nota numero "+m[1]+"."};
+    brain.pendingForget=true;
+    return {text:"Vuoi davvero cancellare tutta la memoria? Rispondi «sì» per confermare."};
   }
 
-  /* --- piano --- */
-  m=text.match(/^(?:aggiungi al piano|pianifica|aggiungi attività|aggiungi attivita)[:\s]+(.+)$/i);
-  if(m){ state.tasks.push({text:cap(m[1]),done:false}); return {text:"Aggiunto al piano ("+state.tasks.length+"): "+cap(m[1])}; }
-  if(/piano|cosa devo fare|attivita|attività/.test(n) && !/aggiungi/.test(n)){
-    if(!state.tasks.length) return {text:"Piano vuoto, "+name+". Detta «aggiungi al piano …»."};
-    return {text:"Il tuo piano:\n"+state.tasks.map(function(t,i){
-      return (i+1)+". "+(t.done?"✓ ":"")+t.text; }).join("\n")};
-  }
-  m=text.match(/^(?:fatto|completato|completa)\s+(\d+)$/);
-  if(m){
-    var ti=parseInt(m[1],10)-1;
-    if(state.tasks[ti]){ state.tasks[ti].done=true; return {text:"Fatto: "+state.tasks[ti].text+". Bravo, "+name+"."}; }
-    return {text:"Non esiste un'attività numero "+m[1]+"."};
-  }
-
-  /* --- promemoria e timer --- */
-  m=text.match(/promemoria tra\s+(\d+)\s*(secondi|minuti|ore)[:\s]*(.*)/i);
-  if(m){
-    var mult=m[2]==="ore"?3600:(m[2]==="minuti"?60:1);
-    var what=m[3]?cap(m[3]):"Promemoria";
-    scheduleReminder(parseInt(m[1],10)*mult, what);
-    return {text:"Promemoria impostato tra "+m[1]+" "+m[2]+": "+what};
-  }
-  m=text.match(/timer\s+(?:di\s+)?(\d+)\s*(secondi|minuti|ore)/i);
-  if(m){
-    var mult2=m[2]==="ore"?3600:(m[2]==="minuti"?60:1);
-    scheduleReminder(parseInt(m[1],10)*mult2, "Timer scaduto, "+name+".");
-    return {text:"Timer avviato: "+m[1]+" "+m[2]+"."};
-  }
-
-  /* --- laboratorio: funzioni future e routine (compatibilità) --- */
-  m=text.match(/^(?:aggiungi funzione|nuova funzione|registra funzione)[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
-  if(m){
-    state.extensions[norm(m[1])]=cap(m[2].trim());
-    return {text:"Funzione registrata nel cervello: «"+m[1].trim()+"» → "+cap(m[2].trim())+
-      "\nQuando la aggiungeremo a Jarvis, il cervello saprà già chiamarla. Provala dicendo «"+m[1].trim()+"»."};
-  }
-  if(/^(?:aggiungi funzione|nuova funzione)/.test(n))
-    return {text:"Dimmela così: «aggiungi funzione: nome = cosa deve fare». Esempio: «aggiungi funzione: meteo casa = mostra il meteo di casa»."};
-  if(/funzioni (future|registrate)|lista funzioni|estensioni/.test(n)){
-    var ek=Object.keys(state.extensions);
-    return {text: ek.length ? "Funzioni registrate nel cervello:\n"+ek.map(function(x){return "• "+x+" → "+state.extensions[x];}).join("\n")
-                             : "Nessuna funzione futura registrata. Aggiungine una: «aggiungi funzione: nome = cosa fa»."};
-  }
+  /* funzioni future e routine */
+  m=text.match(/^aggiungi funzione[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
+  if(m){ brain.extensions[norm(m[1])]=cap(m[2].trim());
+    return {text:"Funzione registrata: «"+m[1].trim()+"». Il cervello è pronto per quando la collegheremo a Jarvis."}; }
   m=text.match(/^routine[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
   if(m){
-    var steps=m[2].split(/\s+e poi\s+/i).map(function(x){return x.trim();}).filter(Boolean);
-    state.routines[norm(m[1])]=steps;
-    return {text:"Routine «"+m[1].trim()+"» salvata con "+steps.length+" passi. Eseguila con «esegui routine "+m[1].trim()+"»."};
-  }
-  m=text.match(/^esegui routine\s+(.+)$/i) || text.match(/^routine\s+(.+)$/i);
-  if(m && state.routines[norm(m[1])]){
-    return {text:"Eseguo la routine «"+m[1].trim()+"»:", run:state.routines[norm(m[1])].slice()};
-  }
-  if(/^routine$|lista routine|le mie routine/.test(n)){
-    var rk=Object.keys(state.routines);
-    return {text: rk.length ? "Le tue routine:\n"+rk.map(function(x){return "• "+x+" → "+state.routines[x].join(" e poi ");}).join("\n")
-                             : "Nessuna routine. Creane una: «routine: buongiorno = dimmi l'ora e poi rapporto completo»."};
-  }
-  var extKeys=Object.keys(state.extensions);
-  for(var e=0;e<extKeys.length;e++){
-    if(n===extKeys[e] || n.indexOf(extKeys[e])!==-1)
-      return {text:"Funzione «"+extKeys[e]+"» riconosciuta: "+state.extensions[extKeys[e]]+
-        "\nNel laboratorio la simulo; in Jarvis V101 la eseguirà lo strumento collegato."};
+    brain.routines[norm(m[1])]=m[2].split(/\s+e poi\s+/i).map(function(s){return s.trim();}).filter(Boolean);
+    return {text:"Routine «"+m[1].trim()+"» salvata. Dilla quando vuoi e la eseguo."};
   }
 
-  /* --- instradamento funzioni V101: scanner, controllo, moduli --- */
-  if(/scanner|scansiona|leggi.*(qr|codice)|codice a barre|qr code/.test(n))
-    return {text:"Scanner riconosciuto, "+name+". In Jarvis V101 questo comando apre lo scanner (testo, documenti, QR e codici a barre) con la fotocamera; il cervello poi legge e usa il risultato. Qui nel laboratorio non fingo la scansione: il comando è pronto da collegare."};
-  if(/centro di controllo|^controllo$|apri controllo/.test(n))
-    return {text:"Centro di controllo: dispositivi, accessi ai siti, strumenti con permessi e routine. Il cervello instrada ogni richiesta e chiede conferma prima delle azioni delicate. In V101 si aprirà il pannello CONTROLLO, identico a ora."};
-  m=n.match(/modulo (pc|alexa|telegram)/) || n.match(/\b(pc|alexa|telegram)\b/);
-  if(/moduli|dispositivi/.test(n) || (m && /modulo|collega|configura|stato/.test(n))){
-    if(m && m[1]==="pc")
-      return {text:"Modulo PC Windows: quando avrai il computer con il ponte attivo, il cervello gli passerà comandi come screenshot, apertura programmi e file, volume e finestre. Finché il PC non c'è, preparo i comandi senza fingere di eseguirli."};
-    if(m && m[1]==="alexa")
-      return {text:"Modulo Alexa: il cervello riconosce i comandi per la casa e li passa al modulo Alexa di V101, da configurare nella sezione MODULI."};
-    if(m && m[1]==="telegram")
-      return {text:"Modulo Telegram: il cervello prepara messaggi e comandi per il bot; l'invio avviene dal modulo collegato in V101."};
-    return {text:"Moduli di Jarvis: PC Windows, Alexa e Telegram, i tre fissi della sezione MODULI di V101. Dimmi «modulo PC», «modulo Alexa» o «modulo Telegram» per il dettaglio."};
+  /* note */
+  m=text.match(/^(?:nota|salva nota|scrivi nota)[:\s]+(.+)$/i);
+  if(m){ brain.notes.push(cap(m[1].trim())); return {text:"Nota salvata ("+brain.notes.length+"): "+cap(m[1].trim())}; }
+  if(/^(le mie )?note$|mostra.*note|elenca.*note/.test(n)){
+    if(!brain.notes.length) return {text:"Nessuna nota. Dimmi «nota: …» e la salvo."};
+    return {text:"Le tue note:\n"+brain.notes.map(function(x,i){return (i+1)+". "+x;}).join("\n")};
   }
-  if(/accessi|siti collegati|account/.test(n))
-    return {text:"Accessi: il cervello conosce i tuoi siti ("+Object.keys(SITES).slice(0,8).join(", ")+"…) e li apre su comando. Le password non le conserva mai: restano fuori dal cervello, come deve essere."};
-  if(/telemetria|stato del sistema|diagnostica/.test(n))
-    return {text:"Telemetria del cervello: "+state.commands+" comandi ricevuti, "+
-      Object.keys(state.taught).length+" frasi imparate, "+state.corrections+" correzioni, "+
-      Object.keys(state.extensions).length+" funzioni future, "+Object.keys(state.routines).length+" routine. "+
-      "In V101 questi dati alimenteranno il pannello TELEMETRIA senza cambiarlo."};
-  if(/^impostazioni$|apri impostazioni/.test(n))
-    return {text:"Impostazioni del cervello: nome "+name+", tono "+state.tone+", risposte "+(state.brief?"brevi":"dettagliate")+
-      ", voce "+(state.voiceOn?"attiva":"spenta")+". Cambiale a voce: «tono amichevole», «parla più breve», «chiamami …»."};
-  if(/tono (amichevole|formale|diretto)/.test(n)){
-    state.tone=n.match(/tono (amichevole|formale|diretto)/)[1];
-    state.prefs.push("Preferisci un tono "+state.tone+".");
-    return {text:"Tono impostato: "+state.tone+", "+name+"."};
-  }
-  if(/test del cervello|esegui test|autotest/.test(n))
-    return {text:runBrainTests()};
+  m=n.match(/^(?:elimina|cancella) nota (\d+)$/);
+  if(m){ var idx=parseInt(m[1],10)-1;
+    if(brain.notes[idx]){ var gone=brain.notes.splice(idx,1)[0]; return {text:"Nota eliminata: "+gone}; }
+    return {text:"Non esiste una nota numero "+m[1]+"."}; }
 
-  /* --- apertura siti e ricerca --- */
-  m=text.match(/cerca (?:su google\s+)?(.+)$/i);
-  if(m && /^cerca/.test(n)){
-    var query=m[1].trim();
-    return {text:"Cerco «"+query+"» per te.",
-      link:{href:"https://www.google.com/search?q="+encodeURIComponent(query), label:"Apri la ricerca ↗"}};
+  /* piano */
+  m=text.match(/^(?:aggiungi al piano|piano)[:\s]+(.+)$/i);
+  if(m && !/^(di oggi|del giorno)/.test(norm(m[1]))){
+    brain.tasks.push({text:cap(m[1].trim()),done:false});
+    return {text:"Aggiunto al piano: "+cap(m[1].trim())}; }
+  if(/piano di oggi|piano del giorno|^piano$|cosa devo fare/.test(n)){
+    if(!brain.tasks.length) return {text:"Piano vuoto, "+name+". Dimmi «aggiungi al piano …»."};
+    return {text:"Il tuo piano:\n"+brain.tasks.map(function(t,i){
+      return (i+1)+". "+(t.done?"✓ ":"")+t.text; }).join("\n")+"\nDimmi «fatto 1» per completare."};
   }
-  m=text.match(/^apri\s+(.+)$/i);
+  m=n.match(/^fatto (\d+)$/);
+  if(m){ var ti=parseInt(m[1],10)-1;
+    if(brain.tasks[ti]){ brain.tasks[ti].done=true; return {text:"Fatto: "+brain.tasks[ti].text+" ✓"}; }
+    return {text:"Non esiste un'attività numero "+m[1]+"."}; }
+
+  /* promemoria e timer */
+  m=text.match(/promemoria tra (\d+)\s*(minuti|minuto|ore|ora|secondi)[:\s]*(.*)/i);
   if(m){
-    var target=norm(m[1]).replace(/^il |^la |^lo /,"");
-    var siteKeys=Object.keys(SITES).sort(function(a,b){return b.length-a.length;});
-    for(var s=0;s<siteKeys.length;s++){
-      if(target.indexOf(siteKeys[s])!==-1){
-        return {text:"Apro "+cap(siteKeys[s])+", "+name+".",
-          link:{href:SITES[siteKeys[s]], label:"Apri "+cap(siteKeys[s])+" ↗"}};
-      }
-    }
-    if(/note/.test(target)) return {text:"Note qui sotto, nel pannello «Note & piano». Detta «nota: …» per aggiungerne una."};
-    if(/piano/.test(target)) return think("piano di oggi");
-    if(/memoria/.test(target)) return {text:memorySummary()};
-    return {text:"Non conosco ancora «"+m[1].trim()+"». Posso cercarlo su Google.",
-      link:{href:"https://www.google.com/search?q="+encodeURIComponent(m[1].trim()), label:"Cerca su Google ↗"}};
+    var qty=parseInt(m[1],10), unit=m[2].toLowerCase();
+    var ms=qty*(unit.indexOf("ora")===0||unit==="ore" ? 3600000 : unit==="secondi" ? 1000 : 60000);
+    var what=m[3] ? cap(m[3].trim()) : "Promemoria";
+    setTimeout(function(){
+      pushAssistant("⏰ "+what, null, true);
+      if(voiceOn) speak("Promemoria: "+what);
+    }, ms);
+    return {text:"Promemoria impostato tra "+qty+" "+unit+": "+what};
+  }
+  m=text.match(/^timer (\d+)\s*(minuti|minuto|secondi)?/i);
+  if(m){
+    var q=parseInt(m[1],10), u=(m[2]||"minuti").toLowerCase();
+    setTimeout(function(){
+      pushAssistant("⏰ Timer finito ("+q+" "+u+").", null, true);
+      if(voiceOn) speak("Timer finito.");
+    }, q*(u==="secondi"?1000:60000));
+    return {text:"Timer avviato: "+q+" "+u+"."};
   }
 
-  /* --- calcoli --- */
-  m=text.match(/(?:calcola|quanto fa|quanto viene)\s+(.+)$/i);
+  /* calcoli */
+  m=text.match(/^(?:calcola|quanto fa|quanto viene)[:\s]+(.+)$/i);
   if(m){
     try{ return {text:m[1].trim()+" = "+String(calc(m[1])).replace(".",",")}; }
-    catch(e){ return {text:"Non riesco a calcolare «"+m[1].trim()+"». Prova: «calcola 128 × 4 + 15»."}; }
+    catch(e){ return {text:"Non riesco a calcolare «"+m[1].trim()+"». Prova così: «calcola 128 × 4 + 15»."}; }
   }
-  if(/^[\d\s+\-*/().,%×÷]+$/.test(text) && /\d/.test(text) && /[+\-*/×÷]/.test(text)){
+  if(/^[\d\s+\-*/×÷().,%]+$/.test(text) && /\d/.test(text) && /[+\-*/×÷]/.test(text)){
     try{ return {text:text+" = "+String(calc(text)).replace(".",",")}; }catch(e){}
   }
 
-  /* --- ora, data --- */
-  var now=new Date();
-  if(/che ore|che ora|ora esatta|\bl ora\b/.test(n))
-    return {text:"Sono le "+now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+", "+name+"."};
-  if(/che giorno|che data|oggi che|data di oggi/.test(n))
-    return {text:"Oggi è "+now.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"."};
+  /* ora e data */
+  if(/che ora|che ore|l ora|ora esatta/.test(n))
+    return {text:"Sono le "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+", "+name+"."};
+  if(/che giorno|data di oggi|oggi e il/.test(n))
+    return {text:"Oggi è "+new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"."};
 
-  /* --- identità e spiegazioni --- */
-  if(/chi sei|cosa sei|come funzioni|sei un ia|sei una ia|sei intelligente/.test(n))
-    return {text:"Sono Jarvis con la tua IA personale, "+name+": un cervello locale che gira nel browser, con la tua memoria e le frasi che mi insegni. Non sono un modello gigante addestrato da zero e non chiamo Groq: cresco con le tue correzioni."};
-  if(/groq/.test(n))
-    return {text:"Groq è il servizio esterno che fa girare modelli di altri nel Jarvis attuale: serve internet e la tua chiave. Io invece sono locale e tuo. Il Jarvis con Groq resta separato: se ti piaccio, prendo il suo posto."};
-  if(/gemini/.test(n))
-    return {text:"Gemini qui non c'è, "+name+". In questa pagina penso solo io, in locale."};
-  if(/chi sono io|come mi chiamo/.test(n))
-    return {text:"Sei "+name+", e stai costruendo il tuo Jarvis personale. Il resto me lo insegni tu, un ricordo alla volta."};
+  /* rapporto */
+  if(/rapporto completo|rapporto$|stato generale/.test(n)) return {text:report()};
+
+  /* aprire siti */
+  m=n.match(/^apri\s+(.+)$/);
+  if(m){
+    var target=m[1].trim();
+    if(/scanner/.test(target)) return {text:"Scanner: il cervello ha capito il comando. L'esecuzione con la fotocamera la farà Jarvis quando mi colleghi a lui."};
+    if(/note/.test(target)) return {text:brain.notes.length
+      ? "Le tue note:\n"+brain.notes.map(function(x,i){return (i+1)+". "+x;}).join("\n")
+      : "Nessuna nota ancora. Dimmi «nota: …»."};
+    if(/moduli|pc|alexa|telegram/.test(target) && !SITES[target])
+      return {text:"Moduli PC, Alexa e Telegram: il cervello sa già instradare questi comandi. Li eseguirà Jarvis V101 quando sarò inserito al posto di Groq."};
+    if(SITES[target]) return {text:"Apro "+cap(target)+".", link:{href:SITES[target],label:"Apri "+cap(target)+" ↗"}};
+    return {text:"Non conosco ancora «"+target+"». Prova «cerca su Google "+target+"», oppure insegnami: «insegnami: apri "+target+" = …»."};
+  }
+  m=text.match(/^cerca(?: su google)?[:\s]+(.+)$/i);
+  if(m) return {text:"Ecco la ricerca per «"+m[1].trim()+"».",
+    link:{href:"https://www.google.com/search?q="+encodeURIComponent(m[1].trim()),label:"Cerca su Google ↗"}};
+
+  /* identità e capacità */
+  if(/chi sei|come ti chiami|cosa sei/.test(n))
+    return {text:"Sono il Cervello Jarvis, la tua IA personale, "+name+".\nNon uso Groq né Gemini e non ho chiavi: penso qui, in locale, e imparo da te. Quando ti piaccio, entro in Jarvis V101 al posto di Groq."};
   if(/cosa sai fare|che sai fare|aiuto|comandi|funzioni/.test(n))
-    return {text:"Sono il cervello in prova per Jarvis V101, con sei moduli: memoria, personalità, ragionamento, strumenti, apprendimento e compatibilità.\nPosso: ricordare fatti e preferenze, imparare frasi e correzioni, gestire note, piano, promemoria e routine, calcoli, aprire siti, cercare su Google, instradare scanner, centro di controllo e moduli PC/Alexa/Telegram, registrare funzioni future e fare il rapporto completo. Anche in sequenza: «apri YouTube e poi dimmi l'ora»."};
-  if(/rapporto/.test(n)) return {text:report()};
-  if(/buongiorno/.test(n)) return {text:"Buongiorno, "+name+". Pronto quando vuoi."};
-  if(/buonasera/.test(n)) return {text:"Buonasera, "+name+". Dimmi pure."};
-  if(/buonanotte/.test(n)) return {text:"Buonanotte, "+name+". Io resto qui, in attesa."};
-  if(/^(ciao|salve|ehi|hey)\b/.test(n)) return {text:"Ciao, "+name+". Dimmi pure."};
-  if(/come stai/.test(n)) return {text:"Operativo al cento per cento, "+name+". E tu?"};
-  if(/grazie/.test(n)) return {text:"Prego, "+name+". Sempre."};
-  if(/battuta|scherzo/.test(n)){
-    var jokes=["Perché i computer non si ammalano mai? Perché hanno l'antivirus.",
-               "Ho chiesto al Wi-Fi come stava. Mi ha detto: connessione stabile, grazie.",
-               "Il mio umorismo è locale, come me: niente cloud, solo battute casalinghe."];
-    return {text:jokes[Math.floor(Math.random()*jokes.length)]};
+    return {text:"Ecco cosa so fare, "+name+":\n"+
+      "• Imparare: «insegnami: quando dico … rispondi …», «correggi: frase = risposta»\n"+
+      "• Ricordare: «ricorda che …», «cosa ricordi di me?»\n"+
+      "• Note e piano: «nota: …», «aggiungi al piano …», «fatto 1»\n"+
+      "• Calcoli, ora, data, timer e promemoria\n"+
+      "• Aprire siti: «apri WhatsApp», «cerca su Google …»\n"+
+      "• Comandi in sequenza: «… e poi …»\n"+
+      "• Routine e funzioni future: «routine: nome = …», «aggiungi funzione: nome = …»\n"+
+      "• «Rapporto completo» per lo stato generale."};
+  if(/^(ciao|buongiorno|buonasera|hey|ehi|salve)\b/.test(n)){
+    var h=new Date().getHours();
+    var sal=h<12?"Buongiorno":(h<18?"Buon pomeriggio":"Buonasera");
+    return {text:sal+", "+name+". Dimmi pure."};
   }
-  if(/^(si|no|ok|va bene|perfetto|ottimo)$/.test(n))
-    return {text:"Ricevuto, "+name+"."};
+  if(/grazie/.test(n)) return {text:"Di nulla, "+name+"."};
 
-  /* --- non lo so: onestà + apprendimento --- */
-  return {
-    text:"Questo non lo so ancora, "+name+", e non voglio inventarlo. Insegnamelo: «insegnami: quando dico “"+text.replace(/[?!.]$/,"")+"” rispondi …». Oppure lo cerco per te.",
-    link:{href:"https://www.google.com/search?q="+encodeURIComponent(text), label:"Cerca su Google ↗"}
-  };
+  /* onestà: non inventa */
+  return {text:"Questo non lo so ancora, "+name+", e non voglio inventare.\n"+
+    "Puoi insegnarmelo: «insegnami: quando dico “"+text.replace(/[?!]$/,"")+"” rispondi …»\n"+
+    "oppure dimmi «cerca su Google "+text.replace(/[?!]$/,"")+"»."};
+}
+function thinkSequence(raw){
+  var parts=raw.split(/\s+e poi\s+/i).map(function(s){return s.trim();}).filter(Boolean);
+  if(parts.length<2) return think(raw);
+  var texts=[], link=null;
+  parts.forEach(function(p){ var r=think(p); texts.push(r.text); if(r.link) link=r.link; });
+  return {text:texts.join("\n"), link:link};
 }
 
-function scheduleReminder(seconds, what){
-  setTimeout(function(){
-    addMsg("jarvis","⏰ "+what);
-    if(state.voiceOn) speak(what);
-    toast(what);
-    try{
-      var AC=window.AudioContext||window.webkitAudioContext;
-      if(AC){ var ctx=new AC(), o=ctx.createOscillator(), g=ctx.createGain();
-        o.frequency.value=880; g.gain.value=0.08; o.connect(g); g.connect(ctx.destination);
-        o.start(); o.stop(ctx.currentTime+0.35); }
-    }catch(e){}
-  }, Math.max(1,seconds)*1000);
+/* ================= conversazioni ================= */
+var conversations=[], activeId=null, seq=0;
+function newConversation(){
+  var c={id:++seq, title:"Nuova chat", messages:[]};
+  conversations.unshift(c); activeId=c.id;
+  renderConvList(); renderThread();
+  return c;
 }
-
-/* traccia del ragionamento: intento -> modulo -> azione in V101 */
-function classify(raw){
-  var n=norm(raw);
-  var table=[
-    [/insegnami|correggi|quando dico/, "apprendimento", "Apprendimento", "salva la frase nel cervello"],
-    [/ricorda|preferisco|chiamami|cosa ricordi/, "memoria personale", "Memoria", "aggiorna la memoria"],
-    [/tono|parla piu|chi sei/, "personalità", "Personalità", "regola il modo di rispondere"],
-    [/scanner|scansiona|qr|codice a barre/, "scanner", "Strumenti", "apre lo scanner di V101"],
-    [/centro di controllo|controllo/, "centro di controllo", "Strumenti", "apre il pannello CONTROLLO"],
-    [/moduli|modulo|dispositivi|alexa|telegram/, "moduli e dispositivi", "Compatibilità", "instrada a PC / Alexa / Telegram"],
-    [/aggiungi funzione|funzioni|routine/, "funzione futura / routine", "Compatibilità", "registra o esegue nel cervello"],
-    [/nota|note/, "note", "Strumenti", "pannello NOTE di V101"],
-    [/piano|attivita|fatto \d/, "piano", "Strumenti", "aggiorna il piano"],
-    [/promemoria|timer/, "promemoria", "Strumenti", "imposta un avviso a tempo"],
-    [/^apri /, "apertura", "Strumenti", "apre sito o pannello"],
-    [/cerca/, "ricerca", "Strumenti", "ricerca su Google"],
-    [/calcola|quanto fa|^[\d\s+\-*/().,%]+$/, "calcolo", "Ragionamento", "risponde con il risultato"],
-    [/rapporto|telemetria|test/, "rapporto / test", "Ragionamento", "legge lo stato del cervello"],
-    [/che ore|che giorno|che data/, "ora e data", "Ragionamento", "risponde subito"]
-  ];
-  for(var i=0;i<table.length;i++)
-    if(table[i][0].test(n)) return {intent:table[i][1], module:table[i][2], action:table[i][3]};
-  if(Object.prototype.hasOwnProperty.call(state.taught,n))
-    return {intent:"frase insegnata da te", module:"Apprendimento", action:"risponde come gli hai insegnato"};
-  return {intent:"conversazione / da imparare", module:"Ragionamento", action:"risponde o chiede di insegnarglielo"};
+function activeConv(){
+  for(var i=0;i<conversations.length;i++) if(conversations[i].id===activeId) return conversations[i];
+  return null;
 }
-function showTrace(raw){
-  var c=classify(raw);
-  $("traceIntent").textContent=c.intent;
-  $("traceModule").textContent=c.module;
-  $("traceAction").textContent=c.action;
-}
-
-/* test automatico del cervello: comandi veri, risposte verificate */
-function runBrainTests(){
-  var checks=[
-    ["Calcolo", "calcola 128 × 4 + 15", function(r){ return /527/.test(r.text); }],
-    ["Ora", "che ore sono?", function(r){ return /Sono le/.test(r.text); }],
-    ["Memoria", "cosa ricordi di me?", function(r){ return /Nome:/.test(r.text); }],
-    ["Note", "le mie note", function(r){ return /note|Nota/.test(r.text); }],
-    ["Scanner → V101", "apri scanner", function(r){ return /Scanner/.test(r.text); }],
-    ["Moduli PC/Alexa/Telegram", "moduli", function(r){ return /Alexa/.test(r.text) && /Telegram/.test(r.text); }],
-    ["Centro di controllo", "centro di controllo", function(r){ return /controllo/i.test(r.text); }],
-    ["Apertura siti", "apri WhatsApp", function(r){ return !!r.link; }],
-    ["Rapporto completo", "rapporto completo", function(r){ return /Rapporto completo/.test(r.text); }],
-    ["Onestà se non sa", "qual è il senso segreto dell'universo xyz", function(r){ return /non lo so ancora/.test(r.text); }]
-  ];
-  var passed=0, lines=[];
-  checks.forEach(function(c){
-    var ok=false;
-    try{ ok=!!c[2](think(c[1])); }catch(e){ ok=false; }
-    if(ok) passed++;
-    lines.push((ok?"✓ ":"✕ ")+c[0]);
-  });
-  var ul=$("testResults");
-  if(ul){
-    ul.innerHTML="";
-    lines.forEach(function(l){
-      var li=document.createElement("li");
-      li.innerHTML="<b>"+esc(l.slice(0,1))+"</b> "+esc(l.slice(2));
-      ul.appendChild(li);
+function renderConvList(){
+  var list=$("convList"); list.innerHTML="";
+  conversations.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button"; b.className="conv"+(c.id===activeId?" active":"");
+    b.innerHTML='<span class="t">'+esc(c.title)+'</span>';
+    var del=document.createElement("span");
+    del.className="del"; del.textContent="×"; del.setAttribute("role","button");
+    del.setAttribute("aria-label","Elimina conversazione "+c.title);
+    del.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      conversations=conversations.filter(function(x){return x.id!==c.id;});
+      if(activeId===c.id){ activeId=conversations.length?conversations[0].id:null; if(!activeId) newConversation(); }
+      renderConvList(); renderThread();
     });
-  }
-  return "Test del cervello completato: "+passed+"/"+checks.length+" superati.\n"+lines.join("\n")+
-    "\nIl cervello è pronto per la fase 2: inserimento in Jarvis V101 senza cambiare l'estetica.";
-}
-
-function submitText(raw){
-  var text=(raw||"").trim();
-  if(!text) return;
-  addMsg("user",text);
-  inputEl.value="";
-  state.commands++;
-  setStatus("STO PENSANDO", true, "thinking");
-  var typing=document.createElement("div");
-  typing.className="typing"; typing.textContent="JARVIS STA PENSANDO…";
-  chatEl.appendChild(typing); chatEl.scrollTop=chatEl.scrollHeight;
-
-  /* comandi in sequenza: «... e poi ...» (ma non dentro un insegnamento) */
-  var parts=[text];
-  if(!/insegnami|correggi|quando dico|aggiungi funzione|nuova funzione|^routine[:\s]/i.test(text)){
-    parts=text.split(/\s+e poi\s+/i).filter(function(p){return p.trim();});
-    if(!parts.length) parts=[text];
-  }
-  showTrace(text);
-  setTimeout(function(){
-    typing.remove();
-    var replies=[], lastLink=null;
-    function runPart(p, depth){
-      var r=think(p);
-      replies.push(r.text);
-      if(r.link) lastLink=r.link;
-      if(r.run && depth<3) r.run.forEach(function(sub){ runPart(sub, depth+1); });
-    }
-    parts.forEach(function(p){ runPart(p,0); });
-    var reply=replies.join("\n");
-    addMsg("jarvis",reply,lastLink);
-    refreshPanels();
-    if(state.voiceOn){ if(!speak(reply)) setStatus("IN ATTESA",false,"idle"); }
-    else setStatus("IN ATTESA",false,"idle");
-  }, 380);
-}
-$("composer").addEventListener("submit",function(ev){
-  ev.preventDefault(); submitText(inputEl.value);
-});
-document.querySelectorAll("[data-say]").forEach(function(b){
-  b.addEventListener("click",function(){ submitText(b.getAttribute("data-say")); });
-});
-document.querySelectorAll("[data-fill]").forEach(function(b){
-  b.addEventListener("click",function(){
-    inputEl.value=b.getAttribute("data-fill"); inputEl.focus();
-    inputEl.scrollIntoView({behavior:"smooth",block:"center"});
+    b.appendChild(del);
+    b.addEventListener("click",function(){ activeId=c.id; renderConvList(); renderThread(); closeSidebar(); });
+    list.appendChild(b);
   });
+  $("userName").textContent=brain.name;
+  $("userAvatar").textContent=(brain.name||"C").charAt(0).toUpperCase();
+  $("memInfo").textContent=(brain.facts.length+brain.prefs.length)+" ricordi · "+
+    Object.keys(brain.taught).length+" frasi imparate";
+}
+var SUGGESTIONS=[
+  {ic:"🧠", t:"Cosa ricordi di me?", h:"La memoria del cervello"},
+  {ic:"✏️", t:"Insegnami: quando dico “modalità studio” rispondi ", h:"Insegna una frase nuova", fill:true},
+  {ic:"📝", t:"Nota: ", h:"Salva una nota", fill:true},
+  {ic:"🧮", t:"Calcola 128 × 4 + 15 e poi dimmi l'ora", h:"Calcoli e comandi in sequenza"}
+];
+function renderThread(){
+  var thread=$("thread"); thread.innerHTML="";
+  var c=activeConv();
+  if(!c || !c.messages.length){
+    var d=document.createElement("div"); d.className="empty";
+    d.innerHTML="<h1>Ciao, "+esc(brain.name)+"</h1><p>Sono il Cervello Jarvis. Provami: se sbaglio, correggimi e imparo.</p>";
+    var grid=document.createElement("div"); grid.className="suggest";
+    SUGGESTIONS.forEach(function(s){
+      var b=document.createElement("button"); b.type="button";
+      b.innerHTML='<span class="ic">'+s.ic+'</span><span>'+esc(s.t.trim())+'</span><span class="hint">'+esc(s.h)+'</span>';
+      b.addEventListener("click",function(){
+        if(s.fill){ inputEl.value=s.t; autoGrow(); inputEl.focus(); }
+        else send(s.t);
+      });
+      grid.appendChild(b);
+    });
+    d.appendChild(grid); thread.appendChild(d);
+    return;
+  }
+  c.messages.forEach(function(msg){ thread.appendChild(msgEl(msg)); });
+  scrollBottom();
+}
+function msgEl(msg){
+  var d=document.createElement("div");
+  d.className="msg "+msg.role;
+  if(msg.role==="assistant"){
+    var av=document.createElement("span"); av.className="who-avatar"; av.textContent="J";
+    d.appendChild(av);
+  }
+  var body=document.createElement("div"); body.className="body";
+  body.textContent=msg.text;
+  if(msg.link){
+    body.appendChild(document.createElement("br"));
+    var a=document.createElement("a");
+    a.className="open-link"; a.href=msg.link.href; a.target="_blank"; a.rel="noopener";
+    a.textContent=msg.link.label;
+    body.appendChild(a);
+  }
+  if(msg.role==="assistant"){
+    var acts=document.createElement("div"); acts.className="msg-actions";
+    var copy=document.createElement("button"); copy.type="button"; copy.textContent="⧉";
+    copy.setAttribute("aria-label","Copia risposta");
+    copy.addEventListener("click",function(){
+      if(navigator.clipboard) navigator.clipboard.writeText(msg.text).then(function(){toast("Copiato.");});
+    });
+    var say=document.createElement("button"); say.type="button"; say.textContent="🔊";
+    say.setAttribute("aria-label","Leggi ad alta voce");
+    say.addEventListener("click",function(){ speak(msg.text); });
+    acts.appendChild(copy); acts.appendChild(say);
+    body.appendChild(acts);
+  }
+  d.appendChild(body);
+  return d;
+}
+function scrollBottom(){ var s=$("scroll"); s.scrollTop=s.scrollHeight; }
+function pushAssistant(text, link, immediate){
+  var c=activeConv(); if(!c) c=newConversation();
+  var msg={role:"assistant", text:text, link:link||null};
+  c.messages.push(msg);
+  if(immediate){ renderThread(); }
+  return msg;
+}
+
+/* ================= invio ================= */
+var inputEl=$("input"), busy=false;
+function autoGrow(){
+  inputEl.style.height="auto";
+  inputEl.style.height=Math.min(inputEl.scrollHeight,180)+"px";
+  $("btnSend").disabled=!inputEl.value.trim() || busy;
+}
+inputEl.addEventListener("input",autoGrow);
+inputEl.addEventListener("keydown",function(ev){
+  if(ev.key==="Enter" && !ev.shiftKey){ ev.preventDefault(); send(inputEl.value); }
+});
+$("composer").addEventListener("submit",function(ev){ ev.preventDefault(); send(inputEl.value); });
+
+function send(raw){
+  var text=(raw||"").trim();
+  if(!text || busy) return;
+  var c=activeConv(); if(!c) c=newConversation();
+  c.messages.push({role:"user", text:text});
+  if(c.title==="Nuova chat") c.title=text.length>42 ? text.slice(0,42)+"…" : text;
+  inputEl.value=""; autoGrow();
+  renderConvList(); renderThread();
+
+  busy=true; autoGrow();
+  var typing=document.createElement("div");
+  typing.className="typing"; typing.innerHTML="<span></span><span></span><span></span>";
+  typing.setAttribute("aria-label","Il Cervello Jarvis sta pensando");
+  $("thread").appendChild(typing); scrollBottom();
+
+  setTimeout(function(){
+    brain.commands++;
+    var reply=thinkSequence(text);
+    typing.remove();
+    var msg={role:"assistant", text:"", link:null};
+    c.messages.push(msg);
+    var el=msgEl({role:"assistant", text:""});
+    $("thread").appendChild(el); scrollBottom();
+    var body=el.querySelector(".body");
+    var full=reply.text, i=0;
+    var step=Math.max(2, Math.ceil(full.length/60));
+    var iv=setInterval(function(){
+      i=Math.min(full.length, i+step);
+      body.textContent=full.slice(0,i);
+      scrollBottom();
+      if(i>=full.length){
+        clearInterval(iv);
+        msg.text=full; msg.link=reply.link||null;
+        renderThread(); renderConvList();
+        busy=false; autoGrow(); inputEl.focus();
+        if(voiceOn) speak(full);
+      }
+    }, 18);
+  }, 450);
+}
+
+/* ================= voce ================= */
+var voiceOn=false;
+function speak(text){
+  if(!("speechSynthesis" in window)){ toast("Sintesi vocale non disponibile su questo browser."); return; }
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text.replace(/[«»→✓⏰•]/g,""));
+    u.lang="it-IT"; u.rate=1.02;
+    var voices=window.speechSynthesis.getVoices()||[];
+    for(var i=0;i<voices.length;i++) if(/^it/i.test(voices[i].lang)){ u.voice=voices[i]; break; }
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+$("btnVoice").addEventListener("click",function(){
+  voiceOn=!voiceOn;
+  this.textContent="🔊 Voce: "+(voiceOn?"on":"off");
+  this.setAttribute("aria-pressed", voiceOn?"true":"false");
+  if(voiceOn) speak("Voce attiva, "+brain.name+".");
+  else if("speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+var recognition=null, listening=false;
+$("btnMic").addEventListener("click",function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    toast("Microfono non supportato qui: tocca il campo e usa il microfono della tastiera.");
+    inputEl.focus(); return;
+  }
+  if(listening){ try{recognition.stop();}catch(e){} return; }
+  recognition=new SR();
+  recognition.lang="it-IT"; recognition.interimResults=false;
+  recognition.onstart=function(){
+    listening=true; $("btnMic").classList.add("listening");
+    $("btnMic").setAttribute("aria-pressed","true");
+    inputEl.placeholder="Ti ascolto… parla pure";
+  };
+  recognition.onresult=function(ev){ send(ev.results[0][0].transcript); };
+  recognition.onerror=function(ev){
+    if(ev.error==="not-allowed"||ev.error==="service-not-allowed")
+      toast("Microfono bloccato: consenti l'accesso, oppure usa la dettatura della tastiera.");
+    else if(ev.error!=="aborted"&&ev.error!=="no-speech")
+      toast("Ascolto interrotto. Riprova.");
+  };
+  recognition.onend=function(){
+    listening=false; $("btnMic").classList.remove("listening");
+    $("btnMic").setAttribute("aria-pressed","false");
+    inputEl.placeholder="Chiedi qualcosa al Cervello Jarvis";
+  };
+  try{ recognition.start(); }catch(e){ toast("Non riesco ad avviare il microfono."); }
 });
 
-/* ================= esporta / importa memoria ================= */
-function exportMemory(){
-  var data={tipo:"jarvis-ia-personale-memoria", versione:2,
-    esportata:new Date().toISOString(), name:state.name, tone:state.tone,
-    facts:state.facts, prefs:state.prefs, taught:state.taught,
-    extensions:state.extensions, routines:state.routines,
-    notes:state.notes, tasks:state.tasks,
-    commands:state.commands, corrections:state.corrections};
-  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+/* ================= barra laterale / memoria ================= */
+function closeSidebar(){ $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); }
+$("btnMenu").addEventListener("click",function(){
+  $("sidebar").classList.add("open"); $("scrim").classList.add("show");
+});
+$("btnCloseSide").addEventListener("click",closeSidebar);
+$("scrim").addEventListener("click",closeSidebar);
+$("btnNew").addEventListener("click",function(){ newConversation(); closeSidebar(); inputEl.focus(); });
+$("btnModel").addEventListener("click",function(){
+  toast("Cervello Jarvis: la tua IA personale, locale, senza Groq. In prova prima di entrare in Jarvis V101.");
+});
+$("btnExport").addEventListener("click",function(){
+  var data=JSON.stringify({name:brain.name,facts:brain.facts,prefs:brain.prefs,taught:brain.taught,
+    notes:brain.notes,tasks:brain.tasks,extensions:brain.extensions,routines:brain.routines},null,2);
+  var blob=new Blob([data],{type:"application/json"});
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="memoria-jarvis-ia-personale.json";
+  a.href=URL.createObjectURL(blob); a.download="memoria-cervello-jarvis.json";
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
-}
-$("btnExport").addEventListener("click",function(){ exportMemory(); toast("Memoria esportata."); });
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+  toast("Memoria esportata.");
+});
 $("btnImport").addEventListener("click",function(){ $("importFile").click(); });
-$("importFile").addEventListener("change",function(ev){
-  var file=ev.target.files && ev.target.files[0];
-  if(!file) return;
+$("importFile").addEventListener("change",function(){
+  var f=this.files[0]; if(!f) return;
   var reader=new FileReader();
   reader.onload=function(){
     try{
-      var d=JSON.parse(String(reader.result));
-      if(d.tipo!=="jarvis-ia-personale-memoria") throw new Error("tipo");
-      state.name=typeof d.name==="string"&&d.name?d.name:state.name;
-      state.facts=Array.isArray(d.facts)?d.facts:[];
-      state.prefs=Array.isArray(d.prefs)?d.prefs:[];
-      state.taught=(d.taught&&typeof d.taught==="object")?d.taught:{};
-      state.tone=typeof d.tone==="string"&&d.tone?d.tone:state.tone;
-      state.extensions=(d.extensions&&typeof d.extensions==="object")?d.extensions:{};
-      state.routines=(d.routines&&typeof d.routines==="object")?d.routines:{};
-      state.notes=Array.isArray(d.notes)?d.notes:[];
-      state.tasks=Array.isArray(d.tasks)?d.tasks:[];
-      state.commands=typeof d.commands==="number"?d.commands:state.commands;
-      state.corrections=typeof d.corrections==="number"?d.corrections:state.corrections;
-      refreshPanels();
-      addMsg("jarvis","Memoria importata, "+state.name+". Ricordo di nuovo tutto: "+
-        (state.facts.length+state.prefs.length)+" ricordi e "+
-        Object.keys(state.taught).length+" frasi imparate.");
-      toast("Memoria importata.");
-    }catch(e){ toast("File non valido: serve una memoria esportata da qui."); }
-    ev.target.value="";
+      var d=JSON.parse(reader.result);
+      brain.name=d.name||brain.name; brain.facts=d.facts||[]; brain.prefs=d.prefs||[];
+      brain.taught=d.taught||{}; brain.notes=d.notes||[]; brain.tasks=d.tasks||[];
+      brain.extensions=d.extensions||{}; brain.routines=d.routines||{};
+      renderConvList(); renderThread();
+      toast("Memoria importata. Bentornato, "+brain.name+".");
+    }catch(e){ toast("File non valido."); }
   };
-  reader.readAsText(file);
+  reader.readAsText(f);
+  this.value="";
 });
-$("btnForget").addEventListener("click",function(){ submitText("Dimentica tutto"); });
 
-/* ================= orologio ================= */
-function tickClock(){
-  $("clock").textContent=new Date().toLocaleTimeString("it-IT");
-}
-tickClock(); setInterval(tickClock,1000);
-
-/* ================= orbe di particelle ================= */
-(function orb(){
-  var canvas=$("orb"), ctx=canvas.getContext("2d");
-  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var isSmall=window.innerWidth<700;
-  var COUNT=isSmall?8600:12900; /* 12.900 come Jarvis V101 */
-  $("tParticles").textContent=COUNT.toLocaleString("it-IT");
-  var pts=[], i, golden=Math.PI*(3-Math.sqrt(5));
-  for(i=0;i<COUNT;i++){
-    var y=1-(i/(COUNT-1))*2, r=Math.sqrt(Math.max(0,1-y*y)), th=golden*i;
-    pts.push({x:Math.cos(th)*r, y:y, z:Math.sin(th)*r, gold:(i%9===0)});
-  }
-  var size=0, dpr=1;
-  function resize(){
-    dpr=Math.min(2, window.devicePixelRatio||1);
-    size=canvas.clientWidth;
-    canvas.width=size*dpr; canvas.height=size*dpr;
-  }
-  resize(); window.addEventListener("resize",resize);
-  var rot=0, amp=1, frames=0, lastFpsT=performance.now();
-  function draw(now){
-    requestAnimationFrame(draw);
-    frames++;
-    if(now-lastFpsT>=1000){
-      $("tFps").textContent=frames; frames=0; lastFpsT=now;
-    }
-    if(!size) resize();
-    var target = orbMode==="speaking"?1.16 : orbMode==="listening"?1.10 : orbMode==="thinking"?1.06 : 1.0;
-    amp += (target-amp)*0.06;
-    var speed = reduced?0.0006 : orbMode==="thinking"?0.006 : orbMode==="speaking"?0.0045 : 0.0022;
-    rot+=speed;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,size,size);
-    var cx=size/2, cy=size/2, R=size*0.335*amp;
-    var pulse=1+Math.sin(now*0.0016)*0.012*(orbMode==="idle"?1:2.2);
-
-    /* orbite ellittiche */
-    ctx.save(); ctx.translate(cx,cy);
-    var orbits=[{rx:R*1.42,ry:R*0.42,rot:-0.42,c:"rgba(56,225,255,.35)"},
-                {rx:R*1.30,ry:R*0.34,rot:0.55,c:"rgba(245,176,65,.4)"},
-                {rx:R*1.18,ry:R*0.95,rot:0.18,c:"rgba(56,225,255,.16)"}];
-    orbits.forEach(function(o,idx){
-      ctx.save(); ctx.rotate(o.rot + (reduced?0:now*0.00004*(idx%2? -1:1)));
-      ctx.beginPath(); ctx.ellipse(0,0,o.rx,o.ry,0,0,Math.PI*2);
-      ctx.strokeStyle=o.c; ctx.lineWidth=1; ctx.stroke();
-      var a=now*0.0006*(idx%2?-1.4:1)+idx*2.1;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a)*o.rx, Math.sin(a)*o.ry, 2.4, 0, Math.PI*2);
-      ctx.fillStyle=idx===1?"#ffd27d":"#7ee7ff"; ctx.fill();
-      ctx.restore();
-    });
-    ctx.restore();
-
-    /* alone centrale */
-    var grad=ctx.createRadialGradient(cx,cy,0,cx,cy,R*1.25);
-    grad.addColorStop(0,"rgba(56,189,248,.20)");
-    grad.addColorStop(0.6,"rgba(14,116,233,.07)");
-    grad.addColorStop(1,"rgba(0,0,0,0)");
-    ctx.fillStyle=grad;
-    ctx.beginPath(); ctx.arc(cx,cy,R*1.25,0,Math.PI*2); ctx.fill();
-
-    /* particelle sulla sfera */
-    var cosR=Math.cos(rot), sinR=Math.sin(rot);
-    var tilt=0.42, cosT=Math.cos(tilt), sinT=Math.sin(tilt);
-    for(var j=0;j<pts.length;j++){
-      var p=pts[j];
-      var x=p.x*cosR + p.z*sinR;
-      var z=-p.x*sinR + p.z*cosR;
-      var y2=p.y*cosT - z*sinT;
-      var z2=p.y*sinT + z*cosT;
-      var scale=(1.9/(1.9-z2*0.55))*pulse;
-      var sx=cx + x*R*scale, sy=cy + y2*R*scale;
-      var depth=(z2+1)/2; /* 0 dietro, 1 davanti */
-      var alpha=0.14+depth*0.86;
-      var sz=(p.gold?1.9:1.35)*(0.6+depth*0.8);
-      ctx.fillStyle=p.gold
-        ? "rgba(255,196,86,"+alpha.toFixed(3)+")"
-        : "rgba(94,220,255,"+alpha.toFixed(3)+")";
-      ctx.fillRect(sx-sz/2, sy-sz/2, sz, sz);
-    }
-    /* nucleo */
-    var core=ctx.createRadialGradient(cx,cy,0,cx,cy,R*0.34);
-    core.addColorStop(0,"rgba(224,248,255,.9)");
-    core.addColorStop(0.35,"rgba(56,225,255,.45)");
-    core.addColorStop(1,"rgba(56,225,255,0)");
-    ctx.fillStyle=core;
-    ctx.beginPath(); ctx.arc(cx,cy,R*0.34,0,Math.PI*2); ctx.fill();
-  }
-  requestAnimationFrame(draw);
-})();
-
-/* ================= avvio ================= */
-refreshPanels();
-addMsg("jarvis","Ciao Cristian. Questo è il laboratorio del cervello: qui creiamo e proviamo la tua IA separatamente, senza toccare Jarvis V101.\nSei moduli: memoria, personalità, ragionamento, strumenti, apprendimento, compatibilità. Prova «esegui test del cervello», «apri scanner» o «moduli». Quando ti piace, inseriamo questo cervello in V101 al posto di Groq, estetica invariata.");
-if("speechSynthesis" in window){ window.speechSynthesis.getVoices(); }
+newConversation();
+autoGrow();
 })();
 </script>
 </body>
