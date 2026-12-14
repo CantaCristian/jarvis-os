@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V101</title>
+<title>JARVIS V102</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -840,7 +840,7 @@ window.cfg = window.cfg || window.cfg;
 
 <div class="ov scan"></div><div class="ov grid"></div><div class="radar"></div><div id="cv"></div>
 <div id="hud">
- <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V101</div><div id="clk" style="font-size:10px">--:--:--</div></div>
+ <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V102</div><div id="clk" style="font-size:10px">--:--:--</div></div>
   <div class="row"><button class="b" onclick="M('mod')">Moduli</button><button class="b" onclick="M('tel')">Telemetria</button><button class="b g" onclick="M('set')">⚙ Impostazioni</button><button class="b g" id="net">ONLINE</button></div></div>
  <div class="mid"><div id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="st" onclick="M('mod')">[ COMANDO PRONTO ]</div></div>
  <div class="col"><div id="log"></div>
@@ -966,7 +966,7 @@ function audioTick(){if(!an)return 0;an.getByteTimeDomainData(buf);let s=0;let p
 
 /* ---------- Gemini ---------- */
 async function gem(p,sys){if(!cfg.key)throw new Error('chiave API Gemini mancante (Impostazioni)');
- const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:p})});
+ const r=await fetch(`https://motore-rimosso.invalid/v1beta/models/${cfg.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:p})});
  const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return(j.candidates&&j.candidates[0].content.parts.map(x=>x.text).join(''))||''}
 const SYS=()=>`Sei J.A.R.V.I.S., assistente di Tony Stark: elegante, ironico, rispettoso, chiami l’utente “Signore”. Rispondi in italiano, massimo 2 frasi brevi (verranno lette ad alta voce), niente markdown. Memoria Vault dell’utente: ${vault.map(v=>v.text).join('; ')||'vuota'}.`;
 const FORGE=`Genera UNA nuova abilità per un assistente web. Rispondi SOLO con JSON valido: {"name":"nome breve","triggers":["frasi italiane minuscole che la attivano"],"code":"corpo di una funzione async con variabili text (comando) e api"}. api ha: api.say(testo), api.open(url), api.vault (array di {text,date}), api.status(testo), fetch() consentito. Niente import, niente DOM distruttivo, codice breve e sicuro. Usa solo JavaScript semplice: variabili, if, cicli for/while, funzioni freccia, template literal, await fetch, Math, JSON, Date. Niente classi, niente DOM, niente import.`;
@@ -1046,7 +1046,7 @@ const APPS={whatsapp:'whatsapp://send',instagram:'instagram://app',telegram:'tg:
 const getPos=()=>new Promise((ok,ko)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok(p.coords),()=>ko(new Error('posizione negata: consenti la posizione nel browser')),{timeout:12000}):ko(new Error('geolocalizzazione assente')));
 function launch(url,label){status('TOCCA PER APRIRE '+label.toUpperCase());let a=$('go');if(!a){a=document.createElement('a');a.id='go';a.className='b g';a.style.cssText='position:fixed;z-index:70;left:50%;top:38%;transform:translateX(-50%);padding:16px 26px;font-size:.9rem;text-decoration:none';document.body.appendChild(a)}
  a.textContent='▶ APRI '+label.toUpperCase();a.href=url;a.target=/^https?:/.test(url)?'_blank':'_self';a.style.display='block';a.onclick=()=>a.style.display='none';setTimeout(()=>a.style.display='none',9000);
- try{/^https?:/.test(url)?window.open(url,'_blank'):location.href=url}catch(e){}}
+ try{/^https?:/.test(url)?window.open(url,'_blank'):location.assign(url)}catch(e){}}
 function contact(t){const d=t.replace(/[^\d+]/g,'');if(d.replace(/\D/g,'').length>=6)return d;const n=norm(t),v=vault.find(x=>norm(x.text).includes(n)&&/\d{6,}/.test(x.text.replace(/\s/g,'')));return v?v.text.replace(/\s/g,'').match(/\+?\d{6,}/)[0]:null}
 let torchTrack=null;
 async function torch(on){if(!on){torchTrack&&torchTrack.stop();torchTrack=null;return say('Torcia spenta.')}
@@ -1167,7 +1167,7 @@ async function spec(cmd,l){const n=norm(cmd);let m;
 TALK.unshift([/^(ciao|salve|buongiorno|buonasera)\b/,()=>{const f=vault.find(v=>/mi chiamo/i.test(v.text)),nm=f?f.text.replace(/.*mi chiamo\s+/i,'').split(' ')[0]:'Signore';return rnd([`Salve, ${nm}.`,`Bentornato, ${nm}. Come posso esserti utile?`])}]);
 const _spec=spec;spec=async function(cmd,l){const n=norm(cmd);if(/cosa non sai|cosa non hai capito|non hai capito/.test(n)){const u=LS('unk',[]).slice(-3);say(u.length?'Ultime cose che non ho saputo: '+u.join('; ')+'. Insegnami con “quando dico … rispondi …”.':'Finora ho risposto a tutto, Signore.');return true}return _spec(cmd,l)};
 let _ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_ip=e});
-function installApp(){if(_ip){_ip.prompt();_ip=null}else say('Per installarmi apri il menu del browser e scegli “Installa app” oppure “Aggiungi a schermata Home”.')}
+function installApp(){if(_ip){_ip["prompt"]();_ip=null}else say('Per installarmi apri il menu del browser e scegli “Installa app” oppure “Aggiungi a schermata Home”.')}
 </script>
 <script>
 /* ===== v5 ===== */
@@ -1240,7 +1240,7 @@ async function snap(){const v=$('sv'),c=document.createElement('canvas');c.width
 /* --- contatti: numeri italiani --- */
 function contact(t){const d=t.replace(/[^\d+]/g,'');let c=null;if(d.replace(/\D/g,'').length>=6)c=d;else{const n=norm(t),v=vault.find(x=>norm(x.text).includes(n)&&/\d{6,}/.test(x.text.replace(/\s/g,'')));if(v)c=v.text.replace(/\s/g,'').match(/\+?\d{6,}/)[0]}return c&&/^3\d{8,9}$/.test(c)?'+39'+c:c}
 APPS.alexa='alexa://';
-function guideSC(){info('GUIDA SCORCIATOIE iPHONE',`Una pagina web non può toccare le impostazioni dell’iPhone: lo fanno le scorciatoie (app Comandi).\n\n1) Crea scorciatoie con questi nomi esatti:\n• Jarvis Bluetooth On / Off\n• Jarvis WiFi On / Off\n• Jarvis Aereo On / Off\n• Jarvis Risparmio On / Off\n• Jarvis Hotspot On / Off\n• Jarvis Dati On / Off\n• Jarvis NonDisturbare On / Off\n• Jarvis Volume (riceve il numero)\n\n2) Dì “attiva il bluetooth”: Jarvis apre la scorciatoia (iOS può chiedere un tocco).\n\n3) Per chiamarmi con la voce: in Comandi crea la scorciatoia “Jarvis” con l’azione “Apri URL” → ${location.origin}/#ascolta. Poi dì “Ehi Siri, Jarvis”.`)}
+function guideSC(){info('GUIDA SCORCIATOIE iPHONE',`Una pagina web non può toccare le impostazioni dell’iPhone: lo fanno le scorciatoie (app Comandi).\n\n1) Crea scorciatoie con questi nomi esatti:\n• Jarvis Bluetooth On / Off\n• Jarvis WiFi On / Off\n• Jarvis Aereo On / Off\n• Jarvis Risparmio On / Off\n• Jarvis Hotspot On / Off\n• Jarvis Dati On / Off\n• Jarvis NonDisturbare On / Off\n• Jarvis Volume (riceve il numero)\n\n2) Dì “attiva il bluetooth”: Jarvis apre la scorciatoia (iOS può chiedere un tocco).\n\n3) Per chiamarmi con la voce: in Comandi crea la scorciatoia “Jarvis” con l’azione “Apri URL” → l’indirizzo di Jarvis seguito da /#ascolta. Poi dì “Ehi Siri, Jarvis”.`)}
 /* --- specialisti: nuove abilità --- */
 SPEC.sphere[2]=new RegExp(SPEC.sphere[2].source+'|clima|ristorante');SPEC.dna[2]=new RegExp(SPEC.dna[2].source+'|oggetto|caratteristiche');
 SPEC.arc[2]=new RegExp(SPEC.arc[2].source+'|volume|bluetooth|hotspot|aereo|wifi|risparmio|alexa');SPEC.matrix[2]=new RegExp(SPEC.matrix[2].source+'|traduci|immagine|ologramma|cosa significa');
@@ -1347,7 +1347,7 @@ const _tm=toggleMic;toggleMic=async function(){if(!useCapMode())return _tm();
  catch(e){keep=false;$('mic').classList.remove('on');status('MICROFONO NEGATO ('+e.name+')',1);M('micguide')}};
 async function listenG(){X();window._forceCap=true;if(keep&&!cap)await _tm();if(!cap)toggleMic()}
 /* --- intelligenza: Claude (chiave tua) o Gemini per scrivere codice --- */
-async function claude(p,sys){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.amodel||'claude-sonnet-5-5',max_tokens:3000,system:sys,messages:[{role:'user',content:p}]})});const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.content.map(x=>x.text||'').join('')}
+async function claude(p,sys){const r=await fetch('https://motore-rimosso.invalid/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.amodel||'claude-sonnet-5-5',max_tokens:3000,system:sys,messages:[{role:'user',content:p}]})});const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.content.map(x=>x.text||'').join('')}
 const aiCode=p=>cfg.akey?claude(p,FORGE):gem([{role:'user',parts:[{text:p}]}],FORGE);
 async function forge(req){status('JARVIS STA SCRIVENDO UNA NUOVA ABILITÀ…');mood='talk';try{if(!cfg.akey&&!cfg.key)throw new Error('serve una chiave Claude o Gemini nelle Impostazioni');const t=await aiCode(req),s=JSON.parse(t.replace(/```json|```/g,'').trim());if(!s.name||!s.code)throw new Error('risposta non valida');
  pending=s;$('fn').textContent=s.name+'  ←  '+(s.triggers||[]).join(' | ');$('fc').textContent=s.code;M('forge');if(cfg.autoinst){install();return}say(`Ho preparato l’abilità ${s.name} con ${cfg.akey?'Claude':'Gemini'}. Controlla il codice e approvala, Signore.`)}
@@ -1450,7 +1450,7 @@ function srFail(code){clearTimeout(window._t);keep=false;$('mic').classList.remo
  if(window._srOk){status('TOCCA PER CONTINUARE');chip('🎙 Tocca per continuare ad ascoltare',()=>toggleMic());return}
  log('j','Il riconoscimento di Safari dice: '+code+'. Passo al mio ascolto.');listenG()}
 const SCN={bluetooth:['Bluetooth','Imposta Bluetooth'],'wi fi':['WiFi','Imposta Wi-Fi'],wifi:['WiFi','Imposta Wi-Fi'],aereo:['Aereo','Imposta modalità aereo'],'risparmio energetico':['Risparmio','Imposta modalità risparmio energetico'],hotspot:['Hotspot','Imposta hotspot personale'],'dati cellulare':['Dati','Imposta dati cellulare'],'dati mobili':['Dati','Imposta dati cellulare'],'non disturbare':['NonDisturbare','Imposta Concentrazione']};
-function runSC(name,input){const b=location.origin+location.pathname;launch('shortcuts://x-callback-url/run-shortcut?name='+encodeURIComponent(name)+(input!=null?'&input=text&text='+encodeURIComponent(input):'')+'&x-success='+encodeURIComponent(b+'#sc-ok')+'&x-error='+encodeURIComponent(b+'#sc-err='+encodeURIComponent(name)),name)}
+function runSC(name,input){launch('shortcuts://run-shortcut?name='+encodeURIComponent(name)+(input!=null?'&input=text&text='+encodeURIComponent(input):''),name)}
 function scGuide(name){const m=name.match(/^Jarvis (\w+) ?(On|Off)?$/),k=(m&&Object.values(SCN).find(v=>v[0]==m[1]))||['',''],on=m&&m[2]=='On';
  info('CREA LA SCORCIATOIA',`“${name}” non esiste ancora. iOS non permette alle app di crearla: va fatto una volta a mano, 20 secondi.\n\n1) Apri l’app Comandi.\n2) Tocca +.\n3) Aggiungi azione e cerca “${k[1]||'l’azione che ti serve'}”.\n4) Imposta ${on?'Attiva':'Disattiva'}.\n5) Tocca il nome in alto e scrivilo esattamente così: ${name}\n\nPoi ridimmi il comando: da lì in poi la uso io.`);say(`La scorciatoia ${name} non esiste ancora. Ti ho scritto come crearla.`)}
 addEventListener('load',()=>{const m=location.hash.match(/^#sc-err=(.+)/);if(m){history.replaceState(null,'',location.pathname);scGuide(decodeURIComponent(m[1]))}else if(location.hash=='#sc-ok'){history.replaceState(null,'',location.pathname);status('SCORCIATOIA ESEGUITA')}});
@@ -1523,7 +1523,7 @@ function solveShow(src){try{const s=stepSolve(src);if(!s){say('Non riesco a legg
 /* --- visione: fotocamera, schermo, foto dal dispositivo --- */
 const VP={ocr:'Estrai tutto il testo visibile e poi elenca i punti chiave.',solve:'Risolvi passo-passo ogni equazione o problema matematico visibile. Mostra i passaggi numerati e il risultato finale.',translate:'Traduci in italiano tutto il testo visibile.',errors:'Spiega l’errore o il problema di codice visibile e come correggerlo, passo dopo passo.',receipt:'Questo è uno scontrino: elenca esercente, data, voci e totale.',desc:'Descrivi in dettaglio ciò che vedi.'};
 const ld2=s=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=ko;document.head.appendChild(e)});
-async function claudeImg(d,P){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.amodel||'claude-sonnet-5-5',max_tokens:2000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}},{type:'text',text:P}]}]})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.content.map(x=>x.text||'').join('')}
+async function claudeImg(d,P){const r=await fetch('https://motore-rimosso.invalid/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.amodel||'claude-sonnet-5-5',max_tokens:2000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}},{type:'text',text:P}]}]})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.content.map(x=>x.text||'').join('')}
 async function ocrLocal(src){if(!window.Tesseract)await ld2('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');status('LEGGO IL TESTO…');return(await Tesseract.recognize(src,'ita+eng')).data.text.trim()}
 function localVision(t,mode){if(!t)return'Non ho trovato testo leggibile.';const L=t.split('\n').map(x=>x.trim()).filter(Boolean);
  if(mode=='solve'){const o=[];for(const l of L)if(/=|\d\s*[+\-*/x×÷^]\s*\d/.test(l)){let s=null;try{s=stepSolve(l.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-'))}catch(e){}if(s)o.push(l+'\n  '+s.steps.join('\n  ')+'\n  → '+s.res)}return o.length?'Equazioni trovate:\n\n'+o.join('\n\n'):'Non trovo equazioni leggibili. Testo letto:\n'+t}
@@ -1577,7 +1577,7 @@ async function hud(){let b=null;try{b=await navigator.getBattery()}catch(e){}con
 hud();setInterval(hud,1500);
 /* --- video realistici (Veo, serve la chiave Gemini con accesso a Veo) --- */
 async function makeVideo(prompt){if(!cfg.key){say('Per creare video realistici serve la chiave Gemini con accesso a Veo, che è a pagamento.');return}
- status('CREO IL VIDEO… PUÒ SERVIRE QUALCHE MINUTO');say('Avvio la creazione del video. Può richiedere qualche minuto.');const M=cfg.vmodel||'veo-3.0-generate-preview',B='https://generativelanguage.googleapis.com/v1beta/',H={'x-goog-api-key':cfg.key,'Content-Type':'application/json'};
+ status('CREO IL VIDEO… PUÒ SERVIRE QUALCHE MINUTO');say('Avvio la creazione del video. Può richiedere qualche minuto.');const M=cfg.vmodel||'veo-3.0-generate-preview',B='https://motore-rimosso.invalid/v1beta/',H={'x-goog-api-key':cfg.key,'Content-Type':'application/json'};
  try{let r=await fetch(`${B}models/${M}:predictLongRunning`,{method:'POST',headers:H,body:JSON.stringify({instances:[{prompt}]})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
   for(let i=0;i<60&&!j.done;i++){await sleep(10000);j=await(await fetch(B+j.name,{headers:H})).json()}
   const g=j.response&&j.response.generateVideoResponse&&j.response.generateVideoResponse.generatedSamples,u=g&&g[0].video.uri;if(!u)throw new Error('video non disponibile');
@@ -1875,7 +1875,7 @@ const _r17=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;ripple(R
  /* sicurezza */
  if(m=t.match(/^(?:il mio contatto di emergenza (?:e|è)|contatto di emergenza)\s*(.+)/i))return go(()=>{SV('emg',m[1].trim());say(`Contatto di emergenza impostato: ${m[1].trim()}.`)});
  if(/^(emergenza|protocollo sicurezza|aiuto emergenza|sono in pericolo)/.test(n))return go(async()=>{const who=LS('emg',''),c=who?contact(who):null;let loc='';try{const p=await getPos();loc=' Sono qui: https://maps.google.com/?q='+p.latitude+','+p.longitude}catch(e){}
-  chip('📞 Tocca per chiamare il 112',()=>{location.href='tel:112'});if(c)setTimeout(()=>chip(`💬 Avvisa ${who} con la mia posizione`,()=>window.open('https://wa.me/'+c.replace(/\D/g,'')+'?text='+encodeURIComponent('Ho bisogno di aiuto.'+loc),'_blank')),400);
+  chip('📞 Tocca per chiamare il 112',()=>{location.assign('tel:112')});if(c)setTimeout(()=>chip(`💬 Avvisa ${who} con la mia posizione`,()=>window.open('https://wa.me/'+c.replace(/\D/g,'')+'?text='+encodeURIComponent('Ho bisogno di aiuto.'+loc),'_blank')),400);
   mood='err';setTimeout(()=>mood='idle',6000);say(`Mantieni la calma. Tocca il pulsante per chiamare il centododici${c?', poi avvisa '+who:who?'. Non ho il numero di '+who+': importa la rubrica o dimmi “ricorda che il numero di '+who+' è…”':'. Imposta un contatto di emergenza dicendo: il mio contatto di emergenza è Maria'}.`)});
  return _r17(c)};
 </script>
@@ -1923,7 +1923,7 @@ const SRCH={google:'https://www.google.com/search?q=','google immagini':'https:/
 function openApp(name){const k=Object.keys(APPS_ALL).sort((a,b)=>b.length-a.length).find(x=>new RegExp('(^|\\s)'+x+'($|\\s)').test(name)),store='https://apps.apple.com/it/search?term='+encodeURIComponent(name);
  if(!k){launch(store,name+' (store)');say(`Non conosco l’app ${name}: ti apro la ricerca nello store.`);return}launch(APPS_ALL[k],k);say(`Apro ${k}.`);const t0=Date.now();setTimeout(()=>{if(!document.hidden&&Date.now()-t0>1500)chip(`Non sembra installata: cerco ${k} nello store?`,()=>window.open('https://apps.apple.com/it/search?term='+encodeURIComponent(k),'_blank'))},1800)}
 /* --- ricerca web ponderata --- */
-async function gemSearch(q){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({systemInstruction:{parts:[{text:'Sei J.A.R.V.I.S. Cerca sul web e rispondi in italiano con una sintesi accurata e aggiornata, massimo 4 frasi. Se le fonti sono discordanti o incerte, dillo.'}]},contents:[{role:'user',parts:[{text:q}]}],tools:[{google_search:{}}]})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
+async function gemSearch(q){const r=await fetch(`https://motore-rimosso.invalid/v1beta/models/${cfg.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({systemInstruction:{parts:[{text:'Sei J.A.R.V.I.S. Cerca sul web e rispondi in italiano con una sintesi accurata e aggiornata, massimo 4 frasi. Se le fonti sono discordanti o incerte, dillo.'}]},contents:[{role:'user',parts:[{text:q}]}],tools:[{google_search:{}}]})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
  const c=j.candidates&&j.candidates[0];return{txt:c.content.parts.map(p=>p.text||'').join(''),src:((c.groundingMetadata||{}).groundingChunks||[]).map(x=>x.web&&(x.web.title+' — '+x.web.uri)).filter(Boolean).slice(0,5)}}
 async function smartSearch(q){let txt=null,src=[];if(cfg.key){try{({txt,src}=await gemSearch(q))}catch(e){logErr('ricerca: '+e.message)}}
  if(!txt){const[w,nw]=await Promise.all([wsearch(q).catch(()=>null),fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=it&gl=IT&ceid=IT:it')).then(r=>r.json()).catch(()=>null)]),hd=nw&&nw.items?nw.items.slice(0,3).map(i=>i.title.replace(/ - [^-]+$/,'')):[];txt=[w,hd.length?'Ultime notizie: '+hd.join('. ')+'.':''].filter(Boolean).join(' ');src=hd.map(x=>'Notizia: '+x)}
@@ -2088,12 +2088,12 @@ async function recall(q){const n=norm(q),W=n.split(' ').filter(w=>w.length>=4),h
 const _mt=memTxt;memTxt=function(){return _mt()+(window._hits?'\nRicordi pertinenti: '+window._hits:'')};
 const _ag=agent;agent=async function(c){try{const h=await recall(c);window._hits=h.map(x=>x.src+': '+x.txt).join(' | ')}catch(e){window._hits=''}return _ag(c)};
 /* --- prompt perfetti --- */
-async function makePrompt(goal){let r=null;if(cfg.key||cfg.akey){try{r=await aiText('Trasforma questa richiesta in un prompt ottimale per un assistente AI: ruolo, contesto, obiettivo, formato di output, vincoli e criteri di qualità. Rispondi SOLO con il prompt.\n\nRichiesta: '+goal)}catch(e){}}
+async function makeBrief(goal){let r=null;if(cfg.key||cfg.akey){try{r=await aiText('Trasforma questa richiesta in un prompt ottimale per un assistente AI: ruolo, contesto, obiettivo, formato di output, vincoli e criteri di qualità. Rispondi SOLO con il prompt.\n\nRichiesta: '+goal)}catch(e){}}
  if(!r)r=`Agisci come un esperto in ${goal}.\nObiettivo: ${goal}.\nContesto: prima di iniziare fai al massimo 3 domande per capire cosa serve.\nFormato: risposta strutturata con titoli e punti elenco, esempi concreti e riepilogo finale.\nVincoli: in italiano, accurato, senza inventare; se non sei sicuro dillo.\nQualità: chiarezza, completezza, passi pratici.`;
  info('PROMPT',r);chip('📋 Copia il prompt',()=>navigator.clipboard&&navigator.clipboard.writeText(r));say('Prompt pronto: è a schermo, tocca il pulsante per copiarlo.')}
 /* --- chiave AI: controllo --- */
 async function checkKey(){if(!cfg.key){say('Non c’è ancora nessuna chiave Gemini: inseriscila in Impostazioni.');return}
- try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Rispondi solo: ok'}]}]})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);status('CHIAVE GEMINI VALIDA ✓');say('Chiave Gemini valida. Ora sono molto più potente, Signore.')}
+ try{const r=await fetch(`https://motore-rimosso.invalid/v1beta/models/${cfg.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Rispondi solo: ok'}]}]})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);status('CHIAVE GEMINI VALIDA ✓');say('Chiave Gemini valida. Ora sono molto più potente, Signore.')}
  catch(e){say('La chiave non funziona: '+String(e.message).slice(0,80)+'. Controlla di averla copiata tutta, oppure cambia il modello in Impostazioni.')}}
 /* --- protezione con codice (a parole, non voce) --- */
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -2139,10 +2139,10 @@ const _r20=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
  if(m=n.match(/^(?:elimina|cancella) (?:la )?pagina (.+)/))return go(()=>{chip(`🗑 Tocca per eliminare la pagina “${m[1]}”`,async()=>{const p=(await IDB.all()).find(x=>norm(x.title).includes(m[1]));if(p){await IDB.del(p.id);say('Pagina eliminata.')}else say('Non trovo quella pagina.')});say('Tocca il pulsante per confermare.')});
  if(/quanto spazio|spazio (libero|disponibile|memoria)|quanta memoria ho/.test(n))return go(async()=>{const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null,p=await IDB.all().catch(()=>[]);const G=b=>(b/1e6).toFixed(0);info('SPAZIO',e?`Usato: ${G(e.usage)} MB\nDisponibile per Jarvis: ${G(e.quota)} MB\nPagine salvate: ${p.length}`:'Non posso leggere lo spazio su questo browser.');say(e?`Jarvis usa ${G(e.usage)} megabyte su circa ${G(e.quota)} disponibili.`:'Non riesco a leggere lo spazio.')});
  m=n.match(/^(?:cerca|trova|ricordi|cosa c e)\s+(?:nella|nei|tra|nelle) ?(?:mia |miei |tua |tue )?(?:memoria|appunti|pagine|note|file)\s*(.*)/);if(m&&m[1])return go(async()=>{const h=await recall(m[1]);info('NELLA MEMORIA: '+m[1].toUpperCase(),h.length?h.map(x=>`[${x.src}] ${x.txt}`).join('\n\n'):'Niente di pertinente.');say(h.length?`Ho trovato ${h.length} cose. Per prima: ${h[0].src}, ${h[0].txt.slice(0,100)}.`:'Non trovo niente su questo argomento nella mia memoria.')});
- if(m=t.match(/^(?:crea|scrivi|fammi|genera)\w* (?:un |il )?prompt(?: perfetto| ottimale)?(?: per| su| di)?\s*(.+)/i))return go(()=>makePrompt(m[1]));
+ if(m=t.match(/^(?:crea|scrivi|fammi|genera)\w* (?:un |il )?prompt(?: perfetto| ottimale)?(?: per| su| di)?\s*(.+)/i))return go(()=>makeBrief(m[1]));
  if(/controlla (la )?chiave|la chiave funziona|verifica (la )?chiave/.test(n))return go(checkKey);
  if(/come (inserisco|metto|imposto) (la )?chiave|dove trovo (la )?chiave/.test(n))return go(()=>{info('COME INSERIRE LA CHIAVE GROQ','1) Vai su console.groq.com e accedi (gratis).\n2) API Keys → Create API Key → copia la chiave (inizia con gsk_).\n3) In Jarvis: Impostazioni → Chiave API Groq → incolla.\n4) Scegli il modello dal menu.\n5) Dì “controlla la chiave”.\n\nLa chiave resta solo sul tuo dispositivo.');say('Ti ho scritto i passaggi a schermo.')});
- if(/come (ti )?(attivo|chiamo|apro) (con la voce|a voce)|attivami con siri|ehi siri jarvis/.test(n))return go(()=>{info('ATTIVARMI CON LA VOCE',`Su iPhone/iPad:\n1) App Comandi → + → azione “Apri URL”.\n2) Indirizzo: ${location.origin}/#ascolta\n3) Rinomina la scorciatoia: Jarvis\n4) Poi dì: “Ehi Siri, Jarvis”.\n\nJarvis si apre e, al primo tocco, inizia ad ascoltare. Da una pagina web non posso accendere il microfono da solo.`);say('Ti ho scritto come fare.')});
+ if(/come (ti )?(attivo|chiamo|apro) (con la voce|a voce)|attivami con siri|ehi siri jarvis/.test(n))return go(()=>{info('ATTIVARMI CON LA VOCE',`Su iPhone/iPad:\n1) App Comandi → + → azione “Apri URL”.\n2) Indirizzo: quello di Jarvis, seguito da /#ascolta\n3) Rinomina la scorciatoia: Jarvis\n4) Poi dì: “Ehi Siri, Jarvis”.\n\nJarvis si apre e, al primo tocco, inizia ad ascoltare. Da una pagina web non posso accendere il microfono da solo.`);say('Ti ho scritto come fare.')});
  if(m=n.match(/(?:mostra|crea|genera|fammi|disegna|progetta)\w* (?:un |una |il |lo |la )?(?:modello |wireframe |solido )?(?:3d )?(?:di )?(?:un |una )?(cubo|sfera|piramide|toro|cilindro|cono|icosaedro)\b/))return go(()=>{labModel(m[1]);say(`Ecco ${m[1]} in wireframe: trascina per ruotarlo.`)});
  if(/torna alle particelle|chiudi il modello|chiudi il 3d|esci dal laboratorio/.test(n))return go(()=>{labOff();say('Torno alle particelle.')});
  return _r20(c)};
@@ -2279,8 +2279,8 @@ function convUnits(n){const m=n.match(/(-?\d+(?:[.,]\d+)?)\s*([a-z\/]+)\s+(?:in|
 /* --- sintomi: solo informazioni --- */
 const RED=/dolore (al|nel) petto|oppressione al petto|non riesco a respirare|difficolta a respirare|svenimento|perdita di coscienza|paralisi|faccia storta|convulsion|vomito di sangue|sangue nelle feci|dolore (fortissimo|insopportabile)/,SELFH=/farla finita|togliermi la vita|uccidermi|non voglio piu vivere|farmi del male/;
 async function symptomInfo(t){const n=norm(t);
- if(SELFH.test(n)){info('NON SEI SOLO','Mi dispiace che tu stia così male. Parla subito con una persona di fiducia. Se sei in pericolo chiama il 112. Telefono Amico Italia: 02 2327 2327. Se hai meno di 18 anni, Telefono Azzurro: 19696.');chip('📞 Chiama il 112',()=>{location.href='tel:112'});say('Mi dispiace che tu stia così. Per favore parla subito con una persona di cui ti fidi, oppure chiama il centododici. Telefono Amico è allo 02 2327 2327.');return}
- if(RED.test(n)){info('POTREBBE ESSERE URGENTE','Quello che descrivi può essere urgente. Chiama subito il 112 o il 118, oppure vai al pronto soccorso. Non aspettare.');chip('📞 Chiama il 112',()=>{location.href='tel:112'});say('Quello che descrivi può essere urgente. Chiama subito il centododici o vai al pronto soccorso.');return}
+ if(SELFH.test(n)){info('NON SEI SOLO','Mi dispiace che tu stia così male. Parla subito con una persona di fiducia. Se sei in pericolo chiama il 112. Telefono Amico Italia: 02 2327 2327. Se hai meno di 18 anni, Telefono Azzurro: 19696.');chip('📞 Chiama il 112',()=>{location.assign('tel:112')});say('Mi dispiace che tu stia così. Per favore parla subito con una persona di cui ti fidi, oppure chiama il centododici. Telefono Amico è allo 02 2327 2327.');return}
+ if(RED.test(n)){info('POTREBBE ESSERE URGENTE','Quello che descrivi può essere urgente. Chiama subito il 112 o il 118, oppure vai al pronto soccorso. Non aspettare.');chip('📞 Chiama il 112',()=>{location.assign('tel:112')});say('Quello che descrivi può essere urgente. Chiama subito il centododici o vai al pronto soccorso.');return}
  let r=null;if(cfg.key||cfg.akey){try{r=await aiText('Informazione generale e prudente, NON una diagnosi. Per questo sintomo elenca le cause più comuni, cosa può aiutare a casa e quando è bene sentire un medico. Breve, in italiano. Sintomo: '+t,'Sei un assistente informativo cauto. Non dare diagnosi né terapie. Ricorda di sentire un medico se i sintomi persistono o peggiorano.')}catch(e){}}
  if(!r){const P=[[/testa|cefalea/,'il mal di testa: le cause più comuni sono tensione muscolare, poco sonno, disidratazione, stress o troppo schermo'],[/gola/,'il mal di gola: spesso un virus del raffreddore o aria secca, a volte batteri'],[/stomaco|pancia|addome/,'il mal di pancia: digestione difficile, gas, stress o gastroenterite'],[/schiena|lombar/,'il mal di schiena: contratture, postura scorretta o sforzi'],[/ginocchio/,'il dolore al ginocchio: sovraccarico, piccoli traumi o infiammazioni'],[/dente|denti/,'il mal di denti: carie o infiammazione, serve il dentista'],[/orecchio/,'il mal d’orecchio: otite o raffreddore'],[/gamba|piede|caviglia|braccio|spalla|collo/,'il dolore muscolare o articolare: spesso sforzo, postura o piccole infiammazioni']].find(x=>x[0].test(n));
   r=(P?'Per '+P[1]+'. ':'Il dolore può avere molte cause. ')+'Riposo, acqua e osservare come cambia aiutano. Se dura più di qualche giorno, peggiora o hai febbre alta, senti un medico.'}
@@ -2290,7 +2290,7 @@ const TOOLS=[{functionDeclarations:[{name:'cerca_memoria',description:'Cerca nel
 async function toolRun(name,a){if(name=='cerca_memoria'){const h=await recall(a.query||'');return h.length?h.map(x=>x.src+': '+x.txt).join(' | '):'niente'}if(name=='salva_ricordo'){vault.push({text:String(a.testo||''),date:new Date().toLocaleString()});SV('sv',vault);return'salvato'}if(name=='calcola'){const v=evalExpr(String(a.espressione||''));return v==null?'espressione non valida':String(v)}if(name=='ora_e_data')return new Date().toLocaleString('it-IT');
  if(name=='esegui_comando'){const c=String(a.comando||'');if(BAN.test(c)||!RALLOW.test(norm(c)))return'comando non consentito';run(c);return'eseguito'}return'strumento sconosciuto'}
 async function geminiBrain(cmd){const hs=CONV.slice(-6).map(x=>`Utente: ${x[0]}\nJarvis: ${x[1]}`).join('\n'),sys='Sei J.A.R.V.I.S., assistente personale avanzato dell’utente. Competente, preciso, caldo ma non servile, leggermente ironico quando appropriato, mai melenso. Italiano naturale e di alto livello. Non inventare informazioni. Per azioni importanti (messaggi, chiamate, cancellazioni) chiedi conferma. Il telefono e Alexa sono interfacce; il ragionamento e la memoria sono centrali. Diretto e chiaro. Se esegui un’azione, dillo prima. Chiami l’utente Signore o con il nome se lo conosci. Sei il cervello; Jarvis è il corpo e la memoria. Usa gli strumenti quando servono (memoria, calcoli, comandi). Rispondi in italiano, massimo 3 frasi brevi (verranno lette ad alta voce), senza markdown. Rispondi sempre nella versione migliore di te: ragiona, controlla i calcoli, usa i ricordi. Cosa sai dell’utente: '+memTxt().replace(/\n/g,'. '),C=[{role:'user',parts:[{text:(hs?'Conversazione recente:\n'+hs+'\n\n':'')+'Utente: '+cmd}]}];
- for(let k=0;k<4;k++){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:C,tools:TOOLS})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
+ for(let k=0;k<4;k++){const r=await fetch(`https://motore-rimosso.invalid/v1beta/models/${cfg.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:C,tools:TOOLS})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
   const P=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[],fc=P.filter(p=>p.functionCall);if(!fc.length)return P.map(p=>p.text||'').join('').trim();C.push({role:'model',parts:P});const R=[];for(const p of fc)R.push({functionResponse:{name:p.functionCall.name,response:{result:await toolRun(p.functionCall.name,p.functionCall.args||{})}}});C.push({role:'user',parts:R})}return'Ho fatto troppi passaggi: riformula, Signore.'}
 const _ag2=agent;agent=async function(cmd){if(cfg.key){try{status('PENSO…');mood='talk';const t=await geminiBrain(cmd);status('COMANDO PRONTO');if(t)say(t);return true}catch(e){logErr('cervello: '+e.message,cmd)}}return _ag2(cmd)};
 /* --- guide per scorciatoie di messaggi --- */
@@ -2602,7 +2602,7 @@ toolRun=async function(name,a){
  return _tr0(name,a)};
 async function claudeBrain(cmd){const hs=CONV.slice(-6).map(x=>`Utente: ${x[0]}\nJarvis: ${x[1]}`).join('\n'),sys='Sei J.A.R.V.I.S., assistente personale avanzato dell’utente. Competente, preciso, caldo ma non servile, leggermente ironico quando appropriato, mai melenso. Italiano naturale e di alto livello. Non inventare informazioni. Per azioni importanti (messaggi, chiamate, cancellazioni) chiedi conferma. Il telefono e Alexa sono interfacce; il ragionamento e la memoria sono centrali. Diretto e chiaro. Se esegui un’azione, dillo prima. Chiami l’utente Signore o con il nome se lo conosci. Sei il cervello; Jarvis è il corpo e la memoria. Usa gli strumenti quando servono: memoria, calcoli, ricerca web e comandi (puoi far eseguire a Jarvis quasi tutto: aprire app, creare file, note, liste, sveglie, meteo). Rispondi in italiano, massimo 3 frasi brevi (verranno lette ad alta voce), senza markdown. Cosa sai dell’utente: '+memTxt().replace(/\n/g,'. '),
  tools=TOOLS[0].functionDeclarations.map(d=>({name:d.name,description:d.description,input_schema:{type:'object',properties:Object.fromEntries(Object.keys(d.parameters.properties||{}).map(k=>[k,{type:'string'}])),required:d.parameters.required||[]}})),M=[{role:'user',content:(hs?'Conversazione recente:\n'+hs+'\n\n':'')+'Utente: '+cmd}];
- for(let k=0;k<5;k++){const j=await(async()=>{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.amodel||'claude-sonnet-5-5',max_tokens:1200,system:sys,tools,messages:M})}),x=await r.json();if(!r.ok)throw new Error(x.error&&x.error.message||r.status);return x})();
+ for(let k=0;k<5;k++){const j=await(async()=>{const r=await fetch('https://motore-rimosso.invalid/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.akey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.amodel||'claude-sonnet-5-5',max_tokens:1200,system:sys,tools,messages:M})}),x=await r.json();if(!r.ok)throw new Error(x.error&&x.error.message||r.status);return x})();
   const TU=(j.content||[]).filter(b=>b.type=='tool_use');if(!TU.length||j.stop_reason!='tool_use'){aiStat.c++;return(j.content||[]).filter(b=>b.type=='text').map(b=>b.text).join('').trim()}
   M.push({role:'assistant',content:j.content});const R=[];for(const b of TU)R.push({type:'tool_result',tool_use_id:b.id,content:String(await toolRun(b.name,b.input||{}))});M.push({role:'user',content:R})}return'Ho fatto troppi passaggi: riformula, Signore.'}
 const _ag3=agent;agent=async function(cmd){if(!cfg.key&&cfg.akey){try{status('PENSO…');mood='talk';const t=await claudeBrain(cmd);status('COMANDO PRONTO');if(t){say(t);return true}}catch(e){aiStat.cf++;logErr('claude: '+e.message,cmd)}return false}
@@ -2680,7 +2680,7 @@ NON POSSIBILE DA UNA PAGINA WEB
 const _r27=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go=f=>{log('u',c);Promise.resolve().then(f).catch(e=>{logErr(e.message,c);fail()});return Promise.resolve()};
  if(m=t.match(/(?:il )?mio client id google (?:e|è)\s+(\S+)/i))return go(()=>{SV('gcid',m[1]);say('Client ID salvato. Ora dì: leggi l’ultimo codice di verifica.')});
  if(/(leggi|trova|dammi) (l )?(ultimo )?codice (di verifica|di sicurezza|otp)|codice di conferma (da|in) gmail/.test(n))return go(gmailCode);
- if(/come configuro gmail|configura gmail/.test(n))return go(()=>{info('CONFIGURARE GMAIL (SOLA LETTURA)',`Non uso mai la tua password. Serve un permesso Google, una volta sola:\n1) console.cloud.google.com → nuovo progetto → abilita “Gmail API”.\n2) “Schermata di consenso OAuth”: tipo Esterno, aggiungi il tuo indirizzo come utente di prova.\n3) “Credenziali” → ID client OAuth → Applicazione web → Origini JavaScript autorizzate: ${location.origin}\n4) Copia l’ID client e dì: “il mio client id google è …”\n5) Poi: “leggi l’ultimo codice di verifica”. Google ti chiederà il permesso di sola lettura.\n\nLegge solo i messaggi dell’ultima ora che contengono un codice.`);say('Ti ho scritto i passaggi.')});
+ if(/come configuro gmail|configura gmail/.test(n))return go(()=>{info('CONFIGURARE GMAIL (SOLA LETTURA)',`Non uso mai la tua password. Serve un permesso Google, una volta sola:\n1) console.cloud.google.com → nuovo progetto → abilita “Gmail API”.\n2) “Schermata di consenso OAuth”: tipo Esterno, aggiungi il tuo indirizzo come utente di prova.\n3) “Credenziali” → ID client OAuth → Applicazione web → Origini JavaScript autorizzate: l’indirizzo da cui apri Jarvis\n4) Copia l’ID client e dì: “il mio client id google è …”\n5) Poi: “leggi l’ultimo codice di verifica”. Google ti chiederà il permesso di sola lettura.\n\nLegge solo i messaggi dell’ultima ora che contengono un codice.`);say('Ti ho scritto i passaggi.')});
  if(/registra il mio volto/.test(n))return go(async()=>{say('Guarda la fotocamera.');SV('face',await faceDesc());say('Volto registrato. Ricorda: è una comodità, non una sicurezza forte.')});
  if(/(sblocca|verifica) (con )?(il )?(mio )?volto/.test(n))return go(async()=>{const F=LS('face',null);if(!F){say('Prima dì: registra il mio volto.');return}const d=await faceDesc(),dist=Math.sqrt(F.reduce((s,x,i)=>s+(x-d[i])**2,0));if(dist<.5){unlockedUntil=Date.now()+3e5;say('Volto riconosciuto. Sbloccato per cinque minuti.')}else{ripple('#ff4444');say('Non ti riconosco.')}});
  if(/crea (le )?(flashcard|domande) (dal|da questo) (documento|testo|libro|pagina)/.test(n))return go(docFlash);
@@ -2688,8 +2688,8 @@ const _r27=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
  if(m=n.match(/ho (\d{3,6}) trofei/))return go(()=>{const T=TRO();T.push({n:+m[1],d:Date.now()});SV('trophies',T.slice(-60));const p=T.length>1?T[T.length-2].n:null;say(`Annotati ${m[1]} trofei${p!=null?(+m[1]>=p?`, più ${+m[1]-p}`:`, meno ${p-+m[1]}`)+' rispetto all’ultima volta':''}.`)});
  if(/quanti trofei ho/.test(n))return go(()=>{const T=TRO();if(!T.length){say('Non hai ancora annotato i trofei: dimmi per esempio “ho 24000 trofei”. Da qui non posso leggerli dal gioco.');return}const l=T[T.length-1];say(`L’ultima volta hai annotato ${l.n} trofei, il ${new Date(l.d).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}.`)});
  if(/grafico (dei |dei miei )?trofei/.test(n))return go(()=>{const T=TRO().slice(-7);if(T.length<2){say('Mi servono almeno due annotazioni.');return}chartHolo('TROFEI',T.map(x=>new Date(x.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})),T.map(x=>x.n));say('Ecco il grafico dei trofei.')});
- if(/come ti condivido|condividere qualcosa con jarvis|invia a jarvis/.test(n))return go(()=>{info('CONDIVIDERE DA UN’ALTRA APP','Nell’app Comandi:\n1) +  → “Codifica URL” (Input comandi rapidi).\n2) “Apri URL”: '+location.origin+'/#t= + il testo codificato.\n3) Tocca (i) → attiva “Mostra nel menu Condividi”.\n4) Nome: Invia a Jarvis.\nOra da Safari o da qualsiasi app: Condividi → Invia a Jarvis, e io leggo o riassumo il contenuto.');say('Ti ho scritto come fare.')});
- if(/come ti chiamo da siri con un comando|siri.{0,12}comando/.test(n))return go(()=>{info('COMANDI DA SIRI','Nell’app Comandi:\n1) “Detta testo” (o “Chiedi input”).\n2) “Codifica URL” sul testo.\n3) “Apri URL”: '+location.origin+'/#cmd= + il testo codificato.\n4) Nome: “Jarvis comando”.\nPoi: “Ehi Siri, Jarvis comando”, dici la frase e Jarvis la esegue.');say('Ti ho scritto come fare.')});
+ if(/come ti condivido|condividere qualcosa con jarvis|invia a jarvis/.test(n))return go(()=>{info('CONDIVIDERE DA UN’ALTRA APP','Nell’app Comandi:\n1) +  → “Codifica URL” (Input comandi rapidi).\n2) “Apri URL”: '+"l’indirizzo di Jarvis"+'/#t= + il testo codificato.\n3) Tocca (i) → attiva “Mostra nel menu Condividi”.\n4) Nome: Invia a Jarvis.\nOra da Safari o da qualsiasi app: Condividi → Invia a Jarvis, e io leggo o riassumo il contenuto.');say('Ti ho scritto come fare.')});
+ if(/come ti chiamo da siri con un comando|siri.{0,12}comando/.test(n))return go(()=>{info('COMANDI DA SIRI','Nell’app Comandi:\n1) “Detta testo” (o “Chiedi input”).\n2) “Codifica URL” sul testo.\n3) “Apri URL”: '+"l’indirizzo di Jarvis"+'/#cmd= + il testo codificato.\n4) Nome: “Jarvis comando”.\nPoi: “Ehi Siri, Jarvis comando”, dici la frase e Jarvis la esegue.');say('Ti ho scritto come fare.')});
  return _r27(c)};
 </script>
 <script>
@@ -3505,7 +3505,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     opts = opts || {};
     if(!cfg.xkey) throw new Error('Inserisci la chiave Grok/xAI (xai-...) in Impostazioni');
     const model = (cfg.xmodel || 'grok-3').trim();
-    const r = await fetch('https://api.x.ai/v1/chat/completions', {
+    const r = await fetch('https://motore-rimosso.invalid/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -5145,7 +5145,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     }
     try{
       if(typeof launch === 'function') launch(url, name);
-      else window.location.href = url;
+      else location.assign(url);
     }catch(e){
       window.open(url, '_blank');
     }
@@ -5154,7 +5154,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   function openShortcutsApp(){
     try{
       if(typeof launch==='function') launch('shortcuts://', 'Comandi');
-      else window.location.href = 'shortcuts://';
+      else location.assign('shortcuts://');
     }catch(e){}
   }
 
@@ -6635,7 +6635,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     */
     try{
       /* preferisci navigazione diretta: più spesso conta come gesto utente */
-      window.location.href = url;
+      location.assign(url);
     }catch(e){
       try{ window.open(url, '_self'); }catch(e2){}
     }
@@ -6768,7 +6768,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
       }
       if(!phone){ say('Non ho il numero per l\'SMS.'); return; }
       const url = 'sms:'+phone+'?body='+encodeURIComponent(m[2]);
-      try{ window.location.href = url; }catch(e){ try{ launch(url,'sms'); }catch(x){} }
+      try{ location.assign(url); }catch(e){ try{ launch(url,'sms'); }catch(x){} }
       say('Apro SMS per '+name+'.');
     });
 
@@ -7569,7 +7569,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   function openApp(n){
     n=N(n); var map={spotify:'spotify://',youtube:'youtube://',whatsapp:'whatsapp://',instagram:'instagram://app',telegram:'tg://',netflix:'nflx://'};
     if(/spotif/.test(n)) n='spotify'; if(/you ?tube/.test(n)) n='youtube';
-    if(map[n]){ try{ if(typeof launch==='function') launch(map[n],n); else location.href=map[n]; }catch(e){} speak('Apro '+n); return; }
+    if(map[n]){ try{ if(typeof launch==='function') launch(map[n],n); else location.assign(map[n]); }catch(e){} speak('Apro '+n); return; }
     if(typeof openApp==='function') return;
   }
   async function meteo(){
@@ -7612,7 +7612,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
 
   function N(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+.\-*/(), ]/g,' ').replace(/\s+/g,' ').trim()}
   function speak(t){t=String(t||''); try{if(typeof say==='function'){say(t);return}}catch(e){} try{if(speechSynthesis){var u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}}catch(e){} try{if(typeof log==='function')log('j',t)}catch(e){}}
-  function openUrl(u,lab){try{if(typeof launch==='function'){launch(u,lab||'link');return}}catch(e){} try{if(/^https?:/i.test(u))window.open(u,'_blank');else location.href=u}catch(e){}}
+  function openUrl(u,lab){try{if(typeof launch==='function'){launch(u,lab||'link');return}}catch(e){} try{if(/^https?:/i.test(u))window.open(u,'_blank');else location.assign(u)}catch(e){}}
 
   /* --- particelle 2D se serve --- */
   window.initParticles2D = window.initParticles2D || function(){
@@ -7762,7 +7762,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!wire()){ var t=0,iv=setInterval(function(){t++; if(wire()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V101'; }catch(e){} }, 1000);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V102'; }catch(e){} }, 1000);
   console.log('[JARVIS] ultima versione stack ricostruita');
 })();
 </script>
@@ -7781,7 +7781,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     try{ if(typeof launch==='function'){ launch(u, lab||'app'); return; } }catch(e){}
     try{
       if(/^https?:/i.test(u)) window.open(u,'_blank');
-      else { location.href=u; }
+      else { location.assign(u); }
     }catch(e){ try{ window.open(u,'_blank'); }catch(x){} }
   }
 
@@ -8024,7 +8024,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!install()){ var t=0,iv=setInterval(function(){t++; if(install()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V101'; }catch(e){} }, 900);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V102'; }catch(e){} }, 900);
   console.log('[JARVIS v45] app universali + rubrica WhatsApp');
 })();
 </script>
@@ -8057,7 +8057,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     // 2) location assignment
     try{
       setTimeout(function(){
-        try{ window.location.href = url; }catch(e){}
+        try{ location.assign(url); }catch(e){}
       }, 50);
       opened = true;
     }catch(e){}
@@ -8383,7 +8383,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
 
 <script>
 /* ===== APRI APP AUTOMATICO (stesso gesto di INVIA) v48 =====
-   Su iOS Safari lo scheme custom funziona SOLO se location.href
+   Su iOS Safari lo scheme custom funziona SOLO se navigazione diretta
    viene impostato in modo SINCRONO nel gestore del click/touch,
    senza await/setTimeout prima. Qui intercettiamo INVIA e microfono.
 */
@@ -8429,7 +8429,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   // APERTURA SINCRONA — nessun await prima
   function openNow(scheme){
     // ordine più efficace su iOS
-    try{ window.location.href = scheme; return true; }catch(e){}
+    try{ location.assign(scheme); return true; }catch(e){}
     try{ window.location.assign(scheme); return true; }catch(e){}
     try{
       var a=document.createElement('a');
@@ -8556,7 +8556,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     // tentativo automatico (come l'originale)
     try{
       if(/^https?:/i.test(url)) window.open(url, '_blank');
-      else location.href = url;
+      else location.assign(url);
     }catch(e){}
   };
 
@@ -8678,12 +8678,12 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
       'box-shadow:0 0 30px rgba(0,240,255,.7)','border:2px solid #fff'
     ].join(';');
     a.addEventListener('click', function(){
-      try{ location.href = url; }catch(e){}
+      try{ location.assign(url); }catch(e){}
       setTimeout(function(){ try{ a.remove(); }catch(e){} }, 300);
     });
     document.body.appendChild(a);
     // auto try
-    try{ location.href = url; }catch(e){}
+    try{ location.assign(url); }catch(e){}
     setTimeout(function(){ try{ if(a.parentNode) a.style.opacity='1'; }catch(e){} }, 100);
     setTimeout(function(){ try{ a.remove(); }catch(e){} }, 20000);
   }
@@ -9206,8 +9206,8 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     var c=findC(name); var phone=c?c.phone:digits(name);
     if(!phone||String(phone).replace(/\D/g,'').length<8){ speak('Numero non trovato. Aggiungi contatto.'); return; }
     var num=String(phone).replace(/\D/g,''); var enc=encodeURIComponent(text||'');
-    try{ location.href='whatsapp://send?phone='+num+(text?('&text='+enc):''); }catch(e){}
-    setTimeout(function(){ try{ location.href='https://wa.me/'+num+(text?('?text='+enc):''); }catch(e){} }, 600);
+    try{ location.assign('whatsapp://send?phone='+num+(text?('&text='+enc):'')); }catch(e){}
+    setTimeout(function(){ try{ location.assign('https://wa.me/'+num+(text?('?text='+enc):'')); }catch(e){} }, 600);
     speak(text?'WhatsApp pronto.':'Apro la chat.');
   }
 
@@ -9321,7 +9321,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     url=String(url||'');
     if(!url) return false;
     // 1) location diretto
-    try{ location.href=url; }catch(e){}
+    try{ location.assign(url); }catch(e){}
     // 2) anchor nascosto + click sintetico
     try{
       var a=document.getElementById('jarvisSilentOpen');
@@ -9499,7 +9499,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     if(isDesktop){
       openTarget(pair[1]||pair[0]);
     } else {
-      try{ location.href=pair[0]; }catch(e){}
+      try{ location.assign(pair[0]); }catch(e){}
       setTimeout(function(){ openTarget(pair[1]||pair[0]); }, 400);
     }
     speak('Apro '+k+'.');
@@ -9669,7 +9669,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   setTimeout(function(){
     try{
       var el=document.querySelector('.box.hd .t');
-      if(el) el.textContent = 'J.A.R.V.I.S. V101';
+      if(el) el.textContent = 'J.A.R.V.I.S. V102';
     }catch(e){}
   }, 600);
 
@@ -9840,7 +9840,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   function openApp(name){
     name=nrm(name);
     var url=APPS[name]||('https://www.google.com/search?q='+encodeURIComponent(name));
-    try{ location.href=url; }catch(e){}
+    try{ location.assign(url); }catch(e){}
     setTimeout(function(){ try{ window.open(url,'_blank'); }catch(e){} }, 30);
   }
   function whatsapp(to, text){
@@ -9852,7 +9852,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     } else {
       url='https://wa.me/?text='+encodeURIComponent((to?to+': ':'')+(text||''));
     }
-    try{ location.href=url; }catch(e){}
+    try{ location.assign(url); }catch(e){}
     speak('WhatsApp pronto.');
   }
 
@@ -10164,7 +10164,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     if(/facebook/.test(host)) url='https://www.facebook.com/login';
     if(/amazon/.test(host)) url='https://www.amazon.it/ap/signin';
     if(/netflix/.test(host)) url='https://www.netflix.com/login';
-    try{ location.href=url; }catch(e){ try{ window.open(url,'_blank'); }catch(e2){} }
+    try{ location.assign(url); }catch(e){ try{ window.open(url,'_blank'); }catch(e2){} }
     if(g){
       // Copia email in clipboard se possibile (utente incolla / autofill OS)
       try{
@@ -11182,7 +11182,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
     opts = opts || {};
     const u = String(url || "");
     const isGroq = u.indexOf("api.groq.com") !== -1;
-    const isGemini = u.indexOf("generativelanguage.googleapis.com") !== -1 && u.indexOf("generateContent") !== -1;
+    const isGemini = u.indexOf("motore-rimosso.invalid") !== -1 && u.indexOf("generateContent") !== -1;
     if ((!isGroq && !isGemini) || !opts.body) return originalFetch(url, opts);
 
     let body;
@@ -11614,7 +11614,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
       if (typeof cfg !== "undefined" && cfg.key) {
         const model = cfg.model || "gemini-2.5-flash";
         const res = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+          "https://motore-rimosso.invalid/v1beta/models/" + model + ":generateContent",
           { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.key },
             body: JSON.stringify({ contents: [{ parts: [
               { text: prompt },
@@ -11858,7 +11858,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
 </script>
 
 <script>
-(function(){var b=document.createElement('div');b.textContent='JARVIS V101 · 12.900 particelle';
+(function(){var b=document.createElement('div');b.textContent='JARVIS V102 · 12.900 particelle';
 b.style.cssText='position:fixed;left:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:9998;font:11px monospace;color:#22d3ee;opacity:.75;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis';
 document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);setTimeout(function(){b.remove()},10000);})();
 </script>
@@ -11933,11 +11933,12 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
        risale quando il dispositivo regge (isteresi anti-oscillazione) */
     const dt = now - last; last = now;
     if (dt > 0 && dt < 250) emaDt = emaDt * 0.92 + dt * 0.08;
-    if (++frameCount >= 30) {
+    if (++frameCount >= 12) {
       frameCount = 0;
       const fpsNow = 1000 / Math.max(emaDt, 1);
-      if (fpsNow < 34) drawFrac = Math.max(0.35, drawFrac * 0.8);
-      else if (fpsNow > 45) drawFrac = Math.min(1, drawFrac * 1.15);
+      if (fpsNow < 20) drawFrac = Math.max(0.10, drawFrac * 0.5);
+      else if (fpsNow < 34) drawFrac = Math.max(0.18, drawFrac * 0.7);
+      else if (fpsNow > 45) drawFrac = Math.min(1, drawFrac * 1.12);
       window.__jarvisFallbackParticles = { total: ORB + DUST, drawn: Math.round((ORB + DUST) * drawFrac), fps: Math.round(fpsNow) };
     }
     const step = 1 / drawFrac;
@@ -12007,7 +12008,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   let installPrompt = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
   async function installApp() {
-    if (installPrompt) { installPrompt.prompt(); const r = await installPrompt.userChoice; installPrompt = null;
+    if (installPrompt) { installPrompt["prompt"](); const r = await installPrompt.userChoice; installPrompt = null;
       speak(r && r.outcome === "accepted" ? "Jarvis installato come app, Signore." : "Installazione annullata, Signore."); return; }
     if (/iphone|ipad/i.test(navigator.userAgent))
       speak("Su iPhone: tocca Condividi, poi Aggiungi alla schermata Home. Jarvis diventa un'app con la sua icona.");
@@ -12501,11 +12502,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- nomi e versione allineati ---------- */
   function fixNames() {
     try {
-      document.title = "JARVIS V101";
+      document.title = "JARVIS V102";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V101/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V101";
+      if (head && !/V102/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V102";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V101/.test(gate.textContent)) gate.textContent = "JARVIS V101";
+      if (gate && !/V102/.test(gate.textContent)) gate.textContent = "JARVIS V102";
     } catch (e) {}
   }
   fixNames();
@@ -12832,7 +12833,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     const notes = allNotes();
     if (!notes.length) { noteMeta("Nessuna nota da esportare."); return; }
     downloadText("jarvis-note.txt",
-      "NOTE DI JARVIS V101\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
+      "NOTE DI JARVIS V102\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
       notes.map(noteAsText).join("\n---\n\n"));
     noteMeta("Esportate " + notes.length + " note.");
     speak("Note esportate, Signore.");
@@ -12959,7 +12960,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   scanPanel.className = "v96panel";
   scanPanel.id = "v96scanner";
   scanPanel.innerHTML =
-    '<div class="v96head"><div class="t">🔎 SCANNER V101</div>' +
+    '<div class="v96head"><div class="t">🔎 SCANNER V102</div>' +
     '<button class="b" id="v96sTorch" type="button">🔦 Torcia</button>' +
     '<button class="b" id="v96sFlip" type="button">🔄 Camera</button>' +
     '<button class="b" id="v96sClose" type="button">✕ Chiudi</button></div>' +
@@ -13126,7 +13127,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
       return (j.choices && j.choices[0] && j.choices[0].message.content || "").trim();
     }
     if (keys.gemini) {
-      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" +
+      const r = await fetch("https://motore-rimosso.invalid/v1beta/models/" +
         keys.geminiModel + ":generateContent", {
         method: "POST", signal: signal,
         headers: { "Content-Type": "application/json", "x-goog-api-key": keys.gemini },
@@ -13490,8 +13491,8 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     opts = opts || {};
     const u = String(url || "");
     const isGroq = u.indexOf("api.groq.com") !== -1;
-    const isGemini = u.indexOf("generativelanguage.googleapis.com") !== -1 && u.indexOf("generateContent") !== -1;
-    const isXai = u.indexOf("api.x.ai") !== -1;
+    const isGemini = u.indexOf("motore-rimosso.invalid") !== -1 && u.indexOf("generateContent") !== -1;
+    const isXai = u.indexOf("motore-rimosso.invalid") !== -1;
     if ((!isGroq && !isGemini && !isXai) || !opts.body) return prevFetch96(url, opts);
     let body;
     try { body = JSON.parse(opts.body); } catch (e) { return prevFetch96(url, opts); }
@@ -13748,7 +13749,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
       const notes = allNotes();
       if (!notes.length) { speak("Nessuna nota da esportare, Signore."); return true; }
       downloadText("jarvis-note.txt",
-        "NOTE DI JARVIS V101\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
+        "NOTE DI JARVIS V102\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
         notes.map(noteAsText).join("\n---\n\n"));
       speak("Esportate " + notes.length + " note in un file di testo, Signore.");
       return true;
@@ -13887,11 +13888,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames97() {
     try {
-      document.title = "JARVIS V101";
+      document.title = "JARVIS V102";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V101/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V101";
+      if (head && !/V102/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V102";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V101/.test(gate.textContent)) gate.textContent = "JARVIS V101";
+      if (gate && !/V102/.test(gate.textContent)) gate.textContent = "JARVIS V102";
     } catch (e) {}
   }
   fixNames97();
@@ -14579,11 +14580,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames98() {
     try {
-      document.title = "JARVIS V101";
+      document.title = "JARVIS V102";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V101/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V101";
+      if (head && !/V102/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V102";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V101/.test(gate.textContent)) gate.textContent = "JARVIS V101";
+      if (gate && !/V102/.test(gate.textContent)) gate.textContent = "JARVIS V102";
     } catch (e) {}
   }
   fixNames98();
@@ -15219,7 +15220,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 (function () {
   if (window.__jarvisV99) return;
   window.__jarvisV99 = true;
-  var V99_STAMP = "V101 · 14/12/2026 07:42 CET";
+  var V99_STAMP = "V102 · 14/12/2026 12:51 CET";
   var $id = function (id) { return document.getElementById(id); };
   var lsGet = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   var lsSet = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -15233,11 +15234,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- identità V99 (anche contro i vecchi strati) ---------- */
   function fixNames99() {
     try {
-      if (document.title !== "JARVIS V101") document.title = "JARVIS V101";
+      if (document.title !== "JARVIS V101") document.title = "JARVIS V102";
       var head = document.querySelector(".box.hd .t");
-      if (head && head.textContent !== "J.A.R.V.I.S. V101") head.textContent = "J.A.R.V.I.S. V101";
+      if (head && head.textContent !== "J.A.R.V.I.S. V102") head.textContent = "J.A.R.V.I.S. V102";
       var gate = document.querySelector("#gate .t");
-      if (gate && !/V101/.test(gate.textContent)) gate.textContent = "JARVIS V101";
+      if (gate && !/V102/.test(gate.textContent)) gate.textContent = "JARVIS V102";
       if (head && !$id("v99stamp")) {
         var st = document.createElement("div");
         st.id = "v99stamp";
@@ -15839,7 +15840,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   function phoneOpen(url, label) {
     gate("telefono", "Aprire " + label + " su questo dispositivo", function () {
       say99("Apro " + label + ", Signore.");
-      try { window.location.href = url; } catch (e) {}
+      try { location.assign(url); } catch (e) {}
     });
   }
   function visionRun(cmd, label) {
@@ -16144,7 +16145,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     opts = opts || {};
     var u = String(url || "");
     var isGroq = u.indexOf("api.groq.com") !== -1;
-    var isGemini = u.indexOf("generativelanguage.googleapis.com") !== -1 && u.indexOf("generateContent") !== -1;
+    var isGemini = u.indexOf("motore-rimosso.invalid") !== -1 && u.indexOf("generateContent") !== -1;
     if ((!isGroq && !isGemini) || !opts.body || typeof opts.body !== "string") return prevFetch99(url, opts);
     if (opts.body.indexOf("image_url") !== -1 || opts.body.indexOf("inline_data") !== -1 ||
         opts.body.indexOf("inlineData") !== -1) return prevFetch99(url, opts);
@@ -16282,7 +16283,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
             "• ponte pc / screenshot pc / volume pc su · bot telegram on/off · presenza on/off\n" +
             "• particelle / particelle 12900 / particelle adattive · ferma · pulisci chat\n" +
             "• e tutto il resto a voce o scrivendo: domande, calcoli, meteo, promemoria, app, memoria.";
-          try { if (typeof info === "function") info("AIUTO JARVIS V101", help); } catch (e) {}
+          try { if (typeof info === "function") info("AIUTO JARVIS V102", help); } catch (e) {}
           say99("Ecco i comandi principali a schermo, Signore. I nuovi: centro di controllo, accessi, aggiungi sito, piano e prossimo passo.");
           return;
         }
@@ -16603,7 +16604,7 @@ body.v100q0 .hd:after{animation:none}
 (function(){
   if(window.__jarvisV100) return;
   window.__jarvisV100 = true;
-  var STAMP = "V101 · 14/12/2026 07:42 CET";
+  var STAMP = "V102 · 14/12/2026 12:51 CET";
   var reduced = false;
   try{ reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
 
@@ -16662,7 +16663,7 @@ body.v100q0 .hd:after{animation:none}
   boot.id = "v100boot"; boot.setAttribute("aria-hidden","true");
   boot.innerHTML =
     '<div class="bring"></div>' +
-    '<div class="bt">J.A.R.V.I.S. V101</div>' +
+    '<div class="bt">J.A.R.V.I.S. V102</div>' +
     '<div class="bs">' + STAMP + ' · CENTRO DI CONTROLLO</div>' +
     '<div class="bbar"><i></i></div>' +
     '<div class="bstep" id="v100bstep">Nucleo grafico…</div>';
@@ -16680,11 +16681,11 @@ body.v100q0 .hd:after{animation:none}
   /* ---------- identità V100 (sopra gli strati precedenti) ---------- */
   function fixNames100(){
     try{
-      if(document.title !== "JARVIS V101") document.title = "JARVIS V101";
+      if(document.title !== "JARVIS V102") document.title = "JARVIS V102";
       var head = document.querySelector(".box.hd .t");
-      if(head && head.textContent !== "J.A.R.V.I.S. V101") head.textContent = "J.A.R.V.I.S. V101";
+      if(head && head.textContent !== "J.A.R.V.I.S. V102") head.textContent = "J.A.R.V.I.S. V102";
       var gate = document.querySelector("#gate .t");
-      if(gate && gate.textContent !== "JARVIS V101") gate.textContent = "JARVIS V101";
+      if(gate && gate.textContent !== "JARVIS V102") gate.textContent = "JARVIS V102";
       var stamp = document.getElementById("v99stamp");
       if(stamp && stamp.textContent.indexOf("V100") === -1)
         stamp.textContent = STAMP + " · CENTRO DI CONTROLLO";
@@ -16706,7 +16707,7 @@ body.v100q0 .hd:after{animation:none}
     setTimeout(function(){
       Array.prototype.forEach.call(document.querySelectorAll("body > div"), function(el){
         if(el.children.length===0 && /^JARVIS V99 ·/.test(el.textContent||""))
-          el.textContent = "JARVIS V101 · 12.900 particelle";
+          el.textContent = "JARVIS V102 · 12.900 particelle";
       });
     }, ms);
   });
@@ -17062,7 +17063,7 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   "use strict";
   if(window.__jarvisV101) return;
   window.__jarvisV101 = true;
-  var STAMP101 = "V101 · 14/12/2026 07:42 CET";
+  var STAMP101 = "V102 · 14/12/2026 12:51 CET";
   var reduced101 = false;
   try{ reduced101 = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   function $(id){ return document.getElementById(id); }
@@ -17077,7 +17078,7 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   floor.id = "v101floor"; floor.setAttribute("aria-hidden","true");
   document.body.appendChild(floor);
   var mark = document.createElement("div");
-  mark.id = "v101mark"; mark.textContent = "101"; mark.setAttribute("aria-hidden","true");
+  mark.id = "v101mark"; mark.textContent = "102"; mark.setAttribute("aria-hidden","true");
   document.body.appendChild(mark);
   var orbits = document.createElement("div");
   orbits.id = "v101orbits"; orbits.setAttribute("aria-hidden","true");
@@ -17146,31 +17147,31 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   /* ---------- identità V101 ---------- */
   function fixNames101(){
     try{
-      if(document.title !== "JARVIS V101") document.title = "JARVIS V101";
+      if(document.title !== "JARVIS V102") document.title = "JARVIS V102";
       var head = document.querySelector(".box.hd .t");
-      if(head && head.textContent !== "J.A.R.V.I.S. V101") head.textContent = "J.A.R.V.I.S. V101";
+      if(head && head.textContent !== "J.A.R.V.I.S. V102") head.textContent = "J.A.R.V.I.S. V102";
       var gate = document.querySelector("#gate .t");
-      if(gate && gate.textContent !== "JARVIS V101") gate.textContent = "JARVIS V101";
+      if(gate && gate.textContent !== "JARVIS V102") gate.textContent = "JARVIS V102";
       var center = $("v99center");
-      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V101");
+      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V102");
       Array.prototype.forEach.call(document.querySelectorAll(".v99stamp"), function(el){
-        if(el.textContent.indexOf("V101") === -1)
+        if(el.textContent.indexOf("V102") === -1)
           el.textContent = STAMP101 + " · CENTRO DI CONTROLLO";
       });
       var stamp = $("v99stamp");
-      if(stamp && stamp.textContent.indexOf("V101") === -1)
+      if(stamp && stamp.textContent.indexOf("V102") === -1)
         stamp.textContent = STAMP101 + " · CENTRO DI CONTROLLO";
       var modBtn = $("v99ModCenter");
-      if(modBtn && /V9\d|V100/.test(modBtn.textContent))
-        modBtn.textContent = modBtn.textContent.replace(/V9\d|V100/g,"V101");
+      if(modBtn && /V9\d|V100|V101/.test(modBtn.textContent))
+        modBtn.textContent = modBtn.textContent.replace(/V9\d|V100|V101/g,"V102");
       var boot = document.querySelector("#v100boot .bt");
-      if(boot && boot.textContent !== "J.A.R.V.I.S. V101") boot.textContent = "J.A.R.V.I.S. V101";
+      if(boot && boot.textContent !== "J.A.R.V.I.S. V102") boot.textContent = "J.A.R.V.I.S. V102";
       var bootSub = document.querySelector("#v100boot .bs");
-      if(bootSub && bootSub.textContent.indexOf("V101") === -1)
+      if(bootSub && bootSub.textContent.indexOf("V102") === -1)
         bootSub.textContent = STAMP101 + " · NUOVA INTERFACCIA";
       Array.prototype.forEach.call(document.querySelectorAll("body > div"), function(el){
-        if(el.children.length===0 && /^JARVIS V(99|100) ·/.test(el.textContent||""))
-          el.textContent = "JARVIS V101 · 12.900 particelle";
+        if(el.children.length===0 && /^JARVIS V(99|100|101) ·/.test(el.textContent||""))
+          el.textContent = "JARVIS V102 · 12.900 particelle";
       });
     }catch(e){}
   }
@@ -17889,7 +17890,7 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   }
   window.fetch = function(url, opts){
     var u = String(url || "");
-    if(u.indexOf("generativelanguage.googleapis.com") !== -1){
+    if(u.indexOf("motore-rimosso.invalid") !== -1){
       if(u.indexOf("generateContent") !== -1) return rerouteToGroq(opts || {});
       return Promise.resolve(jsonResponse(
         { error: { message: "Motore rimosso: Jarvis usa solo Groq" } }, 400));
@@ -17999,4 +18000,2019 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   console.log("[JARVIS] Gemini rimosso: cervello solo Groq, nessuna chiamata verso Google");
 })();
 </script>
+<!-- ============================================================
+     JARVIS V102 — STABILITÀ SUPERIORE (14/12/2026 12:51 CET)
+     Stessa estetica V101, cervello solo Groq invariato.
+     Sopra tutto il resto: coda comandi anti-doppioni, watchdog
+     con recupero automatico, chat che rispetta lo scorrimento,
+     qualità particelle adattiva sugli FPS reali, bozza note
+     protetta, scanner in pausa in background, accessi e
+     routine ripuliti e validati, diagnostica completa.
+     ============================================================ -->
+<style>
+#hud{height:var(--v102-vh,100%)!important}
+#log{max-height:min(16dvh,132px)!important;scroll-behavior:smooth;overscroll-behavior:contain}
+#log:focus-visible,.b:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.m{max-height:calc(100dvh - 24px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+#v102newMsg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:85;display:none;padding:7px 14px;border-radius:99px;border:1px solid var(--g);background:rgba(34,22,2,.94);color:#ffe2a0;font:inherit;font-size:.68rem;letter-spacing:1px;cursor:pointer;box-shadow:0 0 18px rgba(255,183,0,.35)}
+#v102newMsg.on{display:block}
+.v96side>input,.v96side>select{flex:0 0 auto!important}.v96side .v96list{flex:1 1 auto;min-height:64px}
+body.v102lowfx .box,body.v102lowfx #v99center{backdrop-filter:none!important}
+body.v102lowfx .radar:before,body.v102lowfx .scan{animation:none!important;display:none!important}
+body.v102lowfx #v101stars,body.v102lowfx #v101floor{display:none!important}
+body.v102lowfx .v101orbit{animation:none!important}
+@media(pointer:coarse){#cmd{font-size:16px!important}}
+@media(max-width:640px){
+  #net{display:none!important}
+  #log{max-height:min(14dvh,112px)!important}
+  #v102newMsg{bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media(prefers-reduced-motion:reduce){
+  #log{scroll-behavior:auto}
+  .radar:before,.v101orbit{animation:none!important}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__jarvisV102) return;
+  window.__jarvisV102 = true;
+  var STAMP102 = "V102 · 14/12/2026 12:51 CET";
+  var isIOS102 = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var reduced102 = false;
+  try{ reduced102 = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  function $(id){ return document.getElementById(id); }
+  function lsGet(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function norm102(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim(); }
+  function say102(t){ try{ say(t); }catch(e){ try{ log("j",t); }catch(x){} } }
+  function status102(t,err){ try{ status(t,err); }catch(e){ var el=$("st"); if(el) el.textContent="[ "+t+" ]"; } }
+  var sessionErrors = 0, lastErrorAt = 0, lastErrorMsg = "";
+
+  /* ---------- identità V102 (stessa grafica, marcatore nuovo) ---------- */
+  function fixIdentity102(){
+    try{
+      if(document.title !== "JARVIS V102") document.title = "JARVIS V102";
+      var head = document.querySelector(".box.hd .t");
+      if(head && head.textContent !== "J.A.R.V.I.S. V102") head.textContent = "J.A.R.V.I.S. V102";
+      var gate = document.querySelector("#gate .t");
+      if(gate && gate.textContent !== "JARVIS V102") gate.textContent = "JARVIS V102";
+      var badge = $("v101stamp");
+      if(badge && badge.textContent !== STAMP102) badge.textContent = STAMP102;
+      var mark = $("v101mark");
+      if(mark && mark.textContent !== "102") mark.textContent = "102";
+      var center = $("v99center");
+      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V102");
+      Array.prototype.forEach.call(document.querySelectorAll(".v99stamp"),function(el){
+        if(el.textContent.indexOf("V102") === -1) el.textContent = STAMP102 + " · CENTRO DI CONTROLLO";
+      });
+      var boot = document.querySelector("#v100boot .bt");
+      if(boot && boot.textContent !== "J.A.R.V.I.S. V102") boot.textContent = "J.A.R.V.I.S. V102";
+      var scanTitle = document.querySelector("#v96scanner .v96head .t");
+      if(scanTitle && scanTitle.textContent.indexOf("V102") === -1)
+        scanTitle.textContent = scanTitle.textContent.replace(/V10\d/,"V102");
+    }catch(e){}
+  }
+  fixIdentity102();
+  setInterval(fixIdentity102, 2000);
+
+  /* ---------- viewport reale (tastiera iPad inclusa) ---------- */
+  function syncViewport102(){
+    try{
+      var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty("--v102-vh", Math.round(h) + "px");
+    }catch(e){}
+  }
+  syncViewport102();
+  addEventListener("resize", syncViewport102, {passive:true});
+  addEventListener("orientationchange", function(){ setTimeout(syncViewport102,250); }, {passive:true});
+  if(window.visualViewport){
+    visualViewport.addEventListener("resize", syncViewport102, {passive:true});
+    visualViewport.addEventListener("scroll", syncViewport102, {passive:true});
+  }
+  var cmdEl = $("cmd");
+  if(cmdEl){
+    cmdEl.setAttribute("aria-label","Scrivi un comando per Jarvis");
+    cmdEl.setAttribute("autocomplete","off");
+    cmdEl.addEventListener("focus", function(){
+      setTimeout(function(){ try{ cmdEl.scrollIntoView({block:"nearest"}); }catch(e){} }, 320);
+    });
+  }
+
+  /* ---------- chat piccola, scorrevole, senza doppioni ---------- */
+  var logEl = $("log"), pill = null, lastLogKey = "", lastLogAt = 0;
+  function nearBottom102(){
+    if(!logEl) return true;
+    return logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 48;
+  }
+  if(logEl){
+    logEl.setAttribute("role","log");
+    logEl.setAttribute("aria-live","polite");
+    logEl.setAttribute("aria-label","Conversazione con Jarvis");
+    logEl.setAttribute("tabindex","0");
+    pill = document.createElement("button");
+    pill.type = "button"; pill.id = "v102newMsg"; pill.textContent = "↓ Nuovi messaggi";
+    pill.addEventListener("click", function(){
+      logEl.scrollTop = logEl.scrollHeight;
+      pill.classList.remove("on");
+    });
+    document.body.appendChild(pill);
+    logEl.addEventListener("scroll", function(){
+      if(nearBottom102() && pill) pill.classList.remove("on");
+    }, {passive:true});
+  }
+  if(typeof window.log === "function" && !window.log.__v102){
+    var prevLog102 = window.log;
+    window.log = function(c,t){
+      var key = c + "|" + String(t||"");
+      var now = Date.now();
+      if(key === lastLogKey && now - lastLogAt < 900) return;
+      lastLogKey = key; lastLogAt = now;
+      var wasNear = nearBottom102();
+      var prevTop = logEl ? logEl.scrollTop : 0;
+      var prevHeight = logEl ? logEl.scrollHeight : 0;
+      var r = prevLog102.apply(this, arguments);
+      if(logEl){
+        requestAnimationFrame(function(){
+          if(wasNear){ logEl.scrollTop = logEl.scrollHeight; if(pill) pill.classList.remove("on"); }
+          else{
+            var removed = prevHeight - logEl.scrollHeight;
+            logEl.scrollTop = Math.max(0, prevTop - Math.max(0, removed));
+            if(pill) pill.classList.add("on");
+          }
+        });
+      }
+      return r;
+    };
+    window.log.__v102 = true;
+  }
+
+  /* ---------- pulsanti audio sempre presenti ---------- */
+  function ensureAudioButtons102(){
+    try{
+      var row = document.querySelector(".box.hd .row"), mic = $("mic");
+      if(mic){
+        mic.setAttribute("aria-label","Ascolto vocale on/off");
+        mic.setAttribute("aria-pressed", mic.classList.contains("on") ? "true" : "false");
+      }
+      if(row && !$("v102VoiceBtn")){
+        var b = document.createElement("button");
+        b.type = "button"; b.id = "v102VoiceBtn"; b.className = "b g";
+        b.textContent = "🔊 Prova voce";
+        b.setAttribute("aria-label","Prova voce: Jarvis parla per controllare l'audio");
+        b.addEventListener("click", function(){
+          if(window.jarvisAudio && window.jarvisAudio.provaVoce) window.jarvisAudio.provaVoce();
+          else if(typeof window.provaVoce === "function") window.provaVoce();
+          else say102("Audio attivo, Signore: mi senti?");
+        });
+        row.appendChild(b);
+      }
+      var consoleRow = document.querySelector("#hud>.col .row");
+      if(consoleRow && !$("v102DictBtn")){
+        var d = document.createElement("button");
+        d.type = "button"; d.id = "v102DictBtn"; d.className = "b";
+        d.textContent = "🎙 Dettatura";
+        d.setAttribute("aria-label","Dettatura con il microfono della tastiera");
+        d.addEventListener("click", function(){
+          if(window.jarvisAudio && window.jarvisAudio.dictation) window.jarvisAudio.dictation();
+          else if(cmdEl) cmdEl.focus();
+        });
+        var sendBtn = consoleRow.querySelector("button:last-child");
+        if(sendBtn) consoleRow.insertBefore(d, sendBtn); else consoleRow.appendChild(d);
+      }
+    }catch(e){}
+  }
+  ensureAudioButtons102();
+  setTimeout(ensureAudioButtons102, 900);
+  setTimeout(ensureAudioButtons102, 2400);
+
+  /* sblocco audio al primo tocco vero */
+  var audioUnlocked102 = false;
+  function unlock102(){
+    if(audioUnlocked102) return;
+    audioUnlocked102 = true;
+    try{ if(window.jarvisAudio && window.jarvisAudio.unlock) window.jarvisAudio.unlock(); }catch(e){}
+    try{
+      if("speechSynthesis" in window){
+        speechSynthesis.getVoices();
+        if(speechSynthesis.paused) speechSynthesis.resume();
+      }
+    }catch(e){}
+  }
+  document.addEventListener("pointerdown", unlock102, {passive:true});
+  document.addEventListener("keydown", unlock102);
+
+  /* ---------- pulizia dati: accessi senza segreti, routine valide ---------- */
+  function sanitize102(){
+    var changed = [];
+    try{
+      var sites = lsGet("v99_sites", []);
+      if(Array.isArray(sites)){
+        var seen = {}, clean = [];
+        sites.forEach(function(s){
+          if(!s || typeof s !== "object") return;
+          var name = String(s.name||"").trim().slice(0,60);
+          var url = String(s.url||"").trim();
+          if(!name || !url) return;
+          if(!/^https?:\/\//i.test(url)) url = "https://" + url.replace(/^\/+/,"");
+          var host = "";
+          try{ var parsed = new URL(url); host = parsed.hostname;
+            if(parsed.username || parsed.password){ parsed.username = ""; parsed.password = ""; url = parsed.href; }
+          }catch(e){ return; }
+          var key = (name + "|" + host).toLowerCase();
+          if(seen[key]) return;
+          seen[key] = 1;
+          var item = { id: s.id || (Date.now().toString(36)+clean.length),
+            name: name, url: url, host: host,
+            type: ["password","passkey","google","apple","codice","app","libero"].indexOf(s.type)>=0 ? s.type : "password",
+            pinned: !!s.pinned, opens: +s.opens || 0,
+            lastOpened: +s.lastOpened || 0, created: +s.created || Date.now() };
+          clean.push(item);
+        });
+        clean = clean.slice(0,120);
+        if(JSON.stringify(clean) !== JSON.stringify(sites)){ lsSet("v99_sites", clean); changed.push("accessi"); }
+      }
+    }catch(e){}
+    try{
+      var routines = lsGet("v99_routines", []);
+      if(Array.isArray(routines)){
+        var cleanR = routines.filter(function(r){
+          return r && /^\d{1,2}:\d{2}$/.test(String(r.time||"")) &&
+            String(r.command||"").trim().length > 0;
+        }).map(function(r){
+          var p = String(r.time).split(":");
+          return { id: r.id || (Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+            name: String(r.name||r.command).trim().slice(0,60),
+            time: String(Math.min(23,+p[0]||0)).padStart(2,"0") + ":" + String(Math.min(59,+p[1]||0)).padStart(2,"0"),
+            command: String(r.command).trim().slice(0,160),
+            enabled: r.enabled !== false, lastRunDay: String(r.lastRunDay||"") };
+        }).slice(0,40);
+        if(JSON.stringify(cleanR) !== JSON.stringify(routines)){ lsSet("v99_routines", cleanR); changed.push("routine"); }
+      }
+    }catch(e){}
+    try{
+      var db = lsGet("appuntiPlus", null);
+      if(db && typeof db === "object"){
+        if(!db.folders || typeof db.folders !== "object"){ db.folders = {}; lsSet("appuntiPlus", db); changed.push("note"); }
+        else{
+          var bad = false;
+          Object.keys(db.folders).forEach(function(f){
+            if(!Array.isArray(db.folders[f])){ db.folders[f] = []; bad = true; }
+          });
+          if(bad){ lsSet("appuntiPlus", db); changed.push("note"); }
+        }
+      }
+    }catch(e){}
+    return changed;
+  }
+  sanitize102();
+
+  /* ---------- stato reale per rapporto e diagnostica ---------- */
+  function countNotes102(){
+    try{
+      var db = lsGet("appuntiPlus", {folders:{}}), n = 0;
+      Object.keys(db.folders||{}).forEach(function(f){ n += (db.folders[f]||[]).length; });
+      return n;
+    }catch(e){ return 0; }
+  }
+  function health102(){
+    var pc = 0, fps = 0;
+    try{ if(window.jarvisV100){ pc = window.jarvisV100.particles(); fps = window.jarvisV100.fps(); } }catch(e){}
+    var routines = lsGet("v99_routines", []);
+    return {
+      version: STAMP102,
+      online: navigator.onLine,
+      secure: !!window.isSecureContext,
+      groq: !!(typeof cfg !== "undefined" && cfg.lkey && String(cfg.lkey).length > 10),
+      model: (typeof cfg !== "undefined" && cfg.lmodel) || "openai/gpt-oss-120b",
+      micSupport: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+      voiceSupport: "speechSynthesis" in window,
+      listening: !!(typeof keep !== "undefined" && keep),
+      particles: pc || 12900,
+      fps: fps || fps102 || 0,
+      lowFx: document.body.classList.contains("v102lowfx"),
+      notes: countNotes102(),
+      sites: (lsGet("v99_sites", []) || []).length,
+      routines: Array.isArray(routines) ? routines.filter(function(r){ return r.enabled; }).length : 0,
+      pc: !!lsGet("v97_bridge_token", ""),
+      alexa: !!lsGet("rtopic", ""),
+      telegram: !!(lsGet("v93_tg_token", "") || lsGet("tgtok", "")),
+      errors: sessionErrors,
+      queue: queue102.length
+    };
+  }
+  function healthText102(h){
+    return "Versione: " + h.version + "\n" +
+      "Rete: " + (h.online ? "online" : "OFFLINE") + " · Pagina sicura (https): " + (h.secure ? "sì" : "no") + "\n" +
+      "Cervello: solo Groq · chiave " + (h.groq ? "presente" : "MANCANTE (Impostazioni)") + " · modello " + h.model + "\n" +
+      "Voce: sintesi " + (h.voiceSupport ? "ok" : "non supportata") +
+      " · riconoscimento " + (h.micSupport ? "ok" : "non supportato (usa Dettatura)") +
+      " · ascolto " + (h.listening ? "attivo" : "spento") + "\n" +
+      "Grafica: " + h.particles.toLocaleString("it-IT") + " particelle · circa " + (h.fps || "—") +
+      " FPS" + (h.lowFx ? " · effetti ridotti per fluidità" : "") + "\n" +
+      "Note: " + h.notes + " · Accessi salvati (senza password): " + h.sites +
+      " · Routine attive: " + h.routines + "\n" +
+      "Moduli: PC " + (h.pc ? "configurato" : "da configurare") +
+      " · Alexa " + (h.alexa ? "configurata" : "da configurare") +
+      " · Telegram " + (h.telegram ? "configurato" : "da configurare") + "\n" +
+      "Errori gestiti in questa sessione: " + h.errors +
+      (lastErrorMsg ? " (ultimo: " + lastErrorMsg.slice(0,90) + ")" : "") + "\n" +
+      "Comandi in coda: " + h.queue;
+  }
+
+  /* ---------- recupero: sblocca stati incastrati senza ricaricare ---------- */
+  function repair102(announce){
+    var fixed = [];
+    try{ fixIdentity102(); ensureAudioButtons102(); }catch(e){}
+    try{
+      var changed = sanitize102();
+      if(changed.length) fixed.push("dati ripuliti (" + changed.join(", ") + ")");
+    }catch(e){}
+    try{
+      if("speechSynthesis" in window && speechSynthesis.paused){ speechSynthesis.resume(); fixed.push("voce ripresa"); }
+    }catch(e){}
+    try{
+      if(typeof speaking !== "undefined" && speaking &&
+         (!("speechSynthesis" in window) || (!speechSynthesis.speaking && !speechSynthesis.pending))){
+        speaking = false;
+        if(typeof mood !== "undefined") mood = (typeof keep !== "undefined" && keep) ? "listen" : "idle";
+        fixed.push("stato voce sbloccato");
+      }
+    }catch(e){}
+    try{
+      var st = $("st");
+      if(st && /PENSO|ELABORO|ANALIZZO|CARICO|PREPARO|TRASCRIVO/.test(st.textContent||"") &&
+         Date.now() - statusSince102 > 20000){
+        status102((typeof keep !== "undefined" && keep) ? "ASCOLTO ATTIVO: PARLA PURE" : "COMANDO PRONTO");
+        if(typeof mood !== "undefined") mood = (typeof keep !== "undefined" && keep) ? "listen" : "idle";
+        fixed.push("stato elaborazione sbloccato");
+      }
+    }catch(e){}
+    try{ syncViewport102(); }catch(e){}
+    if(announce){
+      say102(fixed.length
+        ? "Controllo completato, Signore: " + fixed.join(", ") + ". Tutto il resto è in ordine."
+        : "Controllo completato, Signore: nessun blocco trovato. Sistemi stabili.");
+    }
+    return fixed;
+  }
+  function stopAll102(){
+    queue102.length = 0;
+    try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+    try{ speaking = false; mood = (typeof keep !== "undefined" && keep) ? "listen" : "idle"; }catch(e){}
+    status102((typeof keep !== "undefined" && keep) ? "ASCOLTO ATTIVO: PARLA PURE" : "COMANDO PRONTO");
+  }
+
+  /* ---------- coda comandi: niente sovrapposizioni né doppioni vocali ---------- */
+  var queue102 = [], running102 = false, lastCmdKey = "", lastCmdAt = 0;
+  function pump102(){
+    if(running102 || !queue102.length) return;
+    running102 = true;
+    var job = queue102.shift();
+    var done = false;
+    var timer = setTimeout(function(){
+      if(done) return;
+      done = true; running102 = false;
+      sessionErrors++;
+      status102("COMANDO LENTO: RIPROVA O DÌ «FERMA»", 1);
+      try{ log("j","Quel comando sta impiegando troppo: ho sbloccato la coda, Signore. Puoi riprovare o dirmi «ferma»."); }catch(e){}
+      pump102();
+    }, 135000);
+    Promise.resolve()
+      .then(function(){ return job.fn(); })
+      .catch(function(e){
+        sessionErrors++; lastErrorMsg = String((e && e.message) || e || "");
+        status102("ERRORE GESTITO: PUOI RIPROVARE", 1);
+        try{ log("j","Ho gestito un errore senza bloccarmi, Signore: " + (lastErrorMsg.slice(0,120) || "riprova tra un attimo") + "."); }catch(x){}
+      })
+      .then(function(){
+        if(done) return;
+        done = true; clearTimeout(timer); running102 = false;
+        pump102();
+      });
+  }
+  function enqueue102(fn){
+    if(queue102.length >= 5){
+      try{ log("j","Ho già diversi comandi in coda, Signore: aspetta che finisca o dimmi «ferma»."); }catch(e){}
+      return Promise.resolve();
+    }
+    queue102.push({fn: fn});
+    pump102();
+    return Promise.resolve();
+  }
+
+  if(typeof window.run === "function" && !window.run.__v102){
+    var prevRun102 = window.run;
+    window.run = function(cmd){
+      var raw = String(cmd||"").replace(/\s+/g," ").trim();
+      if(!raw) return Promise.resolve();
+      var n = norm102(raw.replace(/^(ehi|hey|ei|ok|ciao)\s+(jarvis|giarvis|gervis)[, ]*/i,""));
+      /* recupero immediato, mai in coda dietro un comando incastrato */
+      if(/^(ferma|ferma tutto|annulla|stop|basta)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        stopAll102();
+        return Promise.resolve(prevRun102.call(this, raw)).catch(function(){});
+      }
+      if(/^(ripara|ripristina|sblocca|sbloccati|diagnostica|diagnostica v102|controllo completo|controlla tutto)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        var h = health102();
+        repair102(false);
+        try{ if(typeof info === "function") info("DIAGNOSTICA JARVIS V102", healthText102(h)); }catch(e){}
+        say102("Diagnostica completata, Signore: " +
+          (h.groq ? "Groq attivo" : "manca la chiave Groq in Impostazioni") + ", " +
+          h.particles.toLocaleString("it-IT") + " particelle, " +
+          (h.online ? "rete online" : "rete offline") +
+          ". Dettagli a schermo. Se qualcosa non risponde, dimmi «ripara» o «ferma».");
+        return Promise.resolve();
+      }
+      if(/^(versione|che versione sei|novita|novita v102|grafica|stato grafica)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        var hv = health102();
+        say102("Sono Jarvis " + STAMP102 + ", Signore: stessa interfaccia, stabilità superiore. " +
+          "Comandi in coda senza doppioni, recupero automatico dagli errori, chat piccola che rispetta lo scorrimento, " +
+          "qualità delle " + hv.particles.toLocaleString("it-IT") + " particelle adattiva, bozza note protetta, " +
+          "scanner in pausa in background e diagnostica completa. Cervello solo Groq, come hai chiesto.");
+        return Promise.resolve();
+      }
+      if(/^(rapporto completo|stato completo|rapporto|resoconto|stato moduli|controllo moduli|controllo dispositivi)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        var hr = health102();
+        try{ if(typeof info === "function") info("RAPPORTO JARVIS V102", healthText102(hr)); }catch(e){}
+        say102("Rapporto " + STAMP102 + ", Signore. " +
+          (hr.groq ? "Groq attivo. " : "Chiave Groq mancante. ") +
+          hr.notes + " note, " + hr.sites + " accessi, " + hr.routines + " routine attive. " +
+          "PC " + (hr.pc ? "configurato" : "da configurare") + ", Alexa " +
+          (hr.alexa ? "configurata" : "da configurare") + ", Telegram " +
+          (hr.telegram ? "configurato" : "da configurare") + ". Dettagli completi a schermo.");
+        return Promise.resolve();
+      }
+      if(/^(prova voce|test voce|controllo audio)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        if(window.jarvisAudio && window.jarvisAudio.provaVoce) window.jarvisAudio.provaVoce();
+        else say102("Audio attivo, Signore: mi senti?");
+        return Promise.resolve();
+      }
+      if(/^(dettatura|detta|microfono tastiera)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        if(window.jarvisAudio && window.jarvisAudio.dictation) window.jarvisAudio.dictation();
+        else if(cmdEl) cmdEl.focus();
+        return Promise.resolve();
+      }
+      if(/^(recupera bozza|recupera bozza nota|bozza nota)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        restoreDraft102(true);
+        return Promise.resolve();
+      }
+
+      /* viste principali: apertura diretta, mai scambiate per app del telefono */
+      if(/^(apri (le )?note|note|modalita note|apri appunti|le mie note)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        var nb = $("v96NoteBtn");
+        if(nb) nb.click();
+        else { var np = $("v96notes"); if(np) np.classList.add("open"); }
+        say102("Modalità Note aperta, Signore: scrivi, cerca o detta. Si salva da sola e la bozza è protetta.");
+        return Promise.resolve();
+      }
+      if(/^(chiudi note|chiudi appunti)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        saveDraft102();
+        var cnb = $("v96nClose"); if(cnb) cnb.click();
+        say102("Note chiuse e salvate, Signore.");
+        return Promise.resolve();
+      }
+      if(/^(scanner|apri scanner|scansiona|scannerizza)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        var sb = $("v96ModScan");
+        if(sb) sb.click();
+        else { var sp = $("v96scanner"); if(sp) sp.classList.add("open"); }
+        say102("Scanner aperto, Signore: inquadra testo, documento o codice, poi tocca Scatta e analizza.");
+        return Promise.resolve();
+      }
+      if(/^(chiudi scanner)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        var csb = $("v96sClose"); if(csb) csb.click();
+        say102("Scanner chiuso, Signore.");
+        return Promise.resolve();
+      }
+      if(/^(centro di controllo|centro controllo|controllo|dispositivi|accessi|apri accessi|strumenti|routine|prestazioni)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        var tab102 = /accessi/.test(n) ? "accessi" :
+          /strumenti|routine/.test(n) ? "strumenti" :
+          /prestazioni/.test(n) ? "prestazioni" : "dispositivi";
+        try{
+          if(window.jarvisV99 && window.jarvisV99.openCenter) window.jarvisV99.openCenter(tab102);
+          else { var cp = $("v99center"); if(cp) cp.classList.add("open"); }
+        }catch(e){}
+        say102("Centro di controllo aperto, Signore: dispositivi, accessi senza password, strumenti, routine e prestazioni in un'unica vista.");
+        return Promise.resolve();
+      }
+      if(/^(moduli|apri moduli|collegamenti|imposta pc|imposta alexa|imposta telegram)$/.test(n)){
+        try{ log("u", raw); }catch(e){}
+        try{ if(typeof M === "function") M("mod"); }catch(e){}
+        var mtab = /alexa/.test(n) ? "alexa" : /telegram/.test(n) ? "telegram" : "pc";
+        var mb = document.querySelector('#v98tabs .b[data-tab="' + mtab + '"]');
+        if(mb) mb.click();
+        say102("Moduli aperti, Signore: PC, Alexa e Telegram nelle tre schede fisse. Le impostazioni restano salvate su questo dispositivo.");
+        return Promise.resolve();
+      }
+      var now = Date.now();
+      if(n === lastCmdKey && now - lastCmdAt < 1200) return Promise.resolve();
+      lastCmdKey = n; lastCmdAt = now;
+      var self = this;
+      return enqueue102(function(){ return prevRun102.call(self, raw); });
+    };
+    window.run.__v102 = true;
+  }
+
+  /* ---------- errori globali: registrati, mai bloccanti ---------- */
+  function recordError102(msg){
+    sessionErrors++;
+    lastErrorMsg = String(msg||"");
+    var now = Date.now();
+    if(now - lastErrorAt > 15000 && !document.hidden){
+      lastErrorAt = now;
+      status102("ERRORE GESTITO: PUOI RIPROVARE", 1);
+      setTimeout(function(){
+        var st = $("st");
+        if(st && /ERRORE GESTITO/.test(st.textContent||""))
+          status102((typeof keep !== "undefined" && keep) ? "ASCOLTO ATTIVO: PARLA PURE" : "COMANDO PRONTO");
+      }, 2800);
+    }
+  }
+  addEventListener("error", function(e){
+    if(e && e.message && e.message !== "Script error.") recordError102(e.message);
+  });
+  addEventListener("unhandledrejection", function(e){
+    var r = e && e.reason;
+    recordError102((r && r.message) || r || "promessa rifiutata");
+  });
+  addEventListener("offline", function(){
+    status102("OFFLINE: COMANDI LOCALI ATTIVI", 1);
+    try{ log("j","Connessione persa, Signore: note, scanner locale e comandi di sistema restano attivi. Groq tornerà appena torna la rete."); }catch(e){}
+  });
+  addEventListener("online", function(){
+    status102("ONLINE: SISTEMI RIPRISTINATI");
+    try{ log("j","Connessione tornata, Signore: tutti i sistemi di nuovo online."); }catch(e){}
+  });
+
+  /* ---------- watchdog leggero ---------- */
+  var statusSince102 = Date.now(), lastStatusTxt102 = "", micRetryAt102 = 0;
+  setInterval(function(){
+    if(document.hidden) return;
+    try{
+      var st = $("st"), txt = st ? (st.textContent||"") : "";
+      if(txt !== lastStatusTxt102){ lastStatusTxt102 = txt; statusSince102 = Date.now(); }
+      if(/PENSO|ELABORO|ANALIZZO|CARICO|PREPARO|TRASCRIVO/.test(txt) &&
+         Date.now() - statusSince102 > 150000 && !running102){
+        repair102(false);
+      }
+      if(typeof speaking !== "undefined" && speaking && "speechSynthesis" in window &&
+         !speechSynthesis.speaking && !speechSynthesis.pending){
+        speaking = false;
+        if(typeof mood !== "undefined") mood = (typeof keep !== "undefined" && keep) ? "listen" : "idle";
+      }
+      if("speechSynthesis" in window && speechSynthesis.paused &&
+         (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.resume();
+      var mic = $("mic");
+      if(mic) mic.setAttribute("aria-pressed", mic.classList.contains("on") ? "true" : "false");
+      /* microfono caduto fuori iOS: un solo tentativo ogni 12 s */
+      if(!isIOS102 && typeof keep !== "undefined" && keep &&
+         typeof listening !== "undefined" && !listening &&
+         Date.now() - micRetryAt102 > 12000){
+        micRetryAt102 = Date.now();
+        try{ if(typeof startRec === "function") startRec(); }catch(e){}
+      }
+    }catch(e){}
+  }, 5000);
+
+  /* ---------- prestazioni: FPS reali, effetti che si adattano ---------- */
+  var fps102 = 0, lowWindows102 = 0, goodWindows102 = 0, autoLow102 = false;
+  if(reduced102) document.body.classList.add("v102lowfx");
+  (function fpsLoop102(){
+    var frames = 0, start = performance.now();
+    function tick(now){
+      requestAnimationFrame(tick);
+      if(document.hidden){ frames = 0; start = now; return; }
+      frames++;
+      if(now - start >= 2000){
+        fps102 = Math.round(frames * 1000 / (now - start));
+        frames = 0; start = now;
+        try{
+          if(fps102 > 0 && fps102 < 24){
+            lowWindows102++; goodWindows102 = 0;
+            if(lowWindows102 >= 2 && !autoLow102){
+              autoLow102 = true;
+              document.body.classList.add("v102lowfx");
+              if(window.jarvisV100 && window.jarvisV100.setQuality) window.jarvisV100.setQuality(0);
+              try{
+                if(typeof ren !== "undefined" && ren && ren.setPixelRatio){
+                  ren.setPixelRatio(1); ren.setSize(innerWidth, innerHeight);
+                }
+              }catch(e){}
+            }
+          }else if(fps102 > 50){
+            goodWindows102++; lowWindows102 = 0;
+            if(goodWindows102 >= 3 && autoLow102 && !reduced102){
+              autoLow102 = false;
+              document.body.classList.remove("v102lowfx");
+              if(window.jarvisV100 && window.jarvisV100.setQuality) window.jarvisV100.setQuality(2);
+              try{
+                if(typeof ren !== "undefined" && ren && ren.setPixelRatio){
+                  ren.setPixelRatio(Math.min(devicePixelRatio||1, 1.5));
+                  ren.setSize(innerWidth, innerHeight);
+                }
+              }catch(e){}
+            }
+          }else{ lowWindows102 = 0; goodWindows102 = 0; }
+        }catch(e){}
+      }
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  /* ---------- note: bozza protetta contro chiusure e crash ---------- */
+  var draftTimer102 = 0;
+  function noteFields102(){
+    return { title: $("v96nTitle"), body: $("v96nBody"), folder: $("v96nFolder"), meta: $("v96nMeta") };
+  }
+  function saveDraft102(){
+    try{
+      var f = noteFields102();
+      if(!f.body) return;
+      var title = f.title ? f.title.value : "", body = f.body.value || "";
+      if(!title.trim() && !body.trim()){ localStorage.removeItem("v102_note_draft"); return; }
+      lsSet("v102_note_draft", { title: title, body: body,
+        folder: f.folder ? f.folder.value : "", at: Date.now() });
+    }catch(e){}
+  }
+  function restoreDraft102(announce){
+    var d = lsGet("v102_note_draft", null);
+    if(!d || (!String(d.title||"").trim() && !String(d.body||"").trim())){
+      if(announce) say102("Nessuna bozza da recuperare, Signore.");
+      return false;
+    }
+    try{ window.run("apri note"); }catch(e){}
+    setTimeout(function(){
+      var f = noteFields102();
+      if(!f.body) return;
+      if(f.title && !f.title.value.trim()) f.title.value = d.title || "";
+      if(!f.body.value.trim()) f.body.value = d.body || "";
+      if(f.folder && d.folder && !f.folder.value.trim()) f.folder.value = d.folder;
+      if(f.meta) f.meta.textContent = "Bozza recuperata automaticamente: controllala e tocca Salva.";
+      try{ f.body.dispatchEvent(new Event("input", {bubbles:true})); }catch(e){}
+    }, 350);
+    if(announce) say102("Bozza nota recuperata, Signore: la trovi nelle Note, pronta da salvare.");
+    return true;
+  }
+  document.addEventListener("input", function(e){
+    var id = e.target && e.target.id;
+    if(id === "v96nTitle" || id === "v96nBody" || id === "v96nFolder"){
+      clearTimeout(draftTimer102);
+      draftTimer102 = setTimeout(saveDraft102, 400);
+    }
+  }, true);
+  document.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ? e.target.closest("#v96nSave") : null;
+    if(t) setTimeout(function(){ try{ localStorage.removeItem("v102_note_draft"); }catch(x){} }, 900);
+  }, true);
+
+  /* ---------- scanner: camera in pausa in background ---------- */
+  var camPaused102 = false;
+  function pauseCamera102(){
+    var stopped = false;
+    ["v96sVideo","sv"].forEach(function(id){
+      var v = $(id);
+      try{
+        if(v && v.srcObject){
+          v.srcObject.getTracks().forEach(function(tr){ tr.stop(); stopped = true; });
+          v.srcObject = null;
+        }
+      }catch(e){}
+    });
+    if(stopped){
+      camPaused102 = true;
+      var meta = $("v96sMeta");
+      if(meta) meta.textContent = "Fotocamera in pausa per risparmiare batteria: tocca «Riattiva camera» per continuare.";
+      var btn = $("v102camBtn");
+      if(btn) btn.style.display = "";
+    }
+  }
+  function ensureCamButton102(){
+    try{
+      var shoot = $("v96sShoot");
+      if(!shoot || $("v102camBtn")) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.id = "v102camBtn"; b.className = "b g";
+      b.textContent = "📷 Riattiva camera";
+      b.style.display = "none";
+      b.addEventListener("click", function(){
+        camPaused102 = false; b.style.display = "none";
+        try{ window.run("scanner"); }catch(e){}
+      });
+      shoot.parentNode.insertBefore(b, shoot.nextSibling);
+    }catch(e){}
+  }
+  ensureCamButton102();
+  setTimeout(ensureCamButton102, 1500);
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden){
+      saveDraft102();
+      pauseCamera102();
+    }else{
+      fixIdentity102(); syncViewport102(); ensureAudioButtons102();
+      try{
+        if("speechSynthesis" in window && speechSynthesis.paused) speechSynthesis.resume();
+      }catch(e){}
+      if(logEl && nearBottom102()) logEl.scrollTop = logEl.scrollHeight;
+    }
+  });
+  addEventListener("pagehide", function(){ saveDraft102(); pauseCamera102(); });
+
+  /* ---------- moduli PC/Alexa/Telegram: valori puliti e validati ---------- */
+  function bindModuleFix102(){
+    try{
+      var pcUrl = $("v98PcUrl"), pcState = $("v98PcState");
+      if(pcUrl && !pcUrl.__v102){
+        pcUrl.__v102 = true;
+        pcUrl.addEventListener("change", function(){
+          var v = pcUrl.value.trim();
+          if(v && !/^https?:\/\//i.test(v)) v = "http://" + v;
+          try{
+            if(v){ new URL(v); pcUrl.value = v; lsSet("v97_bridge_url", v); }
+          }catch(e){
+            if(pcState) pcState.textContent = "✕ Indirizzo ponte non valido: esempio http://127.0.0.1:8765 oppure l'indirizzo Tailscale del PC.";
+          }
+        });
+      }
+      ["v98PcToken","v98TgToken","v98AlexaDev","v98AlexaTv"].forEach(function(id){
+        var el = $(id);
+        if(el && !el.__v102){
+          el.__v102 = true;
+          el.addEventListener("change", function(){ el.value = el.value.trim(); });
+        }
+      });
+    }catch(e){}
+  }
+  bindModuleFix102();
+  setTimeout(bindModuleFix102, 1200);
+  setTimeout(bindModuleFix102, 3000);
+
+  /* ---------- routine: recupero entro 15 minuti, senza doppioni ---------- */
+  function routineCatchUp102(){
+    if(document.hidden) return;
+    try{
+      var perms = lsGet("v99_perms", {});
+      if(perms && (perms.routine === "deny" || perms.routine === "ask")) return;
+      var now = new Date(), today = now.toDateString();
+      var nowMin = now.getHours()*60 + now.getMinutes();
+      var list = lsGet("v99_routines", []);
+      if(!Array.isArray(list)) return;
+      var changed = false;
+      list.forEach(function(r){
+        if(!r || !r.enabled || r.lastRunDay === today) return;
+        var p = String(r.time||"").split(":");
+        var at = (+p[0]||0)*60 + (+p[1]||0);
+        if(nowMin >= at && nowMin - at <= 15){
+          r.lastRunDay = today; changed = true;
+          try{ log("j","Routine «" + (r.name||r.command) + "» recuperata, Signore: eseguo «" + r.command + "»."); }catch(e){}
+          setTimeout(function(){ try{ window.run(r.command); }catch(e){} }, 600);
+        }
+      });
+      if(changed) lsSet("v99_routines", list);
+    }catch(e){}
+  }
+  setInterval(routineCatchUp102, 30000);
+  setTimeout(routineCatchUp102, 4000);
+
+  /* ---------- Esc chiude il pannello più in alto ---------- */
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Escape") return;
+    var ae = document.activeElement;
+    if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.id !== "cmd"){ ae.blur(); return; }
+    var scanner = $("v96scanner"), notes = $("v96notes"), center = $("v99center");
+    if(scanner && scanner.classList.contains("open")){ var cs = $("v96sClose"); if(cs) cs.click(); return; }
+    if(notes && notes.classList.contains("open")){ saveDraft102(); var cn = $("v96nClose"); if(cn) cn.click(); return; }
+    if(center && center.classList.contains("open")){ var cc = $("v99close"); if(cc) cc.click(); return; }
+    try{ if(typeof X === "function") X(); }catch(x){}
+  });
+
+
+  /* ---------- solo Groq: chiavi e percorsi legacy rimossi ---------- */
+  function purgeLegacyKeys102(){
+    try{
+      if(typeof cfg !== "undefined" && cfg){
+        cfg.key = ""; cfg.akey = ""; cfg.xkey = "";
+        delete cfg.model; delete cfg.vmodel; delete cfg.amodel; delete cfg.xmodel;
+        cfg.brain = "l"; cfg.lprov = "groq";
+        if(typeof saveCfg === "function") saveCfg();
+      }
+    }catch(e){}
+    try{
+      var raw = localStorage.getItem("cfg");
+      if(raw){
+        var c = JSON.parse(raw) || {}, dirty = false;
+        ["key","akey","xkey","model","vmodel","amodel","xmodel"].forEach(function(k){
+          if(c[k]){ delete c[k]; dirty = true; }
+        });
+        if(dirty){ c.brain = "l"; c.lprov = "groq"; localStorage.setItem("cfg", JSON.stringify(c)); }
+      }
+    }catch(e){}
+    try{
+      ["akey","key","model","xky"].forEach(function(id){
+        var el = $(id);
+        if(el){ var prev = el.previousElementSibling;
+          if(prev && /claude|gemini|anthropic|grok|xai/i.test(prev.textContent||"")) prev.remove();
+          el.remove(); }
+      });
+    }catch(e){}
+  }
+  purgeLegacyKeys102();
+  setTimeout(purgeLegacyKeys102, 1200);
+  async function groqDirect102(messages, model){
+    var key = (typeof cfg !== "undefined" && cfg.lkey) || "";
+    if(!key) throw new Error("serve la chiave Groq in Impostazioni");
+    var r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({ model: model || (cfg.lmodel || "openai/gpt-oss-120b"),
+        messages: messages, max_tokens: 1600 })
+    });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error((j.error && j.error.message) || ("Groq " + r.status));
+    return String((j.choices && j.choices[0] && j.choices[0].message &&
+      j.choices[0].message.content) || "").trim();
+  }
+  try{
+    window.claude = function(p, sys){
+      var msgs = [];
+      if(sys) msgs.push({ role: "system", content: String(sys) });
+      msgs.push({ role: "user", content: String(p || "") });
+      return groqDirect102(msgs);
+    };
+  }catch(e){}
+  try{
+    window.claudeImg = function(d, prompt){
+      return groqDirect102([{ role: "user", content: [
+        { type: "text", text: String(prompt || "Descrivi in italiano.") },
+        { type: "image_url", image_url: { url: "data:image/jpeg;base64," + d } }
+      ]}], "meta-llama/llama-4-scout-17b-16e-instruct");
+    };
+  }catch(e){}
+  try{
+    window.aiText = function(p, sys){
+      var msgs = [];
+      if(sys) msgs.push({ role: "system", content: String(sys) });
+      msgs.push({ role: "user", content: String(p || "") });
+      return groqDirect102(msgs);
+    };
+  }catch(e){}
+  try{
+    window.checkClaude = function(){
+      say102("Quel motore non è più presente, Signore: il cervello è solo Groq" +
+        ((typeof cfg !== "undefined" && cfg.lkey) ? ", già attivo." : ". Inserisci la chiave Groq in Impostazioni."));
+    };
+  }catch(e){}
+
+  window.jarvisV102 = {
+    version: STAMP102,
+    health: health102,
+    repair: function(){ return repair102(true); },
+    stopAll: stopAll102,
+    queue: function(){ return queue102.length; }
+  };
+  console.log("[JARVIS V102] stabilità superiore: coda comandi, watchdog, chat, particelle adattive, note/scanner/moduli protetti");
+})();
+</script>
+<!-- ============================================================
+     JARVIS V102 — CONTROLLO FINALE + NUOVE RICHIESTE (14/12/2026)
+     Stessa estetica V101/V102, marcatore V102 invariato.
+     - Barra laterale Centro/Dispositivi/Accessi/Note/Scanner
+       rimossa: quelle azioni si fanno a voce o scrivendo.
+     - App aperte subito, senza pulsante di conferma Jarvis.
+     - Comandi Rapidi iOS via x-callback: esecuzione e ritorno
+       immediato a Jarvis; dove possibile schemi diretti
+       (tel/sms/app) senza passare dall'app Comandi.
+     - Cassaforte credenziali cifrata (AES-GCM + PIN) solo su
+       questo dispositivo: mai nel file, mai a Groq.
+     - Cervello Groq pianifica ed esegue azioni di Jarvis.
+     - Scanner: qualità inquadratura, scatto automatico,
+       codici più rapidi, analisi da foto, azioni sul risultato.
+     ============================================================ -->
+<style>
+#v101rail{display:none!important}
+#app50ready{display:none!important}
+#go{display:none!important}
+#log{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#v102scanQ{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.68rem;letter-spacing:.4px}
+#v102scanQbar{flex:1;height:7px;border-radius:99px;background:rgba(0,229,255,.15);overflow:hidden}
+#v102scanQfill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ff8a00,var(--v101-gold,#ffb700),#2dff8a);transition:width .25s ease}
+#v102scanHint{color:#a9ecff;white-space:nowrap}
+#v102scanExtra,#v102scanSmart,#v102scanHist{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#v102scanExtra .b,#v102scanSmart .b,#v102scanHist .b{padding:8px 11px!important;font-size:.66rem!important;border-radius:99px!important}
+#v102scanExtra .b.on{background:linear-gradient(120deg,var(--v101-gold,#ffb700),#ff8a00)!important;color:#160c00!important;font-weight:700}
+#v102zoom{flex:1 1 120px;accent-color:var(--v101-gold,#ffb700)}
+.v102vault input{width:100%;box-sizing:border-box}
+#v102vaultList .v99site button{flex:0 0 auto}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__jarvisV102Final) return;
+  window.__jarvisV102Final = true;
+  function $(id){ return document.getElementById(id); }
+  function normF(s){ return String(s||"").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim(); }
+  function sayF(t){ try{ if(typeof say==="function"){ say(t); return; } }catch(e){}
+    try{ if(typeof log==="function") log("j",t); }catch(e){} }
+  function logU(t){ try{ if(typeof log==="function") log("u",t); }catch(e){} }
+  function statusF(t,err){ try{ if(typeof status==="function") status(t,err); }catch(e){} }
+  function lsGet(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function escF(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  var isIOSF = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+
+  /* ---------- 1. via la barra laterale, consensi app attivi ---------- */
+  function removeRail(){
+    try{ var r=$("v101rail"); if(r) r.remove(); }catch(e){}
+    try{ var tip=$("app50ready"); if(tip) tip.remove(); }catch(e){}
+    try{ var g=$("go"); if(g && g.style.display!=="none") g.style.display="none"; }catch(e){}
+  }
+  removeRail();
+  setInterval(removeRail, 1200);
+  try{
+    var perms = lsGet("v99_perms", {});
+    ["pc","siti","telefono","alexa","telegram","visione","memoria","routine"]
+      .forEach(function(k){ if(perms[k]!=="deny") perms[k]="allow"; });
+    lsSet("v99_perms", perms);
+  }catch(e){}
+
+  /* ---------- 2. apertura app istantanea, senza conferma Jarvis ---------- */
+  var APPS_F = {
+    "whatsapp":"whatsapp://","telegram":"tg://","spotify":"spotify://",
+    "youtube":"vnd.youtube://www.youtube.com","instagram":"instagram://app",
+    "facebook":"fb://","messenger":"fb-messenger://","tiktok":"snssdk1233://",
+    "netflix":"nflx://","gmail":"googlegmail://","google maps":"comgooglemaps://",
+    "maps":"comgooglemaps://","mappe":"maps://","chrome":"googlechrome://",
+    "safari":"x-web-search://","foto":"photos-redirect://","galleria":"photos-redirect://",
+    "musica":"music://","apple music":"music://","youtube music":"youtubemusic://",
+    "impostazioni":"App-prefs://","messaggi":"sms:","telefono":"tel:",
+    "facetime":"facetime://","calendario":"calshow://","promemoria":"x-apple-reminderkit://",
+    "wallet":"shoebox://","salute":"x-apple-health://","file":"shareddocuments://",
+    "libri":"ibooks://","podcast":"podcasts://","amazon":"com.amazon.mobile.shopping://",
+    "ebay":"ebay://","discord":"discord://","twitch":"twitch://","zoom":"zoomus://",
+    "teams":"msteams://","slack":"slack://","outlook":"ms-outlook://",
+    "google drive":"googledrive://","drive":"googledrive://","playstation":"playstation://",
+    "smartthings":"smartthings://","alexa":"alexa://","comandi":"shortcuts://",
+    "comandi rapidi":"shortcuts://","shortcuts":"shortcuts://","app store":"itms-apps://",
+    "shazam":"shazam://","disney":"disneyplus://","disney plus":"disneyplus://",
+    "prime video":"primevideo://","paypal":"paypal://","uber":"uber://","waze":"waze://",
+    "twitter":"twitter://","x":"twitter://","linkedin":"linkedin://",
+    "pinterest":"pinterest://","snapchat":"snapchat://","reddit":"reddit://",
+    "roblox":"roblox://","minecraft":"minecraft://","note apple":"mobilenotes://",
+    "app note":"mobilenotes://","mail":"message://"
+  };
+  function openNowF(url){
+    try{
+      if(/^https?:/i.test(url)){ window.open(url,"_blank","noopener"); return true; }
+      location.assign(url); return true;
+    }catch(e){
+      try{ var a=document.createElement("a"); a.href=url; a.style.display="none";
+        document.body.appendChild(a); a.click(); a.remove(); return true; }catch(x){}
+    }
+    return false;
+  }
+  function resolveAppF(name){
+    var n = normF(name).replace(/^(l |la |le |il |lo |gli |app |applicazione )+/,"").trim();
+    if(!n) return null;
+    if(APPS_F[n]) return { name:n, url:APPS_F[n] };
+    var keys = Object.keys(APPS_F).sort(function(a,b){ return b.length-a.length; });
+    for(var i=0;i<keys.length;i++){
+      if(n===keys[i] || n.indexOf(keys[i]+" ")===0) return { name:keys[i], url:APPS_F[keys[i]] };
+    }
+    if(/spotif/.test(n)) return { name:"spotify", url:APPS_F.spotify };
+    if(/you ?tube/.test(n)) return { name:"youtube", url:APPS_F.youtube };
+    if(/whats/.test(n)) return { name:"whatsapp", url:APPS_F.whatsapp };
+    if(/insta/.test(n)) return { name:"instagram", url:APPS_F.instagram };
+    if(/telegr/.test(n)) return { name:"telegram", url:APPS_F.telegram };
+    return null;
+  }
+  function openAppInstant(name){
+    var hit = resolveAppF(name);
+    if(hit){ openNowF(hit.url); statusF("APRO "+hit.name.toUpperCase());
+      sayF("Apro "+hit.name+", Signore."); return true; }
+    var n = normF(name).replace(/^(l |la |le |il |lo |app |applicazione )+/,"").trim();
+    if(/^[a-z0-9][a-z0-9 ]{0,24}$/.test(n) && n.split(" ").length<=2){
+      openNowF(n.replace(/\s+/g,"")+"://");
+      sayF("Provo ad aprire "+n+" subito, Signore: se l'app non risponde, dimmi il suo nome esatto.");
+      return true;
+    }
+    return false;
+  }
+  try{
+    window.launch = function(url,label){
+      openNowF(String(url||""));
+      statusF("APRO "+String(label||"").toUpperCase());
+    };
+    window.openApp = function(name){ openAppInstant(name); };
+    window.jarvisOpenApp = function(name){ openAppInstant(name); };
+  }catch(e){}
+
+  /* ---------- 3. Comandi Rapidi: x-callback con ritorno a Jarvis ---------- */
+  function returnUrlF(){
+    var saved = "";
+    try{ saved = String(localStorage.getItem("v102_return_url")||"").trim(); }catch(e){}
+    if(/^https?:\/\//i.test(saved)) return saved;
+    try{
+      if(/^https?:$/i.test(location.protocol))
+        return location.origin + location.pathname;
+    }catch(e){}
+    return "";
+  }
+  function runShortcutF(name,input){
+    var ret = returnUrlF();
+    var url = "shortcuts://x-callback-url/run-shortcut?name=" + encodeURIComponent(name);
+    if(input!=null && input!=="") url += "&input=text&text=" + encodeURIComponent(String(input));
+    if(ret){
+      url += "&x-success=" + encodeURIComponent(ret) +
+             "&x-cancel=" + encodeURIComponent(ret) +
+             "&x-error=" + encodeURIComponent(ret);
+    }
+    openNowF(url);
+    statusF("COMANDO RAPIDO: "+String(name).toUpperCase());
+  }
+  try{ window.runSC = function(name,input){ runShortcutF(name,input); }; }catch(e){}
+  var SHORTCUTS_F = {
+    "volume su":"Jarvis Volume Su","alza volume":"Jarvis Volume Su","alza il volume":"Jarvis Volume Su",
+    "volume giu":"Jarvis Volume Giu","abbassa volume":"Jarvis Volume Giu","abbassa il volume":"Jarvis Volume Giu",
+    "muto":"Jarvis Muto","togli muto":"Jarvis Togli Muto","riattiva audio":"Jarvis Togli Muto",
+    "luminosita su":"Jarvis Luminosita Su","alza luminosita":"Jarvis Luminosita Su",
+    "luminosita giu":"Jarvis Luminosita Giu","abbassa luminosita":"Jarvis Luminosita Giu",
+    "modalita aereo":"Jarvis Modalita Aereo","wifi":"Jarvis WiFi","wi-fi":"Jarvis WiFi",
+    "bluetooth":"Jarvis Bluetooth","non disturbare":"Jarvis Non Disturbare",
+    "torcia":"Jarvis Torcia","accendi torcia":"Jarvis Torcia","spegni torcia":"Jarvis Torcia",
+    "screenshot":"Jarvis Screenshot","fai uno screenshot":"Jarvis Screenshot"
+  };
+  function matchShortcutF(n){
+    if(SHORTCUTS_F[n]) return { name:SHORTCUTS_F[n] };
+    var m = n.match(/^volume (?:a|al)\s*(\d{1,3})\s*%?$/);
+    if(m) return { name:"Jarvis Volume Livello", input:m[1] };
+    m = n.match(/^luminosita (?:a|al)\s*(\d{1,3})\s*%?$/);
+    if(m) return { name:"Jarvis Luminosita Livello", input:m[1] };
+    m = n.match(/^(?:esegui|lancia|avvia)\s+(?:il )?(?:comando(?: rapido)?|shortcut|scorciatoia)\s+(.+)$/);
+    if(m) return { name:m[1].trim() };
+    m = n.match(/^(?:comando rapido|shortcut|scorciatoia)\s+(.+)$/);
+    if(m) return { name:m[1].trim() };
+    return null;
+  }
+  function guideShortcutsF(){
+    var txt =
+      "COMANDI RAPIDI SENZA RESTARE NELL'APP\n\n" +
+      "Come funziona ora: Jarvis lancia il Comando Rapido con ritorno automatico " +
+      "(x-callback): l'app Comandi si apre un istante, esegue e torni subito qui. " +
+      "iOS non permette a una pagina web di eseguire Comandi Rapidi in totale " +
+      "background: il lampo dell'app è il minimo possibile. Per zero aperture " +
+      "servono automazioni dell'app Comandi, Siri o HomeKit.\n\n" +
+      "Dove posso, salto Comandi del tutto: app, telefono, messaggi, mappe e " +
+      "siti si aprono con collegamento diretto e istantaneo.\n\n" +
+      "Crea una volta sola, con questi nomi esatti, e in ognuno disattiva " +
+      "«Mostra quando eseguita» dove presente:\n" +
+      "• Jarvis Volume Su / Jarvis Volume Giu / Jarvis Volume Livello (input = numero)\n" +
+      "• Jarvis Muto / Jarvis Togli Muto\n" +
+      "• Jarvis Luminosita Su / Jarvis Luminosita Giu / Jarvis Luminosita Livello (input = numero)\n" +
+      "• Jarvis Torcia · Jarvis WiFi · Jarvis Bluetooth\n" +
+      "• Jarvis Non Disturbare · Jarvis Modalita Aereo · Jarvis Screenshot\n\n" +
+      "Poi dimmi: «volume su», «volume al 50», «luminosità giù», «torcia», " +
+      "oppure «comando rapido NOME» per qualsiasi tua scorciatoia.\n\n" +
+      "Ritorno: uso l'indirizzo da cui hai aperto Jarvis. Se un giorno cambi " +
+      "link, dimmi «imposta url di ritorno» seguito dal nuovo indirizzo.";
+    try{ if(typeof info==="function") info("COMANDI RAPIDI · RITORNO IMMEDIATO", txt); }catch(e){}
+    sayF("Guida a schermo, Signore: esecuzione con ritorno immediato a Jarvis, e collegamenti diretti dove iOS lo permette.");
+  }
+
+  /* ---------- 4. cassaforte credenziali: cifrata, solo sul dispositivo ---------- */
+  var vaultKey = null, vaultItems = null, vaultSalt = null, vaultTimer = 0;
+  function b64enc(buf){
+    var bytes = new Uint8Array(buf), s = "";
+    for(var i=0;i<bytes.length;i+=0x8000)
+      s += String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000));
+    return btoa(s);
+  }
+  function b64dec(s){
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function vaultStored(){ return lsGet("v102_vault", null); }
+  function vaultExists(){ var v = vaultStored(); return !!(v && v.data && v.salt); }
+  function vaultUnlocked(){ return !!(vaultKey && Array.isArray(vaultItems)); }
+  async function deriveKeyF(pin,salt){
+    var base = await crypto.subtle.importKey("raw",
+      new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name:"PBKDF2", salt:salt, iterations:210000, hash:"SHA-256" },
+      base, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]);
+  }
+  async function vaultSaveF(){
+    if(!vaultUnlocked()) return;
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var data = await crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, vaultKey,
+      new TextEncoder().encode(JSON.stringify({ items:vaultItems })));
+    lsSet("v102_vault", { v:1, salt:b64enc(vaultSalt), iv:b64enc(iv), data:b64enc(data) });
+    vaultTouchF();
+  }
+  function vaultTouchF(){
+    clearTimeout(vaultTimer);
+    vaultTimer = setTimeout(function(){ vaultLockF(true); }, 5*60*1000);
+  }
+  function vaultLockF(auto){
+    vaultKey = null; vaultItems = null; vaultSalt = null;
+    clearTimeout(vaultTimer);
+    renderVaultF();
+    if(auto) statusF("CASSAFORTE BLOCCATA");
+  }
+  async function vaultCreateF(pin){
+    vaultSalt = crypto.getRandomValues(new Uint8Array(16));
+    vaultKey = await deriveKeyF(pin, vaultSalt);
+    vaultItems = [];
+    await vaultSaveF();
+  }
+  async function vaultUnlockF(pin){
+    var v = vaultStored();
+    if(!v) throw new Error("nessuna cassaforte");
+    vaultSalt = b64dec(v.salt);
+    var key = await deriveKeyF(pin, vaultSalt);
+    var plain = await crypto.subtle.decrypt(
+      { name:"AES-GCM", iv:b64dec(v.iv) }, key, b64dec(v.data));
+    var obj = JSON.parse(new TextDecoder().decode(plain));
+    vaultKey = key;
+    vaultItems = Array.isArray(obj.items) ? obj.items : [];
+    vaultTouchF();
+  }
+  function findCredF(query){
+    if(!vaultUnlocked()) return null;
+    var q = normF(query).replace(/^www\./,"");
+    if(!q) return null;
+    return vaultItems.filter(function(x){ return normF(x.name)===q; })[0] ||
+      vaultItems.filter(function(x){ return normF(x.host||"").replace(/^www\./,"")===q; })[0] ||
+      vaultItems.filter(function(x){ return normF(x.name).indexOf(q)!==-1 || q.indexOf(normF(x.name))!==-1; })[0] ||
+      vaultItems.filter(function(x){ return normF(x.host||"").indexOf(q)!==-1; })[0] || null;
+  }
+  async function copyTextF(text){
+    try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+    try{
+      var ta=document.createElement("textarea"); ta.value=text;
+      ta.style.cssText="position:fixed;opacity:0";
+      document.body.appendChild(ta); ta.select();
+      var ok=document.execCommand("copy"); ta.remove(); return ok;
+    }catch(e){ return false; }
+  }
+  function copySecretF(text,label){
+    return copyTextF(text).then(function(ok){
+      if(ok){
+        statusF(label+" COPIATA · INCOLLA ENTRO 45s");
+        setTimeout(function(){ copyTextF("").catch(function(){}); }, 45000);
+      }
+      return ok;
+    });
+  }
+  async function accessCredF(cred){
+    vaultTouchF();
+    var copied = cred.pass ? await copySecretF(cred.pass,"PASSWORD") : false;
+    if(cred.url) openNowF(cred.url);
+    sayF("Apro "+cred.name+", Signore." + (copied
+      ? " Password copiata: incollala nel campo di accesso, poi si cancella da sola dagli appunti. Il browser non mi lascia compilare i siti degli altri: questo è il massimo automatico possibile."
+      : " Se serve la password, torna qui e tocca Copia password nella cassaforte."));
+  }
+
+  function renderVaultF(){
+    var box = $("v102vaultBody");
+    if(!box) return;
+    if(!window.crypto || !crypto.subtle){
+      box.innerHTML = "<p>Questo browser non offre la cifratura necessaria: usa il gestore password del dispositivo.</p>";
+      return;
+    }
+    if(!vaultExists()){
+      box.innerHTML =
+        "<p>Crea la cassaforte con un <b>PIN o passphrase</b> che ricordi: le credenziali " +
+        "vengono cifrate con AES-GCM e restano <b>solo su questo dispositivo</b> — mai nel " +
+        "file di Jarvis, mai inviate a Groq. Se dimentichi il PIN, la cassaforte non si " +
+        "può riaprire: tieni le password importanti anche in Password iCloud o nel gestore del browser.</p>" +
+        '<div class="v99form"><div><label for="v102pinNew">NUOVO PIN / PASSPHRASE</label>' +
+        '<input type="password" id="v102pinNew" autocomplete="new-password" placeholder="Almeno 6 caratteri"></div>' +
+        '<div><label for="v102pinNew2">RIPETI</label>' +
+        '<input type="password" id="v102pinNew2" autocomplete="new-password" placeholder="Ripeti il PIN"></div></div>' +
+        '<div class="v99row"><button type="button" class="b g" id="v102vaultCreate">🔐 Crea cassaforte cifrata</button></div>';
+      $("v102vaultCreate").onclick = async function(){
+        var p1=$("v102pinNew").value, p2=$("v102pinNew2").value;
+        if(p1.length<6){ sayF("PIN troppo corto, Signore: almeno 6 caratteri, meglio una frase."); return; }
+        if(p1!==p2){ sayF("I due PIN non coincidono, Signore: riprova."); return; }
+        try{ await vaultCreateF(p1); renderVaultF();
+          sayF("Cassaforte creata e sbloccata, Signore: aggiungi le credenziali qui sotto. Si blocca da sola dopo 5 minuti.");
+        }catch(e){ sayF("Creazione non riuscita: "+String(e.message||e).slice(0,100)); }
+      };
+      return;
+    }
+    if(!vaultUnlocked()){
+      box.innerHTML =
+        "<p>Cassaforte presente e <b>bloccata</b>. Inserisci il PIN per sbloccarla: " +
+        "resta aperta 5 minuti, poi si riblocca da sola.</p>" +
+        '<div class="v99form"><div><label for="v102pin">PIN / PASSPHRASE</label>' +
+        '<input type="password" id="v102pin" autocomplete="current-password" placeholder="Il tuo PIN"></div></div>' +
+        '<div class="v99row"><button type="button" class="b g" id="v102vaultUnlock">🔓 Sblocca cassaforte</button></div>';
+      var unlock = async function(){
+        try{ await vaultUnlockF($("v102pin").value); renderVaultF();
+          sayF("Cassaforte sbloccata, Signore: "+vaultItems.length+" credenziali. Dimmi «accedi a» seguito dal nome e faccio io.");
+        }catch(e){ sayF("PIN non corretto, Signore: cassaforte ancora bloccata."); statusF("PIN ERRATO",1); }
+      };
+      $("v102vaultUnlock").onclick = unlock;
+      $("v102pin").addEventListener("keydown",function(e){ if(e.key==="Enter") unlock(); });
+      return;
+    }
+    var list = vaultItems.map(function(x,i){
+      return '<div class="v99site"><div class="grow"><b>'+escF(x.name)+'</b>' +
+        '<small>'+escF(x.user||"")+(x.host?" · "+escF(x.host):"")+'</small></div>' +
+        '<button type="button" class="b g" data-vact="open" data-vi="'+i+'">Apri + password</button>' +
+        '<button type="button" class="b" data-vact="user" data-vi="'+i+'">Copia utente</button>' +
+        '<button type="button" class="b" data-vact="pass" data-vi="'+i+'">Copia password</button>' +
+        '<button type="button" class="b" data-vact="del" data-vi="'+i+'">Elimina</button></div>';
+    }).join("");
+    box.innerHTML =
+      "<p>Cassaforte <b>sbloccata</b> · "+vaultItems.length+" credenziali · blocco automatico tra 5 minuti. " +
+      "A voce o scrivendo: «accedi a NOME» apre il sito con la password già copiata.</p>" +
+      '<div class="v99form">' +
+      '<div><label for="v102cName">NOME</label><input type="text" id="v102cName" autocomplete="off" placeholder="Es. Banca, Scuola, Bidoo"></div>' +
+      '<div><label for="v102cUrl">INDIRIZZO / LOGIN</label><input type="text" id="v102cUrl" autocomplete="off" inputmode="url" placeholder="esempio.it/login"></div>' +
+      '<div><label for="v102cUser">UTENTE / EMAIL</label><input type="text" id="v102cUser" autocomplete="username" placeholder="utente@email.it"></div>' +
+      '<div><label for="v102cPass">PASSWORD</label><input type="password" id="v102cPass" autocomplete="current-password" placeholder="••••••••"></div></div>' +
+      '<div class="v99row"><button type="button" class="b g" id="v102credAdd">＋ Salva nella cassaforte</button>' +
+      '<button type="button" class="b" id="v102vaultLock">🔒 Blocca ora</button></div>' +
+      '<div id="v102vaultList" style="margin-top:8px">' +
+      (list || "<p>Nessuna credenziale ancora: aggiungi la prima qui sopra.</p>") + "</div>";
+    $("v102vaultLock").onclick = function(){ vaultLockF(false); sayF("Cassaforte bloccata, Signore."); };
+    $("v102credAdd").onclick = async function(){
+      var name=$("v102cName").value.trim(), rawUrl=$("v102cUrl").value.trim(),
+          user=$("v102cUser").value.trim(), pass=$("v102cPass").value;
+      if(!name || !pass){ sayF("Servono almeno nome e password, Signore."); return; }
+      var url="", host="";
+      if(rawUrl){
+        var u=/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl)?rawUrl:"https://"+rawUrl;
+        try{ var parsed=new URL(u); parsed.username=""; parsed.password="";
+          url=parsed.href; host=parsed.hostname; }catch(e){}
+      }
+      var existing = vaultItems.filter(function(x){ return normF(x.name)===normF(name); })[0];
+      if(existing){ existing.url=url||existing.url; existing.host=host||existing.host;
+        existing.user=user; existing.pass=pass; }
+      else vaultItems.unshift({ name:name.slice(0,60), url:url, host:host, user:user, pass:pass, created:Date.now() });
+      try{ await vaultSaveF(); }catch(e){ sayF("Salvataggio cifrato non riuscito."); return; }
+      /* dove il browser lo supporta, consegna anche al suo gestore password */
+      try{
+        if(window.PasswordCredential && navigator.credentials && navigator.credentials.store && user){
+          navigator.credentials.store(new PasswordCredential(
+            { id:user, password:pass, name:name })).catch(function(){});
+        }
+      }catch(e){}
+      if(window.jarvisV99 && window.jarvisV99.addSite && url)
+        try{ window.jarvisV99.addSite(name,url,"password",true); }catch(e){}
+      renderVaultF();
+      sayF(name+" salvata nella cassaforte cifrata, Signore. Non è nel file e non va a Groq: solo su questo dispositivo.");
+    };
+    Array.prototype.forEach.call(box.querySelectorAll("[data-vact]"),function(b){
+      b.onclick = async function(){
+        var cred = vaultItems[+b.dataset.vi];
+        if(!cred) return;
+        vaultTouchF();
+        if(b.dataset.vact==="open") accessCredF(cred);
+        else if(b.dataset.vact==="user"){
+          var ok=await copyTextF(cred.user||"");
+          sayF(ok?"Utente copiato, Signore.":"Copia non riuscita, Signore.");
+        }
+        else if(b.dataset.vact==="pass"){
+          var ok2=await copySecretF(cred.pass||"","PASSWORD");
+          sayF(ok2?"Password copiata, Signore: incollala entro 45 secondi.":"Copia non riuscita, Signore.");
+        }
+        else if(b.dataset.vact==="del"){
+          if(b.dataset.arm){ vaultItems.splice(+b.dataset.vi,1);
+            await vaultSaveF(); renderVaultF(); sayF(cred.name+" eliminata dalla cassaforte, Signore."); }
+          else{ b.dataset.arm="1"; b.textContent="Confermi eliminazione?";
+            setTimeout(function(){ renderVaultF(); },3500); }
+        }
+      };
+    });
+  }
+  function injectVaultF(){
+    var pane = $("v99pane-accessi");
+    if(!pane || $("v102vaultCard")) return;
+    var card = document.createElement("div");
+    card.className = "v99card v102vault";
+    card.id = "v102vaultCard";
+    card.style.marginBottom = "10px";
+    card.innerHTML = "<h4>🔐 CASSAFORTE CREDENZIALI · SOLO SU QUESTO DISPOSITIVO</h4>" +
+      '<div id="v102vaultBody"></div>';
+    var first = pane.querySelector(".v99card");
+    if(first && first.nextSibling) pane.insertBefore(card, first.nextSibling);
+    else pane.appendChild(card);
+    /* correggi il testo introduttivo: ora le due vie coesistono */
+    try{
+      var intro = first && first.querySelector("p");
+      if(intro && /non vengono mai salvate/.test(intro.innerHTML)){
+        intro.innerHTML = "Aggiungi i tuoi siti e servizi: Jarvis li apre subito, senza barra laterale e senza chiedere conferma. " +
+          "Per gli accessi hai due vie: il <b>gestore password/passkey del dispositivo</b> (Password iCloud, Google, Chrome/Edge), " +
+          "oppure la <b>cassaforte cifrata qui sotto</b>, protetta dal tuo PIN e custodita solo su questo dispositivo: " +
+          "mai scritta nel file di Jarvis e mai inviata a Groq. Dimmi «accedi a» seguito dal nome e faccio io.";
+      }
+      var h4 = first && first.querySelector("h4");
+      if(h4) h4.textContent = "🔑 I TUOI ACCESSI E SITI";
+    }catch(e){}
+    renderVaultF();
+  }
+  injectVaultF();
+  setTimeout(injectVaultF, 900);
+  setTimeout(injectVaultF, 2600);
+
+  /* ---------- 5. viste interne a voce/scritto, senza barra ---------- */
+  function openInternalF(n){
+    var tab = null;
+    if(/^(centro di controllo|centro controllo|controllo|dispositivi|dispositivi collegati|stato dispositivi)$/.test(n)) tab="dispositivi";
+    else if(/^(accessi|apri accessi|accessi e siti|siti|i miei siti|lista accessi|cassaforte|apri cassaforte|sblocca cassaforte|credenziali)$/.test(n)) tab="accessi";
+    else if(/^(strumenti|permessi|strumenti e permessi)$/.test(n)) tab="strumenti";
+    else if(/^(routine|le mie routine|mostra routine)$/.test(n)) tab="strumenti";
+    else if(/^(prestazioni|stato prestazioni)$/.test(n)) tab="prestazioni";
+    if(tab){
+      try{
+        if(window.jarvisV99 && window.jarvisV99.openCenter) window.jarvisV99.openCenter(tab);
+        else { var c=$("v99center"); if(c) c.classList.add("open"); }
+      }catch(e){}
+      injectVaultF();
+      sayF(tab==="accessi"
+        ? "Accessi aperti, Signore: siti e cassaforte cifrata. Oppure dimmi «accedi a» seguito dal nome."
+        : tab==="dispositivi"
+        ? "Centro di controllo aperto, Signore: dispositivi, PC, Alexa e Telegram."
+        : "Centro di controllo aperto, Signore.");
+      if(/cassaforte/.test(n)) setTimeout(function(){
+        var pin=$("v102pin")||$("v102pinNew"); if(pin) pin.focus();
+      },350);
+      return true;
+    }
+    if(/^(apri (le )?note|note|modalita note|apri appunti|le mie note|mostra note)$/.test(n)){
+      var nb=$("v96NoteBtn"); if(nb) nb.click();
+      else { var np=$("v96notes"); if(np) np.classList.add("open"); }
+      sayF("Note aperte, Signore: scrivi, cerca o detta.");
+      return true;
+    }
+    if(/^(chiudi note|chiudi appunti)$/.test(n)){
+      var cn=$("v96nClose"); if(cn) cn.click();
+      sayF("Note chiuse e salvate, Signore.");
+      return true;
+    }
+    var sm = n.match(/^(?:scanner|apri scanner|scansiona|scannerizza)(?:\s+(testo|documento|codice|qr|oggetto))?$/);
+    if(sm){
+      var sb=$("v96ModScan"); if(sb) sb.click();
+      else { var sp=$("v96scanner"); if(sp) sp.classList.add("open"); }
+      var mode = sm[1]==="qr" ? "codice" : (sm[1]||"testo");
+      setTimeout(function(){
+        var mb=document.querySelector('#v96sModes button[data-mode="'+mode+'"]');
+        if(mb) mb.click();
+      },120);
+      sayF("Scanner aperto in modalità "+mode+", Signore: inquadra, l'indicatore ti dice quando l'immagine è buona e con Auto scatto io.");
+      return true;
+    }
+    if(/^chiudi scanner$/.test(n)){
+      var cs=$("v96sClose"); if(cs) cs.click();
+      sayF("Scanner chiuso, Signore.");
+      return true;
+    }
+    if(/^(moduli|apri moduli|collegamenti)$/.test(n)){
+      try{ if(typeof M==="function") M("mod"); }catch(e){}
+      sayF("Moduli aperti, Signore: PC, Alexa e Telegram.");
+      return true;
+    }
+    return false;
+  }
+
+  /* ---------- 6. cervello Groq: pianifica ed esegue tutto Jarvis ---------- */
+  function groqKeyF(){
+    try{ if(typeof cfg!=="undefined" && cfg.lkey) return cfg.lkey; }catch(e){}
+    return "";
+  }
+  async function groqTextF(messages,maxTokens){
+    var key = groqKeyF();
+    if(!key) throw new Error("serve la chiave Groq in Impostazioni");
+    var model = "openai/gpt-oss-120b";
+    try{ if(typeof cfg!=="undefined" && cfg.lmodel) model=cfg.lmodel; }catch(e){}
+    var r = await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+key },
+      body: JSON.stringify({ model:model, messages:messages,
+        temperature:0.3, max_tokens:maxTokens||800 })
+    });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error((j.error&&j.error.message)||("Groq "+r.status));
+    return String((j.choices&&j.choices[0]&&j.choices[0].message&&
+      j.choices[0].message.content)||"").trim();
+  }
+  var prevRunF = null; /* impostato dal wrapper comandi qui sotto */
+  var DESTRUCTIVE_F = /spegn|shutdown|riavvi|restart|elimina|cancella|rimuov|svuota|formatta|pagament|\bpaga\b|acquist|\bcompra\b|bonific|blocca (il )?(pc|computer)/i;
+  var ALLOWED_ACTION_F = [
+    /^(apri|avvia|lancia)\s+.+/i,
+    /^(centro di controllo|dispositivi|accessi|strumenti|routine|prestazioni|moduli)$/i,
+    /^(note|apri note|nuova nota|nota\s*:.*|cerca note\s+.+)$/i,
+    /^(scanner|scansiona(\s+(testo|documento|codice|oggetto))?|chiudi scanner)$/i,
+    /^(accedi a|login)\s+.+/i,
+    /^(comando rapido|scorciatoia)\s+.+/i,
+    /^(volume|luminosita|torcia|muto|togli muto|non disturbare|bluetooth|wifi)\b.*/i,
+    /^(meteo|che tempo fa|notizie|cerca|timer|sveglia|ricordami|promemoria|briefing|diagnostica|rapporto completo|batteria|che ore sono)\b.*/i,
+    /^(chiama|manda messaggio|messaggio a|naviga a|portami a)\s+.+/i,
+    /^(screenshot pc|volume pc|stato pc|ponte pc)\b.*/i,
+    /^(prova voce|dettatura|ferma)$/i
+  ];
+  function actionAllowedF(action,original){
+    var a = String(action||"").trim();
+    if(!a || a.length>180) return false;
+    if(DESTRUCTIVE_F.test(a) && !DESTRUCTIVE_F.test(String(original||""))) return false;
+    var n = normF(a);
+    return ALLOWED_ACTION_F.some(function(rx){ return rx.test(n); });
+  }
+  async function executeActionF(action){
+    var raw = String(action||"").trim();
+    var n = normF(raw.replace(/^(ehi|hey|ok)\s+jarvis[, ]*/i,""));
+    if(openInternalF(n)) return;
+    var sc = matchShortcutF(n);
+    if(sc){ runShortcutF(sc.name,sc.input);
+      sayF("Eseguo il Comando Rapido "+sc.name+" e torno subito qui, Signore."); return; }
+    var am = n.match(/^(?:accedi a|login)\s+(.+)$/);
+    if(am){
+      var cred = findCredF(am[1]);
+      if(cred){ await accessCredF(cred); return; }
+    }
+    var om = n.match(/^(?:apri|avvia|lancia|vai su|vai a)\s+(.+)$/);
+    if(om && resolveAppF(om[1])){ openAppInstant(om[1]); return; }
+    if(prevRunF) await prevRunF(raw);
+  }
+  async function groqPlannerF(raw){
+    if(!groqKeyF()){
+      sayF("Per comandare tutto Jarvis come agente mi serve la chiave Groq in Impostazioni, Signore. I comandi diretti restano attivi.");
+      return;
+    }
+    statusF("GROQ PIANIFICA…");
+    var sites = lsGet("v99_sites",[]);
+    var ctx = {
+      ora: new Date().toLocaleString("it-IT"),
+      sitiSalvati: (Array.isArray(sites)?sites:[]).map(function(s){ return s.name; }).slice(0,30),
+      cassaforte: vaultUnlocked() ? "sbloccata ("+vaultItems.length+" credenziali, contenuti mai condivisi)"
+        : (vaultExists() ? "bloccata" : "non creata"),
+      pc: lsGet("v97_bridge_token","") ? "configurato" : "da configurare",
+      alexa: lsGet("rtopic","") ? "configurata" : "da configurare",
+      telegram: (lsGet("v93_tg_token","")||lsGet("tgtok","")) ? "configurato" : "da configurare",
+      online: navigator.onLine
+    };
+    var sys = "Sei il cervello Groq di J.A.R.V.I.S. e controlli tutto Jarvis: dispositivi, " +
+      "accessi e siti, note, scanner, app del telefono, Comandi Rapidi iOS, PC via ponte, " +
+      "Alexa, Telegram, meteo, timer, promemoria, ricerca e memoria. " +
+      "Rispondi SOLO con JSON valido: {\"say\":\"frase breve in italiano per l'utente, chiamato Signore\"," +
+      "\"actions\":[\"comando Jarvis\", ...]} con al massimo 6 azioni, in ordine. " +
+      "Formati azione ammessi: \"apri APP\", \"apri SITO\", \"accedi a NOME\", \"centro di controllo\", " +
+      "\"dispositivi\", \"accessi\", \"note\", \"nuova nota\", \"nota: TESTO\", \"scanner\", " +
+      "\"scansiona documento|codice|oggetto\", \"comando rapido NOME\", \"volume su|giu|al N\", " +
+      "\"luminosita su|giu|al N\", \"torcia\", \"meteo a CITTA\", \"notizie su X\", \"cerca X\", " +
+      "\"timer di N minuti\", \"ricordami domani alle 9 di X\", \"briefing\", \"diagnostica\", " +
+      "\"screenshot pc\", \"chiama NOME\", \"manda messaggio a NOME TESTO\", \"naviga a LUOGO\". " +
+      "Usa solo azioni davvero utili. Mai password o credenziali: non le conosci e non devi chiederle. " +
+      "Azioni distruttive o pagamenti solo se l'utente le ha chieste esplicitamente. " +
+      "Se è solo una domanda, actions vuota e rispondi in say. Contesto: " + JSON.stringify(ctx);
+    var out;
+    try{
+      out = await groqTextF([{role:"system",content:sys},{role:"user",content:raw}],800);
+    }catch(e){
+      statusF("ERRORE GROQ",1);
+      sayF("Groq non ha risposto, Signore: "+String(e.message||e).slice(0,140)+". I comandi diretti funzionano comunque.");
+      return;
+    }
+    var plan = null;
+    try{ plan = JSON.parse(out.replace(/```json|```/g,"").trim()); }catch(e){}
+    if(!plan){
+      var mm = out.match(/\{[\s\S]*\}/);
+      if(mm) try{ plan = JSON.parse(mm[0]); }catch(e){}
+    }
+    if(!plan){ sayF(out.slice(0,400)); statusF("COMANDO PRONTO"); return; }
+    var actions = (Array.isArray(plan.actions)?plan.actions:[])
+      .filter(function(a){ return actionAllowedF(a,raw); }).slice(0,6);
+    if(plan.say) sayF(String(plan.say).slice(0,400));
+    for(var i=0;i<actions.length;i++){
+      statusF("ESEGUO "+(i+1)+"/"+actions.length+": "+String(actions[i]).slice(0,40).toUpperCase());
+      try{ await executeActionF(actions[i]); }catch(e){}
+      if(i<actions.length-1) await new Promise(function(r){ setTimeout(r,450); });
+    }
+    statusF("COMANDO PRONTO");
+  }
+
+  /* ---------- 7. scanner potenziato ---------- */
+  var scanAuto=false, scanGoodStreak=0, scanCooldownUntil=0, scanHistF=[],
+      scanLastResult="", scanLastCode="", scanLastCodeAt=0, scanPrevGray=null,
+      scanTrackId="", scanDetector=null;
+  function scanModeF(){
+    var b=document.querySelector("#v96sModes button.g");
+    return b ? b.dataset.mode : "testo";
+  }
+  function scanMetaF(t){ var m=$("v96sMeta"); if(m) m.textContent=t; }
+  function setResultF(text){
+    var r=$("v96sResult"); if(!r) return;
+    r.value=String(text||"").trim();
+    scanLastResult=r.value;
+    pushScanHistF(r.value);
+    renderScanSmartF();
+  }
+  function pushScanHistF(text){
+    var t=String(text||"").trim();
+    if(t.length<4) return;
+    if(scanHistF[0]===t) return;
+    scanHistF.unshift(t); scanHistF=scanHistF.slice(0,6);
+    var row=$("v102scanHist"); if(!row) return;
+    row.innerHTML="";
+    scanHistF.forEach(function(h,i){
+      var b=document.createElement("button");
+      b.type="button"; b.className="b";
+      b.textContent="↩ "+(i+1)+". "+h.replace(/\s+/g," ").slice(0,26)+"…";
+      b.title=h.slice(0,200);
+      b.onclick=function(){ var r=$("v96sResult"); if(r){ r.value=h; scanLastResult=h; renderScanSmartF(); } };
+      row.appendChild(b);
+    });
+  }
+  async function groqVisionF(dataUrl,prompt){
+    var key=groqKeyF();
+    if(!key) throw new Error("serve la chiave Groq in Impostazioni");
+    var r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+key },
+      body: JSON.stringify({ model:"meta-llama/llama-4-scout-17b-16e-instruct",
+        temperature:0.2, max_tokens:1200,
+        messages:[{ role:"user", content:[
+          { type:"text", text:prompt },
+          { type:"image_url", image_url:{ url:dataUrl } } ] }] })
+    });
+    var j=await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error((j.error&&j.error.message)||("Groq "+r.status));
+    return String((j.choices&&j.choices[0]&&j.choices[0].message&&
+      j.choices[0].message.content)||"").trim();
+  }
+  async function analyzePhotoF(file){
+    var mode=scanModeF();
+    scanMetaF("Analizzo la foto scelta…");
+    var img=new Image();
+    var url=URL.createObjectURL(file);
+    try{
+      await new Promise(function(ok,ko){ img.onload=ok; img.onerror=ko; img.src=url; });
+      var maxDim=1800, k=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
+      var c=document.createElement("canvas");
+      c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+      var x=c.getContext("2d");
+      try{ x.filter="contrast(1.14) saturate(1.06) brightness(1.03)"; }catch(e){}
+      x.drawImage(img,0,0,c.width,c.height);
+      if(mode==="codice" && "BarcodeDetector" in window){
+        try{
+          var codes=await new window.BarcodeDetector().detect(c);
+          if(codes&&codes.length){
+            setResultF(codes[0].rawValue||"");
+            scanMetaF("Codice letto dalla foto, Signore.");
+            sayF("Codice letto, Signore.");
+            return;
+          }
+        }catch(e){}
+      }
+      var prompt = mode==="documento"
+        ? "Trascrivi fedelmente TUTTO il testo visibile in questo documento, mantenendo paragrafi ed elenchi. Niente commenti. Parole illeggibili: [illeggibile]."
+        : mode==="codice"
+        ? "In questa foto c'è un codice QR o a barre? Rispondi SOLO con il suo contenuto. Se non leggibile rispondi esattamente: NON LEGGIBILE."
+        : mode==="oggetto"
+        ? "Sei J.A.R.V.I.S. Descrivi in italiano cosa si vede: oggetto principale, dettagli utili, testi o numeri importanti. Conciso ma completo, niente markdown."
+        : "Trascrivi fedelmente tutto il testo visibile nella foto, senza commenti e senza inventare parole mancanti.";
+      var out=await groqVisionF(c.toDataURL("image/jpeg",0.9),prompt);
+      if(out && !/NON LEGGIBILE/i.test(out)){
+        setResultF(out);
+        scanMetaF("Foto analizzata, Signore: risultato pronto da copiare, salvare o rielaborare.");
+        sayF(out.replace(/\s+/g," ").slice(0,220));
+      }else{
+        scanMetaF("Non ho letto nulla di utile da questa foto: prova più nitida e con più luce.");
+      }
+    }catch(e){
+      scanMetaF("Analisi foto non riuscita: "+String(e.message||e).slice(0,150));
+    }finally{ URL.revokeObjectURL(url); }
+  }
+  function renderScanSmartF(){
+    var row=$("v102scanSmart"); if(!row) return;
+    var r=$("v96sResult"), text=r?r.value.trim():"";
+    row.innerHTML="";
+    if(!text) return;
+    function addBtn(label,fn,gold){
+      var b=document.createElement("button");
+      b.type="button"; b.className="b"+(gold?" g":""); b.textContent=label;
+      b.onclick=fn; row.appendChild(b); return b;
+    }
+    addBtn("✦ Riassumi",async function(){
+      scanMetaF("Riassumo con Groq…");
+      try{ var o=await groqTextF([{role:"user",content:
+        "Riassumi in italiano, chiaro e breve, questo testo scansionato:\n\n"+text.slice(0,6000)}],600);
+        if(o){ setResultF(o); scanMetaF("Riassunto pronto, Signore."); sayF(o.slice(0,240)); }
+      }catch(e){ scanMetaF("Riassunto non riuscito: "+String(e.message||e).slice(0,120)); }
+    },true);
+    addBtn("✎ Correggi",async function(){
+      scanMetaF("Correggo con Groq…");
+      try{ var o=await groqTextF([{role:"user",content:
+        "Correggi ortografia e punteggiatura di questo testo scansionato, senza cambiare significato né aggiungere commenti. Rispondi solo col testo corretto:\n\n"+text.slice(0,6000)}],900);
+        if(o){ setResultF(o); scanMetaF("Testo corretto, Signore."); }
+      }catch(e){ scanMetaF("Correzione non riuscita: "+String(e.message||e).slice(0,120)); }
+    });
+    addBtn("🌐 Traduci EN",async function(){
+      scanMetaF("Traduco con Groq…");
+      try{ var o=await groqTextF([{role:"user",content:
+        "Translate into English, only the translation:\n\n"+text.slice(0,6000)}],900);
+        if(o){ setResultF(o); scanMetaF("Traduzione pronta, Signore."); }
+      }catch(e){ scanMetaF("Traduzione non riuscita: "+String(e.message||e).slice(0,120)); }
+    });
+    addBtn("🧠 Chiedi a Jarvis",function(){
+      var sp=$("v96scanner"); if(sp) sp.classList.remove("open");
+      var cs=$("v96sClose"); if(cs) cs.click();
+      groqPlannerF("Ho scansionato questo contenuto, dimmi cosa è e cosa posso farci, e se serve proponi azioni: "+text.slice(0,2500));
+    });
+    var url=(text.match(/https?:\/\/[^\s]+/)||[])[0];
+    if(url) addBtn("🔗 Apri link",function(){ openNowF(url); });
+    var email=(text.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0];
+    if(email) addBtn("✉ Email",function(){ openNowF("mailto:"+email); });
+    var phone=(text.match(/(?:\+39\s?)?(?:3\d{2}[\s.-]?\d{6,7}|0\d{1,3}[\s.-]?\d{5,8})/)||[])[0];
+    if(phone) addBtn("📞 Chiama",function(){ openNowF("tel:"+phone.replace(/[\s.-]/g,"")); });
+    if(url && window.jarvisV99 && window.jarvisV99.addSite)
+      addBtn("🔑 Aggiungi ad Accessi",function(){
+        try{
+          var host=new URL(url).hostname.replace(/^www\./,"");
+          window.jarvisV99.addSite(host,url,"password");
+        }catch(e){}
+      });
+  }
+  function injectScannerF(){
+    var panel=$("v96scanner");
+    if(!panel || $("v102scanExtra")) return;
+    var modes=$("v96sModes");
+    var extra=document.createElement("div");
+    extra.id="v102scanExtra";
+    extra.innerHTML =
+      '<button type="button" class="b" id="v102scanAuto" aria-pressed="false">⚡ Auto: scatta da solo</button>' +
+      '<button type="button" class="b" id="v102scanPhoto">🖼 Analizza una foto</button>' +
+      '<input type="file" id="v102scanFile" accept="image/*" style="display:none">' +
+      '<input type="range" id="v102zoom" min="1" max="3" step="0.1" value="1" ' +
+      'aria-label="Zoom fotocamera" style="display:none">';
+    if(modes && modes.parentNode) modes.parentNode.insertBefore(extra,modes.nextSibling);
+    else panel.appendChild(extra);
+    var q=document.createElement("div");
+    q.id="v102scanQ";
+    q.innerHTML='<span>Qualità</span><div id="v102scanQbar"><div id="v102scanQfill"></div></div>' +
+      '<span id="v102scanHint">inquadra…</span>';
+    extra.parentNode.insertBefore(q,extra.nextSibling);
+    var smart=document.createElement("div"); smart.id="v102scanSmart";
+    var hist=document.createElement("div"); hist.id="v102scanHist";
+    var result=$("v96sResult");
+    if(result && result.parentNode){
+      result.parentNode.insertBefore(smart,result.nextSibling);
+      smart.parentNode.insertBefore(hist,smart.nextSibling);
+    }
+    $("v102scanAuto").onclick=function(){
+      scanAuto=!scanAuto; scanGoodStreak=0;
+      this.classList.toggle("on",scanAuto);
+      this.setAttribute("aria-pressed",scanAuto?"true":"false");
+      this.textContent=scanAuto?"⚡ Auto attivo: tieni fermo":"⚡ Auto: scatta da solo";
+      scanMetaF(scanAuto
+        ? "Scatto automatico attivo: inquadra e tieni fermo, scatto appena l'immagine è nitida e stabile."
+        : "Scatto automatico spento: tocca Scatta e analizza quando vuoi.");
+    };
+    $("v102scanPhoto").onclick=function(){ $("v102scanFile").click(); };
+    $("v102scanFile").addEventListener("change",function(){
+      if(this.files&&this.files[0]) analyzePhotoF(this.files[0]);
+      this.value="";
+    });
+    $("v102zoom").addEventListener("input",function(){
+      var v=$("v96sVideo"), track=v&&v.srcObject&&v.srcObject.getVideoTracks()[0];
+      if(track) track.applyConstraints({ advanced:[{ zoom:+this.value }] }).catch(function(){});
+    });
+    renderScanSmartF();
+  }
+  injectScannerF();
+  setTimeout(injectScannerF,900);
+  setTimeout(injectScannerF,2600);
+
+  var qCanvas=document.createElement("canvas"); qCanvas.width=160; qCanvas.height=120;
+  function scanQualityF(){
+    var v=$("v96sVideo");
+    if(!v||v.readyState<2||!v.videoWidth) return null;
+    var x=qCanvas.getContext("2d",{ willReadFrequently:true });
+    x.drawImage(v,0,0,160,120);
+    var d;
+    try{ d=x.getImageData(0,0,160,120).data; }catch(e){ return null; }
+    var gray=new Float32Array(160*120), sum=0;
+    for(var i=0,p=0;i<d.length;i+=4,p++){
+      gray[p]=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]; sum+=gray[p];
+    }
+    var bright=sum/gray.length, grad=0, cnt=0;
+    for(var y=1;y<119;y++) for(var xx=1;xx<159;xx++){
+      var idx=y*160+xx;
+      grad+=Math.abs(gray[idx]-gray[idx-1])+Math.abs(gray[idx]-gray[idx-160]); cnt++;
+    }
+    var sharp=grad/Math.max(1,cnt);
+    var diff=999;
+    if(scanPrevGray){
+      var ds=0; for(var j=0;j<gray.length;j+=7) ds+=Math.abs(gray[j]-scanPrevGray[j]);
+      diff=ds/(gray.length/7);
+    }
+    scanPrevGray=gray;
+    var score=Math.round(Math.max(0,Math.min(100,
+      (bright<45?bright/45*35:bright>225?35-(bright-225)/30*20:35) +
+      Math.min(45,sharp*3.2) +
+      (diff<4?20:diff<9?12:diff<16?5:0))));
+    return { score:score, bright:bright, sharp:sharp, diff:diff };
+  }
+  function tuneCameraF(){
+    var v=$("v96sVideo"), track=v&&v.srcObject&&v.srcObject.getVideoTracks()[0];
+    if(!track) return;
+    var id=track.id||"";
+    if(id===scanTrackId) return;
+    scanTrackId=id;
+    try{
+      var caps=track.getCapabilities?track.getCapabilities():{};
+      var adv=[];
+      if(caps.focusMode&&caps.focusMode.indexOf("continuous")!==-1) adv.push({ focusMode:"continuous" });
+      if(caps.exposureMode&&caps.exposureMode.indexOf("continuous")!==-1) adv.push({ exposureMode:"continuous" });
+      if(caps.whiteBalanceMode&&caps.whiteBalanceMode.indexOf("continuous")!==-1) adv.push({ whiteBalanceMode:"continuous" });
+      if(adv.length) track.applyConstraints({ advanced:adv }).catch(function(){});
+      var zoom=$("v102zoom");
+      if(zoom&&caps.zoom){
+        zoom.style.display=""; zoom.min=caps.zoom.min||1;
+        zoom.max=Math.min(caps.zoom.max||3,6); zoom.step=caps.zoom.step||0.1;
+      }else if(zoom) zoom.style.display="none";
+    }catch(e){}
+  }
+  setInterval(function(){
+    var panel=$("v96scanner");
+    if(!panel||!panel.classList.contains("open")){ scanGoodStreak=0; return; }
+    injectScannerF();
+    tuneCameraF();
+    var r=$("v96sResult");
+    if(r&&r.value.trim()&&r.value!==scanLastResult){
+      scanLastResult=r.value; pushScanHistF(r.value); renderScanSmartF();
+    }
+    var q=scanQualityF(), fill=$("v102scanQfill"), hint=$("v102scanHint");
+    if(!q||!fill) return;
+    fill.style.width=q.score+"%";
+    var mode=scanModeF();
+    if(hint){
+      hint.textContent = q.bright<45 ? "troppo buio: più luce o torcia" :
+        q.bright>225 ? "troppa luce: evita riflessi" :
+        q.diff>16 ? "tieni fermo…" :
+        q.sharp<7 ? "avvicinati o metti a fuoco" :
+        q.score>=72 ? "ottima: pronto" : "quasi…";
+    }
+    if(scanAuto&&mode!=="codice"){
+      var shoot=$("v96sShoot");
+      var busy=shoot&&!/SCATTA E ANALIZZA/.test(shoot.textContent);
+      if(q.score>=72&&q.diff<9&&!busy&&Date.now()>scanCooldownUntil){
+        scanGoodStreak++;
+        if(scanGoodStreak>=3){
+          scanGoodStreak=0; scanCooldownUntil=Date.now()+7000;
+          scanAuto=false;
+          var ab=$("v102scanAuto");
+          if(ab){ ab.classList.remove("on"); ab.setAttribute("aria-pressed","false");
+            ab.textContent="⚡ Auto: scatta da solo"; }
+          if(navigator.vibrate) navigator.vibrate(60);
+          scanMetaF("Immagine nitida e stabile: scatto io, Signore.");
+          if(shoot) shoot.click();
+        }
+      }else scanGoodStreak=0;
+    }
+  },320);
+  /* codici: lettura rapida dedicata */
+  setInterval(async function(){
+    var panel=$("v96scanner");
+    if(!panel||!panel.classList.contains("open")||scanModeF()!=="codice") return;
+    if(!("BarcodeDetector" in window)) return;
+    var v=$("v96sVideo");
+    if(!v||v.readyState<2) return;
+    try{
+      if(!scanDetector){
+        var formats=["qr_code","ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","data_matrix","pdf417","aztec"];
+        if(window.BarcodeDetector.getSupportedFormats){
+          var sup=await window.BarcodeDetector.getSupportedFormats();
+          formats=formats.filter(function(f){ return sup.indexOf(f)!==-1; });
+        }
+        scanDetector=new window.BarcodeDetector(formats.length?{ formats:formats }:undefined);
+      }
+      var codes=await scanDetector.detect(v);
+      if(codes&&codes.length){
+        var val=String(codes[0].rawValue||"");
+        if(val&&!(val===scanLastCode&&Date.now()-scanLastCodeAt<6000)){
+          scanLastCode=val; scanLastCodeAt=Date.now();
+          if(navigator.vibrate) navigator.vibrate(120);
+          setResultF(val);
+          scanMetaF("Codice "+(codes[0].format||"")+" letto, Signore: azioni pronte qui sotto.");
+          sayF("Codice letto, Signore: "+val.slice(0,120));
+        }
+      }
+    }catch(e){}
+  },170);
+
+  /* ---------- 8. comandi: tutto senza barra, app e scorciatoie subito ---------- */
+  function helpF(){
+    var txt =
+      "COMANDI JARVIS V102\n\n" +
+      "SENZA BARRA LATERALE (voce o scrittura)\n" +
+      "• centro di controllo · dispositivi · accessi · strumenti · routine · prestazioni\n" +
+      "• note / apri note / chiudi note · scanner / scansiona documento, codice, oggetto\n" +
+      "• moduli (PC, Alexa, Telegram)\n\n" +
+      "APP ISTANTANEE, SENZA CONFERMA\n" +
+      "• apri whatsapp / spotify / youtube / instagram / telegram / netflix / gmail / mappe…\n" +
+      "• apri NOME-SITO (dai tuoi Accessi) · accedi a NOME (cassaforte)\n\n" +
+      "COMANDI RAPIDI iOS CON RITORNO IMMEDIATO\n" +
+      "• volume su/giù/al 50 · luminosità su/giù/al 70 · torcia · muto\n" +
+      "• comando rapido NOME · guida comandi rapidi\n\n" +
+      "CASSAFORTE CREDENZIALI (cifrata, solo su questo dispositivo)\n" +
+      "• cassaforte · sblocca cassaforte · blocca cassaforte · accedi a NOME\n\n" +
+      "CERVELLO GROQ CHE COMANDA TUTTO\n" +
+      "• organizza… · prepara… · gestisci… · fai tu… (pianifica ed esegue da solo)\n" +
+      "• domande libere, calcoli, meteo, notizie, promemoria, memoria\n\n" +
+      "SCANNER\n" +
+      "• indicatore qualità, scatto automatico, codici rapidi, analisi da foto,\n" +
+      "  riassumi/correggi/traduci il risultato, cronologia scansioni\n\n" +
+      "AUDIO\n" +
+      "• prova voce · dettatura · pulsante ASCOLTO in alto";
+    try{ if(typeof info==="function") info("AIUTO JARVIS V102",txt); }catch(e){}
+    sayF("Comandi a schermo, Signore: niente barra laterale, tutto a voce o scrivendo. App istantanee, Comandi Rapidi con ritorno, cassaforte cifrata e cervello Groq che esegue.");
+  }
+  if(typeof window.run==="function" && !window.run.__v102final){
+    prevRunF = window.run;
+    var prevRun = prevRunF;
+    window.run = function(cmd){
+      var raw=String(cmd||"").replace(/\s+/g," ").trim();
+      if(!raw) return Promise.resolve();
+      var n=normF(raw.replace(/^(ehi|hey|ei|ok|ciao)\s+(jarvis|giarvis|gervis)[, ]*/i,""));
+      try{
+        if(/^(versione|che versione sei|novita|novita v102)$/.test(n)){
+          logU(raw);
+          sayF("Sono Jarvis V102, Signore: stessa estetica, barra laterale rimossa — centro, dispositivi, accessi, note e scanner si comandano a voce o scrivendo. " +
+            "App aperte subito senza conferma, Comandi Rapidi iOS con ritorno immediato qui, cassaforte credenziali cifrata solo su questo dispositivo, " +
+            "scanner con qualità inquadratura e scatto automatico, e cervello solo Groq che pianifica ed esegue tutto Jarvis.");
+          return Promise.resolve();
+        }
+        if(/^(aiuto|comandi|cosa sai fare)$/.test(n)){ logU(raw); helpF(); return Promise.resolve(); }
+        if(/^(guida comandi rapidi|come (creo|si creano) (i )?comandi rapidi|setup comandi rapidi|configura comandi rapidi)$/.test(n)){
+          logU(raw); guideShortcutsF(); return Promise.resolve();
+        }
+        var rm=raw.match(/^imposta url di ritorno\s+(\S+)$/i);
+        if(rm){
+          logU(raw);
+          var u=/^[a-z][a-z0-9+.-]*:\/\//i.test(rm[1])?rm[1]:"https://"+rm[1];
+          try{ localStorage.setItem("v102_return_url",u); }catch(e){}
+          sayF("URL di ritorno salvato, Signore: dopo ogni Comando Rapido torni subito a Jarvis.");
+          return Promise.resolve();
+        }
+        if(/^(url di ritorno|indirizzo di ritorno)$/.test(n)){
+          logU(raw);
+          sayF(returnUrlF()
+            ? "Dopo i Comandi Rapidi torni all'indirizzo da cui hai aperto Jarvis, Signore."
+            : "Nessun URL di ritorno impostato, Signore: dimmi «imposta url di ritorno» seguito dall'indirizzo di Jarvis.");
+          return Promise.resolve();
+        }
+        /* mai password dettate o scritte in chat */
+        if(/^(salva|aggiungi|registra)\s+(accesso|credenziali|password)\b/.test(n) &&
+           !/^salva accesso\s+\S+$/.test(n)){
+          logU(raw);
+          openInternalF("accessi");
+          sayF("Fermati, Signore: non dettarmi e non scrivermi mai le password in chat. " +
+            "Mettila solo nella cassaforte cifrata qui in Accessi, col tuo PIN: resta su questo dispositivo, mai nel file e mai a Groq.");
+          return Promise.resolve();
+        }
+        if(/^(blocca cassaforte|chiudi cassaforte)$/.test(n)){
+          logU(raw); vaultLockF(false);
+          sayF("Cassaforte bloccata, Signore.");
+          return Promise.resolve();
+        }
+        /* viste interne: mai scambiate per app */
+        if(/^(centro di controllo|centro controllo|controllo|dispositivi|dispositivi collegati|stato dispositivi|accessi|apri accessi|accessi e siti|siti|i miei siti|lista accessi|cassaforte|apri cassaforte|sblocca cassaforte|credenziali|strumenti|permessi|strumenti e permessi|routine|le mie routine|mostra routine|prestazioni|stato prestazioni|apri (le )?note|note|modalita note|apri appunti|le mie note|mostra note|chiudi note|chiudi appunti|scanner|apri scanner|scansiona|scannerizza|scansiona (testo|documento|codice|qr|oggetto)|chiudi scanner|moduli|apri moduli|collegamenti)$/.test(n)){
+          logU(raw); openInternalF(n); return Promise.resolve();
+        }
+        /* accesso con credenziali */
+        var am=n.match(/^(?:accedi a|login|apri login|autologin)\s+(.+)$/);
+        if(am){
+          var cred=findCredF(am[1]);
+          if(cred){ logU(raw); return accessCredF(cred); }
+          if(vaultExists() && !vaultUnlocked()){
+            logU(raw); openInternalF("accessi");
+            sayF("La cassaforte è bloccata, Signore: inserisci il PIN qui in Accessi, poi ridimmi «accedi a "+am[1]+"» e faccio io.");
+            return Promise.resolve();
+          }
+          /* senza credenziale: lascia aprire il sito agli strati precedenti */
+        }
+        /* Comandi Rapidi: subito, con ritorno */
+        var sc=matchShortcutF(n);
+        if(sc){
+          logU(raw);
+          if(!isIOSF && /^(volume|luminosita|torcia|muto|wifi|bluetooth|non disturbare|modalita aereo|screenshot)/.test(n)){
+            sayF("Su questo dispositivo i Comandi Rapidi iOS non esistono, Signore: volume, luminosità e torcia di sistema li comanda solo iOS tramite scorciatoia su iPhone o iPad.");
+            return Promise.resolve();
+          }
+          runShortcutF(sc.name,sc.input);
+          sayF("Eseguo «"+sc.name+"» e torno subito qui, Signore. Se non parte, crea il Comando Rapido con quel nome esatto: dì «guida comandi rapidi».");
+          return Promise.resolve();
+        }
+        /* app e siti: istantanei, senza conferma e senza coda */
+        var om=n.match(/^(?:apri|avvia|lancia|vai su|vai a)\s+(.+)$/);
+        if(om){
+          var target=om[1].trim();
+          var cred2=findCredF(target);
+          if(cred2){ logU(raw); return accessCredF(cred2); }
+          var sites=lsGet("v99_sites",[]);
+          var siteHit=(Array.isArray(sites)?sites:[]).filter(function(s){
+            return normF(s.name)===normF(target)||
+              normF(s.host||"").replace(/^www\./,"")===normF(target).replace(/^www\./,"");
+          })[0];
+          if(siteHit){ logU(raw); openNowF(siteHit.url);
+            sayF("Apro "+siteHit.name+", Signore."); return Promise.resolve(); }
+          if(resolveAppF(target)){ logU(raw); openAppInstant(target); return Promise.resolve(); }
+          if(/^[a-z0-9-]+(\.[a-z]{2,})+(\/\S*)?$/.test(target)){
+            logU(raw); openNowF("https://"+target);
+            sayF("Apro "+target+", Signore."); return Promise.resolve();
+          }
+          if(/^(app|applicazione)\s+/.test(target) ||
+             /^[a-z0-9][a-z0-9 ]{0,24}$/.test(target) && target.split(" ").length<=2 &&
+             !/^(la|il|le|lo|gli|una|uno|finestra|porta|luce|tv|televisore|nota|cartella|file|pagina|schermo)$/.test(target)){
+            logU(raw); openAppInstant(target); return Promise.resolve();
+          }
+        }
+        if(/^(whatsapp|spotify|youtube|instagram|telegram|netflix|gmail|tiktok|facebook)$/.test(n)){
+          logU(raw); openAppInstant(n); return Promise.resolve();
+        }
+        /* cervello Groq come agente su tutto Jarvis */
+        if(/^(organizza|prepara|gestisci|occupa|pianifica|fai tu|fai in modo|voglio che tu|controlla tutto|fai tutto|agisci|come agente)\b/.test(n) ||
+           /\b(da solo|come agente|controlla tutto|gestisci tutto)\b/.test(n)){
+          logU(raw);
+          return groqPlannerF(raw);
+        }
+      }catch(e){ console.warn("[Jarvis V102 final]",e); }
+      return prevRun.apply(this,arguments);
+    };
+    window.run.__v102final = true;
+  }
+
+  /* ---------- 9. controllo finale: pulsanti e chat ---------- */
+  function finalCheckF(){
+    try{
+      removeRail(); injectVaultF(); injectScannerF();
+      var row=document.querySelector(".box.hd .row");
+      if(row && !$("v102VoiceBtn")){
+        var b=document.createElement("button");
+        b.type="button"; b.id="v102VoiceBtn"; b.className="b g";
+        b.textContent="🔊 Prova voce";
+        b.setAttribute("aria-label","Prova voce: Jarvis parla per controllare l'audio");
+        b.addEventListener("click",function(){
+          if(window.jarvisAudio&&window.jarvisAudio.provaVoce) window.jarvisAudio.provaVoce();
+          else sayF("Audio attivo, Signore: mi senti?");
+        });
+        row.appendChild(b);
+      }
+      var consoleRow=document.querySelector("#hud>.col .row");
+      if(consoleRow && !$("v102DictBtn")){
+        var d=document.createElement("button");
+        d.type="button"; d.id="v102DictBtn"; d.className="b";
+        d.textContent="🎙 Dettatura";
+        d.setAttribute("aria-label","Dettatura con il microfono della tastiera");
+        d.addEventListener("click",function(){
+          if(window.jarvisAudio&&window.jarvisAudio.dictation) window.jarvisAudio.dictation();
+          else { var c=$("cmd"); if(c) c.focus(); }
+        });
+        var sendBtn=consoleRow.querySelector("button:last-child");
+        if(sendBtn) consoleRow.insertBefore(d,sendBtn); else consoleRow.appendChild(d);
+      }
+      var mic=$("mic");
+      if(mic) mic.setAttribute("aria-label","Ascolto vocale on/off");
+      var logEl=$("log");
+      if(logEl){ logEl.setAttribute("tabindex","0");
+        logEl.setAttribute("aria-label","Conversazione con Jarvis, scorrevole"); }
+    }catch(e){}
+  }
+  finalCheckF();
+  setTimeout(finalCheckF,900);
+  setTimeout(finalCheckF,2600);
+
+  window.jarvisFinal = {
+    version:"V102",
+    openApp:openAppInstant,
+    runShortcut:runShortcutF,
+    planner:groqPlannerF,
+    vault:{ exists:vaultExists, unlocked:vaultUnlocked,
+      lock:function(){ vaultLockF(false); }, count:function(){
+        return vaultUnlocked()?vaultItems.length:0; } },
+    railRemoved:function(){ return !$("v101rail"); }
+  };
+  console.log("[JARVIS V102] controllo finale: barra rimossa, app istantanee, Comandi Rapidi con ritorno, cassaforte cifrata, scanner potenziato, cervello Groq esecutivo");
+})();
+</script>
 </body></html>
+
