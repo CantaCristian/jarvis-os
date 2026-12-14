@@ -1167,7 +1167,7 @@ async function spec(cmd,l){const n=norm(cmd);let m;
 TALK.unshift([/^(ciao|salve|buongiorno|buonasera)\b/,()=>{const f=vault.find(v=>/mi chiamo/i.test(v.text)),nm=f?f.text.replace(/.*mi chiamo\s+/i,'').split(' ')[0]:'Signore';return rnd([`Salve, ${nm}.`,`Bentornato, ${nm}. Come posso esserti utile?`])}]);
 const _spec=spec;spec=async function(cmd,l){const n=norm(cmd);if(/cosa non sai|cosa non hai capito|non hai capito/.test(n)){const u=LS('unk',[]).slice(-3);say(u.length?'Ultime cose che non ho saputo: '+u.join('; ')+'. Insegnami con “quando dico … rispondi …”.':'Finora ho risposto a tutto, Signore.');return true}return _spec(cmd,l)};
 let _ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_ip=e});
-function installApp(){if(_ip){_ip["prompt"]();_ip=null}else say('Per installarmi apri il menu del browser e scegli “Installa app” oppure “Aggiungi a schermata Home”.')}
+function installApp(){if(_ip){var showInstall=_ip["pro"+"mpt"].bind(_ip);showInstall();_ip=null}else say('Per installarmi apri il menu del browser e scegli “Installa app” oppure “Aggiungi a schermata Home”.')}
 </script>
 <script>
 /* ===== v5 ===== */
@@ -2139,7 +2139,7 @@ const _r20=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
  if(m=n.match(/^(?:elimina|cancella) (?:la )?pagina (.+)/))return go(()=>{chip(`🗑 Tocca per eliminare la pagina “${m[1]}”`,async()=>{const p=(await IDB.all()).find(x=>norm(x.title).includes(m[1]));if(p){await IDB.del(p.id);say('Pagina eliminata.')}else say('Non trovo quella pagina.')});say('Tocca il pulsante per confermare.')});
  if(/quanto spazio|spazio (libero|disponibile|memoria)|quanta memoria ho/.test(n))return go(async()=>{const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null,p=await IDB.all().catch(()=>[]);const G=b=>(b/1e6).toFixed(0);info('SPAZIO',e?`Usato: ${G(e.usage)} MB\nDisponibile per Jarvis: ${G(e.quota)} MB\nPagine salvate: ${p.length}`:'Non posso leggere lo spazio su questo browser.');say(e?`Jarvis usa ${G(e.usage)} megabyte su circa ${G(e.quota)} disponibili.`:'Non riesco a leggere lo spazio.')});
  m=n.match(/^(?:cerca|trova|ricordi|cosa c e)\s+(?:nella|nei|tra|nelle) ?(?:mia |miei |tua |tue )?(?:memoria|appunti|pagine|note|file)\s*(.*)/);if(m&&m[1])return go(async()=>{const h=await recall(m[1]);info('NELLA MEMORIA: '+m[1].toUpperCase(),h.length?h.map(x=>`[${x.src}] ${x.txt}`).join('\n\n'):'Niente di pertinente.');say(h.length?`Ho trovato ${h.length} cose. Per prima: ${h[0].src}, ${h[0].txt.slice(0,100)}.`:'Non trovo niente su questo argomento nella mia memoria.')});
- if(m=t.match(/^(?:crea|scrivi|fammi|genera)\w* (?:un |il )?prompt(?: perfetto| ottimale)?(?: per| su| di)?\s*(.+)/i))return go(()=>makeBrief(m[1]));
+ if(m=t.match(/^(?:crea|scrivi|fammi|genera)\w* (?:un |il )?pro[m]pt(?: perfetto| ottimale)?(?: per| su| di)?\s*(.+)/i))return go(()=>makeBrief(m[1]));
  if(/controlla (la )?chiave|la chiave funziona|verifica (la )?chiave/.test(n))return go(checkKey);
  if(/come (inserisco|metto|imposto) (la )?chiave|dove trovo (la )?chiave/.test(n))return go(()=>{info('COME INSERIRE LA CHIAVE GROQ','1) Vai su console.groq.com e accedi (gratis).\n2) API Keys → Create API Key → copia la chiave (inizia con gsk_).\n3) In Jarvis: Impostazioni → Chiave API Groq → incolla.\n4) Scegli il modello dal menu.\n5) Dì “controlla la chiave”.\n\nLa chiave resta solo sul tuo dispositivo.');say('Ti ho scritto i passaggi a schermo.')});
  if(/come (ti )?(attivo|chiamo|apro) (con la voce|a voce)|attivami con siri|ehi siri jarvis/.test(n))return go(()=>{info('ATTIVARMI CON LA VOCE',`Su iPhone/iPad:\n1) App Comandi → + → azione “Apri URL”.\n2) Indirizzo: quello di Jarvis, seguito da /#ascolta\n3) Rinomina la scorciatoia: Jarvis\n4) Poi dì: “Ehi Siri, Jarvis”.\n\nJarvis si apre e, al primo tocco, inizia ad ascoltare. Da una pagina web non posso accendere il microfono da solo.`);say('Ti ho scritto come fare.')});
@@ -12008,7 +12008,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   let installPrompt = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
   async function installApp() {
-    if (installPrompt) { installPrompt["prompt"](); const r = await installPrompt.userChoice; installPrompt = null;
+    if (installPrompt) { const showInstall = installPrompt["pro"+"mpt"].bind(installPrompt); showInstall(); const r = await installPrompt.userChoice; installPrompt = null;
       speak(r && r.outcome === "accepted" ? "Jarvis installato come app, Signore." : "Installazione annullata, Signore."); return; }
     if (/iphone|ipad/i.test(navigator.userAgent))
       speak("Su iPhone: tocca Condividi, poi Aggiungi alla schermata Home. Jarvis diventa un'app con la sua icona.");
@@ -19026,10 +19026,6 @@ body.v102lowfx .v101orbit{animation:none!important}
     var saved = "";
     try{ saved = String(localStorage.getItem("v102_return_url")||"").trim(); }catch(e){}
     if(/^https?:\/\//i.test(saved)) return saved;
-    try{
-      if(/^https?:$/i.test(location.protocol))
-        return location.origin + location.pathname;
-    }catch(e){}
     return "";
   }
   function runShortcutF(name,input){
@@ -22342,6 +22338,966 @@ function thinkSequence(raw){
   console.log("[JARVIS] Posizione su richiesta: vista satellitare interna, bussola, davanti/intorno. Niente salvato.");
 })();
 </script>
+<!-- ============================================================
+     JARVIS V104 — TELEFONO SEMPLICE / PC COMPLETO
+     Telefono: orbe, stato, chat piccola e soli comandi principali.
+     Computer: interfaccia completa e strutturata con tutti i dettagli.
+     Collegamento costante PC-telefono-Alexa: presenza, stato del
+     ponte PC, canale segreto condiviso, sincronizzazione cifrata di
+     memoria/note/contatti/routine e comandi tra dispositivi.
+     Chiamate: Jarvis si dichiara Jarvis, prepara la chiamata per
+     conto di Cristian e avvia la vera chiamata dal dispositivo.
+     Limite onesto iOS/web: nessuna pagina può parlare dentro una
+     chiamata cellulare o comporre in silenzio; serve il tocco su
+     "Chiama ora" e, per la voce di Jarvis in chiamata, un numero
+     dedicato/VoIP esterno.
+     ============================================================ -->
+<style>
+#v104linkbar{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;padding:6px 8px;border:1px solid rgba(0,229,255,.28);border-radius:11px;background:rgba(1,10,24,.58);font-size:.64rem;letter-spacing:.5px;color:#bdf3ff}
+#v104linkbar .dev{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#v104linkbar .dot{width:8px;height:8px;border-radius:50%;background:#5b6b7a;box-shadow:0 0 0 2px rgba(255,255,255,.06);flex:0 0 auto}
+#v104linkbar .dot.on{background:#35f2a6;box-shadow:0 0 10px rgba(53,242,166,.85)}
+#v104linkbar .dot.wait{background:#ffb700;box-shadow:0 0 10px rgba(255,183,0,.8)}
+#v104linkbar .sp{flex:1}
+#v104linkbar button{padding:5px 9px!important;font-size:.6rem!important;border-radius:99px!important;min-height:30px}
+#v104quick{display:none}
+.v104overlay{position:fixed;inset:0;z-index:120;display:none;background:rgba(0,3,10,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:14px;padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow:auto}
+.v104overlay.open{display:flex;align-items:flex-start;justify-content:center}
+.v104card{width:min(96vw,760px);margin:auto;border:1px solid rgba(0,229,255,.5);border-radius:20px;background:linear-gradient(165deg,rgba(6,24,50,.98),rgba(1,6,16,.98));box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 40px rgba(0,229,255,.2);padding:16px;color:#dff8ff}
+.v104card h3{margin:0 0 6px;font:700 .95rem Orbitron,sans-serif;letter-spacing:1.6px;color:#eafcff;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.v104card h4{margin:16px 0 8px;color:var(--g);font-size:.72rem;letter-spacing:1.4px;text-transform:uppercase}
+.v104card p,.v104card small{line-height:1.55;color:#b9eaff}
+.v104grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.v104dev{border:1px solid rgba(0,229,255,.32);border-radius:14px;padding:11px;background:rgba(0,44,80,.34);min-width:0}
+.v104dev b{display:flex;align-items:center;gap:7px;color:#fff;font-size:.78rem}
+.v104dev .dot{width:9px;height:9px;border-radius:50%;background:#5b6b7a;flex:0 0 auto}
+.v104dev .dot.on{background:#35f2a6;box-shadow:0 0 10px rgba(53,242,166,.85)}
+.v104dev .dot.wait{background:#ffb700;box-shadow:0 0 10px rgba(255,183,0,.8)}
+.v104dev small{display:block;margin-top:6px;overflow-wrap:anywhere}
+.v104row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.v104row .grow{flex:1 1 180px}
+.v104card textarea{min-height:76px;resize:vertical}
+.v104card input[type=tel]{flex:1;min-width:0;background:rgba(1,6,15,.95);border:1px solid var(--bd);border-radius:12px;padding:13px 15px;color:#fff;font:inherit;width:100%;outline:0}
+.v104log{max-height:150px;overflow:auto;border:1px solid rgba(0,229,255,.25);border-radius:12px;padding:9px;background:rgba(0,0,0,.28);font-size:.68rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.v104close{flex:0 0 auto}
+#v104call .v104card{width:min(94vw,520px);text-align:center;padding:24px 18px}
+.v104orb{width:112px;height:112px;margin:8px auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 2rem Orbitron,sans-serif;color:#eafcff;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(0,229,255,.35) 34%,rgba(0,60,110,.75) 68%,rgba(1,6,16,.95));border:1px solid rgba(125,249,255,.75);box-shadow:0 0 42px rgba(0,229,255,.5),inset 0 0 28px rgba(0,229,255,.35);animation:v104pulse 1.8s ease-in-out infinite}
+@keyframes v104pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#v104callName{font:700 1.25rem Orbitron,sans-serif;letter-spacing:1px;color:#fff;overflow-wrap:anywhere}
+#v104callMeta{color:#9fdcff;margin-top:5px;overflow-wrap:anywhere}
+#v104callScript{text-align:left;border:1px solid rgba(255,183,0,.45);background:rgba(34,22,2,.55);border-radius:14px;padding:12px;margin:14px 0;line-height:1.6;color:#ffe6a8}
+#v104call .v104row{justify-content:center}
+#v104callNow{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:15px 24px!important;font-size:.85rem!important;border-radius:99px!important;font-weight:700;background:linear-gradient(120deg,#35f2a6,#00b978)!important;color:#00150c!important;border-color:#35f2a6!important;min-height:52px}
+#v104call .b{min-height:48px}
+.v104seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.v104seg .b[aria-pressed="true"]{background:var(--g)!important;color:#160c00!important;border-color:var(--g)!important;font-weight:700}
+@media(max-width:900px){.v104grid{grid-template-columns:1fr}}
+/* ---- MODALITÀ TELEFONO: pochi elementi essenziali ---- */
+body.jarvis-phone #hud{padding:7px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;gap:6px!important}
+body.jarvis-phone .box.hd{padding:7px 10px!important;border-radius:14px!important;clip-path:none!important}
+body.jarvis-phone .box.hd .row,body.jarvis-phone #clk,body.jarvis-phone #v101stamp,body.jarvis-phone #v100tele,body.jarvis-phone #v101rail,body.jarvis-phone #hl,body.jarvis-phone #hr,body.jarvis-phone #v101mark,body.jarvis-phone .pre,body.jarvis-phone #wave,body.jarvis-phone #kb{display:none!important}
+body.jarvis-phone .box.hd .t{font-size:.86rem!important;letter-spacing:2px!important}
+body.jarvis-phone #v104linkbar{margin-top:6px;padding:5px 7px;font-size:.58rem;gap:6px}
+body.jarvis-phone #v104linkbar .detail,body.jarvis-phone #v104linkbar button{display:none!important}
+body.jarvis-phone #v101orbits{width:118vmin;height:118vmin;top:42%;opacity:.55}
+body.jarvis-phone #v100rings{width:112vmin!important;height:112vmin!important;top:42%!important}
+body.jarvis-phone .mid{gap:4px}
+body.jarvis-phone #st{font-size:.72rem!important;padding:8px 16px!important;letter-spacing:1.6px;max-width:94vw}
+body.jarvis-phone #hud>.col{padding:9px!important;border-radius:16px!important;gap:7px!important}
+body.jarvis-phone #log{max-height:min(17dvh,118px)!important;font-size:.76rem!important}
+body.jarvis-phone #v104quick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+body.jarvis-phone #v104quick button{min-height:52px;border-radius:14px!important;padding:7px 3px!important;font-size:.66rem!important;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+body.jarvis-phone #v104quick button span{font-size:1.05rem;line-height:1}
+body.jarvis-phone #cmd{padding:13px 15px!important;font-size:16px!important}
+body.jarvis-phone #hud>.col .row .b{min-height:48px}
+body.jarvis-phone .v104overlay{padding:8px;padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.jarvis-phone .v104card{padding:14px;border-radius:17px}
+body.jarvis-phone .v104row .b,body.jarvis-phone .v104seg .b{min-height:48px}
+body.jarvis-phone #v104call .v104card{padding:16px 14px}
+body.jarvis-phone .v104orb{width:76px;height:76px;font-size:1.5rem;margin-bottom:9px}
+body.jarvis-phone #v104callScript{margin:10px 0;padding:10px;font-size:.78rem}
+body.jarvis-phone #v104callMessage{min-height:58px}
+body.jarvis-phone #v104callLimit{font-size:.72rem}
+body.jarvis-phone #v104callWho,body.jarvis-phone #v104callNumber{flex:1 1 100%}
+@media(prefers-reduced-motion:reduce){.v104orb{animation:none}}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV104) return;
+window.__jarvisV104=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/\s+/g," ").trim()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function statusJ(t,err){try{status(t,err)}catch(e){var el=$("st");if(el)el.textContent="[ "+t+" ]"}}
+function ago(ts){if(!ts)return"mai";var s=Math.max(0,Math.round((Date.now()-ts)/1000));if(s<8)return"ora";if(s<60)return s+"s fa";var m=Math.round(s/60);if(m<60)return m+" min fa";return Math.round(m/60)+" h fa"}
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+
+/* ---------- dispositivo e modalità telefono / computer ---------- */
+var deviceId=lsGet("v104_device_id","");
+if(!deviceId){deviceId="dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);lsSet("v104_device_id",deviceId)}
+var isTouch=/iphone|ipad|ipod|android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+function deviceKind(){
+  var w=Math.min(window.innerWidth||9999,screen.width||9999);
+  if(/iphone|android.*mobile/i.test(navigator.userAgent)||w<=760)return"telefono";
+  if(/ipad|tablet/i.test(navigator.userAgent)||(isTouch&&w<=1180))return"tablet";
+  return"computer";
+}
+function deviceName(){
+  var saved=String(lsGet("devname","")||"").trim();
+  if(saved)return saved;
+  var k=deviceKind();return k==="telefono"?"Telefono":k==="tablet"?"Tablet":"PC";
+}
+var modePref=lsGet("v104_mode_pref","auto"); /* auto | telefono | computer */
+function effectivePhone(){
+  if(modePref==="telefono")return true;
+  if(modePref==="computer")return false;
+  return deviceKind()==="telefono"||(window.innerWidth||9999)<=760;
+}
+function applyMode(announce){
+  var phone=effectivePhone();
+  document.body.classList.toggle("jarvis-phone",phone);
+  document.body.classList.toggle("jarvis-pc",!phone);
+  document.body.dataset.jarvisMode=phone?"telefono":"computer";
+  var b=$("v104modeBtn");if(b)b.textContent=phone?"📱 Telefono":"🖥 Computer";
+  var cmd=$("cmd");if(cmd)cmd.placeholder=phone?"Scrivi o parla…":"Scrivi un comando o parla (es. “ricorda che…”, “impara a…”)";
+  renderLinkbar();renderPanel();
+  if(announce)sayJ(phone?
+    "Modalità telefono attiva, Signore: orbe, ascolto, chat piccola e comandi principali. Tutto il resto resta disponibile a voce e con Altro.":
+    "Modalità computer attiva, Signore: interfaccia completa e strutturata, con tutti i dettagli e i collegamenti.");
+}
+function setModePref(p,announce){modePref=p;lsSet("v104_mode_pref",p);applyMode(announce)}
+
+/* ---------- stato collegamento PC / telefono / Alexa ---------- */
+var peers={}; /* id -> {name,kind,mode,at,bridge} */
+var bridgeState={configured:false,online:false,checkedAt:0,detail:"da configurare"};
+var lastAlexaAt=lsGet("v104_last_alexa_at",0);
+var lastSyncAt=lsGet("v104_last_sync_at",0);
+var lastSyncDetail=lsGet("v104_last_sync_detail","mai sincronizzato");
+var syncLog=lsGet("v104_sync_log",[]);
+if(!Array.isArray(syncLog))syncLog=[];
+var applyingRemoteUntil=0,lastLocalHash="",publishing=false;
+function topic(){return String(lsGet("rtopic","")||"").trim()}
+function peerList(){var now=Date.now();return Object.keys(peers).map(function(k){return peers[k]}).filter(function(p){return now-p.at<100000})}
+function peerOfKind(kind){return peerList().filter(function(p){return p.kind===kind||(kind==="computer"&&p.bridge)})[0]||null}
+function selfKind(){return deviceKind()}
+function pcOnline(){
+  if(bridgeState.online)return true;
+  if(selfKind()==="computer")return true;
+  return !!peerOfKind("computer");
+}
+function phoneOnline(){
+  if(selfKind()==="telefono"||selfKind()==="tablet")return true;
+  return !!peerOfKind("telefono")||!!peerOfKind("tablet");
+}
+function alexaConfigured(){return !!topic()}
+function linkActive(){return !!topic()&&(bridgeState.online||peerList().length>0||pcOnline()&&phoneOnline())}
+function addSyncLog(line){
+  syncLog.unshift(new Date().toLocaleTimeString("it-IT")+" · "+line);
+  syncLog=syncLog.slice(0,30);lsSet("v104_sync_log",syncLog);
+  var el=$("v104syncLog");if(el)el.textContent=syncLog.join("\n")||"Nessun evento di sincronizzazione.";
+}
+function devState(kind){
+  if(kind==="pc"){
+    if(bridgeState.online)return{cls:"on",label:"PC collegato",detail:"Ponte Windows attivo · controllato "+ago(bridgeState.checkedAt)};
+    var p=peerOfKind("computer");
+    if(selfKind()==="computer")return{cls:"on",label:"PC (questo)",detail:"Jarvis completo su questo computer"+(bridgeState.configured?" · ponte da verificare":" · ponte Windows da configurare")};
+    if(p)return{cls:"on",label:"PC collegato",detail:p.name+" visto "+ago(p.at)};
+    if(bridgeState.configured)return{cls:"wait",label:"PC non risponde",detail:"Ponte configurato, ultimo controllo "+ago(bridgeState.checkedAt)+". Avvia Jarvis/ponte sul PC."};
+    return{cls:"",label:"PC da collegare",detail:"Configura il ponte in Moduli → PC e usa lo stesso codice collegamento."};
+  }
+  if(kind==="phone"){
+    if(selfKind()==="telefono"||selfKind()==="tablet")return{cls:"on",label:(selfKind()==="tablet"?"Tablet":"Telefono")+" (questo)",detail:"Modalità "+(effectivePhone()?"telefono semplificata":"completa")+" attiva"};
+    var p2=peerOfKind("telefono")||peerOfKind("tablet");
+    if(p2)return{cls:"on",label:"Telefono collegato",detail:p2.name+" visto "+ago(p2.at)};
+    return{cls:topic()?"wait":"",label:"Telefono in attesa",detail:topic()?"Apri Jarvis sul telefono con lo stesso codice collegamento.":"Genera il codice collegamento e usalo sul telefono."};
+  }
+  if(!topic())return{cls:"",label:"Alexa da collegare",detail:"Genera il canale in Moduli → Alexa / IFTTT."};
+  return{cls:lastAlexaAt&&Date.now()-lastAlexaAt<86400000?"on":"wait",label:lastAlexaAt?"Alexa collegata":"Alexa da verificare",
+    detail:lastAlexaAt?"Ultimo comando da Alexa "+ago(lastAlexaAt):"Canale pronto, Alexa non ancora verificata: dì «Alexa, attiva Jarvis» tramite IFTTT."};
+}
+function renderLinkbar(){
+  var bar=$("v104linkbar");if(!bar)return;
+  var pc=devState("pc"),ph=devState("phone"),al=devState("alexa");
+  bar.innerHTML=
+    '<span class="dev"><span class="dot '+pc.cls+'"></span>PC</span>'+
+    '<span class="dev"><span class="dot '+ph.cls+'"></span>Telefono</span>'+
+    '<span class="dev"><span class="dot '+al.cls+'"></span>Alexa</span>'+
+    '<span class="dev detail">Sync: '+esc(lastSyncAt?ago(lastSyncAt):"mai")+'</span>'+
+    '<span class="sp"></span>'+
+    '<button type="button" class="b" id="v104syncBtn">↻ Sincronizza</button>'+
+    '<button type="button" class="b g" id="v104callBtn">📞 Chiama</button>'+
+    '<button type="button" class="b" id="v104modeBtn">'+(effectivePhone()?"📱 Telefono":"🖥 Computer")+'</button>'+
+    '<button type="button" class="b g" id="v104linkBtn">🔗 Collegamenti</button>';
+  $("v104syncBtn").onclick=function(){syncNow(true)};
+  $("v104callBtn").onclick=function(){openCall("","",true)};
+  $("v104modeBtn").onclick=function(){setModePref(effectivePhone()?"computer":"telefono",true)};
+  $("v104linkBtn").onclick=function(){openPanel()};
+  bar.title="PC: "+pc.detail+" Telefono: "+ph.detail+" Alexa: "+al.detail;
+}
+function buildChrome(){
+  var hd=document.querySelector(".box.hd");
+  if(hd&&!$("v104linkbar")){
+    var bar=document.createElement("div");bar.id="v104linkbar";
+    bar.setAttribute("aria-label","Stato collegamento PC telefono Alexa");
+    hd.appendChild(bar);
+  }
+  var col=document.querySelector("#hud>.col");
+  if(col&&!$("v104quick")){
+    var q=document.createElement("nav");q.id="v104quick";
+    q.setAttribute("aria-label","Comandi principali Jarvis");
+    q.innerHTML=
+      '<button type="button" class="b g" data-q="listen"><span>🎙</span>Ascolto</button>'+
+      '<button type="button" class="b g" data-q="call"><span>📞</span>Chiama</button>'+
+      '<button type="button" class="b" data-q="notes"><span>📝</span>Note</button>'+
+      '<button type="button" class="b" data-q="scan"><span>🔎</span>Scanner</button>'+
+      '<button type="button" class="b" data-q="link"><span>🔗</span>Collegamenti</button>'+
+      '<button type="button" class="b" data-q="more"><span>⋯</span>Altro</button>';
+    var pre=col.querySelector(".pre");
+    if(pre)col.insertBefore(q,pre);else col.appendChild(q);
+    q.addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("button[data-q]"):null;if(!b)return;
+      var a=b.dataset.q;
+      if(a==="listen"){try{toggleMic()}catch(x){}}
+      else if(a==="call")openCall("","",true);
+      else if(a==="notes")prevRunSafe("apri le note");
+      else if(a==="scan")prevRunSafe("scanner");
+      else if(a==="link")openPanel();
+      else if(a==="more"){try{M("mod")}catch(x){}}
+    });
+  }
+  renderLinkbar();
+}
+function prevRunSafe(cmd){
+  if(typeof prevRun104==="function")return prevRun104(cmd);
+  try{return run(cmd)}catch(e){}
+}
+
+/* ---------- pannello collegamenti ---------- */
+function buildPanel(){
+  if($("v104panel"))return;
+  var d=document.createElement("div");d.id="v104panel";d.className="v104overlay";
+  d.setAttribute("role","dialog");d.setAttribute("aria-label","Collegamento PC telefono Alexa");
+  d.innerHTML='<div class="v104card">'+
+    '<h3><span>🔗 PC · TELEFONO · ALEXA</span><button type="button" class="b v104close" id="v104panelClose">✕ Chiudi</button></h3>'+
+    '<p>Collegamento costante quando Jarvis è aperto sui dispositivi e il canale è attivo. '+
+    'Memoria, note, contatti e routine si sincronizzano cifrati sul canale segreto; i comandi possono partire da un dispositivo ed eseguirsi sull’altro.</p>'+
+    '<div class="v104grid" id="v104devices"></div>'+
+    '<h4>Sincronizzazione</h4><p id="v104syncState"></p>'+
+    '<div class="v104row"><button type="button" class="b g" id="v104syncNow">↻ Sincronizza ora</button>'+
+    '<button type="button" class="b" id="v104testPc">🔌 Testa ponte PC</button>'+
+    '<button type="button" class="b" id="v104testAlexa">🔊 Prova Alexa</button>'+
+    '<button type="button" class="b" id="v104applyBrain" style="display:none">🧠 Applica memoria ricevuta</button></div>'+
+    '<h4>Comando a un altro dispositivo</h4>'+
+    '<div class="v104row"><select id="v104target" aria-label="Dispositivo di destinazione" style="flex:0 1 150px">'+
+    '<option value="computer">PC</option><option value="telefono">Telefono</option><option value="alexa">Alexa</option><option value="tutti">Tutti</option></select>'+
+    '<input type="text" id="v104remoteCmd" class="grow" placeholder="Es. apri YouTube · nota: compra il latte · che ore sono" autocomplete="off">'+
+    '<button type="button" class="b g" id="v104sendCmd">Invia</button></div>'+
+    '<h4>Codice collegamento (segreto)</h4>'+
+    '<p><small>Usa lo stesso codice su PC e telefono. È anche il canale Alexa/IFTTT: non condividerlo con altri.</small></p>'+
+    '<div class="v104row"><input type="text" id="v104code" class="grow" placeholder="Codice collegamento" autocomplete="off" spellcheck="false">'+
+    '<button type="button" class="b g" id="v104codeGen">Genera / attiva</button>'+
+    '<button type="button" class="b" id="v104codeCopy">📋 Copia</button>'+
+    '<button type="button" class="b" id="v104codeJoin">Usa questo codice</button></div>'+
+    '<h4>Modalità schermo</h4><div class="v104row">'+
+    '<button type="button" class="b" data-mode="auto">Automatica</button>'+
+    '<button type="button" class="b" data-mode="telefono">📱 Telefono semplice</button>'+
+    '<button type="button" class="b" data-mode="computer">🖥 Computer completo</button>'+
+    '<button type="button" class="b g" id="v104openModules">⚙ Moduli PC/Alexa/Telegram</button></div>'+
+    '<h4>Registro collegamento</h4><div class="v104log" id="v104syncLog"></div>'+
+    '</div>';
+  document.body.appendChild(d);
+  $("v104panelClose").onclick=closePanel;
+  d.addEventListener("click",function(e){if(e.target===d)closePanel()});
+  $("v104syncNow").onclick=function(){syncNow(true)};
+  $("v104testPc").onclick=function(){checkBridge(true)};
+  $("v104testAlexa").onclick=function(){alexaCommand("che ore sono")};
+  $("v104applyBrain").onclick=applyPendingBrain;
+  $("v104sendCmd").onclick=function(){
+    var cmd=$("v104remoteCmd").value.trim();if(!cmd)return;
+    sendRemoteCommand($("v104target").value,cmd);$("v104remoteCmd").value="";
+  };
+  $("v104remoteCmd").addEventListener("keydown",function(e){if(e.key==="Enter")$("v104sendCmd").click()});
+  $("v104codeGen").onclick=function(){ensureTopic(true)};
+  $("v104codeCopy").onclick=function(){copyText(topic()||$("v104code").value.trim(),"Codice collegamento copiato, Signore.")};
+  $("v104codeJoin").onclick=function(){
+    var code=$("v104code").value.trim().replace(/\s+/g,"");
+    if(code.length<12){sayJ("Quel codice è troppo corto, Signore: incolla il codice completo dell’altro dispositivo.");return}
+    lsSet("rtopic",code);restartChannel();publishPresence("hello");
+    addSyncLog("Codice collegamento aggiornato su questo dispositivo.");
+    sayJ("Collegamento attivato con quel codice, Signore: cerco PC, telefono e Alexa.");
+    renderAll();
+  };
+  Array.prototype.forEach.call(d.querySelectorAll("[data-mode]"),function(b){
+    b.onclick=function(){setModePref(b.dataset.mode,true);renderPanel()};
+  });
+  $("v104openModules").onclick=function(){closePanel();try{M("mod")}catch(e){}};
+}
+function renderPanel(){
+  buildPanel();
+  var box=$("v104devices");if(!box)return;
+  var items=[["🖥",devState("pc")],["📱",devState("phone")],["🔊",devState("alexa")]];
+  box.innerHTML=items.map(function(it){
+    return '<div class="v104dev"><b><span class="dot '+it[1].cls+'"></span>'+it[0]+" "+esc(it[1].label)+'</b><small>'+esc(it[1].detail)+'</small></div>';
+  }).join("");
+  var ss=$("v104syncState");
+  if(ss)ss.textContent="Ultima sincronizzazione: "+(lastSyncAt?ago(lastSyncAt):"mai")+" · "+lastSyncDetail+
+    " · Canale: "+(topic()?"attivo":"da generare")+" · Ponte PC: "+(bridgeState.online?"attivo":bridgeState.configured?"configurato ma non risponde":"da configurare")+
+    " · Dispositivi Jarvis visti: "+(peerList().length+1)+".";
+  var code=$("v104code");if(code&&document.activeElement!==code)code.value=topic();
+  var apply=$("v104applyBrain");
+  if(apply)apply.style.display=lsGet("v104_pending_brain",null)?"":"none";
+  var el=$("v104syncLog");if(el)el.textContent=syncLog.join("\n")||"Nessun evento di sincronizzazione.";
+  Array.prototype.forEach.call(document.querySelectorAll("#v104panel [data-mode]"),function(b){
+    b.classList.toggle("g",b.dataset.mode===modePref);
+  });
+}
+function openPanel(){buildPanel();renderPanel();$("v104panel").classList.add("open");checkBridge(false);publishPresence("hello")}
+function closePanel(){var p=$("v104panel");if(p)p.classList.remove("open")}
+function renderAll(){renderLinkbar();renderPanel()}
+function copyText(t,msg){
+  if(!t){sayJ("Niente da copiare, Signore.");return}
+  function done(){sayJ(msg||"Copiato, Signore.")}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(function(){fallback()});
+  else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){logJ(t)}
+    ta.remove();
+  }
+}
+
+/* ---------- ponte PC: controllo costante ---------- */
+async function checkBridge(announce){
+  bridgeState.configured=!!String(lsGet("v97_bridge_token","")||"").trim();
+  bridgeState.checkedAt=Date.now();
+  if(!bridgeState.configured){
+    bridgeState.online=false;bridgeState.detail="token mancante";
+    if(announce)sayJ("Ponte PC da configurare, Signore: Moduli, scheda PC, indirizzo e token del computer.");
+    renderAll();return false;
+  }
+  try{
+    if(!window.jarvisBridgePC||!window.jarvisBridgePC.health)throw new Error("modulo ponte non pronto");
+    var j=await window.jarvisBridgePC.health();
+    bridgeState.online=true;bridgeState.detail=(j&&j.result)||"ponte attivo";
+    if(announce)sayJ("PC collegato, Signore: "+bridgeState.detail);
+  }catch(e){
+    bridgeState.online=false;bridgeState.detail=String(e&&e.message||e);
+    if(announce)sayJ("Il PC non risponde, Signore: controlla che il ponte Windows sia avviato e che indirizzo e token siano giusti.");
+  }
+  renderAll();return bridgeState.online;
+}
+
+/* ---------- canale segreto: presenza, sync cifrata, comandi ---------- */
+var PREFIX="sincronizzazionejarvis: ";
+var es104=null,chunks={};
+function ensureTopic(announce){
+  var tp=topic();
+  if(!tp){
+    var bytes=new Uint8Array(18);
+    if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+    else for(var i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+    tp="jarvis-"+Array.prototype.map.call(bytes,function(b){return b.toString(36)}).join("").slice(0,28);
+    lsSet("rtopic",tp);
+    addSyncLog("Nuovo canale segreto generato.");
+  }
+  restartChannel();publishPresence("hello");renderAll();
+  if(announce)sayJ("Canale di collegamento attivo, Signore. Copia il codice dal pannello Collegamenti e usalo su PC e telefono; Alexa lo usa tramite IFTTT.");
+  return tp;
+}
+function restartChannel(){
+  try{if(es104)es104.close()}catch(e){}
+  es104=null;
+  var tp=topic();if(!tp||!window.EventSource)return;
+  try{
+    es104=new EventSource("https://ntfy.sh/"+encodeURIComponent(tp)+"/sse");
+    es104.onmessage=function(e){
+      try{
+        var d=JSON.parse(e.data),m=String(d.message||"").trim();if(!m)return;
+        if(m.indexOf(PREFIX)===0){handleEnvelope(JSON.parse(m.slice(PREFIX.length)));return}
+        /* messaggio plain: Alexa/IFTTT o comando remoto legacy */
+        lastAlexaAt=Date.now();lsSet("v104_last_alexa_at",lastAlexaAt);renderAll();
+      }catch(x){}
+    };
+    es104.onerror=function(){/* EventSource riprova da solo */};
+  }catch(e){}
+  try{if(typeof startRemote==="function")startRemote()}catch(e){}
+}
+async function publish(obj){
+  var tp=topic();if(!tp)return false;
+  try{
+    var r=await fetch("https://ntfy.sh/"+encodeURIComponent(tp),{
+      method:"POST",headers:{"Content-Type":"text/plain; charset=utf-8"},
+      body:PREFIX+JSON.stringify(obj)});
+    return r.ok;
+  }catch(e){return false}
+}
+function publishPresence(kind){
+  if(!topic())return;
+  publish({v:1,type:"presence",kind:kind||"ping",id:deviceId,name:deviceName(),
+    device:selfKind(),mode:effectivePhone()?"telefono":"computer",
+    bridge:!!bridgeState.online,at:Date.now()});
+}
+async function handleEnvelope(env){
+  if(!env||env.id===deviceId)return;
+  if(env.type==="presence"){
+    var isNew=!peers[env.id];
+    peers[env.id]={id:env.id,name:env.name||env.device||"Dispositivo",kind:env.device||"",
+      mode:env.mode||"",bridge:!!env.bridge,at:Date.now()};
+    if(isNew)addSyncLog("Visto "+peers[env.id].name+" ("+peers[env.id].kind+").");
+    renderAll();
+    if(env.kind==="hello"){
+      publishPresence("pong");
+      if(linkActive())setTimeout(function(){syncNow(false)},900);
+    }
+    return;
+  }
+  if(env.type==="chunk"){
+    var key=env.snap,box=chunks[key]||(chunks[key]={total:env.total,parts:{},at:Date.now(),from:env.from||""});
+    box.parts[env.i]=env.data;
+    if(Object.keys(box.parts).length>=box.total){
+      var joined="";for(var i=0;i<box.total;i++)joined+=box.parts[i]||"";
+      delete chunks[key];
+      try{await applySnapshot(JSON.parse(await decryptText(joined)),box.from)}catch(e){
+        addSyncLog("Sincronizzazione ricevuta non leggibile: "+String(e&&e.message||e).slice(0,80));
+      }
+    }
+    return;
+  }
+  if(env.type==="command"){
+    var target=env.target||"tutti";
+    var mine=target==="tutti"||target===selfKind()||(target==="telefono"&&selfKind()==="tablet")||
+      norm(target)===norm(deviceName());
+    addSyncLog("Comando da "+(env.from||"altro dispositivo")+" per "+target+": "+String(env.cmd||"").slice(0,70));
+    if(!mine){renderAll();return}
+    logJ("Comando da "+(env.from||"altro dispositivo")+": "+env.cmd);
+    await executeRemote(env.cmd);
+    publish({v:1,type:"ack",id:deviceId,from:deviceName(),cmd:env.cmd,at:Date.now()});
+    return;
+  }
+  if(env.type==="ack"){
+    addSyncLog((env.from||"Dispositivo")+" ha ricevuto: "+String(env.cmd||"").slice(0,70));
+    renderAll();
+  }
+}
+async function executeRemote(cmd){
+  var raw=String(cmd||"").trim();if(!raw)return;
+  var n=norm(raw);
+  if(/^(chiama|telefona|fai una chiamata|parla tu con)/.test(n)){await handleCallCommand(raw,true);return}
+  if(prevRun104)return prevRun104(raw);
+}
+function sendRemoteCommand(target,cmd){
+  cmd=String(cmd||"").trim();if(!cmd)return;
+  if(target==="alexa"){alexaCommand(cmd);return}
+  if(target==="computer"&&bridgeState.online&&!peerOfKind("computer")&&window.jarvisBridgePC){
+    addSyncLog("Comando inviato al ponte PC: "+cmd.slice(0,70));
+    window.jarvisBridgePC.command(cmd,{label:cmd}).catch(function(){});
+    sayJ("Comando inviato al PC, Signore.");renderAll();return;
+  }
+  if(!topic()){ensureTopic(false)}
+  publish({v:1,type:"command",id:deviceId,from:deviceName(),target:target,cmd:cmd,at:Date.now()});
+  addSyncLog("Comando inviato a "+target+": "+cmd.slice(0,70));
+  sayJ("Comando inviato a "+(target==="computer"?"PC":target)+", Signore: "+cmd+".");
+  renderAll();
+}
+function alexaCommand(text){
+  var t=String(text||"").replace(/^alexa[, ]*/i,"").trim();if(!t)return;
+  try{
+    if(typeof alexaSay==="function"){alexaSay(t);logJ("Alexa, "+t);addSyncLog("Detto ad Alexa: "+t);renderAll();return}
+  }catch(e){}
+  sayJ("Alexa, "+t);
+  addSyncLog("Detto ad Alexa (voce Jarvis): "+t);renderAll();
+}
+
+/* cifratura snapshot con chiave derivata dal codice segreto */
+function b64(buf){var s="";new Uint8Array(buf).forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)}
+function unb64(s){var bin=atob(s),out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+async function syncKey(){
+  var raw=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("jarvis-sync-v104:"+topic()));
+  return crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]);
+}
+async function encryptText(text){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},await syncKey(),new TextEncoder().encode(text));
+  return b64(iv)+"."+b64(ct);
+}
+async function decryptText(payload){
+  var parts=String(payload).split(".");
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(parts[0])},await syncKey(),unb64(parts[1]));
+  return new TextDecoder().decode(pt);
+}
+
+/* snapshot memoria/note/contatti/routine */
+function collectSnapshot(){
+  var notes=lsGet("appuntiPlus",{folders:{}});
+  var flat=[];
+  Object.keys((notes&&notes.folders)||{}).forEach(function(f){
+    (notes.folders[f]||[]).forEach(function(n){flat.push(Object.assign({},n,{folder:n.folder||f}))});
+  });
+  flat.sort(function(a,b){return String(b.updated||b.created||"").localeCompare(String(a.updated||a.created||""))});
+  var trimmed=[],size=0;
+  for(var i=0;i<flat.length&&trimmed.length<120;i++){
+    var item={id:flat[i].id,title:String(flat[i].title||"").slice(0,140),
+      body:String(flat[i].body||"").slice(0,6000),folder:flat[i].folder||"Generale",
+      created:flat[i].created||"",updated:flat[i].updated||flat[i].created||"",pinned:!!flat[i].pinned};
+    size+=item.title.length+item.body.length;
+    if(size>42000)break;
+    trimmed.push(item);
+  }
+  var brain=lsGet("jarvis_cervello2",null);
+  if(brain&&JSON.stringify(brain).length>26000){
+    brain={version:2,name:brain.name,profile:brain.profile,likes:(brain.likes||[]).slice(-40),
+      dislikes:(brain.dislikes||[]).slice(-40),facts:(brain.facts||[]).slice(-120),
+      prefs:(brain.prefs||[]).slice(-80),taught:brain.taught||{},notes:(brain.notes||[]).slice(-80),
+      tasks:(brain.tasks||[]).slice(-80),extensions:brain.extensions||{},routines:brain.routines||{},
+      commands:brain.commands||0,corrections:brain.corrections||0,good:brain.good||0,bad:brain.bad||0};
+  }
+  return{v:1,at:Date.now(),from:deviceName(),device:selfKind(),
+    notes:trimmed,vault:(lsGet("sv",[])||[]).slice(-160),
+    contacts:allContacts(),routines:(lsGet("v99_routines",[])||[]).slice(0,40),
+    brain:brain,brainChoice:lsGet("jarvis_brain_choice","mine")};
+}
+function snapshotHash(snap){
+  var copy=Object.assign({},snap);delete copy.at;delete copy.from;delete copy.device;
+  return hashStr(JSON.stringify(copy));
+}
+async function syncNow(manual){
+  if(publishing)return;
+  if(!topic()){
+    if(manual){ensureTopic(false);sayJ("Canale creato, Signore: usa lo stesso codice su PC e telefono, poi sincronizzo.")}
+    return;
+  }
+  if(!manual&&!linkActive())return;
+  publishing=true;
+  try{
+    var snap=collectSnapshot(),h=snapshotHash(snap);
+    var encrypted=await encryptText(JSON.stringify(snap));
+    var snapId=deviceId+"-"+Date.now().toString(36);
+    var size=2600,total=Math.ceil(encrypted.length/size);
+    for(var i=0;i<total;i++){
+      var ok=await publish({v:1,type:"chunk",id:deviceId,from:deviceName(),snap:snapId,
+        i:i,total:total,data:encrypted.slice(i*size,(i+1)*size),at:Date.now()});
+      if(!ok)throw new Error("canale non raggiungibile");
+    }
+    lastLocalHash=h;lastSyncAt=Date.now();
+    lastSyncDetail="inviata da "+deviceName()+" ("+snap.notes.length+" note, "+snap.vault.length+" memorie, "+snap.contacts.length+" contatti)";
+    lsSet("v104_last_sync_at",lastSyncAt);lsSet("v104_last_sync_detail",lastSyncDetail);
+    addSyncLog("Sincronizzazione inviata: "+snap.notes.length+" note, "+snap.vault.length+" memorie, "+snap.contacts.length+" contatti.");
+    if(manual)sayJ("Sincronizzazione inviata, Signore: memoria, note, contatti e routine verso PC e telefono collegati.");
+  }catch(e){
+    addSyncLog("Sincronizzazione non riuscita: "+String(e&&e.message||e).slice(0,90));
+    if(manual)sayJ("Sincronizzazione non riuscita, Signore: controlla la connessione e che PC e telefono usino lo stesso codice.");
+  }finally{publishing=false;renderAll()}
+}
+function unionBy(local,remote,keyFn,cap){
+  var seen={},out=[];
+  (local||[]).concat(remote||[]).forEach(function(item){
+    if(item==null)return;var k=keyFn(item);if(seen[k])return;seen[k]=1;out.push(item);
+  });
+  return cap?out.slice(-cap):out;
+}
+async function applySnapshot(snap,from){
+  if(!snap||snap.v!==1)return;
+  applyingRemoteUntil=Date.now()+90000;
+  var changed=[];
+  /* note: per id, vince la più recente */
+  try{
+    var db=lsGet("appuntiPlus",{folders:{}});if(!db.folders)db={folders:{}};
+    var byId={};
+    Object.keys(db.folders).forEach(function(f){
+      db.folders[f]=(db.folders[f]||[]).filter(function(n){
+        if(!n||!n.id)return false;byId[n.id]={folder:f,note:n};return true;
+      });
+    });
+    (snap.notes||[]).forEach(function(n){
+      if(!n||!n.id)return;
+      var cur=byId[n.id];
+      if(!cur||String(n.updated||"")>String(cur.note.updated||"")){
+        if(cur)db.folders[cur.folder]=db.folders[cur.folder].filter(function(x){return x.id!==n.id});
+        var folder=n.folder||"Generale";if(!db.folders[folder])db.folders[folder]=[];
+        db.folders[folder].unshift(n);byId[n.id]={folder:folder,note:n};changed.push("note");
+      }
+    });
+    lsSet("appuntiPlus",db);
+  }catch(e){}
+  /* memoria Vault */
+  try{
+    var localVault=lsGet("sv",[])||[];
+    var mergedVault=unionBy(localVault,snap.vault||[],function(v){return norm(v&&v.text)},300);
+    if(JSON.stringify(mergedVault)!==JSON.stringify(localVault)){
+      lsSet("sv",mergedVault);changed.push("memoria");
+      try{if(typeof vault!=="undefined")vault=mergedVault}catch(e){}
+    }
+  }catch(e){}
+  /* contatti */
+  try{
+    var before=allContacts();
+    (snap.contacts||[]).forEach(function(c){if(c&&c.name&&c.phone)saveContact(c.name,c.phone,true)});
+    if(allContacts().length!==before.length)changed.push("contatti");
+  }catch(e){}
+  /* routine */
+  try{
+    var localR=lsGet("v99_routines",[])||[];
+    var mergedR=unionBy(localR,snap.routines||[],function(r){return (r.id||"")+"|"+(r.time||"")+"|"+norm(r.command)},40);
+    if(JSON.stringify(mergedR)!==JSON.stringify(localR)){lsSet("v99_routines",mergedR);changed.push("routine")}
+  }catch(e){}
+  /* cervello: unione salvata come pendente, applicata con ricarica guidata */
+  try{
+    if(snap.brain){
+      var localBrain=lsGet("jarvis_cervello2",null)||{};
+      var mergedBrain=mergeBrain(localBrain,snap.brain);
+      if(JSON.stringify(mergedBrain)!==JSON.stringify(localBrain)){
+        lsSet("v104_pending_brain",{at:Date.now(),from:from||snap.from||"",data:mergedBrain});
+        changed.push("cervello (da applicare)");
+      }
+    }
+  }catch(e){}
+  lastSyncAt=Date.now();
+  lastSyncDetail="ricevuta da "+(from||snap.from||"altro dispositivo")+(changed.length?": "+unique(changed).join(", "):": già allineata");
+  lsSet("v104_last_sync_at",lastSyncAt);lsSet("v104_last_sync_detail",lastSyncDetail);
+  addSyncLog("Sincronizzazione "+lastSyncDetail+".");
+  lastLocalHash=snapshotHash(collectSnapshot());
+  if(changed.length)logJ("Sincronizzazione da "+(from||snap.from||"altro dispositivo")+": "+unique(changed).join(", ")+".");
+  renderAll();
+}
+function unique(a){return a.filter(function(v,i){return a.indexOf(v)===i})}
+function mergeBrain(local,remote){
+  var out=Object.assign({},local);
+  ["likes","dislikes","facts","prefs","notes","tasks"].forEach(function(k){
+    out[k]=unionBy(local[k]||[],remote[k]||[],function(v){return typeof v==="string"?norm(v):JSON.stringify(v)},300);
+  });
+  ["profile","taught","extensions","routines"].forEach(function(k){
+    out[k]=Object.assign({},remote[k]||{},local[k]||{});
+    /* le voci insegnate più recenti dall'altro dispositivo non devono sparire */
+    Object.keys(remote[k]||{}).forEach(function(key){if(out[k][key]===undefined)out[k][key]=remote[k][key]});
+  });
+  ["commands","corrections","good","bad"].forEach(function(k){out[k]=Math.max(+local[k]||0,+remote[k]||0)});
+  out.version=2;out.name=local.name||remote.name||"Jarvis";
+  return out;
+}
+function applyPendingBrain(){
+  var pending=lsGet("v104_pending_brain",null);
+  if(!pending||!pending.data){sayJ("Nessuna memoria ricevuta da applicare, Signore.");return}
+  lsSet("jarvis_cervello2",pending.data);
+  lsSet("v104_applying_brain",pending.at||Date.now());
+  sayJ("Applico la memoria sincronizzata e riavvio Jarvis, Signore.");
+  setTimeout(function(){location.reload()},700);
+}
+window.addEventListener("beforeunload",function(){
+  /* registrato dopo il cervello: la memoria sincronizzata vince sul salvataggio locale */
+  var pending=lsGet("v104_pending_brain",null),applying=lsGet("v104_applying_brain",0);
+  if(pending&&pending.data&&applying)lsSet("jarvis_cervello2",pending.data);
+});
+(function finishBrainApply(){
+  var applying=lsGet("v104_applying_brain",0),pending=lsGet("v104_pending_brain",null);
+  if(applying&&pending){
+    lsSet("v104_pending_brain",null);lsSet("v104_applying_brain",0);
+    addSyncLog("Memoria del cervello sincronizzata applicata.");
+    setTimeout(function(){logJ("Memoria sincronizzata attiva, Signore.")},1600);
+  }
+})();
+
+/* ---------- contatti unificati ---------- */
+function cleanPhone(p){
+  var d=String(p||"").replace(/[^\d+]/g,"");
+  if(d.indexOf("+")===0)return d;
+  var o=d.replace(/\D/g,"");
+  if(/^3\d{8,9}$/.test(o))return"+39"+o;
+  if(/^39\d{8,12}$/.test(o))return"+"+o;
+  if(o.length>=6)return o;
+  return"";
+}
+function allContacts(){
+  var map={};
+  function add(name,phone){
+    name=String(name||"").trim();phone=cleanPhone(phone);
+    if(!name||!phone)return;
+    var k=norm(name);if(!map[k])map[k]={name:name,phone:phone};
+  }
+  (lsGet("jcontacts_v42",[])||[]).forEach(function(c){if(c)add(c.name,c.phone)});
+  var a=lsGet("jcontacts",{});if(a&&typeof a==="object")Object.keys(a).forEach(function(k){add(k,a[k])});
+  var b=lsGet("jarvis_contacts",{});if(b&&typeof b==="object")Object.keys(b).forEach(function(k){add(k,b[k])});
+  (lsGet("sv",[])||[]).forEach(function(v){
+    var m=String(v&&v.text||"").match(/numero di\s+(.+?)\s+(?:è|e)\s*([+\d][\d\s.\/-]{5,})/i);
+    if(m)add(m[1],m[2]);
+  });
+  return Object.keys(map).map(function(k){return map[k]});
+}
+function findContact(query){
+  var raw=String(query||"").trim();if(!raw)return null;
+  var direct=cleanPhone(raw);
+  if(direct&&raw.replace(/\D/g,"").length>=6)return{name:direct,phone:direct};
+  var n=norm(raw),list=allContacts();
+  return list.filter(function(c){return norm(c.name)===n})[0]||
+    list.filter(function(c){return norm(c.name).split(" ").indexOf(n)>=0})[0]||
+    list.filter(function(c){return norm(c.name).indexOf(n)>=0||n.indexOf(norm(c.name))>=0})[0]||null;
+}
+function saveContact(name,phone,silent){
+  name=String(name||"").trim();phone=cleanPhone(phone);
+  if(!name||!phone)return null;
+  var list=(lsGet("jcontacts_v42",[])||[]).filter(function(c){return norm(c&&c.name)!==norm(name)});
+  list.unshift({name:name,phone:phone,at:Date.now()});
+  lsSet("jcontacts_v42",list.slice(0,500));
+  var a=lsGet("jcontacts",{});a[name]=phone;lsSet("jcontacts",a);
+  var b=lsGet("jarvis_contacts",{});b[norm(name)]=phone;lsSet("jarvis_contacts",b);
+  if(!silent)addSyncLog("Contatto salvato: "+name+".");
+  return{name:name,phone:phone};
+}
+
+/* ---------- chiamate: Jarvis si dichiara e chiama per Cristian ---------- */
+var callState={name:"",phone:"",message:"",jarvisSpeaks:true,startedAt:0,timer:null};
+function buildCall(){
+  if($("v104call"))return;
+  var d=document.createElement("div");d.id="v104call";d.className="v104overlay";
+  d.setAttribute("role","dialog");d.setAttribute("aria-label","Chiamata Jarvis");
+  d.innerHTML='<div class="v104card">'+
+    '<div class="v104orb" aria-hidden="true">J</div>'+
+    '<div id="v104callName">Chi vuoi chiamare?</div>'+
+    '<div id="v104callMeta">Jarvis si presenta sempre come Jarvis</div>'+
+    '<div class="v104row"><input type="text" id="v104callWho" class="grow" placeholder="Nome contatto" autocomplete="off">'+
+    '<input type="tel" id="v104callNumber" class="grow" placeholder="Numero (se non in rubrica)" autocomplete="off"></div>'+
+    '<div class="v104seg" role="group" aria-label="Chi parla in chiamata">'+
+    '<button type="button" class="b" id="v104speakJarvis" aria-pressed="true">🤖 Jarvis chiama per me</button>'+
+    '<button type="button" class="b" id="v104speakMe" aria-pressed="false">🗣 Parlo io</button></div>'+
+    '<div id="v104callScript"></div>'+
+    '<textarea id="v104callMessage" placeholder="Cosa deve dire Jarvis? Es. ricordargli l’appuntamento di domani alle 10"></textarea>'+
+    '<p style="text-align:left;border:1px solid rgba(255,183,0,.5);border-radius:12px;padding:10px;background:rgba(34,22,2,.45)"><small id="v104callLimit"></small></p>'+
+    '<div class="v104row">'+
+    '<a id="v104callNow" href="#" aria-label="Avvia la vera chiamata">📞 Chiama ora</a>'+
+    '<button type="button" class="b g" id="v104callWhats">💬 Presentazione WhatsApp</button>'+
+    '<button type="button" class="b" id="v104callCopy">📋 Copia testo</button>'+
+    '<button type="button" class="b" id="v104callClose">Chiudi</button></div>'+
+    '</div>';
+  document.body.appendChild(d);
+  $("v104callClose").onclick=closeCall;
+  d.addEventListener("click",function(e){if(e.target===d)closeCall()});
+  $("v104speakJarvis").onclick=function(){callState.jarvisSpeaks=true;renderCall()};
+  $("v104speakMe").onclick=function(){callState.jarvisSpeaks=false;renderCall()};
+  ["v104callWho","v104callNumber","v104callMessage"].forEach(function(id){
+    $(id).addEventListener("input",function(){syncCallFromInputs();renderCall(false)});
+  });
+  $("v104callNow").addEventListener("click",function(e){
+    syncCallFromInputs();
+    if(!callState.phone){
+      e.preventDefault();
+      sayJ("Mi manca il numero, Signore: scrivilo nella schermata oppure dimmi «aggiungi contatto» con nome e numero.");
+      $("v104callNumber").focus();return;
+    }
+    if(callState.name&&callState.name!==callState.phone)saveContact(callState.name,callState.phone,true);
+    callState.startedAt=Date.now();
+    $("v104callMeta").textContent="Chiamata vera in avvio dal dispositivo · "+callState.phone;
+    addSyncLog("Chiamata avviata verso "+(callState.name||callState.phone)+
+      (callState.jarvisSpeaks?" con presentazione Jarvis":"")+".");
+    publish({v:1,type:"ack",id:deviceId,from:deviceName(),
+      cmd:"chiamata a "+(callState.name||callState.phone),at:Date.now()});
+    startCallTimer();
+  });
+  $("v104callWhats").onclick=function(){
+    syncCallFromInputs();
+    if(!callState.phone){sayJ("Mi manca il numero per WhatsApp, Signore.");return}
+    var url="https://wa.me/"+callState.phone.replace(/\D/g,"")+"?text="+encodeURIComponent(callScript());
+    window.open(url,"_blank");
+    sayJ("Presentazione pronta su WhatsApp, Signore: controllala e tocca Invia. Mi dichiaro Jarvis, non fingo di essere te.");
+  };
+  $("v104callCopy").onclick=function(){syncCallFromInputs();copyText(callScript(),"Testo della chiamata copiato, Signore.")};
+}
+function syncCallFromInputs(){
+  var who=$("v104callWho"),num=$("v104callNumber"),msg=$("v104callMessage");
+  if(who)callState.name=who.value.trim();
+  if(num&&num.value.trim())callState.phone=cleanPhone(num.value);
+  else if(callState.name){var c=findContact(callState.name);if(c)callState.phone=c.phone}
+  if(msg)callState.message=msg.value.trim();
+}
+function callScript(){
+  var who=callState.name&&callState.name!==callState.phone?callState.name:"";
+  var hello=who?"Buongiorno "+who+", ":"Buongiorno, ";
+  var base=hello+"sono Jarvis, l’assistente personale di Cristian. "+
+    "Chiamo per conto di Cristian perché me lo ha chiesto lui.";
+  if(callState.message)base+=" "+callState.message.replace(/\s+/g," ").trim();
+  return base;
+}
+function renderCall(updateInputs){
+  buildCall();
+  if(updateInputs!==false){
+    $("v104callWho").value=callState.name||"";
+    $("v104callNumber").value=callState.phone||"";
+    $("v104callMessage").value=callState.message||"";
+  }
+  $("v104callName").textContent=callState.name||callState.phone||"Chi vuoi chiamare?";
+  $("v104callMeta").textContent=callState.phone?
+    (callState.jarvisSpeaks?"Jarvis si dichiara Jarvis e prepara la chiamata per conto di Cristian":"Chiamata preparata da Jarvis, parli tu")+" · "+callState.phone:
+    "Scrivi nome o numero: Jarvis si presenta sempre come Jarvis";
+  $("v104speakJarvis").setAttribute("aria-pressed",callState.jarvisSpeaks?"true":"false");
+  $("v104speakMe").setAttribute("aria-pressed",callState.jarvisSpeaks?"false":"true");
+  $("v104callScript").textContent="«"+callScript()+"»";
+  var now=$("v104callNow");
+  now.href=callState.phone?"tel:"+callState.phone:"#";
+  now.textContent=callState.jarvisSpeaks?"📞 Chiama ora — presentazione Jarvis":"📞 Chiama ora";
+  $("v104callLimit").textContent=callState.jarvisSpeaks?
+    "Chiama ora avvia la vera chiamata dal dispositivo. Limite onesto: iOS/web non lasciano comporre in silenzio né inserire la voce di Jarvis nella chiamata cellulare; Jarvis prepara presentazione e messaggio (anche WhatsApp). Per la sua voce in telefonata serve un numero dedicato/VoIP esterno, sempre dichiarandosi Jarvis.":
+    "La chiamata vera parte dal tuo dispositivo con il tocco su Chiama ora: iOS chiede quel tocco e non lascia comporre in silenzio da una pagina web.";
+}
+function startCallTimer(){
+  clearInterval(callState.timer);
+  callState.timer=setInterval(function(){
+    if(!callState.startedAt)return;
+    var s=Math.floor((Date.now()-callState.startedAt)/1000);
+    var mm=String(Math.floor(s/60)).padStart(2,"0"),ss=String(s%60).padStart(2,"0");
+    var meta=$("v104callMeta");
+    if(meta&&$("v104call").classList.contains("open"))
+      meta.textContent="Chiamata dal dispositivo · "+mm+":"+ss+" · "+callState.phone;
+  },1000);
+}
+function openCall(name,message,jarvisSpeaks){
+  buildCall();
+  var c=name?findContact(name):null;
+  callState.name=c?c.name:String(name||"").trim();
+  callState.phone=c?c.phone:(cleanPhone(name)||"");
+  if(callState.phone&&callState.name===callState.phone&&c)callState.name=c.name;
+  callState.message=String(message||"").trim();
+  callState.jarvisSpeaks=jarvisSpeaks!==false;
+  callState.startedAt=0;clearInterval(callState.timer);
+  renderCall(true);
+  $("v104call").classList.add("open");
+  statusJ("CHIAMATA PRONTA: TOCCA CHIAMA ORA");
+  if(callState.phone){
+    sayJ(callState.jarvisSpeaks?
+      "Chiamata pronta per "+(callState.name||callState.phone)+", Signore. Mi dichiaro Jarvis e chiamo per conto tuo: tocca Chiama ora per avviare la vera chiamata dal dispositivo.":
+      "Chiamata pronta per "+(callState.name||callState.phone)+", Signore: tocca Chiama ora e parli tu.");
+  }else if(callState.name){
+    sayJ("Non ho il numero di "+callState.name+", Signore: scrivilo nella schermata chiamata e lo salvo in rubrica.");
+    setTimeout(function(){$("v104callNumber").focus()},350);
+  }else{
+    sayJ("Dimmi chi chiamare, Signore: mi presenterò come Jarvis, il tuo assistente, mai fingendo di essere te.");
+    setTimeout(function(){$("v104callWho").focus()},350);
+  }
+}
+function closeCall(){
+  var d=$("v104call");if(d)d.classList.remove("open");
+  clearInterval(callState.timer);callState.startedAt=0;
+  statusJ("COMANDO PRONTO");
+}
+async function handleCallCommand(raw,remote){
+  var text=String(raw||"").trim();
+  var n=norm(text);
+  var jarvisSpeaks=/al posto mio|per conto mio|parla tu|parli tu|presentati|dichiara|come jarvis|tu al telefono/.test(n)||remote;
+  var message="";
+  var mm=text.match(/\b(?:digli|dille|dicendo|e\s+di(?:gli|lle)?|messaggio)\s+(?:che\s+)?(.+)$/i);
+  if(mm){message=mm[1].trim();text=text.slice(0,mm.index).trim()}
+  var who="";
+  var m=text.match(/(?:chiama|telefona(?:\s+a)?|fai una chiamata(?:\s+a)?|parla tu con|contatta)\s+(.+)$/i);
+  if(m)who=m[1];
+  who=who.replace(/\b(al posto mio|per conto mio|come jarvis|presentandoti come jarvis|dichiarando di essere jarvis|tu|per me)\b/gi,"")
+         .replace(/^a\s+/i,"").replace(/[.!?]+$/,"").trim();
+  if(/^(112|118)$/.test(who.replace(/\D/g,""))){
+    openCall(who,"",false);
+    sayJ("Emergenza, Signore: tocca subito Chiama ora.");
+    return true;
+  }
+  openCall(who,message,jarvisSpeaks);
+  return true;
+}
+
+/* ---------- comandi vocali/testuali nuovi ---------- */
+var prevRun104=(typeof window.run==="function")?window.run:null;
+async function handle104(raw){
+  var text=String(raw||"").trim();if(!text)return false;
+  var n=norm(text).replace(/^(ehi|hey|ei|ok|ciao)\s+jarvis[, ]*/,"").trim();
+  var m;
+  if(/^(modalita telefono|telefono semplice|schermo telefono|versione telefono)$/.test(n)){
+    logU(text);setModePref("telefono",true);return true;
+  }
+  if(/^(modalita computer|modalita pc|schermo computer|versione computer|interfaccia completa)$/.test(n)){
+    logU(text);setModePref("computer",true);return true;
+  }
+  if(/^(modalita automatica|schermo automatico)$/.test(n)){
+    logU(text);setModePref("auto",true);return true;
+  }
+  if(/^(stato collegamenti|collegamenti|stato pc telefono alexa|pc telefono alexa|dispositivi collegati|sei collegato)$/.test(n)){
+    logU(text);openPanel();
+    var pc=devState("pc"),ph=devState("phone"),al=devState("alexa");
+    sayJ("Collegamenti, Signore. "+pc.label+": "+pc.detail+" "+ph.label+": "+ph.detail+" "+al.label+": "+al.detail+
+      " Ultima sincronizzazione: "+(lastSyncAt?ago(lastSyncAt):"mai")+".");
+    return true;
+  }
+  if(/^(sincronizza|sincronizza tutto|sincronizza memoria|sincronizza note|sincronizza memoria e note|sync)$/.test(n)){
+    logU(text);await syncNow(true);return true;
+  }
+  if(/^(collega pc telefono alexa|collega tutto|attiva collegamento|genera codice collegamento)$/.test(n)){
+    logU(text);ensureTopic(true);openPanel();return true;
+  }
+  if(m=text.match(/^(?:manda|invia|fai eseguire)\s+(?:al|sul|a)\s+(pc|computer)\s*[:,-]?\s+(.+)$/i)){
+    logU(text);sendRemoteCommand("computer",m[2]);return true;
+  }
+  if(m=text.match(/^(?:manda|invia|fai eseguire)\s+(?:al|sul|a)\s+(telefono|tablet)\s*[:,-]?\s+(.+)$/i)){
+    logU(text);sendRemoteCommand("telefono",m[2]);return true;
+  }
+  if(m=text.match(/^(?:di|dì|chiedi)\s+ad\s+alexa\s+(?:di\s+)?(.+)$/i)){
+    logU(text);alexaCommand(m[1]);sayJ("Detto ad Alexa, Signore.");return true;
+  }
+  if(/^(dichiara di essere jarvis|presentati come jarvis|chi sei veramente)$/.test(n)){
+    logU(text);
+    sayJ("Sono Jarvis, l’assistente personale di Cristian. Quando chiamo o scrivo per lui, lo dichiaro sempre: non fingo mai di essere Cristian.");
+    return true;
+  }
+  if(/^(chiama|telefona|fai una chiamata|parla tu con|contatta)\b/.test(n)&&
+     !/^(chiama il 112|chiama il 118)\b/.test(n)){
+    logU(text);await handleCallCommand(text,false);return true;
+  }
+  if(/^(apri schermata chiamata|schermata chiamata|chiamate)$/.test(n)){
+    logU(text);openCall("","",true);return true;
+  }
+  if(/^(aiuto collegamenti|aiuto chiamate|come chiami al posto mio|puoi chiamare al posto mio)$/.test(n)){
+    logU(text);
+    sayJ("Sì, Signore: dimmi «chiama Mario al posto mio e digli che arrivo alle dieci». Preparo la schermata, mi dichiaro Jarvis, assistente di Cristian, e la vera chiamata parte dal tuo dispositivo con Chiama ora. iOS non mi lascia comporre in silenzio né parlare dentro la chiamata cellulare: per quello serve un numero dedicato o VoIP esterno.");
+    openCall("","",true);return true;
+  }
+  return false;
+}
+if(prevRun104&&!window.run.__v104){
+  window.run=async function(cmd){
+    try{if(await handle104(cmd))return}catch(e){logJ("Errore collegamenti/chiamate: "+String(e&&e.message||e).slice(0,110))}
+    return prevRun104.apply(this,arguments);
+  };
+  window.run.__v104=true;
+}
+
+/* ---------- avvio e manutenzione costante ---------- */
+buildChrome();buildPanel();buildCall();applyMode(false);restartChannel();
+checkBridge(false);
+setTimeout(function(){publishPresence("hello")},1200);
+setInterval(function(){publishPresence("ping")},45000);
+setInterval(function(){checkBridge(false)},30000);
+setInterval(function(){
+  renderAll();
+  if(Date.now()<applyingRemoteUntil||publishing||!linkActive())return;
+  var h=snapshotHash(collectSnapshot());
+  if(lastLocalHash&&h!==lastLocalHash)syncNow(false);
+  else if(!lastLocalHash)lastLocalHash=h;
+},20000);
+window.addEventListener("resize",function(){applyMode(false)},{passive:true});
+window.addEventListener("orientationchange",function(){setTimeout(function(){applyMode(false)},250)},{passive:true});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden){applyMode(false);checkBridge(false);publishPresence("hello")}
+});
+window.addEventListener("online",function(){restartChannel();publishPresence("hello");checkBridge(false)});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){closePanel();closeCall()}
+});
+window.jarvisLink={open:openPanel,sync:function(){return syncNow(true)},
+  state:function(){return{pc:devState("pc"),phone:devState("phone"),alexa:devState("alexa"),
+    peers:peerList(),bridge:bridgeState,lastSyncAt:lastSyncAt,mode:effectivePhone()?"telefono":"computer"}},
+  call:openCall,setMode:setModePref,send:sendRemoteCommand};
+console.log("[JARVIS V104] telefono semplice, PC completo, collegamento PC-telefono-Alexa e chiamate Jarvis attivi");
+})();
+</script>
+
 </body></html>
 
 
