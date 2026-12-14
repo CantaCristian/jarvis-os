@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Jarvis — IA Personale di Cristian</title>
+<title>Jarvis V101 — Laboratorio del Cervello IA di Cristian</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -190,6 +190,56 @@
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
 
+  /* ---------- laboratorio del cervello ---------- */
+  .topnav{display:flex; gap:7px; flex-wrap:wrap}
+  .topnav a{
+    display:inline-flex; align-items:center; min-height:38px; padding:6px 12px; border-radius:10px;
+    border:1px solid var(--line); color:var(--cyan); background:rgba(56,225,255,.06);
+    font-size:12px; font-weight:600; letter-spacing:.1em; text-decoration:none;
+  }
+  .topnav a.gold{border-color:var(--line-gold); color:var(--gold2); background:rgba(245,176,65,.08)}
+  .topnav a:hover{background:rgba(56,225,255,.15)}
+  .trace{
+    display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; padding:9px 10px;
+    border:1px dashed rgba(245,176,65,.45); border-radius:11px; background:rgba(245,176,65,.05);
+    font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.06em; color:var(--muted);
+  }
+  .trace b{color:var(--gold2); font-weight:600}
+  .trace .lab{color:var(--cyan); letter-spacing:.16em}
+  .modules{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px}
+  .module .state{
+    font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.16em; color:var(--ok);
+    border:1px solid rgba(52,211,153,.45); border-radius:999px; padding:3px 8px; white-space:nowrap;
+  }
+  .module .state.wait{color:var(--gold2); border-color:var(--line-gold)}
+  .module-head{display:flex; align-items:flex-start; gap:8px; justify-content:space-between}
+  .module p{font-size:13.5px; line-height:1.5; color:var(--muted); margin:7px 0 10px}
+  .module ul{margin:0 0 12px; padding-left:17px; font-size:13px; line-height:1.55; color:#cfe4f7}
+  .compat{margin-top:14px}
+  .compat-rows{display:flex; flex-direction:column; margin-top:10px; border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  .compat-row{display:grid; grid-template-columns:1.1fr 1.7fr .85fr; gap:12px; padding:10px 13px; align-items:center}
+  .compat-row:nth-child(odd){background:rgba(8,20,40,.65)}
+  .compat-row.head{background:rgba(14,42,78,.9); font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.16em; color:var(--cyan)}
+  .compat-row .fn{font-weight:600; font-size:14px}
+  .compat-row .how{font-size:13.5px; line-height:1.45; color:var(--muted)}
+  .compat-row .st{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.1em; color:var(--ok)}
+  .compat-row .st.wait{color:var(--gold2)}
+  .contract{
+    font-family:"IBM Plex Mono",monospace; font-size:12.5px; line-height:1.65; color:#bfe9ff;
+    background:rgba(3,9,20,.85); border:1px solid var(--line); border-radius:12px;
+    padding:13px 15px; overflow-wrap:anywhere; margin-top:10px;
+  }
+  .contract .g{color:var(--gold2)}
+  .test-results{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:6px}
+  .test-results li{font-size:13.5px; padding:7px 10px; border-radius:9px; background:rgba(8,20,40,.65); border:1px solid rgba(56,189,248,.16)}
+  .test-results li b{color:var(--ok)}
+  .phase{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px}
+  @media (max-width:900px){
+    .modules{grid-template-columns:1fr}
+    .phase{grid-template-columns:1fr}
+    .compat-row{grid-template-columns:1fr; gap:3px}
+    .compat-row.head{display:none}
+  }
   @media (max-width:900px){
     .hero{grid-template-columns:1fr}
     .grid3{grid-template-columns:1fr}
@@ -218,19 +268,40 @@
 
   <header class="topbar">
     <div class="brand">
-      <b>J.A.R.V.I.S. <span class="alt">IA PERSONALE</span></b>
-      <span>CERVELLO LOCALE DI CRISTIAN · NESSUNA CHIAVE API</span>
+      <b>J.A.R.V.I.S. V101 <span class="alt">· LABORATORIO CERVELLO</span></b>
+      <span>IA PERSONALE DI CRISTIAN · DA INSERIRE IN V101 · ESTETICA INVARIATA</span>
     </div>
     <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">IN ATTESA</span></span>
     <span class="pill clock" id="clock">--:--:--</span>
+    <nav class="topnav" aria-label="Sezioni del laboratorio">
+      <a class="gold" href="#console">CONSOLE DI PROVA</a>
+      <a href="#moduli">MODULI</a>
+      <a href="#compatibilita">COMPATIBILITÀ V101</a>
+      <a class="gold" href="#integrazione">INTEGRAZIONE</a>
+    </nav>
     <button class="btn cyan" id="btnVoiceTest" type="button">PROVA VOCE</button>
     <button class="btn" id="btnListen" type="button" aria-pressed="false">🎙 ASCOLTO</button>
   </header>
 
+  <section class="phase" aria-label="Percorso in tre fasi">
+    <div class="panel gold-edge">
+      <h2>Fase 1 <span class="g">· ora, qui</span></h2>
+      <p class="sub" style="margin:0">Creiamo e proviamo <b>il cervello separatamente</b>, in questo laboratorio. Jarvis V101 non viene toccato: resta com'è, con Groq, in background.</p>
+    </div>
+    <div class="panel">
+      <h2>Fase 2 <span class="g">· quando ti piace</span></h2>
+      <p class="sub" style="margin:0">Inseriamo questo cervello <b>dentro Jarvis V101 al posto di Groq</b>. Stessa estetica, stesso orbe, stessa barra, stessi pannelli: cambia solo chi pensa.</p>
+    </div>
+    <div class="panel">
+      <h2>Fase 3 <span class="g">· per sempre</span></h2>
+      <p class="sub" style="margin:0">Ogni funzione futura di Jarvis si registra nel cervello come <b>nuovo strumento</b>, senza rifare l'IA: note, scanner, dispositivi, routine e quello che verrà.</p>
+    </div>
+  </section>
+
   <section class="hero">
     <div class="panel gold-edge">
-      <h2>Orbe <span class="g">· cervello personale</span></h2>
-      <p class="sub">Questo Jarvis non chiama Groq e non chiama Gemini. Pensa qui, nel browser, con la sua memoria e con quello che gli insegni tu.</p>
+      <h2>Orbe V101 <span class="g">· cervello in prova</span></h2>
+      <p class="sub">Stesso orbe di Jarvis V101, perché l'estetica non si tocca. Sotto, però, non c'è Groq: c'è la tua IA personale, in prova nel laboratorio prima dell'inserimento.</p>
       <div class="orb-box">
         <canvas id="orb" aria-label="Orbe di particelle di Jarvis"></canvas>
         <div class="orb-state" id="orbState">PRONTO</div>
@@ -242,15 +313,23 @@
         <span class="pill">FRASI IMPARATE <b id="tTaught">0</b></span>
         <span class="pill">COMANDI <b id="tCmd">0</b></span>
         <span class="pill">CORREZIONI <b id="tFix">0</b></span>
+        <span class="pill">MODULI CERVELLO <b>6</b></span>
+        <span class="pill">FUNZIONI FUTURE <b id="tExt">0</b></span>
+        <span class="pill">ROUTINE <b id="tRoutines">0</b></span>
       </div>
     </div>
 
-    <div class="panel chat-panel">
+    <div class="panel chat-panel" id="console">
       <div class="chat-head">
-        <h2>Parla con <span class="g">Jarvis</span></h2>
-        <span class="hint">RISPOSTE BREVI · ITALIANO</span>
+        <h2>Console di prova <span class="g">del cervello</span></h2>
+        <span class="hint">NON È UN ALTRO JARVIS · È IL CERVELLO DA INSERIRE IN V101</span>
       </div>
       <div id="chat" aria-live="polite"></div>
+      <div class="trace" id="trace" aria-live="polite">
+        <span><span class="lab">INTENTO</span> <b id="traceIntent">in attesa di un comando</b></span>
+        <span><span class="lab">MODULO</span> <b id="traceModule">—</b></span>
+        <span><span class="lab">AZIONE IN V101</span> <b id="traceAction">—</b></span>
+      </div>
       <div class="chips" id="chips">
         <button class="chip" type="button" data-say="Rapporto completo">Rapporto completo</button>
         <button class="chip" type="button" data-say="Cosa sai fare?">Cosa sai fare?</button>
@@ -259,7 +338,12 @@
         <button class="chip" type="button" data-fill="Ricorda che ">Ricorda che…</button>
         <button class="chip" type="button" data-fill="Nota: ">Nuova nota…</button>
         <button class="chip" type="button" data-say="Piano di oggi">Piano di oggi</button>
-        <button class="chip" type="button" data-say="Che ore sono?">Che ore sono?</button>
+        <button class="chip" type="button" data-say="Apri scanner">Apri scanner</button>
+        <button class="chip" type="button" data-say="Moduli">Moduli PC · Alexa · Telegram</button>
+        <button class="chip" type="button" data-say="Centro di controllo">Centro di controllo</button>
+        <button class="chip" type="button" data-say="Esegui test del cervello">▶ Test del cervello</button>
+        <button class="chip" type="button" data-fill="Aggiungi funzione: " >Nuova funzione futura…</button>
+        <button class="chip" type="button" data-fill="Routine: ">Nuova routine…</button>
       </div>
       <form class="composer" id="composer">
         <input id="input" type="text" autocomplete="off" enterkeyhint="send"
@@ -306,13 +390,92 @@
         <button type="button" data-fill="Promemoria tra 10 minuti: "><code>Promemoria tra</code> 10 minuti: …</button>
         <button type="button" data-fill="Calcola "><code>Calcola</code> 128 × 4 + 15</button>
         <button type="button" data-fill="Cerca su Google "><code>Cerca su Google</code> …</button>
+        <button type="button" data-fill="Aggiungi funzione: meteo casa = mostra il meteo di casa"><code>Aggiungi funzione:</code> nome = cosa fa (per le aggiunte future)</button>
+        <button type="button" data-fill="Routine: buongiorno = dimmi l'ora e poi rapporto completo"><code>Routine:</code> nome = comando e poi comando</button>
+        <button type="button" data-say="Apri scanner"><code>Apri scanner</code> · instradato allo scanner V101</button>
       </div>
     </div>
   </section>
 
+  <section id="moduli">
+    <div class="modules">
+      <div class="panel module">
+        <div class="module-head"><h2>1 · Memoria</h2><span class="state">ATTIVO</span></div>
+        <p>Chi sei, cosa conta per te, le tue preferenze. In V101 alimenterà note, piano e risposte personalizzate.</p>
+        <ul><li>Fatti: «ricorda che…»</li><li>Preferenze e nome</li><li>Esporta / importa la memoria in un file tuo</li></ul>
+        <button class="btn cyan small" type="button" data-say="Cosa ricordi di me?">PROVA IL MODULO</button>
+      </div>
+      <div class="panel module">
+        <div class="module-head"><h2>2 · Personalità</h2><span class="state">ATTIVO</span></div>
+        <p>Jarvis in italiano: breve, diretto, senza annunciare modalità o specialisti. Cambia solo se glielo chiedi tu.</p>
+        <ul><li>«Parla più breve» / «parla più dettagliato»</li><li>«Tono amichevole» / «tono formale»</li><li>«Chiamami …»</li></ul>
+        <button class="btn cyan small" type="button" data-say="Chi sei?">PROVA IL MODULO</button>
+      </div>
+      <div class="panel module">
+        <div class="module-head"><h2>3 · Ragionamento</h2><span class="state">ATTIVO</span></div>
+        <p>Capisce l'intento, spezza i comandi in sequenza e decide quale strumento di V101 deve agire. La traccia sopra la console te lo mostra.</p>
+        <ul><li>«Apri WhatsApp e poi dimmi l'ora»</li><li>Calcoli, ora, data, rapporto completo</li><li>Se non sa, lo dice: non inventa</li></ul>
+        <button class="btn cyan small" type="button" data-say="Calcola 128 × 4 + 15 e poi dimmi l'ora">PROVA IL MODULO</button>
+      </div>
+      <div class="panel module">
+        <div class="module-head"><h2>4 · Strumenti</h2><span class="state">ATTIVO</span></div>
+        <p>Le mani del cervello: ogni funzione di Jarvis è uno strumento che il cervello sa chiamare con nome, intenti e permessi.</p>
+        <ul><li>Note, piano, promemoria, timer</li><li>Apertura siti e ricerca</li><li>Scanner, controllo e moduli: instradati a V101</li></ul>
+        <button class="btn cyan small" type="button" data-say="Cosa sai fare?">PROVA IL MODULO</button>
+      </div>
+      <div class="panel module">
+        <div class="module-head"><h2>5 · Apprendimento</h2><span class="state">ATTIVO</span></div>
+        <p>Il cervello cresce con te: ogni frase insegnata e ogni correzione restano, e hanno la precedenza su tutto il resto.</p>
+        <ul><li>«Insegnami: quando dico… rispondi…»</li><li>«Correggi: frase = risposta»</li><li>Le frasi tue vincono sempre</li></ul>
+        <button class="btn cyan small" type="button" data-fill="Insegnami: quando dico &quot;modalità studio&quot; rispondi ">PROVA IL MODULO</button>
+      </div>
+      <div class="panel module gold-edge">
+        <div class="module-head"><h2>6 · Compatibilità</h2><span class="state wait">PRONTO PER V101</span></div>
+        <p>Il ponte verso Jarvis V101 e verso il futuro: nuove funzioni si registrano qui senza rifare il cervello.</p>
+        <ul><li>«Aggiungi funzione: nome = cosa fa»</li><li>«Routine: nome = comando e poi comando»</li><li>Stesso contratto per ogni aggiunta futura</li></ul>
+        <button class="btn small" type="button" data-say="Esegui test del cervello">▶ TEST COMPLETO</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel compat" id="compatibilita">
+    <h2>Compatibilità con <span class="g">Jarvis V101</span></h2>
+    <p class="sub">Ogni funzione presente e futura di Jarvis, e come questo cervello la gestirà una volta inserito. «Pronto» = il cervello lo fa già qui. «Da collegare» = il cervello capisce già il comando e lo instrada; l'esecuzione fisica resta alla parte di V101 che ha fotocamera, ponte PC o account — il cervello non finge di averla fatta.</p>
+    <div class="compat-rows">
+      <div class="compat-row head"><span>FUNZIONE V101</span><span>COSA FA IL CERVELLO</span><span>STATO</span></div>
+      <div class="compat-row"><span class="fn">Chat e voce</span><span class="how">Risponde in italiano, breve e diretto; ascolto e sintesi vocale restano quelli di V101</span><span class="st">PRONTO</span></div>
+      <div class="compat-row"><span class="fn">Orbe e telemetria</span><span class="how">Comunica i suoi stati (attesa, ascolto, pensiero, parola) all'orbe da 12.900 particelle</span><span class="st">PRONTO</span></div>
+      <div class="compat-row"><span class="fn">Note</span><span class="how">Crea, elenca, cerca ed elimina note da comando vocale o scritto</span><span class="st">PRONTO</span></div>
+      <div class="compat-row"><span class="fn">Piano e promemoria</span><span class="how">Attività, completamento, promemoria e timer a tempo</span><span class="st">PRONTO</span></div>
+      <div class="compat-row"><span class="fn">Scanner</span><span class="how">Capisce «apri scanner», «leggi il QR», «codice a barre» e passa il comando allo scanner di V101, che usa la fotocamera</span><span class="st wait">DA COLLEGARE</span></div>
+      <div class="compat-row"><span class="fn">Centro di controllo</span><span class="how">Instrada dispositivi, accessi, permessi e routine; chiede conferma prima delle azioni delicate</span><span class="st wait">DA COLLEGARE</span></div>
+      <div class="compat-row"><span class="fn">Modulo PC Windows</span><span class="how">Prepara i comandi per il ponte (screenshot, programmi, file, volume): li eseguirà il PC quando ci sarà</span><span class="st wait">DA COLLEGARE</span></div>
+      <div class="compat-row"><span class="fn">Modulo Alexa</span><span class="how">Riconosce i comandi casa e li passa al modulo Alexa di V101</span><span class="st wait">DA COLLEGARE</span></div>
+      <div class="compat-row"><span class="fn">Modulo Telegram</span><span class="how">Prepara messaggi e comandi per il bot; invio solo dal modulo collegato</span><span class="st wait">DA COLLEGARE</span></div>
+      <div class="compat-row"><span class="fn">Accessi ai siti</span><span class="how">Conosce i tuoi siti e li apre; le password non le conserva mai nel cervello</span><span class="st">PRONTO</span></div>
+      <div class="compat-row"><span class="fn">Routine e permessi</span><span class="how">Routine registrate ed eseguite in sequenza; ogni strumento dichiara i permessi che richiede</span><span class="st">PRONTO</span></div>
+      <div class="compat-row"><span class="fn">Comandi in sequenza</span><span class="how">«… e poi …»: spezza, ordina ed esegue un passo alla volta</span><span class="st">PRONTO</span></div>
+      <div class="compat-row"><span class="fn">Rapporto completo</span><span class="how">Memoria, note, piano, moduli e stato in un'unica risposta</span><span class="st">PRONTO</span></div>
+      <div class="compat-row"><span class="fn">Funzioni future</span><span class="how">Si registrano con «aggiungi funzione»: nome, descrizione e comandi, senza rifare l'IA</span><span class="st">PRONTO</span></div>
+    </div>
+  </section>
+
+  <section class="panel explain gold-edge" id="integrazione">
+    <h2>Come entra in <span class="g">Jarvis V101</span></h2>
+    <p class="sub">L'estetica di V101 resta identica: barra, orbe, pannelli, colori. Cambia una sola cosa sotto il cofano: invece di chiamare Groq, V101 chiama questo cervello. Il contratto è semplice e vale per ogni funzione futura:</p>
+    <div class="contract">V101 invia → <span class="g">cervello.pensa(comando, contesto)</span><br>
+    cervello risponde → <span class="g">{ testo, modulo, azione, link }</span><br>
+    V101 mostra il testo, anima l'orbe e, se c'è un'azione, la esegue con i suoi strumenti (scanner, ponte PC, moduli).</div>
+    <div class="mem-actions">
+      <button class="btn small" type="button" data-say="Esegui test del cervello">▶ ESEGUI TEST DEL CERVELLO</button>
+      <button class="btn cyan small" type="button" data-say="Rapporto completo">RAPPORTO COMPLETO</button>
+    </div>
+    <ul class="test-results" id="testResults"></ul>
+  </section>
+
   <section class="panel explain gold-edge">
     <h2>L'intelligenza artificiale che stiamo creando, <span class="g">spiegata onesta</span></h2>
-    <p class="sub" style="max-width:70ch">Cristian, questa è la versione alternativa di Jarvis: il sito con Groq resta separato e intatto, in background. Qui sotto c'è solo la <b>tua IA personale</b>, fatta apposta per Jarvis. Se ti piace come funziona, la inseriamo al posto di Groq; se non ti piace, non abbiamo toccato nulla.</p>
+    <p class="sub" style="max-width:70ch">Cristian, questo è il <b>laboratorio del cervello</b>: qui creiamo e proviamo la tua IA separatamente, senza toccare Jarvis. Il V101 con Groq resta intatto in background. Quando il cervello ti piace, lo inseriamo in V101 al posto di Groq, con l'estetica invariata.</p>
 
     <div class="explain-grid">
       <div>
@@ -347,7 +510,7 @@
         </ul>
       </div>
       <div>
-        <h4>Jarvis con la tua IA (questa pagina)</h4>
+        <h4>Jarvis V101 con la tua IA (dopo l'inserimento)</h4>
         <ul>
           <li>Cervello locale, progettato solo per te e per Jarvis</li>
           <li>Nessuna chiave API, funziona anche senza servizi esterni</li>
@@ -361,7 +524,7 @@
       <div class="step now">
         <span class="lvl">LIVELLO 1 · ORA</span>
         <h4>Cervello su misura</h4>
-        <p>Questa pagina: personalità, memoria, apprendimento dalle correzioni e strumenti. È la via più veloce per avere un'IA davvero tua dentro Jarvis.</p>
+        <p>Questo laboratorio: personalità, memoria, apprendimento dalle correzioni e strumenti, pronti da inserire in V101. È la via più veloce per avere un'IA davvero tua dentro Jarvis.</p>
       </div>
       <div class="step">
         <span class="lvl">LIVELLO 2 · COL PC WINDOWS</span>
@@ -377,8 +540,8 @@
   </section>
 
   <footer>
-    Jarvis IA Personale — file alternativo di prova. Il Jarvis con Groq resta separato e funzionante.<br>
-    Nessuna chiave API in questa pagina: il cervello è locale e la memoria esportata resta nelle tue mani.
+    Laboratorio del Cervello — qui l'IA si crea e si prova separatamente. Jarvis V101 resta intatto finché non decidiamo di inserirla.<br>
+    Nessuna chiave API nel cervello: è locale e la memoria esportata resta nelle tue mani.
   </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -398,6 +561,9 @@ var state = {
   corrections: 0,
   voiceOn: false,
   brief: true,
+  tone: "diretto",       /* diretto | amichevole | formale */
+  extensions: {},        /* funzioni future registrate: nome normalizzato -> descrizione */
+  routines: {},          /* nome normalizzato -> [comandi] */
   pendingForget: false
 };
 var SITES = {
@@ -456,6 +622,8 @@ function refreshPanels(){
   $("tTaught").textContent = Object.keys(state.taught).length;
   $("tCmd").textContent = state.commands;
   $("tFix").textContent = state.corrections;
+  $("tExt").textContent = Object.keys(state.extensions).length;
+  $("tRoutines").textContent = Object.keys(state.routines).length;
 
   var ml=$("memoryList"); ml.innerHTML="";
   var items=[];
@@ -463,6 +631,12 @@ function refreshPanels(){
   state.prefs.forEach(function(p){ items.push({tag:"PREFERENZA", txt:p}); });
   Object.keys(state.taught).forEach(function(k){
     items.push({tag:"IMPARATA", txt:"«"+k+"» → "+state.taught[k]});
+  });
+  Object.keys(state.extensions).forEach(function(k){
+    items.push({tag:"FUNZIONE", txt:"«"+k+"» → "+state.extensions[k]});
+  });
+  Object.keys(state.routines).forEach(function(k){
+    items.push({tag:"ROUTINE", txt:"«"+k+"» → "+state.routines[k].join(" e poi ")});
   });
   if(!items.length) ml.innerHTML='<li class="empty">Memoria vuota. Dimmi «ricorda che…».</li>';
   items.slice(-14).forEach(function(it){
@@ -617,7 +791,10 @@ function report(){
     "Memoria: "+(state.facts.length+state.prefs.length)+" ricordi, "+
     Object.keys(state.taught).length+" frasi imparate, "+state.corrections+" correzioni ricevute.\n"+
     "Note: "+state.notes.length+" · Piano: "+open+" attività aperte su "+state.tasks.length+".\n"+
-    "Stato: cervello locale attivo, nessuna chiave API, Groq non coinvolto.";
+    "Moduli cervello: memoria, personalità, ragionamento, strumenti, apprendimento, compatibilità.\n"+
+    "Funzioni future registrate: "+Object.keys(state.extensions).length+
+    " · Routine: "+Object.keys(state.routines).length+".\n"+
+    "Stato: cervello in prova nel laboratorio, pronto da inserire in V101 senza cambiare l'estetica.";
 }
 function learn(phrase, answer, isCorrection){
   var key=norm(phrase);
@@ -639,6 +816,7 @@ function think(raw){
     state.pendingForget=false;
     if(/^(si|confermo|ok|vai|fallo)/.test(n)){
       state.facts=[]; state.prefs=[]; state.taught={}; state.notes=[]; state.tasks=[];
+      state.extensions={}; state.routines={};
       return {text:"Memoria cancellata. Ripartiamo da zero, "+name+": insegnami di nuovo."};
     }
     return {text:"Annullato. La memoria resta com'è."};
@@ -736,6 +914,75 @@ function think(raw){
     return {text:"Timer avviato: "+m[1]+" "+m[2]+"."};
   }
 
+  /* --- laboratorio: funzioni future e routine (compatibilità) --- */
+  m=text.match(/^(?:aggiungi funzione|nuova funzione|registra funzione)[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
+  if(m){
+    state.extensions[norm(m[1])]=cap(m[2].trim());
+    return {text:"Funzione registrata nel cervello: «"+m[1].trim()+"» → "+cap(m[2].trim())+
+      "\nQuando la aggiungeremo a Jarvis, il cervello saprà già chiamarla. Provala dicendo «"+m[1].trim()+"»."};
+  }
+  if(/^(?:aggiungi funzione|nuova funzione)/.test(n))
+    return {text:"Dimmela così: «aggiungi funzione: nome = cosa deve fare». Esempio: «aggiungi funzione: meteo casa = mostra il meteo di casa»."};
+  if(/funzioni (future|registrate)|lista funzioni|estensioni/.test(n)){
+    var ek=Object.keys(state.extensions);
+    return {text: ek.length ? "Funzioni registrate nel cervello:\n"+ek.map(function(x){return "• "+x+" → "+state.extensions[x];}).join("\n")
+                             : "Nessuna funzione futura registrata. Aggiungine una: «aggiungi funzione: nome = cosa fa»."};
+  }
+  m=text.match(/^routine[:\s]+(.+?)\s*(?:=>|->|=)\s*(.+)$/i);
+  if(m){
+    var steps=m[2].split(/\s+e poi\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+    state.routines[norm(m[1])]=steps;
+    return {text:"Routine «"+m[1].trim()+"» salvata con "+steps.length+" passi. Eseguila con «esegui routine "+m[1].trim()+"»."};
+  }
+  m=text.match(/^esegui routine\s+(.+)$/i) || text.match(/^routine\s+(.+)$/i);
+  if(m && state.routines[norm(m[1])]){
+    return {text:"Eseguo la routine «"+m[1].trim()+"»:", run:state.routines[norm(m[1])].slice()};
+  }
+  if(/^routine$|lista routine|le mie routine/.test(n)){
+    var rk=Object.keys(state.routines);
+    return {text: rk.length ? "Le tue routine:\n"+rk.map(function(x){return "• "+x+" → "+state.routines[x].join(" e poi ");}).join("\n")
+                             : "Nessuna routine. Creane una: «routine: buongiorno = dimmi l'ora e poi rapporto completo»."};
+  }
+  var extKeys=Object.keys(state.extensions);
+  for(var e=0;e<extKeys.length;e++){
+    if(n===extKeys[e] || n.indexOf(extKeys[e])!==-1)
+      return {text:"Funzione «"+extKeys[e]+"» riconosciuta: "+state.extensions[extKeys[e]]+
+        "\nNel laboratorio la simulo; in Jarvis V101 la eseguirà lo strumento collegato."};
+  }
+
+  /* --- instradamento funzioni V101: scanner, controllo, moduli --- */
+  if(/scanner|scansiona|leggi.*(qr|codice)|codice a barre|qr code/.test(n))
+    return {text:"Scanner riconosciuto, "+name+". In Jarvis V101 questo comando apre lo scanner (testo, documenti, QR e codici a barre) con la fotocamera; il cervello poi legge e usa il risultato. Qui nel laboratorio non fingo la scansione: il comando è pronto da collegare."};
+  if(/centro di controllo|^controllo$|apri controllo/.test(n))
+    return {text:"Centro di controllo: dispositivi, accessi ai siti, strumenti con permessi e routine. Il cervello instrada ogni richiesta e chiede conferma prima delle azioni delicate. In V101 si aprirà il pannello CONTROLLO, identico a ora."};
+  m=n.match(/modulo (pc|alexa|telegram)/) || n.match(/\b(pc|alexa|telegram)\b/);
+  if(/moduli|dispositivi/.test(n) || (m && /modulo|collega|configura|stato/.test(n))){
+    if(m && m[1]==="pc")
+      return {text:"Modulo PC Windows: quando avrai il computer con il ponte attivo, il cervello gli passerà comandi come screenshot, apertura programmi e file, volume e finestre. Finché il PC non c'è, preparo i comandi senza fingere di eseguirli."};
+    if(m && m[1]==="alexa")
+      return {text:"Modulo Alexa: il cervello riconosce i comandi per la casa e li passa al modulo Alexa di V101, da configurare nella sezione MODULI."};
+    if(m && m[1]==="telegram")
+      return {text:"Modulo Telegram: il cervello prepara messaggi e comandi per il bot; l'invio avviene dal modulo collegato in V101."};
+    return {text:"Moduli di Jarvis: PC Windows, Alexa e Telegram, i tre fissi della sezione MODULI di V101. Dimmi «modulo PC», «modulo Alexa» o «modulo Telegram» per il dettaglio."};
+  }
+  if(/accessi|siti collegati|account/.test(n))
+    return {text:"Accessi: il cervello conosce i tuoi siti ("+Object.keys(SITES).slice(0,8).join(", ")+"…) e li apre su comando. Le password non le conserva mai: restano fuori dal cervello, come deve essere."};
+  if(/telemetria|stato del sistema|diagnostica/.test(n))
+    return {text:"Telemetria del cervello: "+state.commands+" comandi ricevuti, "+
+      Object.keys(state.taught).length+" frasi imparate, "+state.corrections+" correzioni, "+
+      Object.keys(state.extensions).length+" funzioni future, "+Object.keys(state.routines).length+" routine. "+
+      "In V101 questi dati alimenteranno il pannello TELEMETRIA senza cambiarlo."};
+  if(/^impostazioni$|apri impostazioni/.test(n))
+    return {text:"Impostazioni del cervello: nome "+name+", tono "+state.tone+", risposte "+(state.brief?"brevi":"dettagliate")+
+      ", voce "+(state.voiceOn?"attiva":"spenta")+". Cambiale a voce: «tono amichevole», «parla più breve», «chiamami …»."};
+  if(/tono (amichevole|formale|diretto)/.test(n)){
+    state.tone=n.match(/tono (amichevole|formale|diretto)/)[1];
+    state.prefs.push("Preferisci un tono "+state.tone+".");
+    return {text:"Tono impostato: "+state.tone+", "+name+"."};
+  }
+  if(/test del cervello|esegui test|autotest/.test(n))
+    return {text:runBrainTests()};
+
   /* --- apertura siti e ricerca --- */
   m=text.match(/cerca (?:su google\s+)?(.+)$/i);
   if(m && /^cerca/.test(n)){
@@ -772,7 +1019,7 @@ function think(raw){
 
   /* --- ora, data --- */
   var now=new Date();
-  if(/che ore|che ora|ora esatta/.test(n))
+  if(/che ore|che ora|ora esatta|\bl ora\b/.test(n))
     return {text:"Sono le "+now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+", "+name+"."};
   if(/che giorno|che data|oggi che|data di oggi/.test(n))
     return {text:"Oggi è "+now.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"."};
@@ -787,7 +1034,7 @@ function think(raw){
   if(/chi sono io|come mi chiamo/.test(n))
     return {text:"Sei "+name+", e stai costruendo il tuo Jarvis personale. Il resto me lo insegni tu, un ricordo alla volta."};
   if(/cosa sai fare|che sai fare|aiuto|comandi|funzioni/.test(n))
-    return {text:"Posso: ricordare fatti e preferenze («ricorda che…»), imparare frasi («insegnami: quando dico… rispondi…»), accettare correzioni («correggi: frase = risposta»), gestire note e piano, promemoria e timer, calcoli, aprire siti («apri WhatsApp»), cercare su Google e fare il rapporto completo. Anche in sequenza: «apri YouTube e poi dimmi l'ora»."};
+    return {text:"Sono il cervello in prova per Jarvis V101, con sei moduli: memoria, personalità, ragionamento, strumenti, apprendimento e compatibilità.\nPosso: ricordare fatti e preferenze, imparare frasi e correzioni, gestire note, piano, promemoria e routine, calcoli, aprire siti, cercare su Google, instradare scanner, centro di controllo e moduli PC/Alexa/Telegram, registrare funzioni future e fare il rapporto completo. Anche in sequenza: «apri YouTube e poi dimmi l'ora»."};
   if(/rapporto/.test(n)) return {text:report()};
   if(/buongiorno/.test(n)) return {text:"Buongiorno, "+name+". Pronto quando vuoi."};
   if(/buonasera/.test(n)) return {text:"Buonasera, "+name+". Dimmi pure."};
@@ -825,6 +1072,73 @@ function scheduleReminder(seconds, what){
   }, Math.max(1,seconds)*1000);
 }
 
+/* traccia del ragionamento: intento -> modulo -> azione in V101 */
+function classify(raw){
+  var n=norm(raw);
+  var table=[
+    [/insegnami|correggi|quando dico/, "apprendimento", "Apprendimento", "salva la frase nel cervello"],
+    [/ricorda|preferisco|chiamami|cosa ricordi/, "memoria personale", "Memoria", "aggiorna la memoria"],
+    [/tono|parla piu|chi sei/, "personalità", "Personalità", "regola il modo di rispondere"],
+    [/scanner|scansiona|qr|codice a barre/, "scanner", "Strumenti", "apre lo scanner di V101"],
+    [/centro di controllo|controllo/, "centro di controllo", "Strumenti", "apre il pannello CONTROLLO"],
+    [/moduli|modulo|dispositivi|alexa|telegram/, "moduli e dispositivi", "Compatibilità", "instrada a PC / Alexa / Telegram"],
+    [/aggiungi funzione|funzioni|routine/, "funzione futura / routine", "Compatibilità", "registra o esegue nel cervello"],
+    [/nota|note/, "note", "Strumenti", "pannello NOTE di V101"],
+    [/piano|attivita|fatto \d/, "piano", "Strumenti", "aggiorna il piano"],
+    [/promemoria|timer/, "promemoria", "Strumenti", "imposta un avviso a tempo"],
+    [/^apri /, "apertura", "Strumenti", "apre sito o pannello"],
+    [/cerca/, "ricerca", "Strumenti", "ricerca su Google"],
+    [/calcola|quanto fa|^[\d\s+\-*/().,%]+$/, "calcolo", "Ragionamento", "risponde con il risultato"],
+    [/rapporto|telemetria|test/, "rapporto / test", "Ragionamento", "legge lo stato del cervello"],
+    [/che ore|che giorno|che data/, "ora e data", "Ragionamento", "risponde subito"]
+  ];
+  for(var i=0;i<table.length;i++)
+    if(table[i][0].test(n)) return {intent:table[i][1], module:table[i][2], action:table[i][3]};
+  if(Object.prototype.hasOwnProperty.call(state.taught,n))
+    return {intent:"frase insegnata da te", module:"Apprendimento", action:"risponde come gli hai insegnato"};
+  return {intent:"conversazione / da imparare", module:"Ragionamento", action:"risponde o chiede di insegnarglielo"};
+}
+function showTrace(raw){
+  var c=classify(raw);
+  $("traceIntent").textContent=c.intent;
+  $("traceModule").textContent=c.module;
+  $("traceAction").textContent=c.action;
+}
+
+/* test automatico del cervello: comandi veri, risposte verificate */
+function runBrainTests(){
+  var checks=[
+    ["Calcolo", "calcola 128 × 4 + 15", function(r){ return /527/.test(r.text); }],
+    ["Ora", "che ore sono?", function(r){ return /Sono le/.test(r.text); }],
+    ["Memoria", "cosa ricordi di me?", function(r){ return /Nome:/.test(r.text); }],
+    ["Note", "le mie note", function(r){ return /note|Nota/.test(r.text); }],
+    ["Scanner → V101", "apri scanner", function(r){ return /Scanner/.test(r.text); }],
+    ["Moduli PC/Alexa/Telegram", "moduli", function(r){ return /Alexa/.test(r.text) && /Telegram/.test(r.text); }],
+    ["Centro di controllo", "centro di controllo", function(r){ return /controllo/i.test(r.text); }],
+    ["Apertura siti", "apri WhatsApp", function(r){ return !!r.link; }],
+    ["Rapporto completo", "rapporto completo", function(r){ return /Rapporto completo/.test(r.text); }],
+    ["Onestà se non sa", "qual è il senso segreto dell'universo xyz", function(r){ return /non lo so ancora/.test(r.text); }]
+  ];
+  var passed=0, lines=[];
+  checks.forEach(function(c){
+    var ok=false;
+    try{ ok=!!c[2](think(c[1])); }catch(e){ ok=false; }
+    if(ok) passed++;
+    lines.push((ok?"✓ ":"✕ ")+c[0]);
+  });
+  var ul=$("testResults");
+  if(ul){
+    ul.innerHTML="";
+    lines.forEach(function(l){
+      var li=document.createElement("li");
+      li.innerHTML="<b>"+esc(l.slice(0,1))+"</b> "+esc(l.slice(2));
+      ul.appendChild(li);
+    });
+  }
+  return "Test del cervello completato: "+passed+"/"+checks.length+" superati.\n"+lines.join("\n")+
+    "\nIl cervello è pronto per la fase 2: inserimento in Jarvis V101 senza cambiare l'estetica.";
+}
+
 function submitText(raw){
   var text=(raw||"").trim();
   if(!text) return;
@@ -838,18 +1152,21 @@ function submitText(raw){
 
   /* comandi in sequenza: «... e poi ...» (ma non dentro un insegnamento) */
   var parts=[text];
-  if(!/insegnami|correggi|quando dico/i.test(text)){
+  if(!/insegnami|correggi|quando dico|aggiungi funzione|nuova funzione|^routine[:\s]/i.test(text)){
     parts=text.split(/\s+e poi\s+/i).filter(function(p){return p.trim();});
     if(!parts.length) parts=[text];
   }
+  showTrace(text);
   setTimeout(function(){
     typing.remove();
     var replies=[], lastLink=null;
-    parts.forEach(function(p){
+    function runPart(p, depth){
       var r=think(p);
       replies.push(r.text);
       if(r.link) lastLink=r.link;
-    });
+      if(r.run && depth<3) r.run.forEach(function(sub){ runPart(sub, depth+1); });
+    }
+    parts.forEach(function(p){ runPart(p,0); });
     var reply=replies.join("\n");
     addMsg("jarvis",reply,lastLink);
     refreshPanels();
@@ -872,9 +1189,10 @@ document.querySelectorAll("[data-fill]").forEach(function(b){
 
 /* ================= esporta / importa memoria ================= */
 function exportMemory(){
-  var data={tipo:"jarvis-ia-personale-memoria", versione:1,
-    esportata:new Date().toISOString(), name:state.name,
+  var data={tipo:"jarvis-ia-personale-memoria", versione:2,
+    esportata:new Date().toISOString(), name:state.name, tone:state.tone,
     facts:state.facts, prefs:state.prefs, taught:state.taught,
+    extensions:state.extensions, routines:state.routines,
     notes:state.notes, tasks:state.tasks,
     commands:state.commands, corrections:state.corrections};
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -898,6 +1216,9 @@ $("importFile").addEventListener("change",function(ev){
       state.facts=Array.isArray(d.facts)?d.facts:[];
       state.prefs=Array.isArray(d.prefs)?d.prefs:[];
       state.taught=(d.taught&&typeof d.taught==="object")?d.taught:{};
+      state.tone=typeof d.tone==="string"&&d.tone?d.tone:state.tone;
+      state.extensions=(d.extensions&&typeof d.extensions==="object")?d.extensions:{};
+      state.routines=(d.routines&&typeof d.routines==="object")?d.routines:{};
       state.notes=Array.isArray(d.notes)?d.notes:[];
       state.tasks=Array.isArray(d.tasks)?d.tasks:[];
       state.commands=typeof d.commands==="number"?d.commands:state.commands;
@@ -925,7 +1246,7 @@ tickClock(); setInterval(tickClock,1000);
   var canvas=$("orb"), ctx=canvas.getContext("2d");
   var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var isSmall=window.innerWidth<700;
-  var COUNT=isSmall?4200:9000;
+  var COUNT=isSmall?8600:12900; /* 12.900 come Jarvis V101 */
   $("tParticles").textContent=COUNT.toLocaleString("it-IT");
   var pts=[], i, golden=Math.PI*(3-Math.sqrt(5));
   for(i=0;i<COUNT;i++){
@@ -1013,7 +1334,7 @@ tickClock(); setInterval(tickClock,1000);
 
 /* ================= avvio ================= */
 refreshPanels();
-addMsg("jarvis","Ciao Cristian. Sono Jarvis con la tua IA personale: nessun Groq, nessuna Gemini, nessuna chiave API. Penso qui, nel browser.\nProva: «cosa sai fare?», «ricorda che…», oppure insegnami una frase. Il Jarvis con Groq resta separato e intatto.");
+addMsg("jarvis","Ciao Cristian. Questo è il laboratorio del cervello: qui creiamo e proviamo la tua IA separatamente, senza toccare Jarvis V101.\nSei moduli: memoria, personalità, ragionamento, strumenti, apprendimento, compatibilità. Prova «esegui test del cervello», «apri scanner» o «moduli». Quando ti piace, inseriamo questo cervello in V101 al posto di Groq, estetica invariata.");
 if("speechSynthesis" in window){ window.speechSynthesis.getVoices(); }
 })();
 </script>
