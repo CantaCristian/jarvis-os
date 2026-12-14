@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V105</title>
+<title>JARVIS V106</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -840,7 +840,7 @@ window.cfg = window.cfg || window.cfg;
 
 <div class="ov scan"></div><div class="ov grid"></div><div class="radar"></div><div id="cv"></div>
 <div id="hud">
- <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V105</div><div id="clk" style="font-size:10px">--:--:--</div></div>
+ <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V106</div><div id="clk" style="font-size:10px">--:--:--</div></div>
   <div class="row"><button class="b" onclick="M('mod')">Moduli</button><button class="b" onclick="M('tel')">Telemetria</button><button class="b g" onclick="M('set')">⚙ Impostazioni</button><button class="b g" id="net">ONLINE</button></div></div>
  <div class="mid"><div id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="st" onclick="M('mod')">[ COMANDO PRONTO ]</div></div>
  <div class="col"><div id="log"></div>
@@ -23523,6 +23523,582 @@ window.jarvisLink={open:openPanel,sync:function(){return syncNow(true)},
   call:openCall,voice:playJarvisVoice,stopVoice:stopJarvisVoice,
   saveContact:saveContact,findContact:findContact,setMode:setModePref,send:sendRemoteCommand};
 console.log("[JARVIS V105] telefono: solo sfera+chat, funzioni nei Moduli; PC completo; chiamata tel: immediata con voce Jarvis in vivavoce");
+})();
+</script>
+
+<!-- ============================================================
+     JARVIS V106 — SEGRETERIA JARVIS
+     Il messaggio di benvenuto vive sulla segreteria dell'operatore,
+     agganciata al numero di Cristian (il numero NON è scritto qui).
+     Jarvis prepara e fa ascoltare/registrare l'audio, guida
+     l'impostazione sul numero e tiene l'archivio delle chiamate
+     con richiama / fai chiamare Jarvis.
+     Limite onesto: una pagina web non risponde alle chiamate e non
+     legge il registro chiamate del telefono; la segreteria vera è
+     il servizio dell'operatore, l'archivio si alimenta da qui o
+     a voce («segna chiamata persa di Mario»).
+     ============================================================ -->
+<style>
+#v106segr .v104card{width:min(96vw,820px)}
+.v106steps{line-height:1.65;color:#dff8ff;border:1px solid rgba(0,229,255,.4);border-radius:14px;padding:11px 13px 11px 30px;margin:10px 0;background:rgba(0,44,80,.35);font-size:.82rem}
+.v106steps li{margin:6px 0}
+.v106warn{text-align:left;border:1px solid rgba(255,183,0,.5);border-radius:12px;padding:10px;background:rgba(34,22,2,.45);line-height:1.55}
+.v106status{min-height:1.3em;color:#ffe6a8;font-size:.8rem;line-height:1.5;margin:8px 0 0}
+.v106stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.v106stats span{border:1px solid rgba(0,229,255,.35);border-radius:99px;padding:6px 12px;font-size:.72rem;color:#bdf3ff;background:rgba(0,44,80,.35)}
+.v106stats b{color:#fff}
+#v106list{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.v106item{border:1px solid rgba(0,229,255,.32);border-radius:14px;padding:11px 12px;background:rgba(0,44,80,.30)}
+.v106item.done{opacity:.55}
+.v106item .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.v106item .who{font-weight:800;color:#fff;font-size:.95rem;overflow-wrap:anywhere}
+.v106item .when{font-size:.7rem;color:#9fdcff;white-space:nowrap}
+.v106badge{display:inline-block;border:1px solid rgba(255,183,0,.6);color:#ffe6a8;border-radius:99px;padding:2px 9px;font-size:.66rem;letter-spacing:.6px;text-transform:uppercase;margin-top:5px}
+.v106badge.ok{border-color:rgba(53,242,166,.6);color:#b8ffe0}
+.v106item .num{color:#7ff3ff;font-size:.85rem;margin-top:4px;overflow-wrap:anywhere}
+.v106item .note{color:#dff8ff;line-height:1.55;font-size:.84rem;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.v106item .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.v106item .acts .b,.v106item .acts a.b{min-height:46px;display:inline-flex;align-items:center;text-decoration:none;padding:10px 14px}
+.v106call{background:linear-gradient(120deg,#35f2a6,#00b978)!important;color:#00150c!important;border-color:#35f2a6!important;font-weight:800}
+.v106empty{border:1px dashed rgba(125,249,255,.5);border-radius:14px;padding:14px;line-height:1.6;color:#b9eaff;background:rgba(0,0,0,.25)}
+#v106audio{width:100%;margin-top:10px;display:none}
+#v106segr input[type=datetime-local]{flex:1 1 190px;min-width:0;background:rgba(1,6,15,.95);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;color:#fff;font:inherit;outline:0;color-scheme:dark}
+#v106segr select{flex:1 1 170px}
+#v106segr .b{min-height:48px}
+body.jarvis-phone #v106segr .v104row .b{flex:1 1 44%}
+body.jarvis-phone .v106item .acts .b,body.jarvis-phone .v106item .acts a.b{flex:1 1 44%;justify-content:center}
+@media(prefers-reduced-motion:reduce){.v106item{transition:none}}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV106) return;
+window.__jarvisV106=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/\s+/g," ").trim()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function statusJ(t){try{status(t)}catch(e){}}
+function cleanPhone(p){
+  var d=String(p||"").replace(/[^\d+]/g,"");
+  if(d.indexOf("+")===0)return d;
+  var o=d.replace(/\D/g,"");
+  if(/^0039\d{6,}$/.test(o))return"+"+o.slice(2);
+  if(/^3\d{8,9}$/.test(o))return"+39"+o;
+  if(/^39\d{8,12}$/.test(o))return"+"+o;
+  return o.length>=6?o:"";
+}
+
+/* ---------- messaggio di benvenuto ---------- */
+var DEFAULT_TEXT="Ciao, sono Jarvis, l’assistente vocale personale di Cristian. "+
+  "In questo momento Cristian non può rispondere. Lascia un messaggio dopo il segnale acustico, "+
+  "oppure richiama più tardi: gli riferirò tutto e ti farà richiamare appena possibile. Grazie.";
+function greetText(){
+  var el=$("v106text");
+  var t=el?el.value.trim():"";
+  return t||lsGet("v106_segr_text","")||DEFAULT_TEXT;
+}
+function segrStatus(t){var el=$("v106status");if(el)el.textContent=t||""}
+function archStatus(t){var el=$("v106archStatus");if(el)el.textContent=t||""}
+function speakGreeting(onDone){
+  var text=greetText();
+  if(!("speechSynthesis" in window)){
+    segrStatus("Questo browser non ha la voce: leggi tu il testo, oppure apri Jarvis sul telefono.");
+    logJ(text);if(onDone)onDone();return;
+  }
+  try{
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="it-IT";u.pitch=.85;u.rate=.94;u.volume=1;
+    var vs=speechSynthesis.getVoices()||[];
+    var v=vs.filter(function(x){return typeof cfg!=="undefined"&&cfg.voice&&x.name===cfg.voice})[0]||
+      vs.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase().indexOf("it")===0&&/luca|marco|paolo|giorgio|premium|enhanced|siri/i.test(x.name)})[0]||
+      vs.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase().indexOf("it")===0})[0];
+    if(v)u.voice=v;
+    window._jarvisSegrUtt=u;
+    var keep=setInterval(function(){try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(x){}},4000);
+    u.onstart=function(){segrStatus("🔊 Jarvis sta parlando: questo è il messaggio che sentirà chi ti chiama.");statusJ("SEGRETERIA JARVIS: BENVENUTO")};
+    u.onend=function(){clearInterval(keep);segrStatus("Messaggio finito. Se ti piace, impostalo sul tuo numero con la guida qui sotto.");if(onDone)onDone()};
+    u.onerror=function(ev){
+      clearInterval(keep);
+      if(ev&&(ev.error==="interrupted"||ev.error==="canceled")){if(onDone)onDone();return}
+      segrStatus("La voce non è partita: alza il volume, togli il silenzioso e tocca di nuovo Ascolta.");
+      if(onDone)onDone();
+    };
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    logJ("Segreteria Jarvis: «"+text+"»");
+  }catch(e){
+    segrStatus("La voce non è partita: alza il volume e tocca di nuovo Ascolta.");
+    if(onDone)onDone();
+  }
+}
+function stopGreeting(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}segrStatus("Voce fermata.")}
+
+/* ---------- registrazione audio (tua voce, o Jarvis dal vivo) ---------- */
+var rec=null,recStream=null,recChunks=[],recUrl="",recMime="",recAutoStop=false;
+function pickMime(){
+  if(typeof MediaRecorder==="undefined")return "";
+  var cand=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
+  for(var i=0;i<cand.length;i++){
+    try{if(MediaRecorder.isTypeSupported(cand[i]))return cand[i]}catch(e){}
+  }
+  return "";
+}
+function setRecButtons(){
+  var on=!!(rec&&rec.state==="recording");
+  var a=$("v106rec"),b=$("v106recJarvis"),c=$("v106recStop");
+  if(a)a.disabled=on; if(b)b.disabled=on; if(c)c.disabled=!on;
+  if(a)a.textContent=on?"🎙 Registrazione in corso…":"🎙 Registra la tua voce";
+}
+async function startRec(jarvisSpeaks){
+  if(typeof MediaRecorder==="undefined"||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    segrStatus("Questo browser non può registrare: usa Ascolta voce Jarvis, oppure registra dal telefono.");
+    return;
+  }
+  try{
+    recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!jarvisSpeaks,noiseSuppression:!jarvisSpeaks,autoGainControl:true}});
+  }catch(e){
+    segrStatus("Microfono non consentito: consenti il microfono a Jarvis e riprova.");
+    return;
+  }
+  recMime=pickMime();recChunks=[];recAutoStop=!!jarvisSpeaks;
+  try{rec=recMime?new MediaRecorder(recStream,{mimeType:recMime}):new MediaRecorder(recStream)}
+  catch(e){rec=new MediaRecorder(recStream)}
+  recMime=rec.mimeType||recMime||"audio/webm";
+  rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)recChunks.push(ev.data)};
+  rec.onstop=function(){
+    try{recStream.getTracks().forEach(function(t){t.stop()})}catch(e){}
+    var blob=new Blob(recChunks,{type:recMime});
+    if(recUrl)URL.revokeObjectURL(recUrl);
+    recUrl=URL.createObjectURL(blob);
+    var au=$("v106audio");
+    if(au){au.src=recUrl;au.style.display="block"}
+    var dl=$("v106download");
+    if(dl){
+      dl.href=recUrl;
+      dl.download="segreteria-jarvis."+(recMime.indexOf("mp4")>=0?"m4a":recMime.indexOf("ogg")>=0?"ogg":"webm");
+      dl.style.display="inline-flex";
+    }
+    segrStatus("✅ Audio registrato ("+Math.max(1,Math.round(blob.size/1024))+" KB). Ascoltalo qui sopra e scaricalo per conservarlo: resta su questo dispositivo, non viene caricato da nessuna parte.");
+    logJ("Audio segreteria registrato: ascoltalo e scaricalo dalla Segreteria Jarvis.");
+    rec=null;setRecButtons();
+  };
+  rec.start();
+  setRecButtons();
+  if(jarvisSpeaks){
+    segrStatus("🎙🔊 Registro mentre Jarvis parla: volume al massimo, stanza silenziosa, non toccare nulla finché non finisce.");
+    setTimeout(function(){
+      speakGreeting(function(){setTimeout(function(){if(rec&&rec.state==="recording")rec.stop()},600)});
+    },700);
+  }else{
+    segrStatus("🎙 Sto registrando la tua voce: leggi il messaggio qui sopra, poi tocca Ferma registrazione.");
+  }
+}
+function stopRec(){if(rec&&rec.state==="recording")rec.stop()}
+
+/* ---------- archivio chiamate ---------- */
+var TYPES={persa:"Chiamata persa",segreteria:"Messaggio in segreteria",richiamare:"Da richiamare",ricevuta:"Ricevuta"};
+function archive(){
+  var a=lsGet("v106_segr_archive",[]);
+  return Array.isArray(a)?a:[];
+}
+function saveArchive(a){lsSet("v106_segr_archive",a.slice(0,500))}
+function addEntry(entry){
+  var a=archive();
+  entry.id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  entry.at=entry.at||Date.now();
+  entry.done=!!entry.done;
+  a.unshift(entry);
+  a.sort(function(x,y){return y.at-x.at});
+  saveArchive(a);
+  renderArchive();
+  return entry;
+}
+function fmtWhen(ts){
+  try{
+    return new Date(ts).toLocaleString("it-IT",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  }catch(e){return ""}
+}
+function pendingCount(){return archive().filter(function(e){return !e.done}).length}
+function renderArchive(){
+  var list=$("v106list");if(!list)return;
+  var a=archive();
+  var stats=$("v106stats");
+  if(stats){
+    var pend=a.filter(function(e){return !e.done}).length;
+    var missed=a.filter(function(e){return e.type==="persa"||e.type==="segreteria"}).length;
+    stats.innerHTML="<span>Totale <b>"+a.length+"</b></span>"+
+      "<span>Da gestire <b>"+pend+"</b></span>"+
+      "<span>Perse / segreteria <b>"+missed+"</b></span>";
+  }
+  var q=norm(($("v106search")||{}).value||"");
+  var f=($("v106filter")||{}).value||"tutte";
+  var shown=a.filter(function(e){
+    if(f==="da-gestire"&&e.done)return false;
+    if(f==="gestite"&&!e.done)return false;
+    if((f==="persa"||f==="segreteria"||f==="richiamare"||f==="ricevuta")&&e.type!==f)return false;
+    if(q&&norm((e.name||"")+" "+(e.phone||"")+" "+(e.note||"")).indexOf(q)<0)return false;
+    return true;
+  });
+  if(!shown.length){
+    list.innerHTML='<div class="v106empty">'+(a.length?
+      "Nessuna chiamata con questo filtro.":
+      "Archivio vuoto. Quando qualcuno ti chiama e non rispondi, aggiungilo qui sopra oppure dimmi: «segna chiamata persa di Mario».<br>Da qui poi tocchi <b>Richiama</b> tu, oppure <b>Fai chiamare Jarvis</b> e parlo io presentandomi come Jarvis.")+"</div>";
+    return;
+  }
+  list.innerHTML=shown.map(function(e){
+    var who=e.name||e.phone||"Sconosciuto";
+    var acts="";
+    if(e.phone)acts+='<a class="b v106call" href="tel:'+esc(e.phone)+'">📞 Richiama</a>';
+    acts+='<button type="button" class="b g" data-act="jarvis" data-id="'+e.id+'">🤖 Fai chiamare Jarvis</button>';
+    if(e.phone)acts+='<button type="button" class="b" data-act="whats" data-id="'+e.id+'">💬 WhatsApp</button>';
+    acts+='<button type="button" class="b" data-act="done" data-id="'+e.id+'">'+(e.done?"↩ Riapri":"✓ Gestita")+"</button>";
+    acts+='<button type="button" class="b" data-act="del" data-id="'+e.id+'">🗑 Elimina</button>';
+    return '<div class="v106item'+(e.done?" done":"")+'">'+
+      '<div class="top"><span class="who">'+esc(who)+'</span><span class="when">'+esc(fmtWhen(e.at))+"</span></div>"+
+      '<span class="v106badge'+(e.done?" ok":"")+'">'+esc(TYPES[e.type]||"Chiamata")+(e.done?" · gestita":"")+"</span>"+
+      (e.phone&&e.name?'<div class="num">'+esc(e.phone)+"</div>":"")+
+      (e.note?'<div class="note">'+esc(e.note)+"</div>":"")+
+      '<div class="acts">'+acts+"</div></div>";
+  }).join("");
+}
+function entryById(id){return archive().filter(function(e){return e.id===id})[0]||null}
+function jarvisCallBack(e){
+  if(!e)return;
+  var who=e.name||e.phone||"";
+  var msg="Ti richiamo per conto di Cristian: prima non ha potuto rispondere"+
+    (e.note?". Mi ha detto di riferirti questo: "+e.note:"")+".";
+  closeSegr();
+  if(window.jarvisLink&&window.jarvisLink.call){
+    window.jarvisLink.call(who,msg,true);
+  }else{
+    sayJ("Schermata chiamata non pronta, Signore: dì «chiama "+who+"» e la preparo io.");
+  }
+}
+function summaryText(){
+  var a=archive(),pend=a.filter(function(e){return !e.done});
+  if(!a.length)return "Archivio chiamate vuoto, Signore: nessuno ti ha cercato, oppure non l’abbiamo ancora segnato. Dimmi «segna chiamata persa di…» e lo registro io.";
+  var last=pend[0]||a[0];
+  return "Archivio chiamate, Signore: "+a.length+" in tutto, "+pend.length+" da gestire. "+
+    "L’ultima: "+(last.name||last.phone||"sconosciuto")+", "+(TYPES[last.type]||"chiamata").toLowerCase()+", "+fmtWhen(last.at)+
+    (last.note?". Nota: "+last.note:"")+
+    ". Nell’archivio tocchi Richiama, oppure Fai chiamare Jarvis e parlo io.";
+}
+
+/* ---------- pannello ---------- */
+function buildSegr(){
+  if($("v106segr"))return;
+  var d=document.createElement("div");
+  d.id="v106segr";d.className="v104overlay";
+  d.setAttribute("role","dialog");d.setAttribute("aria-label","Segreteria Jarvis e archivio chiamate");
+  d.innerHTML='<div class="v104card">'+
+    '<h3><span>📼 SEGRETERIA JARVIS</span><button type="button" class="b v104close" id="v106close">✕ Chiudi</button></h3>'+
+    '<p>Quando non rispondi, chi chiama il tuo numero sente Jarvis che si presenta come tuo assistente personale. '+
+    'Il messaggio vive sulla <b>segreteria del tuo operatore</b>, agganciata alla tua SIM: qui lo prepari, lo ascolti, lo registri e segui la guida per impostarlo. '+
+    'Il tuo numero non è scritto in questo file.</p>'+
+
+    '<h4>1 · Messaggio di benvenuto</h4>'+
+    '<textarea id="v106text" aria-label="Testo del messaggio di benvenuto"></textarea>'+
+    '<div class="v104row">'+
+    '<button type="button" class="b g" id="v106play">🔊 Ascolta voce Jarvis</button>'+
+    '<button type="button" class="b" id="v106stop">⏹ Ferma</button>'+
+    '<button type="button" class="b" id="v106copy">📋 Copia testo</button>'+
+    '<button type="button" class="b" id="v106reset">↺ Testo originale</button></div>'+
+    '<div class="v104row">'+
+    '<button type="button" class="b" id="v106recJarvis">🎙🔊 Registra Jarvis che parla</button>'+
+    '<button type="button" class="b" id="v106rec">🎙 Registra la tua voce</button>'+
+    '<button type="button" class="b" id="v106recStop" disabled>⏹ Ferma registrazione</button>'+
+    '<a class="b g" id="v106download" href="#" download="segreteria-jarvis.m4a" style="display:none;align-items:center;text-decoration:none">⬇ Scarica audio</a></div>'+
+    '<audio id="v106audio" controls playsinline></audio>'+
+    '<p class="v106status" id="v106status" aria-live="polite"></p>'+
+
+    '<h4>2 · Impostalo sul tuo numero (guida operatore)</h4>'+
+    '<ol class="v106steps">'+
+    '<li><b>Prova il messaggio qui sopra</b> con Ascolta voce Jarvis. Se vuoi il file, tocca <b>Registra Jarvis che parla</b> (volume al massimo, stanza silenziosa) e poi <b>Scarica audio</b>.</li>'+
+    '<li><b>Chiama la tua segreteria</b> dal telefono: tieni premuto il tasto <b>1</b> nel tastierino, oppure apri l’app del tuo operatore / Impostazioni → Telefono → Segreteria. È il servizio della tua SIM, sul tuo numero.</li>'+
+    '<li>Nel menu vocale scegli <b>messaggio / saluto personalizzato</b> (di solito «impostazioni» o «registra il tuo messaggio»).</li>'+
+    '<li>Al segnale acustico fai sentire Jarvis: il modo più pulito è <b>chiamare la segreteria dal telefono e riprodurre l’audio da un secondo dispositivo</b> (iPad o PC con Jarvis aperto) vicino al microfono del telefono. In alternativa leggi tu il testo, o carica il file scaricato se l’app dell’operatore lo permette.</li>'+
+    '<li><b>Conferma e salva</b> il saluto quando il menu te lo chiede, poi riaggancia e richiama la segreteria per riascoltarlo.</li>'+
+    '<li>Attiva l’inoltro alla segreteria <b>quando sei occupato, non rispondi o sei irraggiungibile</b> (app dell’operatore o impostazioni telefono), così scatta da sola.</li>'+
+    '<li><b>Prova vera:</b> fatti chiamare da un altro telefono, lascia squillare: deve partire Jarvis. Chi chiama lascia il messaggio, tu lo ritrovi in segreteria e lo segni nell’archivio qui sotto.</li>'+
+    '</ol>'+
+    '<p class="v106warn"><small>Onesto, Signore: una pagina web non può rispondere alle chiamate al posto tuo né leggere il registro chiamate del telefono. '+
+    'La segreteria vera è dell’operatore e sta sul tuo numero: Jarvis ci mette la voce, la guida e l’archivio. '+
+    'Per messaggi trascritti e avvisi automatici servirebbe un servizio telefonico dedicato (numero VoIP): si può aggiungere in futuro senza buttare questo.</small></p>'+
+
+    '<h4>3 · Archivio chiamate e informazioni</h4>'+
+    '<div class="v106stats" id="v106stats"></div>'+
+    '<div class="v104row">'+
+    '<input type="text" id="v106name" class="grow" placeholder="Chi ha chiamato? Es. Mamma" autocomplete="off">'+
+    '<input type="tel" id="v106phone" class="grow" placeholder="Numero (se lo sai)" autocomplete="off"></div>'+
+    '<div class="v104row">'+
+    '<select id="v106type" aria-label="Tipo di chiamata">'+
+    '<option value="persa">Chiamata persa</option>'+
+    '<option value="segreteria">Messaggio in segreteria</option>'+
+    '<option value="richiamare">Da richiamare</option>'+
+    '<option value="ricevuta">Ricevuta</option></select>'+
+    '<input type="datetime-local" id="v106when" aria-label="Quando"></div>'+
+    '<div class="v104row"><textarea id="v106note" placeholder="Nota o messaggio lasciato. Es. ha detto di richiamarla stasera per la cena"></textarea></div>'+
+    '<div class="v104row"><button type="button" class="b g" id="v106add">➕ Aggiungi all’archivio</button>'+
+    '<button type="button" class="b" id="v106copyList">📋 Copia elenco</button>'+
+    '<button type="button" class="b" id="v106clearDone">🧹 Svuota gestite</button></div>'+
+    '<p class="v106status" id="v106archStatus" aria-live="polite"></p>'+
+    '<div class="v104row">'+
+    '<input type="text" id="v106search" class="grow" placeholder="Cerca nome, numero o nota…" autocomplete="off">'+
+    '<select id="v106filter" aria-label="Filtro archivio">'+
+    '<option value="tutte">Tutte</option>'+
+    '<option value="da-gestire">Da gestire</option>'+
+    '<option value="persa">Perse</option>'+
+    '<option value="segreteria">Segreteria</option>'+
+    '<option value="richiamare">Da richiamare</option>'+
+    '<option value="gestite">Gestite</option></select></div>'+
+    '<div id="v106list"></div>'+
+    '</div>';
+  document.body.appendChild(d);
+
+  var ta=$("v106text");
+  ta.value=lsGet("v106_segr_text","")||DEFAULT_TEXT;
+  ta.addEventListener("input",function(){lsSet("v106_segr_text",ta.value.trim())});
+  $("v106close").onclick=closeSegr;
+  d.addEventListener("click",function(e){if(e.target===d)closeSegr()});
+  $("v106play").onclick=function(){speakGreeting()};
+  $("v106stop").onclick=stopGreeting;
+  $("v106reset").onclick=function(){
+    ta.value=DEFAULT_TEXT;lsSet("v106_segr_text",DEFAULT_TEXT);
+    segrStatus("Testo originale ripristinato.");
+  };
+  $("v106copy").onclick=function(){
+    var t=greetText();
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(t).then(function(){segrStatus("Testo copiato, Signore.")}).catch(function(){logJ(t)});
+    else logJ(t);
+  };
+  $("v106rec").onclick=function(){startRec(false)};
+  $("v106recJarvis").onclick=function(){startRec(true)};
+  $("v106recStop").onclick=stopRec;
+
+  $("v106add").onclick=function(){
+    var name=$("v106name").value.trim();
+    var phone=cleanPhone($("v106phone").value);
+    if(!name&&!phone){archStatus("Scrivi almeno chi ha chiamato, o il numero.");$("v106name").focus();return}
+    if(!phone&&name&&window.jarvisLink&&window.jarvisLink.findContact){
+      var c=window.jarvisLink.findContact(name);
+      if(c)phone=c.phone;
+    }
+    var when=$("v106when").value?new Date($("v106when").value).getTime():Date.now();
+    var e=addEntry({name:name,phone:phone,type:$("v106type").value,at:when,note:$("v106note").value.trim()});
+    $("v106name").value="";$("v106phone").value="";$("v106note").value="";setWhenNow();
+    archStatus("✅ Segnato in archivio: "+(e.name||e.phone)+". Da gestire ora: "+pendingCount()+".");
+    sayJ("Segnato in archivio, Signore: "+(e.name||e.phone)+". Quando vuoi, Richiama tu oppure Fai chiamare Jarvis.");
+  };
+  $("v106search").addEventListener("input",renderArchive);
+  $("v106filter").addEventListener("change",renderArchive);
+  $("v106copyList").onclick=function(){
+    var a=archive();
+    if(!a.length){archStatus("Archivio vuoto: niente da copiare.");return}
+    var txt=a.map(function(e){
+      return fmtWhen(e.at)+" · "+(TYPES[e.type]||"Chiamata")+" · "+(e.name||"")+
+        (e.phone?" "+e.phone:"")+(e.note?" — "+e.note:"")+(e.done?" [gestita]":"");
+    }).join("\n");
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(txt).then(function(){archStatus("Elenco copiato, Signore.")}).catch(function(){logJ(txt)});
+    else logJ(txt);
+  };
+  $("v106clearDone").onclick=function(){
+    var a=archive(),keep=a.filter(function(e){return !e.done});
+    if(keep.length===a.length){archStatus("Nessuna chiamata gestita da svuotare.");return}
+    saveArchive(keep);renderArchive();
+    archStatus("Gestite svuotate. Restano "+keep.length+" da gestire.");
+  };
+  $("v106list").addEventListener("click",function(ev){
+    var b=ev.target.closest?ev.target.closest("button[data-act]"):null;
+    if(!b)return;
+    var e=entryById(b.dataset.id);if(!e)return;
+    if(b.dataset.act==="jarvis"){jarvisCallBack(e);return}
+    if(b.dataset.act==="whats"){
+      var msg="Ciao, sono Jarvis, l’assistente personale di Cristian. Cristian non ha potuto rispondere prima: ti richiama appena possibile.";
+      window.open("https://wa.me/"+e.phone.replace(/\D/g,"")+"?text="+encodeURIComponent(msg),"_blank");
+      return;
+    }
+    if(b.dataset.act==="done"){
+      var a=archive();
+      a.forEach(function(x){if(x.id===e.id)x.done=!x.done});
+      saveArchive(a);renderArchive();return;
+    }
+    if(b.dataset.act==="del"){
+      if(b.dataset.ok){
+        saveArchive(archive().filter(function(x){return x.id!==e.id}));
+        renderArchive();archStatus("Voce eliminata dall’archivio.");
+      }else{
+        b.dataset.ok="1";b.textContent="Tocca di nuovo per eliminare";
+        setTimeout(function(){if(b.isConnected){b.dataset.ok="";b.textContent="🗑 Elimina"}},3000);
+      }
+    }
+  });
+  setWhenNow();
+  renderArchive();
+}
+function setWhenNow(){
+  var el=$("v106when");if(!el)return;
+  var d=new Date(),p=function(n){return String(n).padStart(2,"0")};
+  el.value=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+}
+function openSegr(section){
+  buildSegr();renderArchive();setWhenNow();
+  $("v106segr").classList.add("open");
+  statusJ("SEGRETERIA JARVIS");
+  if(section==="archivio"){
+    var el=$("v106stats");
+    if(el)setTimeout(function(){el.scrollIntoView({behavior:"smooth",block:"start"})},80);
+  }
+}
+function closeSegr(){
+  stopGreeting();stopRec();
+  var d=$("v106segr");if(d)d.classList.remove("open");
+  statusJ("COMANDO PRONTO");
+}
+
+/* ---------- punti di ingresso: Moduli, barra collegamenti, chiamata ---------- */
+function ensureButtons(){
+  var grid=document.querySelector(".v105modgrid");
+  if(grid&&!grid.querySelector("[data-f='segr']")){
+    var b=document.createElement("button");
+    b.type="button";b.className="b g wide";b.dataset.f="segr";
+    b.textContent="📼 Segreteria Jarvis · archivio chiamate";
+    b.onclick=function(ev){
+      ev.stopPropagation();
+      try{X()}catch(e){}
+      openSegr();
+      sayJ("Segreteria Jarvis, Signore: messaggio di benvenuto, guida per il tuo numero e archivio chiamate.");
+    };
+    var callBtn=grid.querySelector("[data-f='call']");
+    if(callBtn&&callBtn.nextSibling)grid.insertBefore(b,callBtn.nextSibling);
+    else grid.appendChild(b);
+  }
+  var g2=document.querySelector("#mod .g2");
+  if(g2&&!$("v106modBtn")){
+    var m=document.createElement("button");
+    m.type="button";m.className="b g";m.id="v106modBtn";
+    m.textContent="📼 Segreteria Jarvis";
+    m.onclick=function(){try{X()}catch(e){}openSegr()};
+    g2.appendChild(m);
+  }
+  var bar=$("v104linkbar");
+  if(bar&&!$("v106linkBtn")){
+    var l=document.createElement("button");
+    l.type="button";l.className="b g";l.id="v106linkBtn";
+    l.textContent="📼 Segreteria"+(pendingCount()?" ("+pendingCount()+")":"");
+    l.onclick=function(){openSegr()};
+    var callB=$("v104callBtn");
+    if(callB&&callB.nextSibling)bar.insertBefore(l,callB.nextSibling);
+    else bar.appendChild(l);
+  }
+  var callCard=document.querySelector("#v104call .v104card");
+  if(callCard&&!$("v106callBtn")){
+    var row=document.createElement("div");row.className="v104row";
+    var cb=document.createElement("button");
+    cb.type="button";cb.className="b";cb.id="v106callBtn";
+    cb.textContent="📼 Segreteria Jarvis · archivio chiamate";
+    cb.onclick=function(){
+      var d=$("v104call");if(d)d.classList.remove("open");
+      openSegr("archivio");
+    };
+    row.appendChild(cb);callCard.appendChild(row);
+  }
+}
+
+/* ---------- comandi vocali/testuali ---------- */
+var prevRun106=(typeof window.run==="function")?window.run:null;
+function handle106(raw){
+  var text=String(raw||"").trim();if(!text)return false;
+  var n=norm(text).replace(/^(ehi|hey|ei|ok|ciao)\s+jarvis[, ]*/,"").trim();
+  var m;
+  if(/^(segreteria|segreteria jarvis|apri segreteria|apri la segreteria|messaggio segreteria|messaggio di benvenuto|benvenuto segreteria|imposta segreteria|guida segreteria|come imposto la segreteria)$/.test(n)){
+    logU(text);openSegr();
+    sayJ("Segreteria Jarvis, Signore. In alto ascolti o registri il mio messaggio di benvenuto, sotto c’è la guida per impostarlo sul tuo numero con l’operatore, e in fondo l’archivio delle chiamate.");
+    return true;
+  }
+  if(/^(ascolta|riproduci|fammi sentire)( il)?( messaggio)?( di)?( benvenuto| segreteria)?$/.test(n)&&/benvenuto|segreteria/.test(n)){
+    logU(text);openSegr();setTimeout(speakGreeting,250);return true;
+  }
+  if(/^(archivio chiamate|apri archivio chiamate|chiamate perse|elenco chiamate|chi mi ha chiamato|chi ha chiamato|chi mi ha cercato|informazioni chiamate)$/.test(n)){
+    logU(text);openSegr("archivio");sayJ(summaryText());return true;
+  }
+  if(m=text.match(/^(?:segna|registra|aggiungi(?:\s+all['’]archivio)?|annota)\s+(?:una\s+)?chiamata\s+(persa|ricevuta)\s+(?:di|da)\s+(.+)$/i)){
+    logU(text);
+    var rest=m[2].trim(),note="";
+    var nm=rest.match(/^(.+?)\s*[:,-]\s*(.+)$/);
+    if(nm){rest=nm[1].trim();note=nm[2].trim()}
+    var phone="",c=null;
+    if(window.jarvisLink&&window.jarvisLink.findContact)c=window.jarvisLink.findContact(rest);
+    if(c)phone=c.phone;
+    var e=addEntry({name:c?c.name:rest,phone:phone,type:norm(m[1])==="ricevuta"?"ricevuta":"persa",at:Date.now(),note:note});
+    openSegr("archivio");
+    sayJ("Segnato in archivio, Signore: chiamata "+m[1].toLowerCase()+" di "+(e.name||e.phone)+". Da gestire: "+pendingCount()+".");
+    return true;
+  }
+  if(m=text.match(/^(.{2,40}?)\s+mi ha chiamato(?:\s*[:,-]\s*(.+))?$/i)&&!/^(chi|cosa|quando|perche)/.test(norm(m[1]))){
+    logU(text);
+    var who=m[1].trim(),cc=null;
+    if(window.jarvisLink&&window.jarvisLink.findContact)cc=window.jarvisLink.findContact(who);
+    var e2=addEntry({name:cc?cc.name:who,phone:cc?cc.phone:"",type:"persa",at:Date.now(),note:(m[2]||"").trim()});
+    openSegr("archivio");
+    sayJ("Segnato, Signore: "+(e2.name||who)+" ti ha chiamato. Lo trovi in archivio: Richiama tu, o Fai chiamare Jarvis.");
+    return true;
+  }
+  if(m=text.match(/^richiama\s+(.+)$/i)){
+    logU(text);
+    var target=m[1].trim().replace(/[.!?]+$/,"");
+    var hit=archive().filter(function(e){return !e.done&&norm(e.name||"").indexOf(norm(target))>=0})[0];
+    if(hit){jarvisCallBack(hit);return true}
+    if(window.jarvisLink&&window.jarvisLink.call){window.jarvisLink.call(target,"",true);return true}
+    return false;
+  }
+  if(/^(fai chiamare jarvis|chiamalo tu|chiamala tu|richiamalo tu|richiamala tu)$/.test(n)){
+    logU(text);
+    var first=archive().filter(function(e){return !e.done})[0];
+    if(first){jarvisCallBack(first)}
+    else{sayJ("Archivio vuoto, Signore: dimmi chi devo richiamare, per esempio «chiama mia madre».");openSegr("archivio")}
+    return true;
+  }
+  return false;
+}
+if(prevRun106&&!window.run.__v106){
+  window.run=async function(cmd){
+    try{if(handle106(cmd))return}catch(e){logJ("Errore segreteria: "+String(e&&e.message||e).slice(0,110))}
+    return prevRun106.apply(this,arguments);
+  };
+  window.run.__v106=true;
+}
+
+/* ---------- versione V106 ---------- */
+function fixVersion106(){
+  try{
+    if(document.title!=="JARVIS V106")document.title="JARVIS V106";
+    var head=document.querySelector(".box.hd .t");
+    if(head&&head.textContent!=="J.A.R.V.I.S. V106")head.textContent="J.A.R.V.I.S. V106";
+    var gate=document.querySelector("#gate .t");
+    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V106";
+    Array.prototype.forEach.call(document.querySelectorAll("body *"),function(el){
+      if(el.children.length||el.closest("#log,#v106segr,#v104call,#v104panel"))return;
+      var t=el.textContent||"";
+      if(/^JARVIS V10[0-9]\b/.test(t)||/^J\.A\.R\.V\.I\.S\. V10[0-9]\b/.test(t)||
+         /^V10[0-9] ·/.test(t)||/\bV10[0-9] · \d/.test(t))
+        el.textContent=t.replace(/V10[0-9]/g,"V106");
+    });
+  }catch(e){}
+}
+buildSegr();ensureButtons();fixVersion106();
+setInterval(function(){ensureButtons();fixVersion106()},700);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSegr()});
+window.jarvisSegreteria={open:openSegr,close:closeSegr,play:speakGreeting,
+  archive:archive,add:addEntry,pending:pendingCount,summary:summaryText};
+console.log("[JARVIS V106] Segreteria Jarvis: benvenuto ascoltabile/registrabile, guida operatore sul numero di Cristian, archivio chiamate con richiama e fai chiamare Jarvis");
 })();
 </script>
 
