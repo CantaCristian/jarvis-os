@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V102</title>
+<title>JARVIS V105</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -840,7 +840,7 @@ window.cfg = window.cfg || window.cfg;
 
 <div class="ov scan"></div><div class="ov grid"></div><div class="radar"></div><div id="cv"></div>
 <div id="hud">
- <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V102</div><div id="clk" style="font-size:10px">--:--:--</div></div>
+ <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V105</div><div id="clk" style="font-size:10px">--:--:--</div></div>
   <div class="row"><button class="b" onclick="M('mod')">Moduli</button><button class="b" onclick="M('tel')">Telemetria</button><button class="b g" onclick="M('set')">⚙ Impostazioni</button><button class="b g" id="net">ONLINE</button></div></div>
  <div class="mid"><div id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="st" onclick="M('mod')">[ COMANDO PRONTO ]</div></div>
  <div class="col"><div id="log"></div>
@@ -22397,33 +22397,43 @@ function thinkSequence(raw){
 .v104seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .v104seg .b[aria-pressed="true"]{background:var(--g)!important;color:#160c00!important;border-color:var(--g)!important;font-weight:700}
 @media(max-width:900px){.v104grid{grid-template-columns:1fr}}
-/* ---- MODALITÀ TELEFONO: pochi elementi essenziali ---- */
-body.jarvis-phone #hud{padding:7px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;gap:6px!important}
-body.jarvis-phone .box.hd{padding:7px 10px!important;border-radius:14px!important;clip-path:none!important}
-body.jarvis-phone .box.hd .row,body.jarvis-phone #clk,body.jarvis-phone #v101stamp,body.jarvis-phone #v100tele,body.jarvis-phone #v101rail,body.jarvis-phone #hl,body.jarvis-phone #hr,body.jarvis-phone #v101mark,body.jarvis-phone .pre,body.jarvis-phone #wave,body.jarvis-phone #kb{display:none!important}
-body.jarvis-phone .box.hd .t{font-size:.86rem!important;letter-spacing:2px!important}
-body.jarvis-phone #v104linkbar{margin-top:6px;padding:5px 7px;font-size:.58rem;gap:6px}
-body.jarvis-phone #v104linkbar .detail,body.jarvis-phone #v104linkbar button{display:none!important}
-body.jarvis-phone #v101orbits{width:118vmin;height:118vmin;top:42%;opacity:.55}
-body.jarvis-phone #v100rings{width:112vmin!important;height:112vmin!important;top:42%!important}
-body.jarvis-phone .mid{gap:4px}
-body.jarvis-phone #st{font-size:.72rem!important;padding:8px 16px!important;letter-spacing:1.6px;max-width:94vw}
-body.jarvis-phone #hud>.col{padding:9px!important;border-radius:16px!important;gap:7px!important}
-body.jarvis-phone #log{max-height:min(17dvh,118px)!important;font-size:.76rem!important}
-body.jarvis-phone #v104quick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-body.jarvis-phone #v104quick button{min-height:52px;border-radius:14px!important;padding:7px 3px!important;font-size:.66rem!important;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-body.jarvis-phone #v104quick button span{font-size:1.05rem;line-height:1}
-body.jarvis-phone #cmd{padding:13px 15px!important;font-size:16px!important}
-body.jarvis-phone #hud>.col .row .b{min-height:48px}
+/* ---- MODALITÀ TELEFONO (V105): SOLO sfera particelle + chat ----
+   Tutte le funzioni stanno dentro Moduli (pulsante unico in alto a destra).
+   Computer/tablet largo: interfaccia completa e strutturata, invariata. */
+#v105moduli,#v105mic{display:none}
+.v105modgrid{display:none}
+body.jarvis-phone #hud{padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;gap:6px!important;justify-content:flex-end!important}
+body.jarvis-phone .box.hd,body.jarvis-phone #v104linkbar,body.jarvis-phone #v104quick,
+body.jarvis-phone #st,body.jarvis-phone #wave,body.jarvis-phone .pre,
+body.jarvis-phone #hl,body.jarvis-phone #hr,body.jarvis-phone #v101rail,
+body.jarvis-phone #v101mark,body.jarvis-phone #v100tele,body.jarvis-phone #kb,
+body.jarvis-phone #clk,body.jarvis-phone #net,body.jarvis-phone #gate,body.jarvis-phone #v102DictBtn{display:none!important}
+body.jarvis-phone #v105moduli{display:flex;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:65;align-items:center;gap:6px;min-height:48px;padding:10px 18px!important;border-radius:99px!important;font-size:.78rem!important;font-weight:800;letter-spacing:1px;pointer-events:auto;background:rgba(1,14,30,.82)!important;backdrop-filter:blur(6px)}
+body.jarvis-phone #v105mic{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:52px;min-height:52px;border-radius:50%!important;font-size:1.15rem!important;padding:0!important}
+body.jarvis-phone #v101orbits{width:118vmin;height:118vmin;top:40%;opacity:.55}
+body.jarvis-phone #v100rings{width:112vmin!important;height:112vmin!important;top:40%!important}
+body.jarvis-phone .mid{display:none!important}
+body.jarvis-phone #hud>.col{padding:10px!important;border-radius:18px!important;gap:8px!important;background:rgba(1,8,20,.72)!important}
+body.jarvis-phone #log{max-height:min(30dvh,240px)!important;font-size:.84rem!important;line-height:1.5}
+body.jarvis-phone #cmd{padding:14px 15px!important;font-size:16px!important;border-radius:99px!important}
+body.jarvis-phone #hud>.col .row .b{min-height:52px;border-radius:99px!important}
+body.jarvis-phone .v105modgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+body.jarvis-phone .v105modgrid .b{min-height:56px;border-radius:14px!important;font-size:.74rem!important;font-weight:700}
+body.jarvis-phone .v105modgrid .wide{grid-column:1/-1}
 body.jarvis-phone .v104overlay{padding:8px;padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.jarvis-phone .v104card{padding:14px;border-radius:17px}
 body.jarvis-phone .v104row .b,body.jarvis-phone .v104seg .b{min-height:48px}
 body.jarvis-phone #v104call .v104card{padding:16px 14px}
-body.jarvis-phone .v104orb{width:76px;height:76px;font-size:1.5rem;margin-bottom:9px}
+body.jarvis-phone .v104orb{width:64px;height:64px;font-size:1.3rem;margin-bottom:8px}
 body.jarvis-phone #v104callScript{margin:10px 0;padding:10px;font-size:.78rem}
-body.jarvis-phone #v104callMessage{min-height:58px}
-body.jarvis-phone #v104callLimit{font-size:.72rem}
-body.jarvis-phone #v104callWho,body.jarvis-phone #v104callNumber{flex:1 1 100%}
+body.jarvis-phone #v104callMessage{min-height:54px}
+body.jarvis-phone #v104callSteps{display:none}
+body.jarvis-phone #v104callLimit{font-size:.7rem}
+body.jarvis-phone #v104callWho,body.jarvis-phone #v104callNumber{flex:1 1 100%;min-height:52px;font-size:16px}
+#v104callNow{min-height:72px;font-size:1.05rem!important;letter-spacing:.5px}
+#v104callNow.nonum{opacity:.55}
+#v104callVoice.ready{animation:v105ready 1s ease-in-out infinite}
+@keyframes v105ready{0%,100%{box-shadow:0 0 0 0 rgba(255,183,0,.0)}50%{box-shadow:0 0 26px 4px rgba(255,183,0,.75)}}
 @media(prefers-reduced-motion:reduce){.v104orb{animation:none}}
 </style>
 <script>
@@ -22473,7 +22483,7 @@ function applyMode(announce){
   var cmd=$("cmd");if(cmd)cmd.placeholder=phone?"Scrivi o parla…":"Scrivi un comando o parla (es. “ricorda che…”, “impara a…”)";
   renderLinkbar();renderPanel();
   if(announce)sayJ(phone?
-    "Modalità telefono attiva, Signore: orbe, ascolto, chat piccola e comandi principali. Tutto il resto resta disponibile a voce e con Altro.":
+    "Modalità telefono attiva, Signore: solo sfera di particelle e chat. Tutte le funzioni sono dentro Moduli, in alto a destra.":
     "Modalità computer attiva, Signore: interfaccia completa e strutturata, con tutti i dettagli e i collegamenti.");
 }
 function setModePref(p,announce){modePref=p;lsSet("v104_mode_pref",p);applyMode(announce)}
@@ -22552,28 +22562,58 @@ function buildChrome(){
     bar.setAttribute("aria-label","Stato collegamento PC telefono Alexa");
     hd.appendChild(bar);
   }
-  var col=document.querySelector("#hud>.col");
-  if(col&&!$("v104quick")){
-    var q=document.createElement("nav");q.id="v104quick";
-    q.setAttribute("aria-label","Comandi principali Jarvis");
-    q.innerHTML=
-      '<button type="button" class="b g" data-q="listen"><span>🎙</span>Ascolto</button>'+
-      '<button type="button" class="b g" data-q="call"><span>📞</span>Chiama</button>'+
-      '<button type="button" class="b" data-q="notes"><span>📝</span>Note</button>'+
-      '<button type="button" class="b" data-q="scan"><span>🔎</span>Scanner</button>'+
-      '<button type="button" class="b" data-q="link"><span>🔗</span>Collegamenti</button>'+
-      '<button type="button" class="b" data-q="more"><span>⋯</span>Altro</button>';
-    var pre=col.querySelector(".pre");
-    if(pre)col.insertBefore(q,pre);else col.appendChild(q);
-    q.addEventListener("click",function(e){
-      var b=e.target.closest?e.target.closest("button[data-q]"):null;if(!b)return;
-      var a=b.dataset.q;
+  if(!$("v105moduli")){
+    var mb=document.createElement("button");mb.id="v105moduli";mb.type="button";mb.className="b g";
+    mb.textContent="▦ Moduli";mb.setAttribute("aria-label","Apri Moduli: tutte le funzioni");
+    mb.onclick=function(){try{M("mod")}catch(x){}};
+    document.body.appendChild(mb);
+  }
+  var cmdEl=$("cmd");
+  if(cmdEl&&!$("v105mic")){
+    var mic=document.createElement("button");mic.id="v105mic";mic.type="button";mic.className="b g";
+    mic.textContent="🎙";mic.setAttribute("aria-label","Ascolto vocale");
+    mic.onclick=function(){try{toggleMic()}catch(x){}};
+    cmdEl.parentNode.insertBefore(mic,cmdEl);
+  }
+  var mod=$("mod");
+  if(mod&&!mod.querySelector(".v105modgrid")){
+    var g=document.createElement("div");g.className="v105modgrid";
+    g.setAttribute("aria-label","Tutte le funzioni Jarvis");
+    g.innerHTML=
+      '<button type="button" class="b g" data-f="listen">🎙 Ascolto</button>'+
+      '<button type="button" class="b g" data-f="call">📞 Chiama</button>'+
+      '<button type="button" class="b" data-f="notes">📝 Note</button>'+
+      '<button type="button" class="b" data-f="scan">🔎 Scanner</button>'+
+      '<button type="button" class="b" data-f="link">🔗 PC · Telefono · Alexa</button>'+
+      '<button type="button" class="b" data-f="control">🎛 Centro controllo</button>'+
+      '<button type="button" class="b" data-f="geo">📍 Dove sono</button>'+
+      '<button type="button" class="b" data-f="brain">🧠 Cambia cervello</button>'+
+      '<button type="button" class="b" data-f="voice">🔊 Prova voce</button>'+
+      '<button type="button" class="b" data-f="dict">🎙 Dettatura</button>'+
+      '<button type="button" class="b" data-f="sync">↻ Sincronizza</button>'+
+      '<button type="button" class="b" data-f="tel">📊 Telemetria</button>'+
+      '<button type="button" class="b" data-f="set">⚙ Impostazioni</button>'+
+      '<button type="button" class="b wide" data-f="pcmode">🖥 Modalità computer (interfaccia completa)</button>';
+    var h=mod.querySelector("h3");
+    if(h&&h.nextSibling)mod.insertBefore(g,h.nextSibling);else mod.appendChild(g);
+    g.addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("button[data-f]"):null;if(!b)return;
+      var a=b.dataset.f;
+      if(a==="set"){try{M("set")}catch(x){}return}
+      if(a==="tel"){try{M("tel")}catch(x){}return}
+      try{X()}catch(x){}
       if(a==="listen"){try{toggleMic()}catch(x){}}
       else if(a==="call")openCall("","",true);
       else if(a==="notes")prevRunSafe("apri le note");
       else if(a==="scan")prevRunSafe("scanner");
       else if(a==="link")openPanel();
-      else if(a==="more"){try{M("mod")}catch(x){}}
+      else if(a==="control")prevRunSafe("centro di controllo");
+      else if(a==="geo")prevRunSafe("dove sono");
+      else if(a==="brain")prevRunSafe("cambia cervello");
+      else if(a==="voice")prevRunSafe("prova voce");
+      else if(a==="dict"){var c=$("cmd");if(c)c.focus()}
+      else if(a==="sync")syncNow(true);
+      else if(a==="pcmode")setModePref("computer",true);
     });
   }
   renderLinkbar();
@@ -23075,7 +23115,7 @@ function saveContact(name,phone,silent){
 }
 
 /* ---------- chiamate: Jarvis si dichiara e chiama per Cristian ---------- */
-var callState={name:"",phone:"",message:"",jarvisSpeaks:true,startedAt:0,timer:null};
+var callState={name:"",phone:"",message:"",jarvisSpeaks:true,startedAt:0,tappedAt:0,timer:null,autoSaved:"",voiceAutoDone:false};
 function buildCall(){
   if($("v104call"))return;
   var d=document.createElement("div");d.id="v104call";d.className="v104overlay";
@@ -23086,6 +23126,11 @@ function buildCall(){
     '<div id="v104callMeta">Jarvis si presenta sempre come Jarvis</div>'+
     '<div class="v104row"><input type="text" id="v104callWho" class="grow" placeholder="Nome contatto" autocomplete="off">'+
     '<input type="tel" id="v104callNumber" class="grow" placeholder="Numero (se non in rubrica)" autocomplete="off"></div>'+
+    '<p id="v104callStatus" aria-live="polite"></p>'+
+    '<div class="v104row"><a id="v104callNow" href="#" aria-label="Avvia la vera chiamata">📞 Chiama ora</a></div>'+
+    '<div class="v104row"><button type="button" class="b" id="v104callVoice">🔊 Riproduci voce Jarvis</button>'+
+    '<button type="button" class="b" id="v104callVoiceStop">⏹ Ferma voce</button></div>'+
+    '<div class="v104row" id="v104callPhoneRow"><button type="button" class="b g" id="v104callPhone">📲 Chiama dal telefono collegato</button></div>'+
     '<div class="v104seg" role="group" aria-label="Chi parla in chiamata">'+
     '<button type="button" class="b" id="v104speakJarvis" aria-pressed="true">🤖 Jarvis chiama per me</button>'+
     '<button type="button" class="b" id="v104speakMe" aria-pressed="false">🗣 Parlo io</button></div>'+
@@ -23095,14 +23140,10 @@ function buildCall(){
     '1️⃣ Scrivi il numero una sola volta e tocca <b>Salva contatto</b> (es. Mamma).<br>'+
     '2️⃣ Tocca <b>Chiama ora</b>: parte la vera chiamata dal tuo numero e iOS ti chiede conferma.<br>'+
     '3️⃣ Metti la chiamata in <b>vivavoce</b>.<br>'+
-    '4️⃣ Quando risponde, tocca <b>Riproduci voce Jarvis</b>: Jarvis si dichiara e legge il messaggio ad alta voce.</div>'+
+    '4️⃣ Jarvis parla <b>da solo</b> in vivavoce come tuo assistente locale: si dichiara Jarvis e legge il messaggio. <b>Ferma voce</b> lo interrompe.</div>'+
     '<div class="v104row"><button type="button" class="b g" id="v104callSave">💾 Salva contatto</button>'+
     '<button type="button" class="b" id="v104callCopyNum">📋 Copia numero</button></div>'+
-    '<p id="v104callStatus" aria-live="polite"></p>'+
-    '<div class="v104row"><a id="v104callNow" href="#" aria-label="Avvia la vera chiamata">📞 Chiama ora</a></div>'+
-    '<div class="v104row"><button type="button" class="b" id="v104callVoice">🔊 Riproduci voce Jarvis</button>'+
-    '<button type="button" class="b" id="v104callVoiceStop">⏹ Ferma voce</button></div>'+
-    '<div id="v104callFallback"><small>Se la chiamata non parte da qui, componi tu questo numero dal telefono:</small>'+
+    '<div id="v104callFallback"><small>Se la chiamata non parte, tocca direttamente questo numero:</small>'+
     '<a id="v104callFallbackNum" href="#">— numero da salvare —</a>'+
     '<small>Su iPad senza SIM il tocco su Chiama ora usa FaceTime o l’iPhone vicino: se non succede nulla, apri Jarvis sul telefono oppure componi il numero qui sopra dal telefono.</small></div>'+
     '<p style="text-align:left;border:1px solid rgba(255,183,0,.5);border-radius:12px;padding:10px;background:rgba(34,22,2,.45)"><small id="v104callLimit"></small></p>'+
@@ -23125,6 +23166,12 @@ function buildCall(){
         else if($("v104callNumber").value.trim()===callState.phone)$("v104callNumber").value="";
       }
       syncCallFromInputs();renderCall(false);
+      if(callState.name&&callState.phone&&callState.name!==callState.phone&&
+         callState.phone.replace(/\D/g,"").length>=9&&callState.autoSaved!==callState.phone){
+        callState.autoSaved=callState.phone;
+        saveContact(prettyContactName(callState.name),callState.phone,true);
+        callStatus("✅ Numero salvato automaticamente: "+callState.phone+". Ora tocca il pulsante verde Chiama ora.");
+      }
     });
   });
   $("v104callSave").onclick=function(){
@@ -23143,6 +23190,14 @@ function buildCall(){
   };
   $("v104callVoice").onclick=function(){playJarvisVoice()};
   $("v104callVoiceStop").onclick=function(){stopJarvisVoice()};
+  $("v104callPhone").onclick=function(){
+    syncCallFromInputs();
+    if(!callState.phone&&!callState.name){callStatus("Scrivi prima chi chiamare.");$("v104callWho").focus();return}
+    var cmd="chiama "+(callState.name||callState.phone)+
+      (callState.message?" e dille "+callState.message:"");
+    sendRemoteCommand("telefono",cmd);
+    callStatus("📲 Richiesta inviata al telefono collegato: lì si apre la schermata chiamata, tocca Chiama ora sul telefono e la vera chiamata parte dal tuo numero. Se sul telefono non succede nulla, apri Jarvis sul telefono con lo stesso codice collegamento.");
+  };
   $("v104callNow").addEventListener("click",function(e){
     syncCallFromInputs();
     if(!callState.phone){
@@ -23151,16 +23206,32 @@ function buildCall(){
       sayJ("Mi manca il numero, Signore: scrivilo nella schermata, salvalo una volta e poi tocca Chiama ora.");
       $("v104callNumber").focus();return;
     }
-    /* href aggiornato in questo stesso tocco: è il gesto che iOS accetta per tel: */
+    /* href tel: già pronto dal render: questo tocco è il gesto che iOS accetta.
+       Niente lavoro pesante prima dell'avvio: la chiamata parte subito. */
     this.href="tel:"+callState.phone;
-    var fb=$("v104callFallbackNum");if(fb)fb.href="tel:"+callState.phone;
-    if(callState.name&&callState.name!==callState.phone)saveContact(prettyContactName(callState.name),callState.phone,true);
-    callState.startedAt=Date.now();
-    $("v104callMeta").textContent="Chiamata vera in avvio dal dispositivo · "+callState.phone;
-    addSyncLog("Chiamata avviata verso "+(callState.name||callState.phone)+
-      (callState.jarvisSpeaks?" con presentazione Jarvis":"")+".");
-    publish({v:1,type:"ack",id:deviceId,from:deviceName(),
-      cmd:"chiamata a "+(callState.name||callState.phone),at:Date.now()});
+    callState.startedAt=Date.now();callState.tappedAt=Date.now();callState.voiceAutoDone=false;
+    if(callState.jarvisSpeaks){
+      /* la voce segue la chiamata da sola: se resti in Jarvis parte dopo 15s,
+         se iOS ti porta nella chiamata parte appena torni in Jarvis (vivavoce) */
+      setTimeout(function(){
+        var d=$("v104call");
+        if(!callState.voiceAutoDone&&d&&d.classList.contains("open")&&!document.hidden){
+          callStatus("🔊 Jarvis parla da solo in vivavoce… (Ferma voce per interrompere)");
+          playJarvisVoice();
+        }
+      },15000);
+    }
+    var vb=$("v104callVoice");if(vb)vb.classList.add("ready");
+    callStatus("📞 Chiamata in avvio verso "+callState.phone+". Se iOS chiede conferma, tocca Chiama. Metti in vivavoce: Jarvis parla da solo come tuo assistente locale.");
+    setTimeout(function(){
+      try{
+        if(callState.name&&callState.name!==callState.phone)saveContact(prettyContactName(callState.name),callState.phone,true);
+        addSyncLog("Chiamata avviata verso "+(callState.name||callState.phone)+
+          (callState.jarvisSpeaks?" con presentazione Jarvis":"")+".");
+        publish({v:1,type:"ack",id:deviceId,from:deviceName(),
+          cmd:"chiamata a "+(callState.name||callState.phone),at:Date.now()});
+      }catch(x){}
+    },600);
     startCallTimer();
   });
   $("v104callWhats").onclick=function(){
@@ -23185,6 +23256,7 @@ function callStatus(t){var el=$("v104callStatus");if(el)el.textContent=t||""}
    Si dichiara sempre Jarvis, assistente di Cristian, e legge il messaggio. */
 function playJarvisVoice(){
   buildCall();syncCallFromInputs();renderCall(false);
+  callState.voiceAutoDone=true;
   var text=callScript();
   if(!("speechSynthesis" in window)){
     callStatus("Questo browser non ha la voce: leggi tu il testo qui sopra, oppure apri Jarvis sul telefono.");
@@ -23198,9 +23270,13 @@ function playJarvisVoice(){
       vs.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase().indexOf("it")===0&&/luca|marco|paolo|giorgio|premium|enhanced|siri/i.test(x.name)})[0]||
       vs.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase().indexOf("it")===0})[0];
     if(v)u.voice=v;
-    u.onstart=function(){callStatus("🔊 Jarvis sta parlando in vivavoce…");statusJ("VOCE JARVIS IN RIPRODUZIONE")};
-    u.onend=function(){callStatus("Voce Jarvis finita. Puoi riprodurla di nuovo o parlare tu.");statusJ("CHIAMATA PRONTA: TOCCA CHIAMA ORA")};
+    window._jarvisCallUtt=u; /* iOS: senza riferimento la frase può sparire */
+    var vb=$("v104callVoice");if(vb)vb.classList.remove("ready");
+    var keepAlive=setInterval(function(){try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(x){}},4000);
+    u.onstart=function(){callStatus("🔊 Jarvis sta parlando in vivavoce, come tuo assistente locale…");statusJ("VOCE JARVIS IN RIPRODUZIONE")};
+    u.onend=function(){clearInterval(keepAlive);callStatus("Voce Jarvis finita. Puoi riprodurla di nuovo o parlare tu.");statusJ("CHIAMATA PRONTA: TOCCA CHIAMA ORA")};
     u.onerror=function(ev){
+      clearInterval(keepAlive);
       if(ev&&(ev.error==="interrupted"||ev.error==="canceled"))return;
       callStatus("La voce non è partita: alza il volume, togli il silenzioso e tocca di nuovo Riproduci voce Jarvis.");
     };
@@ -23240,7 +23316,9 @@ function renderCall(updateInputs){
   $("v104callScript").textContent="«"+callScript()+"»";
   var now=$("v104callNow");
   now.href=callState.phone?"tel:"+callState.phone:"#";
-  now.textContent=callState.phone?"📞 Chiama ora · "+callState.phone:"📞 Chiama ora (prima salva il numero)";
+  now.textContent=callState.phone?"📞 CHIAMA ORA · "+callState.phone:"📞 Chiama ora — prima scrivi il numero";
+  now.classList.toggle("nonum",!callState.phone);
+  var pr=$("v104callPhoneRow");if(pr)pr.style.display=deviceKind()==="telefono"?"none":"flex";
   var fb=$("v104callFallbackNum");
   if(fb){fb.href=callState.phone?"tel:"+callState.phone:"#";
     fb.textContent=callState.phone||"— numero da salvare —";}
@@ -23267,17 +23345,15 @@ function openCall(name,message,jarvisSpeaks){
   if(callState.phone&&callState.name===callState.phone&&c)callState.name=c.name;
   callState.message=String(message||"").trim();
   callState.jarvisSpeaks=jarvisSpeaks!==false;
-  callState.startedAt=0;clearInterval(callState.timer);
+  callState.startedAt=0;callState.tappedAt=0;callState.voiceAutoDone=false;clearInterval(callState.timer);
   renderCall(true);
   $("v104call").classList.add("open");
   statusJ("CHIAMATA PRONTA: TOCCA CHIAMA ORA");
   if(callState.phone){
-    callStatus("Numero pronto: "+callState.phone+". Tocca Chiama ora, metti in vivavoce e, quando risponde, Riproduci voce Jarvis.");
-    sayJ(callState.jarvisSpeaks?
-      "Chiamata pronta per "+(callState.name||callState.phone)+", Signore, numero "+callState.phone+". Tocca Chiama ora: parte dal tuo numero. Metti in vivavoce e quando risponde tocca Riproduci voce Jarvis: mi dichiaro Jarvis e leggo il messaggio.":
-      "Chiamata pronta per "+(callState.name||callState.phone)+", Signore: tocca Chiama ora e parli tu.");
+    callStatus("Numero pronto: "+callState.phone+". Tocca il pulsante verde CHIAMA ORA qui sopra.");
+    sayJ("Chiamata pronta per "+(callState.name||callState.phone)+", Signore. Tocca il pulsante verde Chiama ora.");
   }else if(callState.name){
-    callStatus("Non ho ancora il numero di "+callState.name+": scrivilo qui e tocca Salva contatto, una volta sola.");
+    callStatus("Scrivi il numero di "+callState.name+" qui sopra: si salva da solo, poi tocca CHIAMA ORA.");
     sayJ("Non ho ancora il numero di "+callState.name+", Signore: scrivilo nella schermata, tocca Salva contatto una volta sola e poi Chiama ora parte subito.");
     setTimeout(function(){$("v104callNumber").focus()},350);
   }else{
@@ -23387,7 +23463,28 @@ if(prevRun104&&!window.run.__v104){
 }
 
 /* ---------- avvio e manutenzione costante ---------- */
+function fixVersion105(){
+  try{
+    if(document.title!=="JARVIS V105")document.title="JARVIS V105";
+    var head=document.querySelector(".box.hd .t");
+    if(head&&head.textContent!=="J.A.R.V.I.S. V105")head.textContent="J.A.R.V.I.S. V105";
+    var gate=document.querySelector("#gate .t");
+    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V105";
+    [document.querySelector(".box.hd"),$("gate")].forEach(function(root){
+      if(!root)return;
+      Array.prototype.forEach.call(root.querySelectorAll("*"),function(el){
+        if(el.children.length===0&&/V102/.test(el.textContent||""))
+          el.textContent=el.textContent.replace(/V102/g,"V105");
+      });
+    });
+    Array.prototype.forEach.call(document.body.children,function(el){
+      if(el.children.length===0&&/^JARVIS V10[0-9] ·/.test(el.textContent||""))
+        el.textContent=el.textContent.replace(/V10[0-9]/,"V105");
+    });
+  }catch(e){}
+}
 buildChrome();buildPanel();buildCall();applyMode(false);restartChannel();
+fixVersion105();setInterval(fixVersion105,2000);
 checkBridge(false);
 setTimeout(function(){publishPresence("hello")},1200);
 setInterval(function(){publishPresence("ping")},45000);
@@ -23402,7 +23499,19 @@ setInterval(function(){
 window.addEventListener("resize",function(){applyMode(false)},{passive:true});
 window.addEventListener("orientationchange",function(){setTimeout(function(){applyMode(false)},250)},{passive:true});
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden){applyMode(false);checkBridge(false);publishPresence("hello")}
+  if(!document.hidden){
+    applyMode(false);checkBridge(false);publishPresence("hello");
+    var d=$("v104call");
+    if(d&&d.classList.contains("open")&&callState.tappedAt&&Date.now()-callState.tappedAt>3000){
+      if(callState.jarvisSpeaks&&!callState.voiceAutoDone){
+        callStatus("🔊 Jarvis parla da solo in vivavoce, come tuo assistente locale… (Ferma voce per interrompere)");
+        setTimeout(function(){playJarvisVoice()},600);
+      }else{
+        var vb=$("v104callVoice");if(vb)vb.classList.add("ready");
+        callStatus("Sei tornato in Jarvis. Se la chiamata non è partita, tocca di nuovo CHIAMA ORA o il numero grande qui sotto.");
+      }
+    }
+  }
 });
 window.addEventListener("online",function(){restartChannel();publishPresence("hello");checkBridge(false)});
 document.addEventListener("keydown",function(e){
@@ -23413,7 +23522,7 @@ window.jarvisLink={open:openPanel,sync:function(){return syncNow(true)},
     peers:peerList(),bridge:bridgeState,lastSyncAt:lastSyncAt,mode:effectivePhone()?"telefono":"computer"}},
   call:openCall,voice:playJarvisVoice,stopVoice:stopJarvisVoice,
   saveContact:saveContact,findContact:findContact,setMode:setModePref,send:sendRemoteCommand};
-console.log("[JARVIS V104+] chiamata dal tuo numero con Chiama ora tel:, contatto madre salvato, voce Jarvis in vivavoce");
+console.log("[JARVIS V105] telefono: solo sfera+chat, funzioni nei Moduli; PC completo; chiamata tel: immediata con voce Jarvis in vivavoce");
 })();
 </script>
 
