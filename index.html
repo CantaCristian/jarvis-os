@@ -931,9 +931,13 @@ setInterval(()=>{$('clk').textContent='SYSTEM TIME: '+new Date().toTimeString().
 /* ---------- Voce (sintesi) ---------- */
 function loadVoices(){const v=speechSynthesis.getVoices().filter(x=>x.lang.startsWith('it'));$('voice').innerHTML=v.map(x=>`<option ${x.name==cfg.voice?'selected':''}>${x.name}</option>`).join('')||'<option>predefinita</option>'}
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=loadVoices;
-function say(t){log('j',t);if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.pitch=.85;u.rate=1.02;u.volume=cfg.vol;
- const v=speechSynthesis.getVoices().find(x=>x.name==cfg.voice);if(v)u.voice=v;
- u.onstart=()=>{speaking=true;mood='talk'};u.onend=u.onerror=()=>{speaking=false;mood=keep?'listen':'idle'};speechSynthesis.speak(u)}
+function say(t){log('j',t);if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.pitch=.85;u.rate=1.02;u.volume=Math.max(0,Math.min(1,cfg.vol==null?1:cfg.vol));
+ const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.name==cfg.voice)||vs.find(x=>x.lang&&x.lang.replace('_','-').toLowerCase().startsWith('it'));if(v)u.voice=v;
+ window._jarvisUtt=u;/* riferimento trattenuto: su iOS l'utterance senza riferimento puo' sparire */
+ u.onstart=()=>{speaking=true;mood='talk'};u.onend=u.onerror=()=>{speaking=false;mood=keep?'listen':'idle'};
+ const go=()=>{try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}try{speechSynthesis.speak(u)}catch(e){}};
+ /* Safari iPad: cancel() e speak() nello stesso istante fanno perdere la frase */
+ if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,90)}else go()}
 
 /* ---------- Microfono ---------- */
 async function initMic(){if(an)return true;if(!isSecureContext||!navigator.mediaDevices){status('MIC BLOCCATO: PAGINA NON SICURA',1);M('micguide');return false}
@@ -14615,24 +14619,13 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
         speechSynthesis.getVoices();
         if (speechSynthesis.paused) speechSynthesis.resume();
         if (!audioUnlocked) {
-          const u = new SpeechSynthesisUtterance(" ");
-          u.lang = "it-IT";
-          u.volume = 0;
-          u.onstart = u.onend = () => {
-            if (audioUnlocked) return;
-            audioUnlocked = true;
-            audioState("Audio attivo ✔");
-            if (pendingSay) { const t = pendingSay; pendingSay = ""; window._nolog = 1; prevSay98(t); }
-          };
-          speechSynthesis.speak(u);
-          /* se iOS non chiama gli eventi, il tocco basta comunque */
-          setTimeout(() => {
-            if (!audioUnlocked) {
-              audioUnlocked = true;
-              audioState("Audio attivo ✔");
-              if (pendingSay) { const t = pendingSay; pendingSay = ""; window._nolog = 1; prevSay98(t); }
-            }
-          }, 600);
+          /* Niente frase muta di sblocco: su Safari iPad resta in coda
+             e blocca sintesi e riconoscimento. Il tocco sblocca il
+             contesto audio; la voce si prova con una frase udibile
+             dai pulsanti ASCOLTO / PROVA VOCE, nello stesso gesto. */
+          audioUnlocked = true;
+          audioState("Audio sbloccato dal tocco ✔");
+          if (pendingSay) { const t = pendingSay; pendingSay = ""; window._nolog = 1; prevSay98(t); }
         }
       } else if (!audioUnlocked) {
         audioUnlocked = true;
@@ -17269,6 +17262,442 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
     }
   };
   console.log("[JARVIS V101] nuova interfaccia, orbite reattive, comandi rapidi e sequenze attivi");
+})();
+</script>
+<!-- ============================================================
+     HEADER COMPATTO + AUDIO/MICROFONO iPad Safari
+     Barra superiore nettamente più bassa (titolo, badge,
+     telemetria e pulsanti compatti ma toccabili), chat piccola
+     come prima. Ascolto: frase udibile e riconoscimento avviati
+     nello stesso tocco, errori chiari con guida permessi,
+     pulsante PROVA VOCE visibile e fallback dettatura tastiera.
+     ============================================================ -->
+<style>
+/* --- header compatto --- */
+#hud{padding:8px clamp(8px,2vw,20px) calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;gap:6px!important}
+.box.hd{padding:6px 10px!important;border-radius:12px!important;gap:4px 10px!important;align-items:center!important;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))!important}
+.box.hd>div:first-child{display:flex;align-items:center;gap:4px 9px;flex-wrap:wrap;min-width:0}
+.box.hd>div:first-child br{display:none}
+.box.hd .t{font-size:.82rem!important;letter-spacing:1.8px!important;line-height:1.15;white-space:nowrap}
+#clk{font-size:9px!important;letter-spacing:1.2px!important;margin:0!important;white-space:nowrap}
+#v99stamp{display:none!important}/* duplicato del badge versione */
+#v101stamp{margin:0!important;padding:1px 7px!important;font-size:8px!important;letter-spacing:1px!important;white-space:nowrap;box-shadow:none!important}
+.box.hd .row{gap:5px!important;justify-content:flex-end;flex:1 1 auto;align-items:center}
+.box.hd .row .b{padding:6px 9px!important;font-size:.62rem!important;letter-spacing:.5px!important;
+  border-radius:8px!important;min-height:34px;white-space:nowrap;line-height:1.1}
+#v102VoiceBtn{font-weight:700}
+#v100tele{gap:4px!important;font-size:8.5px!important;letter-spacing:.4px!important;margin-top:1px}
+#v100tele .chip{padding:1px 7px!important;gap:4px!important;font-size:8.5px!important}
+#v100tele .chip.opt{display:none!important}/* grafica + versione già nel badge */
+#v100tele .bar{width:26px!important;height:4px!important}
+#v100tele .dot{width:5px!important;height:5px!important}
+/* chat piccola come prima, messaggi lunghi sempre leggibili */
+#log{max-height:min(18vh,150px)!important;overflow-x:hidden!important}
+#log>div{max-width:100%!important;overflow-wrap:anywhere;word-break:break-word}
+#v102DictBtn{padding:8px 11px!important;font-size:.66rem!important;border-radius:99px!important;white-space:nowrap;font-weight:700}
+@media(max-width:900px){
+  .box.hd .t{font-size:.76rem!important}
+  .box.hd .row{justify-content:flex-start}
+  .box.hd .row .b{padding:6px 8px!important;font-size:.6rem!important;min-height:36px}
+}
+@media(max-width:640px){
+  #hud{padding:6px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  .box.hd{padding:6px 8px!important}
+  .box.hd .t{font-size:.72rem!important;letter-spacing:1.2px!important}
+  #clk,#v101stamp{display:none!important}
+  .box.hd .row .b{padding:6px 7px!important;font-size:.57rem!important;min-height:36px}
+  #v100tele .chip:nth-child(2),#v100tele .chip:nth-child(3){display:none!important}
+  #log{max-height:min(15vh,120px)!important}
+  #v102DictBtn{padding:8px 9px!important;font-size:.6rem!important}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__jarvisCompactAudio) return;
+  window.__jarvisCompactAudio = true;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function $(id){ return document.getElementById(id); }
+  function setStatus(t,err){
+    try{ status(t,err); }
+    catch(e){ var el=$("st"); if(el){ el.textContent="[ "+t+" ]"; el.style.color=err?"var(--r)":""; } }
+  }
+  function logJ(t){ try{ log("j",t); }catch(e){} }
+  function normTxt(t){ try{ return norm(t); }catch(e){ return String(t||"").toLowerCase(); } }
+
+  /* ---------- sblocco audio nel tocco ---------- */
+  var audioCtx=null, voiceProven=false, voiceUtterance=null, ignoreEchoUntil=0;
+  function unlockCtx(beep){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return null;
+      if(!audioCtx) audioCtx=new AC();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var buf=audioCtx.createBuffer(1,1,22050), src=audioCtx.createBufferSource();
+      src.buffer=buf; src.connect(audioCtx.destination); src.start(0);
+      if(beep){
+        var o=audioCtx.createOscillator(), g=audioCtx.createGain(), now=audioCtx.currentTime;
+        o.frequency.value=880;
+        g.gain.setValueAtTime(.0001,now);
+        g.gain.exponentialRampToValueAtTime(.05,now+.02);
+        g.gain.exponentialRampToValueAtTime(.0001,now+.14);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(now+.16);
+      }
+    }catch(e){}
+    return audioCtx;
+  }
+  function pickVoice(){
+    try{
+      var vs=speechSynthesis.getVoices();
+      return vs.find(function(v){ return typeof cfg!=="undefined" && v.name===cfg.voice; }) ||
+             vs.find(function(v){ return v.lang && v.lang.replace("_","-").toLowerCase().indexOf("it")===0; }) || null;
+    }catch(e){ return null; }
+  }
+  if("speechSynthesis" in window){
+    try{
+      speechSynthesis.getVoices();
+      speechSynthesis.addEventListener("voiceschanged",function(){ speechSynthesis.getVoices(); });
+    }catch(e){}
+  }
+
+  /* Frase udibile: è lei a sbloccare la sintesi su iPad, deve
+     partire da un tocco. Niente cancel()+speak() nello stesso
+     istante, riferimento all'utterance trattenuto, esito chiaro. */
+  function speakPhrase(text,isTest){
+    unlockCtx(false);
+    logJ(text);
+    if(!("speechSynthesis" in window)){
+      setStatus("SINTESI VOCALE NON SUPPORTATA",1);
+      logJ("Questo browser non ha la sintesi vocale: aggiorna Safari oppure usa il pulsante DETTATURA con il microfono della tastiera.");
+      return false;
+    }
+    try{
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang="it-IT"; u.rate=1; u.pitch=.9; u.volume=1;
+      var v=pickVoice(); if(v) u.voice=v;
+      voiceUtterance=u; window._jarvisUtt=u;
+      var started=false, finished=false;
+      try{ lastSaid=normTxt(text); blockUntil=Date.now()+text.length*55+700; speaking=true; }catch(e){}
+      ignoreEchoUntil=Date.now()+4000;
+      u.onstart=function(){
+        started=true; voiceProven=true;
+        try{ speaking=true; mood="talk"; }catch(e){}
+        if(isTest) setStatus("VOCE ATTIVA ✔ MI SENTI?");
+      };
+      u.onend=function(){
+        finished=true;
+        try{ speaking=false; mood=(typeof keep!=="undefined"&&keep)?"listen":"idle"; }catch(e){}
+        if(isTest&&started)
+          setStatus((typeof keep!=="undefined"&&keep)?"ASCOLTO ATTIVO: PARLA PURE":"PROVA VOCE RIUSCITA ✔");
+      };
+      u.onerror=function(ev){
+        finished=true;
+        try{ speaking=false; }catch(e){}
+        var err=(ev&&ev.error)||"sconosciuto";
+        if(err==="canceled"||err==="interrupted") return;
+        setStatus("VOCE NON PARTITA ("+err+")",1);
+        logJ("La voce non è partita ("+err+"). Controlla volume dell'iPad, interruttore silenzioso / Centro di controllo e uscita Bluetooth, poi tocca di nuovo PROVA VOCE.");
+      };
+      var go=function(){
+        try{ if(speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
+        try{ speechSynthesis.speak(u); }catch(e){}
+      };
+      if(speechSynthesis.speaking||speechSynthesis.pending){
+        speechSynthesis.cancel(); setTimeout(go,90);
+      }else go();
+      if(isTest) setStatus("PROVA VOCE…");
+      setTimeout(function(){
+        if(!started&&!finished){
+          try{ speechSynthesis.cancel(); speaking=false; blockUntil=0; }catch(e){}
+          if(isTest){
+            setStatus("VOCE NON PARTITA: TOCCA PROVA VOCE",1);
+            logJ("Safari non ha avviato la voce. Alza il volume, disattiva il silenzioso, chiudi altre app che usano l'audio e tocca di nuovo PROVA VOCE. Se resta muta, ricarica la pagina: la prima frase deve partire da un tuo tocco.");
+          }
+        }else if(!finished){
+          try{ speaking=false; blockUntil=0; }catch(e){}
+        }
+      }, isTest?1800:3200);
+      return true;
+    }catch(e){
+      setStatus("VOCE NON PARTITA",1);
+      logJ("Errore voce: "+(e.message||e)+". Tocca PROVA VOCE per riprovare.");
+      return false;
+    }
+  }
+  function provaVoce(){ speakPhrase("Audio attivo, Signore: mi senti?",true); }
+
+  /* ---------- fallback dettatura tastiera ---------- */
+  function dictation(){
+    try{ X(); }catch(e){}
+    var cmd=$("cmd");
+    if(cmd){
+      cmd.focus();
+      try{ cmd.setSelectionRange(cmd.value.length,cmd.value.length); }catch(e){}
+      cmd.placeholder="Detta con il microfono della tastiera, poi INVIA";
+    }
+    setStatus("DETTATURA: TOCCA IL MICROFONO SULLA TASTIERA");
+    logJ("Dettatura tastiera: tocca il microfono sulla tastiera dell'iPad, detta il comando e poi tocca INVIA. Se il microfono della tastiera non c'è, attiva Impostazioni → Generali → Tastiera → Abilita dettatura.");
+  }
+
+  /* ---------- riconoscimento vocale robusto ---------- */
+  var session=0, restartTimer=0, startTimer=0, shortSessions=0, restarts=[],
+      everStarted=false, guideShown=false, manualStop=false, activeRec=null,
+      networkLogged=false;
+  function micBtn(on){
+    var b=$("mic");
+    if(b){ b.classList.toggle("on",!!on); b.setAttribute("aria-pressed",on?"true":"false"); }
+  }
+  function stopListening(silent){
+    manualStop=true; session++;
+    clearTimeout(restartTimer); clearTimeout(startTimer);
+    try{ keep=false; listening=false; mood="idle"; }catch(e){}
+    micBtn(false);
+    if(activeRec){ try{ activeRec.abort(); }catch(e){} activeRec=null; }
+    try{ if(typeof rec!=="undefined") rec=null; }catch(e){}
+    if(!silent) setStatus("COMANDO PRONTO");
+  }
+  function openGuide(){ try{ M(isIOS?"micios":"micguide"); }catch(e){} }
+  function micBlocked(why,showGuide){
+    stopListening(true);
+    setStatus("MICROFONO BLOCCATO: "+why,1);
+    logJ("Microfono bloccato: "+why+". Su iPad controlla: 1) tocca «aA» nella barra di Safari → Impostazioni sito web → Microfono → Consenti; 2) Impostazioni → Privacy e sicurezza → Microfono e Riconoscimento vocale → Safari attivi; 3) Impostazioni → Generali → Tastiera → Abilita dettatura; 4) ricarica la pagina e tocca ASCOLTO. Intanto usa il pulsante DETTATURA: si apre la tastiera e tocchi il suo microfono.");
+    if(showGuide&&!guideShown){ guideShown=true; openGuide(); }
+  }
+  function tapToContinue(why){
+    stopListening(true);
+    setStatus("TOCCA ASCOLTO PER CONTINUARE",1);
+    logJ(why+" Tocca di nuovo ASCOLTO per riprendere, oppure usa DETTATURA con il microfono della tastiera.");
+  }
+  function scheduleRestart(delay){
+    clearTimeout(restartTimer);
+    restartTimer=setTimeout(function(){
+      if(typeof keep!=="undefined"&&keep) startRecNow(false);
+    },delay);
+  }
+  function startRecNow(fromGesture){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){ micBlocked("riconoscimento vocale non supportato da questo browser",true); return false; }
+    if(!window.isSecureContext){ micBlocked("pagina non sicura: serve un indirizzo https",true); return false; }
+    if(typeof listening!=="undefined"&&listening&&activeRec) return true;
+    var mySession=++session, r;
+    try{ r=new SR(); }catch(e){ micBlocked(e.message||"avvio non riuscito",true); return false; }
+    activeRec=r;
+    try{ rec=r; }catch(e){}
+    r.lang=window.recLang||"it-IT";
+    r.continuous=!isIOS; /* Safari iPad: una frase alla volta, poi riavvio */
+    r.interimResults=true;
+    r.maxAlternatives=3;
+    var startedAt=Date.now(), gotResult=false, gotStart=false;
+    clearTimeout(startTimer);
+    startTimer=setTimeout(function(){
+      if(mySession===session&&!gotStart&&typeof keep!=="undefined"&&keep)
+        micBlocked("Safari non ha avviato il riconoscimento",true);
+    },12000); /* tempo per rispondere alla richiesta di permesso */
+    function markStarted(){
+      if(mySession!==session||gotStart) return;
+      gotStart=true; everStarted=true; networkLogged=false;
+      clearTimeout(startTimer);
+      try{ listening=true; mood="listen"; }catch(e){}
+      micBtn(true);
+      setStatus((typeof cfg!=="undefined"&&cfg.wake)?"ASCOLTO ATTIVO: DÌ “EHI JARVIS”":"ASCOLTO ATTIVO: PARLA PURE");
+    }
+    r.onstart=markStarted;
+    r.onaudiostart=markStarted;
+    r.onresult=function(e){
+      if(mySession!==session) return;
+      try{
+        if(typeof speaking!=="undefined"&&speaking){
+          if(!(typeof bargeIn==="function"&&bargeIn(e))) return;
+        }
+        var finalText="", interim="";
+        for(var i=e.resultIndex;i<e.results.length;i++){
+          var res=e.results[i];
+          if(res.isFinal) finalText+=(typeof bestAlt==="function"?bestAlt(res):res[0].transcript);
+          else interim+=res[0].transcript;
+        }
+        var cmd=$("cmd");
+        if(cmd) cmd.value=interim||finalText;
+        if(finalText.trim()){
+          gotResult=true; shortSessions=0; restarts=[];
+          var n=normTxt(finalText);
+          if(Date.now()<ignoreEchoUntil&&/(ti ascolto|audio attivo|mi senti|ascolto disattivato)/.test(n)){
+            if(cmd) cmd.value="";
+            return;
+          }
+          if(cmd) cmd.value="";
+          try{ awake=Date.now()+60000; }catch(err){}
+          heard(finalText.trim());
+        }
+      }catch(err){ console.warn("[Jarvis audio]",err); }
+    };
+    r.onerror=function(e){
+      if(mySession!==session) return;
+      var err=(e&&e.error)||"sconosciuto";
+      clearTimeout(startTimer);
+      if(err==="not-allowed"||err==="service-not-allowed"){
+        if(everStarted&&!fromGesture)
+          tapToContinue("Safari ha chiuso il riconoscimento e chiede un nuovo tocco per riaprirlo.");
+        else
+          micBlocked(err==="not-allowed"?"permesso microfono negato":"riconoscimento vocale negato da iOS",true);
+      }else if(err==="audio-capture"){
+        micBlocked("nessun microfono disponibile",true);
+      }else if(err==="language-not-supported"){
+        micBlocked("lingua italiana non supportata dal riconoscimento",true);
+      }else if(err==="network"){
+        setStatus("RICONOSCIMENTO SENZA RETE: RIPROVO",1);
+        if(!networkLogged){
+          networkLogged=true;
+          logJ("Il riconoscimento vocale di Safari richiede rete e non l'ha trovata: riprovo. Se continua, controlla la connessione oppure usa DETTATURA.");
+        }
+      }else if(err!=="no-speech"&&err!=="aborted"){
+        setStatus("ERRORE MICROFONO: "+err,1);
+      }
+    };
+    r.onend=function(){
+      if(mySession!==session) return;
+      clearTimeout(startTimer);
+      try{ listening=false; }catch(e){}
+      if(activeRec===r) activeRec=null;
+      if(manualStop||typeof keep==="undefined"||!keep) return;
+      var lived=Date.now()-startedAt;
+      if(!gotResult&&lived<900) shortSessions++;
+      else if(gotResult) shortSessions=0;
+      var now=Date.now();
+      restarts=restarts.filter(function(t){ return now-t<30000; });
+      restarts.push(now);
+      if(shortSessions>=4||restarts.length>14){
+        tapToContinue("Il riconoscimento si chiude di continuo su questo dispositivo.");
+        return;
+      }
+      scheduleRestart(isIOS?450:250);
+    };
+    try{ r.start(); }
+    catch(e){
+      clearTimeout(startTimer);
+      if(typeof keep!=="undefined"&&keep){
+        if(!fromGesture) tapToContinue("Safari non ha riaperto il riconoscimento senza un tocco.");
+        else scheduleRestart(600);
+      }
+      return false;
+    }
+    return true;
+  }
+  window.startRec=function(){ return startRecNow(false); };
+
+  var prevToggle=window.toggleMic;
+  function capDelegation(){
+    /* Su iPad con riconoscimento Safari disponibile niente motore
+       alternativo: getUserMedia in parallelo lo fa fallire. */
+    if(isIOS&&(window.SpeechRecognition||window.webkitSpeechRecognition)) return false;
+    try{ return typeof useCapMode==="function"&&useCapMode(); }catch(e){ return false; }
+  }
+  window.toggleMic=function(){
+    var turningOn=!(typeof keep!=="undefined"&&keep);
+    if(!turningOn){
+      if(capDelegation()&&typeof prevToggle==="function"&&!activeRec)
+        return prevToggle.apply(this,arguments);
+      stopListening(false);
+      speakPhrase("Ascolto disattivato.",false);
+      return;
+    }
+    manualStop=false; shortSessions=0; restarts=[];
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){
+      unlockCtx(false);
+      if(typeof cfg!=="undefined"&&cfg.key&&typeof prevToggle==="function")
+        return prevToggle.apply(this,arguments);
+      micBlocked("riconoscimento vocale non supportato: aggiorna Safari",true);
+      return;
+    }
+    if(capDelegation()&&typeof prevToggle==="function"){
+      unlockCtx(false);
+      return prevToggle.apply(this,arguments);
+    }
+    try{ keep=true; mood="listen"; awake=Date.now()+60000; }catch(e){}
+    micBtn(true);
+    setStatus("AVVIO MICROFONO… CONSENTI SE RICHIESTO");
+    /* Stesso gesto, senza attese: frase udibile che sblocca la
+       sintesi, subito dopo start() del riconoscimento. Niente
+       getUserMedia in parallelo su iPad. */
+    if(!voiceProven) speakPhrase("Ti ascolto, Signore.",false);
+    else unlockCtx(true);
+    startRecNow(true);
+    try{
+      if(navigator.wakeLock) navigator.wakeLock.request("screen").catch(function(){});
+    }catch(e){}
+  };
+  window.provaVoce=provaVoce;
+  window.jarvisAudio={ provaVoce:provaVoce, dictation:dictation,
+    unlock:function(){ unlockCtx(false); } };
+
+  /* ---------- pulsanti visibili: Prova voce + Dettatura ---------- */
+  function addButtons(){
+    var row=document.querySelector(".box.hd .row"), mic=$("mic");
+    if(row&&mic&&!$("v102VoiceBtn")){
+      var b=document.createElement("button");
+      b.type="button"; b.id="v102VoiceBtn"; b.className="b g";
+      b.textContent="🔊 Prova voce";
+      b.setAttribute("aria-label","Prova voce: Jarvis parla per controllare l'audio");
+      b.addEventListener("click",provaVoce);
+      if(mic.nextSibling) row.insertBefore(b,mic.nextSibling);
+      else row.appendChild(b);
+    }
+    var consoleRow=document.querySelector("#hud>.col .row");
+    if(consoleRow&&!$("v102DictBtn")){
+      var d=document.createElement("button");
+      d.type="button"; d.id="v102DictBtn"; d.className="b";
+      d.textContent="🎙 Dettatura";
+      d.setAttribute("aria-label","Dettatura con il microfono della tastiera");
+      d.addEventListener("click",dictation);
+      var sendBtn=consoleRow.querySelector("button:last-child");
+      if(sendBtn) consoleRow.insertBefore(d,sendBtn);
+      else consoleRow.appendChild(d);
+    }
+    var guide=document.querySelector("#micios .col");
+    if(guide&&!$("v102GuideBtns")){
+      var wrap=document.createElement("div");
+      wrap.id="v102GuideBtns"; wrap.className="g2";
+      var gv=document.createElement("button");
+      gv.type="button"; gv.className="b g"; gv.textContent="🔊 PROVA VOCE";
+      gv.addEventListener("click",provaVoce);
+      var gd=document.createElement("button");
+      gd.type="button"; gd.className="b"; gd.textContent="🎙 DETTATURA TASTIERA";
+      gd.addEventListener("click",dictation);
+      wrap.appendChild(gv); wrap.appendChild(gd);
+      guide.appendChild(wrap);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#set button"),function(btn){
+      var t=(btn.textContent||"").trim().toUpperCase();
+      if(t==="PROVA VOCE") btn.onclick=function(){ provaVoce(); };
+      if(t==="TEST MICROFONO") btn.onclick=function(){
+        try{ X(); }catch(e){}
+        if(!(typeof keep!=="undefined"&&keep)) window.toggleMic();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#micios button"),function(btn){
+      if((btn.textContent||"").indexOf("ASCOLTO")!==-1){
+        btn.onclick=function(){
+          try{ X(); }catch(e){}
+          if(!(typeof keep!=="undefined"&&keep)) window.toggleMic();
+        };
+      }
+    });
+  }
+  addButtons();
+  setTimeout(addButtons,800);
+  setTimeout(addButtons,2200);
+  /* pulsanti prova nei Moduli (ricreati da strati precedenti) */
+  document.addEventListener("click",function(e){
+    var t=e.target&&e.target.closest?e.target.closest("#v98VoiceTest,#v98MicTest"):null;
+    if(!t) return;
+    e.preventDefault(); e.stopPropagation();
+    if(t.id==="v98VoiceTest") provaVoce();
+    else window.toggleMic();
+  },true);
+  console.log("[JARVIS] header compatto, audio/microfono iPad e prova voce attivi");
 })();
 </script>
 </body></html>
