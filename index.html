@@ -20001,6 +20001,35 @@ body.v102lowfx .v101orbit{animation:none!important}
   setTimeout(finalCheckF,900);
   setTimeout(finalCheckF,2600);
 
+  /* invio scritto sempre affidabile: cattura prima degli strati vecchi */
+  if(!window.__jarvisSendFinal){
+    window.__jarvisSendFinal = true;
+    var sendGuardAt = 0;
+    function submitCmdF(){
+      var c=$("cmd"); if(!c) return false;
+      var v=String(c.value||"").trim();
+      if(!v) return false;
+      if(window.__askPending) return false; /* lascia il flusso domanda/risposta */
+      var now=Date.now();
+      if(now-sendGuardAt<500) return true;
+      sendGuardAt=now;
+      c.value="";
+      try{ window.run(v); }catch(e){}
+      return true;
+    }
+    document.addEventListener("click",function(e){
+      var b=e.target&&e.target.closest?e.target.closest("button"):null;
+      if(!b||String(b.textContent||"").trim().toUpperCase()!=="INVIA") return;
+      if(submitCmdF()){ e.preventDefault(); e.stopPropagation(); }
+    },true);
+    document.addEventListener("keydown",function(e){
+      if(e.key!=="Enter"||e.shiftKey) return;
+      var c=$("cmd");
+      if(!c||document.activeElement!==c) return;
+      if(submitCmdF()){ e.preventDefault(); e.stopPropagation(); }
+    },true);
+  }
+
   window.jarvisFinal = {
     version:"V102",
     openApp:openAppInstant,
