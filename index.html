@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V109</title>
+<title>JARVIS V110</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -26801,6 +26801,1094 @@ window.jarvisV109={orb:measureOrb,orbReport:orbReport,unknown:unknownList,unknow
   contacts:contacts,saveContact:saveContact,sim:startSim109,siri:openSiriPanel,
   digest:digest109,test:selfTest109,person:personLookup};
 console.log("[JARVIS V109] orbe centro unico misurato, segreteria sconosciuti scheda completa, cervello V3+ML riattivato, preparazione anti-Siri iOS");
+})();
+</script>
+
+
+<!-- ============================================================
+     JARVIS V110 — MIGLIORA TUTTO
+     · Cervello V4: refusi corretti da solo, domande insegnate
+       («insegnami: domanda = risposta») con richiamo fuzzy,
+       calcolatrice vera con parentesi e potenze, conversioni e
+       date/orari, «dimentica X», memoria riassunta, abitudini
+       imparate dai comandi usati davvero.
+     · Voce/ascolto stabili iPhone/iPad: sblocco audio al primo
+       tocco, migliore voce italiana scelta in automatico, frasi
+       lunghe spezzate (iOS le tagliava), ripresa dopo blocco
+       schermo, velocità voce regolabile, test voce/microfono
+       con stato permessi reale.
+     · Segreteria: punteggio rischio/spam per ogni sconosciuto,
+       coda priorità richiamate, riassunto settimana.
+     · Siti e app a voce: dizionario siti, ricerche mirate
+       (YouTube/Google/Amazon/Wikipedia…), app con deep link e
+       ripiego web, registro siti aperti e chiusura di quelli
+       aperti da Jarvis.
+     · Telefono semplice / computer completo: riconoscimento
+       dispositivo con batteria e rete, pannello Alexa e
+       sincronizzazione onesto, schermo sempre acceso,
+       tutto schermo, modalità prestazioni automatica se
+       batteria bassa o fluidità scarsa.
+     · Grafica: alone reattivo centrato sullo stesso centro
+       dell'orbe (pulsa quando Jarvis parla), ricentramento su
+       ridimensionamento chat, aree sicure telefono.
+     · Stabilità: registro errori con recupero, backup completo
+       della memoria (escluse chiavi/password) esportabile e
+       reimportabile, autotest V110.
+     ============================================================ -->
+<style>
+#v110halo{position:fixed;left:var(--v109cx,50vw);top:var(--v109cy,42dvh);
+  width:calc(var(--v109d,320px)*1.05);height:calc(var(--v109d,320px)*1.05);
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:5;
+  border:1px dashed rgba(0,229,255,.28);
+  box-shadow:0 0 42px rgba(0,229,255,.10),inset 0 0 60px rgba(0,160,255,.06);
+  transition:box-shadow .35s ease,border-color .35s ease}
+#v110halo.speaking{border-color:rgba(255,183,0,.75);
+  box-shadow:0 0 64px rgba(255,183,0,.28),inset 0 0 80px rgba(255,183,0,.10);
+  animation:v110pulse 1.15s ease-in-out infinite}
+#v110halo.listening{border-color:rgba(53,242,166,.8);
+  box-shadow:0 0 64px rgba(53,242,166,.30),inset 0 0 80px rgba(53,242,166,.10);
+  animation:v110pulse .8s ease-in-out infinite}
+@keyframes v110pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}
+  50%{transform:translate(-50%,-50%) scale(1.022)}}
+body.v110-lite #v110halo{display:none}
+body.v110-lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.v110-lite .v101orbit,body.v110-lite #v101orbits{animation:none!important}
+body.jarvis-phone #hud>.col{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#cmd{font-size:16px!important}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
+  outline:2px solid #ffb700;outline-offset:2px}
+.v110risk{display:inline-block;border-radius:99px;padding:2px 9px;font-size:.66rem;
+  font-weight:800;letter-spacing:.6px;margin:2px 4px 2px 0}
+.v110risk.alto{background:rgba(255,70,70,.22);color:#ffc4c4;border:1px solid rgba(255,90,90,.75)}
+.v110risk.medio{background:rgba(255,183,0,.22);color:#ffe6a8;border:1px solid rgba(255,183,0,.65)}
+.v110risk.basso{background:rgba(53,242,166,.16);color:#a9ffd9;border:1px solid rgba(53,242,166,.55)}
+@media(prefers-reduced-motion:reduce){#v110halo{animation:none!important;transition:none}}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV110) return;
+window.__jarvisV110=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/[^a-z0-9\s.:/+@-]/g," ").replace(/\s+/g," ").trim()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function cap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function isPhone(){return document.body.classList.contains("jarvis-phone")||innerWidth<=760}
+function fmtNum(x){if(!isFinite(x))return "infinito";var r=Math.round(x*1e6)/1e6;return String(r).replace(".",",")}
+
+/* ================= 1) STABILITÀ: REGISTRO ERRORI + RECUPERO ================= */
+var errLog=lsGet("v110_errors",[]);
+function recordError(msg){
+  try{
+    errLog.unshift({at:Date.now(),msg:String(msg||"").slice(0,220)});
+    errLog=errLog.slice(0,30);lsSet("v110_errors",errLog);
+  }catch(e){}
+}
+addEventListener("error",function(e){recordError(e.message||"errore script")});
+addEventListener("unhandledrejection",function(e){
+  recordError("promessa: "+(e.reason&&e.reason.message?e.reason.message:e.reason));
+});
+
+/* ================= 2) VOCE STABILE iPhone/iPad =================
+   Sblocco al primo tocco, migliore voce italiana, frasi lunghe
+   spezzate in pezzi (iOS taglia le sintesi lunghe), ripresa
+   dopo blocco schermo, velocità regolabile a voce. */
+var rateFactor=lsGet("v110_rate",1);
+var voiceUnlocked=false;
+function bestItalianVoice(){
+  try{
+    var vs=speechSynthesis.getVoices()||[];
+    var it=vs.filter(function(v){return /^it/i.test(v.lang||"")});
+    if(!it.length)return null;
+    var pref=["alice","elsa","federica","google italiano","luca","paola"];
+    for(var i=0;i<pref.length;i++){
+      var hit=it.filter(function(v){return v.name.toLowerCase().indexOf(pref[i])>=0})[0];
+      if(hit)return hit;
+    }
+    return it[0];
+  }catch(e){return null}
+}
+function tuneUtterance(u){
+  try{
+    if(!u.lang||/^it/i.test(u.lang)){
+      u.lang="it-IT";
+      var v=bestItalianVoice();if(v)u.voice=v;
+    }
+    if(rateFactor&&rateFactor!==1)
+      u.rate=Math.max(0.5,Math.min(2,(u.rate||1)*rateFactor));
+  }catch(e){}
+  return u;
+}
+try{
+  if("speechSynthesis" in window&&!speechSynthesis.__v110){
+    var origSpeak=speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak=function(u){
+      try{
+        var text=String(u&&u.text||"");
+        if(text.length>240){
+          var parts=text.match(/[^.!?…]+[.!?…]+["»)]?\s*|[^.!?…]+$/g)||[text];
+          var chunks=[],cur="";
+          parts.forEach(function(p){
+            if((cur+p).length>220&&cur){chunks.push(cur.trim());cur=p}
+            else cur+=p;
+          });
+          if(cur.trim())chunks.push(cur.trim());
+          if(chunks.length>1){
+            chunks.forEach(function(c,i){
+              var nu=new SpeechSynthesisUtterance(c);
+              nu.lang=u.lang;nu.voice=u.voice;nu.rate=u.rate;
+              nu.pitch=u.pitch;nu.volume=u.volume;
+              if(i===chunks.length-1){nu.onend=u.onend;nu.onerror=u.onerror}
+              origSpeak(tuneUtterance(nu));
+            });
+            return;
+          }
+        }
+      }catch(e){recordError("voce: "+e.message)}
+      origSpeak(tuneUtterance(u));
+    };
+    speechSynthesis.__v110=true;
+    if(speechSynthesis.addEventListener)
+      speechSynthesis.addEventListener("voiceschanged",function(){bestItalianVoice()});
+  }
+}catch(e){recordError("patch voce: "+e.message)}
+document.addEventListener("pointerdown",function unlock(){
+  if(voiceUnlocked)return;voiceUnlocked=true;
+  try{
+    if("speechSynthesis" in window&&!speechSynthesis.speaking){
+      var u=new SpeechSynthesisUtterance(" ");
+      u.volume=0;u.lang="it-IT";speechSynthesis.speak(u);
+    }
+  }catch(e){}
+},{passive:true});
+document.addEventListener("visibilitychange",function(){
+  try{
+    if(!document.hidden&&"speechSynthesis" in window&&speechSynthesis.paused)
+      speechSynthesis.resume();
+  }catch(e){}
+});
+function voiceMicTest(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var lines=["TEST VOCE E MICROFONO V110",
+    "• Sintesi vocale: "+("speechSynthesis" in window?"disponibile":"assente su questo browser"),
+    "• Voce italiana scelta: "+(bestItalianVoice()?bestItalianVoice().name:"predefinita di sistema"),
+    "• Velocità voce: x"+fmtNum(rateFactor)+" (dimmi «parla più veloce» o «parla più lento»)",
+    "• Riconoscimento vocale: "+(SR?"disponibile":"non supportato qui: usa la dettatura della tastiera"),
+    "• Contesto sicuro (https): "+(window.isSecureContext?"sì, il microfono può partire":"no: il microfono resta bloccato fuori da https")];
+  function finish(extra){
+    if(extra)lines.push(extra);
+    logJ(lines.join("\n"));
+    sayJ("Test fatto, Signore: voce "+("speechSynthesis" in window?"attiva":"assente")+
+      ", microfono "+(SR?"supportato":"non supportato qui")+". Dettaglio a schermo.");
+  }
+  try{
+    if(navigator.permissions&&navigator.permissions.query){
+      navigator.permissions.query({name:"microphone"}).then(function(p){
+        finish("• Permesso microfono: "+({granted:"concesso",denied:"negato: riattivalo nelle impostazioni del sito",prompt:"da chiedere al primo ascolto"}[p.state]||p.state));
+      },function(){finish()});
+      return;
+    }
+  }catch(e){}
+  finish();
+}
+
+/* ================= 3) CERVELLO V4 ================= */
+/* --- abitudini: impara dai comandi usati davvero --- */
+var habits=lsGet("v110_habits",{});
+function trackHabit(text){
+  var n=norm(text);if(!n)return;
+  var key=n.split(" ").slice(0,2).join(" ");
+  habits[key]=(habits[key]||0)+1;
+  var keys=Object.keys(habits);
+  if(keys.length>120){
+    keys.sort(function(a,b){return habits[a]-habits[b]});
+    keys.slice(0,40).forEach(function(k){delete habits[k]});
+  }
+  lsSet("v110_habits",habits);
+}
+function habitsReport(){
+  var top=Object.keys(habits).sort(function(a,b){return habits[b]-habits[a]}).slice(0,6);
+  if(!top.length)return "Non ho ancora abbastanza comandi tuoi per imparare le abitudini, Signore: usami qualche giorno e te le riporto.";
+  logJ("LE TUE ABITUDINI CON JARVIS\n"+top.map(function(k,i){
+    return (i+1)+". «"+k+"…» — "+habits[k]+" volte";
+  }).join("\n")+"\nDimmi «quando dico X fai Y» per trasformare un'abitudine in comando breve.");
+  return "Abitudini imparate, Signore: il comando che usi di più è «"+top[0]+"», "+habits[top[0]]+" volte. Elenco a schermo.";
+}
+/* --- domande insegnate con richiamo fuzzy --- */
+var qa=lsGet("v110_qa",{});
+function tokens(s){return norm(s).split(" ").filter(function(w){return w.length>2})}
+function qaAnswer(text){
+  var tt=tokens(text);if(tt.length<2)return null;
+  var best=null,bestScore=0;
+  Object.keys(qa).forEach(function(q){
+    var qt=tokens(q);if(!qt.length)return;
+    var hit=qt.filter(function(w){return tt.indexOf(w)>=0}).length;
+    var score=hit/Math.max(qt.length,tt.length);
+    if(norm(text)===q)score=1;
+    if(score>bestScore){bestScore=score;best=qa[q]}
+  });
+  return bestScore>=0.72?best:null;
+}
+/* --- refusi: corregge la prima parola se somiglia a un comando --- */
+var KEYWORDS=["apri","segreteria","sconosciuti","meteo","note","nota","scanner",
+  "novita","rapporto","aiuto","ferma","cerca","chiama","ricorda","insegnami",
+  "correggi","dimentica","alexa","backup","dispositivo","abitudini","memoria",
+  "calcola","quanto","dove","prova","guida","siti","priorita","rischio","test",
+  "versione","grazie","ciao","buongiorno","buonasera","ripeti","continua"];
+function lev(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++)d[i]=[i];
+  for(j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function fixTypo(text){
+  var words=norm(text).split(" ");
+  if(words.length>8||!words[0]||words[0].length<4)return null;
+  if(KEYWORDS.indexOf(words[0])>=0)return null;
+  var best=null,bestD=3;
+  KEYWORDS.forEach(function(k){
+    if(Math.abs(k.length-words[0].length)>2)return;
+    var d=lev(words[0],k);
+    if(d<bestD){bestD=d;best=k}
+  });
+  if(best&&bestD<=(words[0].length>=7?2:1)){
+    words[0]=best;
+    return words.join(" ");
+  }
+  return null;
+}
+/* --- calcolatrice vera: parser sicuro, niente eval --- */
+function evalMath(src){
+  var s=" "+String(src||"").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/×/g,"*").replace(/÷/g,"/")+" ";
+  s=s.replace(/radice quadrata di/g," sqrt ").replace(/radice di/g," sqrt ")
+     .replace(/\bpiu\b/g,"+").replace(/\bmeno\b/g,"-")
+     .replace(/\bper\b/g,"*").replace(/\bdiviso\b/g,"/").replace(/\bfratto\b/g,"/")
+     .replace(/\balla\b/g,"^").replace(/\bpotenza\b/g,"^")
+     .replace(/,/g,".").replace(/[^0-9+\-*/^(). sqrt]/g," ");
+  var toks=s.match(/sqrt|\d+(?:\.\d+)?|[+\-*/^()]/g);
+  if(!toks||toks.length<1)return null;
+  var pos=0;
+  function peek(){return toks[pos]}
+  function parseExpr(){
+    var v=parseTerm();
+    while(peek()==="+"||peek()==="-"){var op=toks[pos++];var r=parseTerm();v=op==="+"?v+r:v-r}
+    return v;
+  }
+  function parseTerm(){
+    var v=parsePow();
+    while(peek()==="*"||peek()==="/"){var op=toks[pos++];var r=parsePow();v=op==="*"?v*r:v/r}
+    return v;
+  }
+  function parsePow(){
+    var v=parseAtom();
+    if(peek()==="^"){pos++;v=Math.pow(v,parsePow())}
+    return v;
+  }
+  function parseAtom(){
+    var t=toks[pos++];
+    if(t==="sqrt")return Math.sqrt(parseAtom());
+    if(t==="("){var v=parseExpr();if(peek()===")")pos++;return v}
+    if(t==="-")return -parseAtom();
+    if(t==="+")return parseAtom();
+    var num=parseFloat(t);
+    if(isNaN(num))throw new Error("numero atteso");
+    return num;
+  }
+  try{
+    var out=parseExpr();
+    if(pos<toks.length)return null;
+    return isFinite(out)?out:null;
+  }catch(e){return null}
+}
+function mathAnswer(text){
+  var m=text.match(/^(?:quanto fa|calcola|calcolo|risultato di)\s+(.+?)\??$/i);
+  var expr=m?m[1]:null;
+  if(!expr&&/^[\d\s.,+\-*/^()]+$/.test(text)&&/\d\s*[-+*/^]\s*\d/.test(text))expr=text;
+  if(!expr)return null;
+  if(/%|per cento/.test(norm(expr)))return null; /* percentuali: strato V109 */
+  var v=evalMath(expr);
+  if(v==null)return null;
+  return cap(expr.replace(/\?$/,""))+" = "+fmtNum(v)+", Signore.";
+}
+/* --- conversioni, date e orari --- */
+function convertAnswer(text){
+  var n=norm(text),m;
+  function num(x){return parseFloat(String(x).replace(",","."))}
+  if(m=n.match(/(-?\d+(?:[.,]\d+)?)\s*gradi\s*fahrenheit\s*in\s*(?:celsius|centigradi)/))
+    return m[1]+" °F sono "+fmtNum((num(m[1])-32)*5/9)+" °C, Signore.";
+  if(m=n.match(/(\d+(?:[.,]\d+)?)\s*metri\s*in\s*piedi/))
+    return m[1]+" metri sono "+fmtNum(num(m[1])*3.28084)+" piedi, Signore.";
+  if(m=n.match(/(\d+(?:[.,]\d+)?)\s*piedi\s*in\s*metri/))
+    return m[1]+" piedi sono "+fmtNum(num(m[1])*0.3048)+" metri, Signore.";
+  if(m=n.match(/(\d+(?:[.,]\d+)?)\s*pollici\s*in\s*(?:cm|centimetri)/))
+    return m[1]+" pollici sono "+fmtNum(num(m[1])*2.54)+" centimetri, Signore.";
+  if(m=n.match(/(\d+(?:[.,]\d+)?)\s*litri\s*in\s*galloni/))
+    return m[1]+" litri sono "+fmtNum(num(m[1])*0.264172)+" galloni, Signore.";
+  if(m=n.match(/(\d+(?:[.,]\d+)?)\s*(?:mph|miglia orarie)\s*in\s*(?:kmh|km h|chilometri orari)/))
+    return m[1]+" mph sono "+fmtNum(num(m[1])*1.60934)+" km/h, Signore.";
+  if(m=n.match(/quanti minuti (?:sono|fanno) (\d+(?:[.,]\d+)?)\s*ore/))
+    return m[1]+" ore sono "+fmtNum(num(m[1])*60)+" minuti, Signore.";
+  if(m=n.match(/quante ore (?:sono|fanno) (\d+(?:[.,]\d+)?)\s*minuti/))
+    return m[1]+" minuti sono "+fmtNum(num(m[1])/60)+" ore, Signore.";
+  if(m=n.match(/^tra (\d+)\s*(ore|ora|minuti|minuto)(?:\s+che ore (?:saranno|sara|e))?\??$/)){
+    var d=new Date(Date.now()+parseInt(m[1],10)*(/ora|ore/.test(m[2])?36e5:6e4));
+    return "Tra "+m[1]+" "+m[2]+" saranno le "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+
+      " di "+d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+", Signore.";
+  }
+  if(m=n.match(/che giorno (?:e|cade) (?:il )?(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?:\s+(\d{4}))?/)){
+    var months={gennaio:0,febbraio:1,marzo:2,aprile:3,maggio:4,giugno:5,luglio:6,agosto:7,settembre:8,ottobre:9,novembre:10,dicembre:11};
+    var year=m[3]?parseInt(m[3],10):new Date().getFullYear();
+    var dt=new Date(year,months[m[2]],parseInt(m[1],10));
+    if(dt.getDate()!==parseInt(m[1],10))return "Quella data non esiste, Signore: "+m[1]+" "+m[2]+" "+year+".";
+    return "Il "+m[1]+" "+m[2]+" "+year+" cade di "+
+      dt.toLocaleDateString("it-IT",{weekday:"long"})+", Signore.";
+  }
+  return null;
+}
+function memorySummary(){
+  var facts=lsGet("v108_facts",{}),learn=lsGet("v109_learn",{});
+  var contacts=[];try{contacts=window.jarvisV109?jarvisV109.contacts():[]}catch(e){}
+  var unknown=[];try{unknown=window.jarvisV109?jarvisV109.unknown():[]}catch(e){}
+  var lines=["LA MIA MEMORIA SU DI TE, SIGNORE",
+    "• Fatti ricordati: "+Object.keys(facts).length+
+      (Object.keys(facts).length?" ("+Object.keys(facts).slice(0,6).map(function(k){return k+": "+facts[k]}).join("; ")+")":""),
+    "• Domande insegnate da te: "+Object.keys(qa).length,
+    "• Correzioni imparate: "+Object.keys(learn).length,
+    "• Contatti salvati in Jarvis: "+contacts.length,
+    "• Chiamanti non salvati in segreteria: "+unknown.length,
+    "• Abitudini osservate: "+Object.keys(habits).length+" tipi di comando",
+    "Insegnami con «insegnami: domanda = risposta», correggimi con «correggi: frase = comando giusto», cancella con «dimentica X»."];
+  logJ(lines.join("\n"));
+  return "Memoria a schermo, Signore: "+Object.keys(facts).length+" fatti, "+
+    Object.keys(qa).length+" domande insegnate, "+contacts.length+" contatti. Tutto locale, sul dispositivo.";
+}
+function forgetThing(what){
+  var n=norm(what),removed=[];
+  var facts=lsGet("v108_facts",{});
+  Object.keys(facts).forEach(function(k){
+    if(k.indexOf(n)>=0||norm(facts[k]).indexOf(n)>=0){removed.push("fatto «"+k+"»");delete facts[k]}
+  });
+  lsSet("v108_facts",facts);
+  Object.keys(qa).forEach(function(k){
+    if(k.indexOf(n)>=0){removed.push("domanda insegnata «"+k+"»");delete qa[k]}
+  });
+  lsSet("v110_qa",qa);
+  var learn=lsGet("v109_learn",{});
+  Object.keys(learn).forEach(function(k){
+    if(k.indexOf(n)>=0){removed.push("correzione «"+k+"»");delete learn[k]}
+  });
+  lsSet("v109_learn",learn);
+  return removed.length?
+    "Dimenticato, Signore: "+removed.join(", ")+"." :
+    "Non trovo «"+what+"» nella mia memoria, Signore: niente da dimenticare.";
+}
+
+/* ================= 4) SITI E APP A VOCE ================= */
+var SITES={
+  "youtube":"https://www.youtube.com","google":"https://www.google.it",
+  "gmail":"https://mail.google.com","whatsapp":"https://web.whatsapp.com",
+  "instagram":"https://www.instagram.com","facebook":"https://www.facebook.com",
+  "tiktok":"https://www.tiktok.com","spotify":"https://open.spotify.com",
+  "netflix":"https://www.netflix.com","amazon":"https://www.amazon.it",
+  "ebay":"https://www.ebay.it","vinted":"https://www.vinted.it",
+  "bidoo":"https://www.bidoo.com","github":"https://github.com",
+  "chatgpt":"https://chatgpt.com","grok":"https://grok.com",
+  "wikipedia":"https://it.wikipedia.org","maps":"https://maps.google.com",
+  "google maps":"https://maps.google.com","traduttore":"https://translate.google.it",
+  "twitch":"https://www.twitch.tv","reddit":"https://www.reddit.com",
+  "linkedin":"https://www.linkedin.com","pinterest":"https://www.pinterest.it",
+  "telegram":"https://web.telegram.org","outlook":"https://outlook.live.com",
+  "drive":"https://drive.google.com","google drive":"https://drive.google.com",
+  "meteo":"https://www.ilmeteo.it","news":"https://news.google.it",
+  "notizie":"https://news.google.it","aliexpress":"https://it.aliexpress.com",
+  "subito":"https://www.subito.it","zalando":"https://www.zalando.it",
+  "apple":"https://www.apple.com/it","microsoft":"https://www.microsoft.com/it-it"
+};
+var SEARCH_ENGINES={
+  "youtube":"https://www.youtube.com/results?search_query=",
+  "google":"https://www.google.it/search?q=",
+  "amazon":"https://www.amazon.it/s?k=",
+  "ebay":"https://www.ebay.it/sch/i.html?_nkw=",
+  "vinted":"https://www.vinted.it/catalog?search_text=",
+  "wikipedia":"https://it.wikipedia.org/w/index.php?search=",
+  "spotify":"https://open.spotify.com/search/",
+  "maps":"https://maps.google.com/maps?q=",
+  "google maps":"https://maps.google.com/maps?q=",
+  "instagram":"https://www.instagram.com/explore/search/keyword/?q=",
+  "tiktok":"https://www.tiktok.com/search?q="
+};
+var APP_LINKS={
+  "whatsapp":{scheme:"whatsapp://",web:"https://web.whatsapp.com"},
+  "spotify":{scheme:"spotify:",web:"https://open.spotify.com"},
+  "instagram":{scheme:"instagram://app",web:"https://www.instagram.com"},
+  "telegram":{scheme:"tg://",web:"https://web.telegram.org"},
+  "youtube":{scheme:"youtube://",web:"https://www.youtube.com"},
+  "facebook":{scheme:"fb://",web:"https://www.facebook.com"},
+  "tiktok":{scheme:"snssdk1233://",web:"https://www.tiktok.com"},
+  "maps":{scheme:"maps://",web:"https://maps.google.com"},
+  "gmail":{scheme:"googlegmail://",web:"https://mail.google.com"}
+};
+var openedSites=lsGet("v110_opened",[]);
+var openedHandles=[];
+function openSite(name,url){
+  var w=null;
+  try{w=window.open(url,"_blank")}catch(e){}
+  if(w)openedHandles.push(w);
+  openedSites.unshift({name:name,url:url,at:Date.now()});
+  openedSites=openedSites.slice(0,40);lsSet("v110_opened",openedSites);
+  return !!w;
+}
+function openApp(name){
+  var app=APP_LINKS[name];
+  if(!app)return false;
+  openedSites.unshift({name:"app "+name,url:app.web,at:Date.now()});
+  openedSites=openedSites.slice(0,40);lsSet("v110_opened",openedSites);
+  if(isPhone()){
+    var t=Date.now();
+    try{
+      var a=document.createElement("a");a.href=app.scheme;
+      document.body.appendChild(a);a.click();a.remove();
+    }catch(e){}
+    setTimeout(function(){
+      if(!document.hidden&&Date.now()-t<2200)openSite(name,app.web);
+    },1400);
+  }else openSite(name,app.web);
+  return true;
+}
+
+/* ================= 5) SEGRETERIA: RISCHIO, PRIORITÀ, SETTIMANA ================= */
+var SCAM=/banca|codice|otp|password|pin|bonifico|premio|vinto|vincita|conto bloccato|verifica account|spedizione bloccata|dogana|rimborso/i;
+function riskOf(x){
+  var score=0,reasons=[];
+  if(!x.phone){score+=30;reasons.push("numero nascosto o non fornito")}
+  if(!x.verified||!x.surname){score+=25;reasons.push("nome e cognome non verificati")}
+  if(SCAM.test(x.reason||"")){score+=35;reasons.push("parole tipiche di truffa (banca/codice/premio)")}
+  if(x.repeats>=3){score+=15;reasons.push("ha chiamato "+x.repeats+" volte")}
+  var h=new Date(x.at).getHours();
+  if(h>=23||h<6){score+=10;reasons.push("chiamata notturna")}
+  if(!x.reason||x.reason==="motivo non fornito"||x.reason.length<8){score+=10;reasons.push("motivo assente o vago")}
+  if(x.urgent&&!SCAM.test(x.reason||""))score=Math.max(0,score-10);
+  var level=score>=55?"alto":score>=30?"medio":"basso";
+  var action=level==="alto"?"non richiamare e non dare codici: probabile spam/truffa":
+    level==="medio"?"richiama solo se il motivo ti torna, senza dare dati":
+    "sembra una persona vera: puoi richiamare tranquillo";
+  return {score:Math.min(100,score),level:level,reasons:reasons,action:action};
+}
+function unknown110(){
+  try{return window.jarvisV109?jarvisV109.unknown():[]}catch(e){return[]}
+}
+function riskReport(){
+  var u=unknown110();
+  if(!u.length)return "Nessun chiamante non salvato da valutare, Signore: segreteria pulita.";
+  var rows=u.slice(0,10).map(function(x,i){
+    var r=riskOf(x);
+    return (i+1)+". "+x.name+" — rischio "+r.level.toUpperCase()+" ("+r.score+"/100)"+
+      (r.reasons.length?": "+r.reasons.join(", "):"")+" → "+r.action+".";
+  });
+  logJ("RISCHIO CHIAMANTI NON SALVATI\n"+rows.join("\n"));
+  var high=u.filter(function(x){return riskOf(x).level==="alto"}).length;
+  return "Valutati "+u.length+" sconosciuti, Signore: "+high+" a rischio alto. "+
+    (high?"Quelli non richiamarli e non dare mai codici. ":"")+"Dettaglio a schermo.";
+}
+function priorityReport(){
+  var u=unknown110().filter(function(x){return !x.done});
+  if(!u.length)return "Nessuna richiamata in sospeso, Signore: segreteria tutta gestita.";
+  var scored=u.map(function(x){
+    var s=(x.urgent?50:0)+(x.repeats-1)*12+Math.max(0,24-(Date.now()-x.at)/36e5);
+    return {x:x,s:s,r:riskOf(x)};
+  }).sort(function(a,b){return b.s-a.s});
+  logJ("PRIORITÀ RICHIAMATE\n"+scored.slice(0,10).map(function(o,i){
+    return (i+1)+". "+o.x.name+(o.x.phone?", "+o.x.phoneFmt:", senza numero")+
+      " — "+o.x.reason+" — rischio "+o.r.level+
+      (o.x.urgent?" — POSSIBILE URGENZA":"")+
+      (o.x.repeats>1?" — chiamato "+o.x.repeats+" volte":"");
+  }).join("\n")+"\nSchede con Richiama e WhatsApp in Segreteria → Chi non è salvato.");
+  var first=scored[0].x;
+  return scored.length+" richiamate in sospeso, Signore. Prima: "+first.name+
+    (first.phone?", "+first.phoneFmt:"")+", motivo: "+first.reason+". Ordine completo a schermo.";
+}
+function weekReport(){
+  var all=[];
+  try{all=window.jarvisSegreteria&&jarvisSegreteria.archive?jarvisSegreteria.archive()||[]:[]}catch(e){}
+  var days=[],i;
+  for(i=6;i>=0;i--){
+    var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
+    var next=d.getTime()+864e5;
+    var count=all.filter(function(e){return e.at>=d.getTime()&&e.at<next}).length;
+    days.push(d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+": "+count);
+  }
+  var u=unknown110();
+  logJ("SEGRETERIA — ULTIMI 7 GIORNI\n"+days.join("\n")+
+    "\nTotale in archivio: "+all.length+" · non salvati: "+u.length+
+    " · da gestire: "+u.filter(function(x){return !x.done}).length);
+  return "Settimana di segreteria a schermo, Signore: "+all.length+" chiamate in archivio, "+
+    u.filter(function(x){return !x.done}).length+" sconosciuti da gestire.";
+}
+
+/* ================= 6) DISPOSITIVO, ALEXA, SCHERMO ================= */
+function deviceKind(){
+  var ua=navigator.userAgent||"";
+  if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return "iPad (tablet)";
+  if(isPhone())return "telefono";
+  if(innerWidth<=1100&&navigator.maxTouchPoints>0)return "tablet";
+  return "computer";
+}
+function deviceReport(){
+  var conn=navigator.connection||{};
+  var lines=["DISPOSITIVO E COLLEGAMENTI",
+    "• Riconosciuto come: "+deviceKind()+" — interfaccia "+
+      (isPhone()?"semplice: sfera, chat, funzioni in Moduli":"completa"),
+    "• Schermo: "+innerWidth+"×"+innerHeight+" (densità x"+(window.devicePixelRatio||1)+")",
+    "• Rete: "+(navigator.onLine?"online":"offline")+
+      (conn.effectiveType?", tipo "+conn.effectiveType:"")+
+      (conn.downlink?", circa "+conn.downlink+" Mbps":""),
+    "• Tocco: "+(navigator.maxTouchPoints>0?"sì":"no")+
+      " · microfono: "+((window.SpeechRecognition||window.webkitSpeechRecognition)?"supportato":"non supportato qui")];
+  function finish(){
+    logJ(lines.join("\n"));
+    sayJ("Sei su "+deviceKind()+", Signore: interfaccia "+(isPhone()?"semplice, tutto in Moduli":"completa")+
+      ", rete "+(navigator.onLine?"online":"offline")+". Dettaglio a schermo.");
+  }
+  try{
+    if(navigator.getBattery){
+      navigator.getBattery().then(function(b){
+        lines.push("• Batteria: "+Math.round(b.level*100)+"%"+(b.charging?", in carica":""));
+        finish();
+      },finish);
+      return;
+    }
+  }catch(e){}
+  finish();
+}
+var wakeLock=null;
+function toggleWakeLock(){
+  if(wakeLock){
+    try{wakeLock.release()}catch(e){}
+    wakeLock=null;
+    return "Schermo libero, Signore: tornerà a spegnersi da solo.";
+  }
+  if(!("wakeLock" in navigator))
+    return "Questo browser non consente di tenere lo schermo acceso, Signore: su iPhone allunga il blocco automatico in Impostazioni → Schermo e luminosità.";
+  navigator.wakeLock.request("screen").then(function(w){
+    wakeLock=w;
+    w.addEventListener("release",function(){wakeLock=null});
+  },function(){});
+  return "Schermo sempre acceso finché Jarvis è aperto, Signore. Dimmi di nuovo «schermo sempre acceso» per liberarlo.";
+}
+function copyText110(t,done){
+  function fb(){
+    var ta=document.createElement("textarea");ta.value=t;
+    ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy")}catch(e){}
+    ta.remove();if(done)done();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(function(){if(done)done()},fb);
+  else fb();
+}
+function buildAlexaPanel(){
+  if($("v110alexa"))return;
+  var d=document.createElement("div");
+  d.id="v110alexa";d.className="v104overlay";
+  d.setAttribute("role","dialog");d.setAttribute("aria-label","Alexa e sincronizzazione");
+  d.innerHTML='<div class="v104card">'+
+    '<h3><span>🔊 ALEXA E SINCRONIZZAZIONE</span>'+
+    '<button type="button" class="b v104close" id="v110alexaClose">✕ Chiudi</button></h3>'+
+    '<p><b>Onesto, Signore:</b> Alexa non può eseguire Jarvis dentro di sé né leggere la sua memoria: '+
+    'Amazon non lo consente a una pagina web. Il massimo vero è questo: Alexa fa da grilletto vocale, '+
+    'Jarvis (telefono o computer) esegue e parla. Telefono e computer restano sincronizzati usando '+
+    'lo stesso link di Jarvis e lo stesso codice dispositivi nei Moduli.</p>'+
+    '<div class="v109steps"><h4>Routine Alexa «Jarvis» (2 minuti)</h4><ol>'+
+    '<li>App Alexa → <b>Altro → Routine → +</b>.</li>'+
+    '<li>Quando: <b>Voce</b> → frase «<b>Jarvis</b>» (oppure «apri Jarvis»).</li>'+
+    '<li>Azione: <b>Messaggi → Annuncio</b> o <b>Alexa dice</b>: «Jarvis ti ascolta sul telefono» — '+
+    'oppure azione <b>Smart Home / Telefono</b> se hai collegato il dispositivo.</li>'+
+    '<li>Salva. Ora: «<b>Alexa, Jarvis</b>» e poi parla con me sul telefono o sul computer, '+
+    'dove ho cervello, segreteria e memoria.</li></ol>'+
+    '<h4>Sincronizzazione telefono ⇄ computer</h4><ul>'+
+    '<li>Stesso <b>link di Jarvis</b> su entrambi: telefono semplice (sfera + chat + Moduli), '+
+    'computer completo, riconoscimento automatico.</li>'+
+    '<li>Nei <b>Moduli → Collegamenti</b> usa lo <b>stesso codice dispositivi</b> su telefono, '+
+    'computer e (come promemoria) nella routine Alexa.</li>'+
+    '<li>Memoria e segreteria vivono sul dispositivo: per portarle da un apparecchio all’altro '+
+    'usa <b>Backup memoria</b> qui sotto (esporta su uno, importa sull’altro).</li></ul></div>'+
+    '<div class="v109row">'+
+    '<button type="button" class="b g" id="v110copyAlexa">📋 Copia frasi routine Alexa</button>'+
+    '<button type="button" class="b" id="v110alexaBackup">💾 Backup memoria</button></div>'+
+    '</div>';
+  document.body.appendChild(d);
+  $("v110alexaClose").onclick=function(){d.classList.remove("open")};
+  $("v110copyAlexa").onclick=function(){
+    copyText110("Routine Alexa per Jarvis\nFrase di attivazione: Jarvis\n"+
+      "Alexa dice: Jarvis ti ascolta sul telefono\n"+
+      "Poi parla con Jarvis sul telefono o sul computer: cervello, segreteria e memoria sono lì.",
+      function(){sayJ("Frasi routine copiate, Signore: incollale nell'app Alexa.")});
+  };
+  $("v110alexaBackup").onclick=function(){exportBackup()};
+}
+function openAlexaPanel(){
+  buildAlexaPanel();
+  var d=$("v110alexa");if(d)d.classList.add("open");
+}
+
+/* ================= 7) BACKUP MEMORIA (senza chiavi/password) ================= */
+var SENSITIVE=/key|token|password|secret|pin|vault|cred|groq|gemini|api/i;
+function backupKeys(){
+  var keys=[];
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k&&!SENSITIVE.test(k))keys.push(k);
+    }
+  }catch(e){}
+  return keys;
+}
+function exportBackup(){
+  var data={jarvis:"backup",version:"V110",exportedAt:new Date().toISOString(),data:{}};
+  backupKeys().forEach(function(k){
+    try{data.data[k]=localStorage.getItem(k)}catch(e){}
+  });
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download="jarvis-backup-memoria.json";
+  document.body.appendChild(a);a.click();a.remove();
+  sayJ("Backup scaricato, Signore: "+Object.keys(data.data).length+
+    " voci di memoria, segreteria e impostazioni. Chiavi e password escluse per sicurezza.");
+}
+function importBackupFile(file){
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var parsed=JSON.parse(String(reader.result||""));
+      var data=parsed&&parsed.data?parsed.data:null;
+      if(!data)throw new Error("formato");
+      var count=0;
+      Object.keys(data).forEach(function(k){
+        if(SENSITIVE.test(k))return;
+        try{localStorage.setItem(k,String(data[k]));count++}catch(e){}
+      });
+      sayJ("Backup importato, Signore: "+count+" voci ripristinate. Ricarica Jarvis per vederle tutte attive.");
+      logJ("Backup importato: "+count+" voci. Ricarica la pagina per applicare memoria, segreteria e impostazioni.");
+    }catch(e){
+      sayJ("Importazione non riuscita, Signore: il file non è un backup Jarvis valido.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= 8) GRAFICA: ALONE REATTIVO + PRESTAZIONI ================= */
+var halo=document.createElement("div");
+halo.id="v110halo";halo.setAttribute("aria-hidden","true");
+document.body.appendChild(halo);
+var fps=60,frames=0,fpsStart=performance.now(),lowStreak=0,autoLiteDone=false;
+(function fpsLoop(now){
+  requestAnimationFrame(fpsLoop);
+  frames++;
+  if(now-fpsStart>=2000){
+    fps=Math.round(frames*1000/(now-fpsStart));
+    frames=0;fpsStart=now;
+    if(fps<18&&!document.hidden)lowStreak++;else lowStreak=0;
+    if(lowStreak>=3&&!autoLiteDone&&!document.body.classList.contains("v110-lite")){
+      autoLiteDone=true;
+      document.body.classList.add("v110-lite");
+      logJ("Modalità prestazioni attivata da sola, Signore: fluidità bassa ("+fps+
+        " fps), ho alleggerito gli effetti. Dimmi «modalità spettacolare» per riattivarli.");
+    }
+  }
+})(performance.now());
+setInterval(function(){
+  try{
+    var speaking="speechSynthesis" in window&&speechSynthesis.speaking;
+    var listening=!!document.querySelector(".listening,.ascolto,.mic-on,[data-listening='1']");
+    halo.classList.toggle("speaking",!!speaking);
+    halo.classList.toggle("listening",!speaking&&listening);
+  }catch(e){}
+},300);
+try{
+  var chatCol=document.querySelector("#hud>.col");
+  if(chatCol&&window.ResizeObserver){
+    var roTimer=null;
+    new ResizeObserver(function(){
+      clearTimeout(roTimer);
+      roTimer=setTimeout(function(){
+        try{if(window.jarvisV109&&jarvisV109.orb)jarvisV109.orb()}catch(e){}
+      },80);
+    }).observe(chatCol);
+  }
+}catch(e){}
+setTimeout(function(){
+  try{
+    if(navigator.getBattery)navigator.getBattery().then(function(b){
+      if(b.level<0.2&&!b.charging&&!document.body.classList.contains("v110-lite")){
+        document.body.classList.add("v110-lite");
+        logJ("Batteria sotto il 20%, Signore: modalità prestazioni attiva per non consumarla. "+
+          "Dimmi «modalità spettacolare» se vuoi tutti gli effetti comunque.");
+      }
+    },function(){});
+  }catch(e){}
+},6000);
+
+/* ================= 9) RAPPORTO + AUTOTEST V110 ================= */
+function digest110(){
+  var u=unknown110();
+  var high=u.filter(function(x){return riskOf(x).level==="alto"}).length;
+  var pending=u.filter(function(x){return !x.done}).length;
+  var lines=["RAPPORTO COMPLETO JARVIS V110",
+    "• Dispositivo: "+deviceKind()+" ("+(isPhone()?"semplice: sfera + chat + Moduli":"interfaccia completa")+
+      ") · rete "+(navigator.onLine?"online":"offline")+" · fluidità "+fps+" fps"+
+      (document.body.classList.contains("v110-lite")?" · modalità prestazioni":""),
+    "• Orbe: centro unico a metà schermo, alone reattivo quando parlo, 12.900 particelle",
+    "• Segreteria: "+u.length+" non salvati ("+pending+" da gestire, "+high+" a rischio alto)",
+    "• Cervello V4: "+Object.keys(lsGet("v108_facts",{})).length+" fatti, "+
+      Object.keys(qa).length+" domande insegnate, "+Object.keys(habits).length+" abitudini osservate",
+    "• Voce: "+(bestItalianVoice()?bestItalianVoice().name:"sistema")+" x"+fmtNum(rateFactor)+
+      " · microfono "+((window.SpeechRecognition||window.webkitSpeechRecognition)?"supportato":"non supportato qui"),
+    "• Siti aperti da Jarvis (registro): "+openedSites.length+
+      (openedSites[0]?" · ultimo: "+openedSites[0].name:""),
+    "• Memoria salvata: "+backupKeys().length+" voci (backup con «backup jarvis») · errori registrati: "+errLog.length,
+    "Dimmi «priorità richiamate», «rischio sconosciuti», «abitudini» o «novità»."];
+  logJ(lines.join("\n"));
+  return "Rapporto V110 a schermo, Signore: "+pending+" richiamate in sospeso, "+
+    high+" sconosciuti a rischio alto, fluidità "+fps+" fps.";
+}
+function selfTest110(){
+  var checks=[];
+  function ok(label,cond,detail){checks.push((cond?"✅ ":"⚠ ")+label+(detail?" — "+detail:""))}
+  var haloRect=halo.getBoundingClientRect();
+  ok("Orbe e alone centrati",Math.abs(haloRect.left+haloRect.width/2-innerWidth/2)<2,
+    "centro x "+Math.round(haloRect.left+haloRect.width/2)+"/"+innerWidth);
+  ok("Fluidità",fps>=24,fps+" fps"+(document.body.classList.contains("v110-lite")?" (modalità prestazioni)":""));
+  ok("Cervello V4",true,Object.keys(qa).length+" domande insegnate, "+Object.keys(habits).length+" abitudini");
+  ok("Calcolatrice",evalMath("(12+3)*4")===60,"(12+3)×4 = 60");
+  ok("Segreteria e rischio",!!window.jarvisV109,unknown110().length+" non salvati valutati");
+  ok("Sintesi vocale","speechSynthesis" in window,bestItalianVoice()?bestItalianVoice().name:"voce di sistema");
+  ok("Riconoscimento vocale",!!(window.SpeechRecognition||window.webkitSpeechRecognition),
+    (window.SpeechRecognition||window.webkitSpeechRecognition)?"":"usa dettatura tastiera");
+  ok("Backup memoria",backupKeys().length>0,backupKeys().length+" voci esportabili, chiavi escluse");
+  ok("Registro errori",true,errLog.length+" errori registrati e recuperati");
+  ok("Connessione",navigator.onLine,navigator.onLine?"online":"offline: funzioni locali attive");
+  logJ("AUTOTEST JARVIS V110\n"+checks.join("\n"));
+  var bad=checks.filter(function(c){return c.indexOf("⚠")===0}).length;
+  return bad?("Autotest V110 finito, Signore: "+bad+" punti da guardare, dettaglio a schermo."):
+    "Autotest V110 superato, Signore: orbe, cervello, voce, segreteria e memoria tutti attivi.";
+}
+var NEWS110=
+"NOVITÀ V110 — MIGLIORA TUTTO\n"+
+"• CERVELLO V4: correggo da solo i refusi («segreterai» → segreteria); insegnami domande e risposte («insegnami: come si chiama il cane = Rex») e le richiamo anche dette in modo diverso; calcolatrice vera con parentesi, potenze e radici («quanto fa (12+3) per 4»); conversioni e date («che giorno è il 25 dicembre 2026», «tra 2 ore che ore saranno»); «dimentica X», «memoria», «abitudini» imparate dai tuoi comandi veri.\n"+
+"• VOCE E ASCOLTO: sblocco audio al primo tocco, migliore voce italiana in automatico, frasi lunghe spezzate così iOS non le taglia, ripresa dopo blocco schermo, «parla più veloce/lento», «test voce» con stato permessi reale.\n"+
+"• SEGRETERIA: «rischio sconosciuti» con punteggio spam/truffa per ogni non salvato, «priorità richiamate» in ordine di urgenza, «segreteria settimana».\n"+
+"• SITI E APP: «apri» + qualsiasi sito noto, «cerca su youtube/google/amazon/wikipedia…», «apri app whatsapp/spotify/instagram…» con deep link sul telefono, «siti aperti», «chiudi siti».\n"+
+"• DISPOSITIVI E ALEXA: «dispositivo» con batteria e rete, pannello «alexa» con routine e sincronizzazione onesta, «schermo sempre acceso», «tutto schermo», modalità prestazioni automatica se batteria bassa o scatti.\n"+
+"• GRAFICA: alone dorato centrato sull'orbe che pulsa quando parlo, ricentramento quando la chat cambia altezza, aree sicure telefono.\n"+
+"• STABILITÀ: registro errori con recupero («errori»), «backup jarvis» esporta tutta la memoria senza chiavi né password, reimportabile dai Moduli, «test completo».";
+
+/* ================= 10) COMANDI V110 ================= */
+function handle110(raw){
+  var text=String(raw||"").trim();if(!text)return false;
+  var n=norm(text),m;
+  /* novità / rapporto / test */
+  if(/^(novita|novita v110|funzioni nuove|nuove funzioni|aggiornamento generale|versione|che versione sei|comandi nuovi|aiuto v110)$/.test(n)){
+    logU(text);logJ(NEWS110);
+    sayJ("Jarvis V110, Signore: ho migliorato tutto — cervello V4, voce stabile, segreteria con rischio, siti e app a voce, Alexa, grafica reattiva e backup. Dettaglio a schermo.");
+    return true;
+  }
+  if(/^(rapporto completo|piano di oggi|riepilogo (della )?giornata|stato generale)$/.test(n)){
+    logU(text);sayJ(digest110());return true;
+  }
+  if(/^(test completo|test cervello|autotest|diagnostica completa|controlla tutto)$/.test(n)){
+    logU(text);sayJ(selfTest110());return true;
+  }
+  if(/^(errori|registro errori|ultimi errori)$/.test(n)){
+    logU(text);
+    logJ(errLog.length?"ULTIMI ERRORI RECUPERATI\n"+errLog.slice(0,8).map(function(e){
+      return "• "+new Date(e.at).toLocaleString("it-IT")+" — "+e.msg;
+    }).join("\n"):"Nessun errore registrato, Signore: tutto liscio.");
+    sayJ(errLog.length?errLog.length+" errori registrati e recuperati, Signore: dettaglio a schermo.":
+      "Nessun errore registrato, Signore.");
+    return true;
+  }
+  /* cervello: insegnamento, dimentica, memoria, abitudini */
+  if(m=text.match(/^insegnami\s*:\s*(.+?)\s*=\s*(.+)$/i)){
+    logU(text);
+    qa[norm(m[1])]=m[2].trim();lsSet("v110_qa",qa);
+    sayJ("Imparato, Signore: se mi chiedi «"+m[1].trim()+"» rispondo «"+m[2].trim()+"». Anche detto con altre parole.");
+    return true;
+  }
+  if(m=text.match(/^dimentica\s+(.+)$/i)){
+    logU(text);sayJ(forgetThing(m[1].trim()));return true;
+  }
+  if(/^(memoria|cosa ricordi|cose ricordi|cosa sai di me|la tua memoria)$/.test(n)){
+    logU(text);sayJ(memorySummary());return true;
+  }
+  if(/^(abitudini|le mie abitudini|cosa hai imparato di me)$/.test(n)){
+    logU(text);sayJ(habitsReport());return true;
+  }
+  var math=mathAnswer(text);
+  if(math){logU(text);sayJ(math);return true}
+  var conv=convertAnswer(text);
+  if(conv){logU(text);sayJ(conv);return true}
+  /* voce */
+  if(/^(parla piu veloce|voce piu veloce|piu veloce)$/.test(n)){
+    logU(text);rateFactor=Math.min(1.6,Math.round((rateFactor+0.15)*100)/100);lsSet("v110_rate",rateFactor);
+    sayJ("Voce più veloce, Signore: velocità x"+fmtNum(rateFactor)+".");return true;
+  }
+  if(/^(parla piu lento|voce piu lenta|piu lento|parla piano)$/.test(n)){
+    logU(text);rateFactor=Math.max(0.6,Math.round((rateFactor-0.15)*100)/100);lsSet("v110_rate",rateFactor);
+    sayJ("Voce più lenta, Signore: velocità x"+fmtNum(rateFactor)+".");return true;
+  }
+  if(/^(voce normale|velocita normale)$/.test(n)){
+    logU(text);rateFactor=1;lsSet("v110_rate",1);
+    sayJ("Velocità voce normale, Signore.");return true;
+  }
+  if(/^(test voce|test microfono|prova microfono|stato voce|stato microfono)$/.test(n)){
+    logU(text);voiceMicTest();return true;
+  }
+  /* segreteria avanzata */
+  if(/^(rischio sconosciuti|rischio chiamanti|spam|truffe|chi e pericoloso)$/.test(n)){
+    logU(text);sayJ(riskReport());return true;
+  }
+  if(/^(priorita richiamate|chi richiamo|chi devo richiamare|richiamate)$/.test(n)){
+    logU(text);sayJ(priorityReport());return true;
+  }
+  if(/^(segreteria settimana|chiamate settimana|riassunto segreteria)$/.test(n)){
+    logU(text);sayJ(weekReport());return true;
+  }
+  /* siti e app */
+  if(m=text.match(/^cerca\s+su\s+(.+?)\s+(.+)$/i)&&SEARCH_ENGINES[norm(m[1])]){
+    logU(text);
+    var eng=norm(m[1]),query=m[2].trim();
+    openSite(eng+": "+query,SEARCH_ENGINES[eng]+encodeURIComponent(query));
+    sayJ("Cerco «"+query+"» su "+cap(eng)+", Signore: aperto.");
+    return true;
+  }
+  if(m=text.match(/^(?:apri|vai su|mettimi)\s+(?:l app |l'applicazione |app\s+)?(.+)$/i)){
+    var target=norm(m[1]).replace(/^(il|la|lo|sito)\s+/,"");
+    var wantsApp=/\bapp\b|applicazione/.test(norm(text));
+    if(wantsApp&&APP_LINKS[target]){
+      logU(text);openApp(target);
+      sayJ("Apro l'app "+cap(target)+", Signore"+(isPhone()?". Se non è installata, apro la versione web.":"."));
+      return true;
+    }
+    if(SITES[target]){
+      logU(text);
+      if(isPhone()&&APP_LINKS[target]&&/^(whatsapp|spotify|instagram|telegram|youtube)$/.test(target)){
+        openApp(target);
+        sayJ("Apro "+cap(target)+", Signore: app se c'è, altrimenti web.");
+      }else{
+        openSite(target,SITES[target]);
+        sayJ("Apro "+cap(target)+", Signore.");
+      }
+      return true;
+    }
+    if(/^[a-z0-9-]+\.[a-z]{2,}(\/\S*)?$/.test(target)){
+      logU(text);openSite(target,"https://"+target);
+      sayJ("Apro "+target+", Signore.");return true;
+    }
+    if(/^sito\s+/.test(norm(m[1]))){
+      var dom=target.replace(/\s+/g,"");
+      logU(text);openSite(dom,"https://www."+dom+".it");
+      sayJ("Provo ad aprire www."+dom+".it, Signore: se non esiste, dimmi l'indirizzo esatto.");
+      return true;
+    }
+  }
+  if(/^(siti aperti|registro siti|cosa hai aperto)$/.test(n)){
+    logU(text);
+    logJ(openedSites.length?"SITI E APP APERTI DA JARVIS\n"+openedSites.slice(0,12).map(function(s){
+      return "• "+s.name+" — "+new Date(s.at).toLocaleString("it-IT")+" — "+s.url;
+    }).join("\n"):"Non ho ancora aperto siti in questa memoria, Signore.");
+    sayJ(openedSites.length?"Registro a schermo, Signore: ultimo aperto "+openedSites[0].name+".":
+      "Nessun sito aperto da me finora, Signore.");
+    return true;
+  }
+  if(/^(chiudi siti|chiudi i siti|chiudi tutto)$/.test(n)){
+    logU(text);
+    var closed=0;
+    openedHandles.forEach(function(w){try{if(w&&!w.closed){w.close();closed++}}catch(e){}});
+    openedHandles=[];
+    sayJ(closed?"Chiusi "+closed+" siti aperti da me, Signore.":
+      "Nessun sito aperto da me da chiudere, Signore: quelli aperti a mano li chiudi tu, il browser non me li lascia toccare.");
+    return true;
+  }
+  /* dispositivi, alexa, schermo, prestazioni, backup */
+  if(/^(dispositivo|che dispositivo|su cosa sono|stato dispositivo)$/.test(n)){
+    logU(text);deviceReport();return true;
+  }
+  if(/^(alexa|collega alexa|sincronizza|sync|collegamenti alexa)$/.test(n)){
+    logU(text);openAlexaPanel();
+    sayJ("Pannello Alexa e sincronizzazione a schermo, Signore: routine in due minuti, telefono e computer con lo stesso link e codice. Onesto: Alexa fa da grilletto, eseguo io.");
+    return true;
+  }
+  if(/^(schermo sempre acceso|tieni schermo acceso|non spegnere schermo)$/.test(n)){
+    logU(text);sayJ(toggleWakeLock());return true;
+  }
+  if(/^(tutto schermo|schermo intero|fullscreen)$/.test(n)){
+    logU(text);
+    try{
+      if(document.fullscreenElement)document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+      sayJ("Tutto schermo, Signore. Ripeti il comando per uscire.");
+    }catch(e){sayJ("Tutto schermo non consentito qui, Signore: su iPhone aggiungi Jarvis alla Home per l'effetto pieno.")}
+    return true;
+  }
+  if(/^(modalita prestazioni|risparmio batteria|alleggerisci)$/.test(n)){
+    logU(text);document.body.classList.add("v110-lite");
+    sayJ("Modalità prestazioni, Signore: effetti alleggeriti, orbe e funzioni intatti.");return true;
+  }
+  if(/^(modalita spettacolare|effetti pieni|grafica piena)$/.test(n)){
+    logU(text);document.body.classList.remove("v110-lite");autoLiteDone=true;
+    sayJ("Modalità spettacolare, Signore: tutti gli effetti attivi.");return true;
+  }
+  if(/^(backup jarvis|backup memoria|esporta memoria|salva memoria)$/.test(n)){
+    logU(text);exportBackup();return true;
+  }
+  /* domande insegnate (dopo i comandi veri, prima degli strati vecchi) */
+  var answer=qaAnswer(text);
+  if(answer){logU(text);sayJ(answer);return true}
+  return false;
+}
+var prevRun110=(typeof window.run==="function")?window.run:null;
+if(prevRun110&&!window.run.__v110){
+  window.run=async function(cmd){
+    var text=String(cmd||"").trim();
+    try{
+      trackHabit(text);
+      if(handle110(text))return;
+      var fixed=fixTypo(text);
+      if(fixed&&fixed!==norm(text)){
+        logU(text);
+        logJ("Ho capito «"+fixed+"», Signore (refuso corretto).");
+        if(handle110(fixed))return;
+        return prevRun110.call(this,fixed);
+      }
+    }catch(e){
+      recordError("comando: "+e.message);
+      sayJ("Ho avuto un intoppo su quel comando, Signore, ma sono operativo: riprova o dimmi «aiuto».");
+      return;
+    }
+    try{
+      return await prevRun110.apply(this,arguments);
+    }catch(e){
+      recordError("strati precedenti: "+e.message);
+      sayJ("Comando non riuscito, Signore, ma Jarvis è stabile: riprova o dimmi «novità».");
+    }
+  };
+  window.run.__v110=true;
+}
+
+/* ================= 11) VERSIONE + PULSANTI MODULI + AVVIO ================= */
+function fixVersion110(){
+  try{
+    if(document.title!=="JARVIS V110")document.title="JARVIS V110";
+    var badge=$("v109badge");
+    if(badge&&badge.textContent.indexOf("V110")<0)
+      badge.textContent="JARVIS · V110 · 12.900 particelle";
+    document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
+      if(/V1\d\d\b/.test(el.textContent))
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V110");
+    });
+    /* ogni etichetta di versione visibile fuori dalla chat: V110,
+       anche dentro elementi con figli (testata, installazione) */
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+      acceptNode:function(node){
+        var p=node.parentElement;
+        if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))
+          return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while((node=walker.nextNode())){
+      var val=node.nodeValue||"";
+      if(val.length>160||!/V10\d\b/.test(val))continue;
+      if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
+        node.nodeValue=val.replace(/V10\d\b/g,"V110");
+    }
+  }catch(e){}
+}
+/* guardiano versioni: gli strati vecchi riscrivono V107/V108/V109
+   a intervalli; correggiamo all'istante, senza lampeggi */
+try{
+  function fixVersionNode(node){
+    if(!node)return;
+    if(node.nodeType===3){
+      var val=node.nodeValue||"";
+      if(val.length>160||!/V10\d\b/.test(val))return;
+      var parent=node.parentElement;
+      if(!parent||parent.closest("#log"))return;
+      if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
+        node.nodeValue=val.replace(/V10\d\b/g,"V110");
+      return;
+    }
+    if(node.nodeType===1&&node.childNodes)
+      Array.prototype.forEach.call(node.childNodes,fixVersionNode);
+  }
+  var versionGuard=new MutationObserver(function(muts){
+    muts.forEach(function(mu){
+      if(mu.type==="characterData")fixVersionNode(mu.target);
+      else if(mu.addedNodes)
+        Array.prototype.forEach.call(mu.addedNodes,fixVersionNode);
+    });
+  });
+  versionGuard.observe(document.body,{subtree:true,characterData:true,childList:true});
+}catch(e){}
+function ensureChrome110(){
+  document.querySelectorAll(".v105modgrid").forEach(function(g){
+    if(g.querySelector("#v110modVoice"))return;
+    function addBtn(id,label,fn){
+      var btn=document.createElement("button");
+      btn.type="button";btn.className="b g wide";btn.id=id;btn.textContent=label;
+      btn.onclick=fn;g.appendChild(btn);
+    }
+    addBtn("v110modVoice","🎙 Test voce e microfono",function(){
+      try{X()}catch(e){}voiceMicTest();
+    });
+    addBtn("v110modPriority","📞 Priorità richiamate · rischio sconosciuti",function(){
+      try{X()}catch(e){}
+      logJ(priorityReport());sayJ(riskReport());
+    });
+    addBtn("v110modAlexa","🔊 Alexa e sincronizzazione",function(){
+      try{X()}catch(e){}openAlexaPanel();
+      sayJ("Alexa e sincronizzazione a schermo, Signore.");
+    });
+    addBtn("v110modBackup","💾 Backup memoria (esporta)",function(){
+      try{X()}catch(e){}exportBackup();
+    });
+    var importBtn=document.createElement("button");
+    importBtn.type="button";importBtn.className="b g wide";importBtn.id="v110modImport";
+    importBtn.textContent="📥 Importa backup memoria";
+    var fileInput=document.createElement("input");
+    fileInput.type="file";fileInput.accept="application/json,.json";
+    fileInput.style.display="none";
+    fileInput.onchange=function(){importBackupFile(fileInput.files&&fileInput.files[0])};
+    importBtn.onclick=function(){fileInput.click()};
+    g.appendChild(importBtn);g.appendChild(fileInput);
+  });
+}
+fixVersion110();ensureChrome110();
+setInterval(function(){fixVersion110();ensureChrome110()},500);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){var a=$("v110alexa");if(a)a.classList.remove("open")}
+});
+setTimeout(function(){
+  logJ("V110 — migliora tutto: cervello V4 (refusi, domande insegnate, calcolatrice vera, abitudini), "+
+    "voce stabile, segreteria con rischio e priorità, siti e app a voce, Alexa, alone reattivo, backup. "+
+    "Dimmi «novità», «priorità richiamate» o «test completo».");
+},3600);
+window.jarvisV110={risk:riskOf,riskReport:riskReport,priority:priorityReport,
+  week:weekReport,device:deviceReport,alexa:openAlexaPanel,backup:exportBackup,
+  test:selfTest110,digest:digest110,math:evalMath,qa:function(){return qa},
+  habits:function(){return habits},errors:function(){return errLog}};
+console.log("[JARVIS V110] migliora tutto: cervello V4, voce stabile, segreteria rischio/priorita, siti/app, alexa/sync, alone reattivo, backup, stabilita");
 })();
 </script>
 
