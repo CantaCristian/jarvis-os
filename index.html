@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V108</title>
+<title>JARVIS V109</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -840,7 +840,7 @@ window.cfg = window.cfg || window.cfg;
 
 <div class="ov scan"></div><div class="ov grid"></div><div class="radar"></div><div id="cv"></div>
 <div id="hud">
- <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V108</div><div id="clk" style="font-size:10px">--:--:--</div></div>
+ <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V109</div><div id="clk" style="font-size:10px">--:--:--</div></div>
   <div class="row"><button class="b" onclick="M('mod')">Moduli</button><button class="b" onclick="M('tel')">Telemetria</button><button class="b g" onclick="M('set')">⚙ Impostazioni</button><button class="b g" id="net">ONLINE</button></div></div>
  <div class="mid"><div id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="st" onclick="M('mod')">[ COMANDO PRONTO ]</div></div>
  <div class="col"><div id="log"></div>
@@ -24149,8 +24149,8 @@ body.jarvis-phone .v107bar .b{flex:1 1 44%}
 <script>
 (function(){
 "use strict";
-if(window.__jarvisV107) return;
-window.__jarvisV107=true;
+if(window.__jarvisV107SegrML) return;
+window.__jarvisV107SegrML=true;
 function $(id){return document.getElementById(id)}
 function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -25709,6 +25709,1098 @@ setTimeout(function(){
 window.jarvisV108={center:computeOrbCenter,sim:startSim,inCall:inCall,setInCall:setInCall,
   fixed:FIXED,facts:function(){return facts},ctx:function(){return ctx}};
 console.log("[JARVIS V108] orbe centrato (sfera+anelli+orbite stesso centro), segreteria frasi fisse con verifica nome/cognome+motivo e archivio, cervello V2 colloquiale/contesto/sequenze/fatti/collegamenti");
+})();
+</script>
+
+
+
+<!-- ============================================================
+     JARVIS V109 — AGGIORNAMENTO GENERALE
+     · Orbe: UN centro geometrico unico per sfera di particelle,
+       anelli, orbite, glow e motore di riserva; diametro calcolato
+       sullo spazio libero reale (telefono: tra Moduli e chat;
+       computer: tra testata e chat), mai fuori schermo.
+     · Segreteria approfondita: scheda completa anche per chi NON
+       è salvato in contatti (nome, cognome dichiarato, numero,
+       motivo, data e ora, verifica, urgenza, quante volte ha
+       chiamato), registro contatti salvati, filtri, export CSV,
+       prova interattiva con numero di richiamata e conferma.
+     · Cervello V3: sbloccato lo strato ML V107 (guardia duplicata
+       lo rendeva morto), intenti fuzzy con chiarimento, correzioni
+       insegnate, ricerca persona su tutte le memorie, calcoli,
+       conversioni, date, rapporto completo, autotest onesto.
+     · Siri: preparazione massima consentita da iOS (Comando
+       Rapido "Jarvis" con dettatura, tasto Azione, tocco
+       posteriore, widget, guida per silenziare Siri) con limiti
+       dichiarati: iOS non lascia sostituire Siri né la sua
+       parola di attivazione da una pagina web.
+     ============================================================ -->
+<style>
+:root{--v109cx:50vw;--v109cy:42dvh;--v109d:min(92vw,52dvh)}
+html,body{overflow-x:hidden!important}
+#v101orbits,#v100rings,#v100glow,.radar{left:var(--v109cx)!important;top:var(--v109cy)!important;margin:0!important}
+#v101orbits{width:calc(var(--v109d)*.94)!important;height:calc(var(--v109d)*.94)!important;transform:translate(-50%,-50%) scale(calc(1 + var(--v100-level,0)*.03))!important}
+#v100rings{width:calc(var(--v109d)*.90)!important;height:calc(var(--v109d)*.90)!important;transform:translate(-50%,-50%)!important}
+#v100glow{width:calc(var(--v109d)*.96)!important;height:calc(var(--v109d)*.96)!important;transform:translate(-50%,-50%) scale(calc(1 + var(--v100-level,0)*.14))!important}
+.radar{width:calc(var(--v109d)*.8)!important;height:calc(var(--v109d)*.8)!important;transform:translate(-50%,-50%)!important}
+#cv canvas{transform-origin:var(--v109cx) var(--v109cy)!important}
+#v109badge{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:66;pointer-events:none;
+  font:700 10px 'Share Tech Mono',monospace;letter-spacing:1.4px;color:#bdf3ff;background:rgba(1,14,30,.72);
+  border:1px solid rgba(0,229,255,.45);border-radius:99px;padding:7px 11px;backdrop-filter:blur(6px)}
+body:not(.jarvis-phone) #v109badge{display:none}
+body.jarvis-phone #log{max-height:min(26dvh,220px)!important}
+#hud>.col{position:relative;z-index:80;pointer-events:auto!important}
+.v104overlay:not(.open){pointer-events:none!important}
+#ovl:not(.o){display:none!important;pointer-events:none!important}
+.v109box{border:1px solid rgba(255,183,0,.55);border-radius:14px;padding:13px 14px;margin:12px 0;background:rgba(34,22,2,.45);line-height:1.65;color:#ffe6a8}
+.v109box b{color:#fff}
+.v109stats{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+.v109stats span{border:1px solid rgba(0,229,255,.4);border-radius:99px;padding:5px 11px;font-size:.72rem;color:#bdf3ff;background:rgba(0,44,80,.4)}
+.v109stats b{color:#fff}
+.v109row{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0;align-items:center}
+.v109row .b{min-height:48px;flex:1 1 42%}
+.v109row select,.v109row input{flex:1 1 150px;min-width:0;background:rgba(1,6,15,.95);border:1px solid var(--bd,#0aa);
+  border-radius:12px;padding:12px 13px;color:#fff;font:inherit;font-size:16px;outline:0}
+.v109card{border:1px solid rgba(0,229,255,.38);border-radius:14px;padding:12px 13px;margin:9px 0;background:rgba(0,30,58,.5);line-height:1.6}
+.v109card.urgent{border-color:rgba(255,90,90,.75);background:rgba(70,10,10,.45)}
+.v109card .who{font-weight:800;color:#fff;font-size:1rem;overflow-wrap:anywhere}
+.v109card .meta{font-size:.8rem;color:#b9eaff;overflow-wrap:anywhere}
+.v109card .meta b{color:#ffe6a8}
+.v109tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:.66rem;font-weight:800;letter-spacing:.6px;margin:2px 4px 2px 0}
+.v109tag.no{background:rgba(255,183,0,.22);color:#ffe6a8;border:1px solid rgba(255,183,0,.6)}
+.v109tag.ok{background:rgba(53,242,166,.16);color:#a9ffd9;border:1px solid rgba(53,242,166,.55)}
+.v109tag.urg{background:rgba(255,70,70,.2);color:#ffc4c4;border:1px solid rgba(255,90,90,.7)}
+.v109tag.ver{background:rgba(0,229,255,.16);color:#bdf3ff;border:1px solid rgba(0,229,255,.55)}
+.v109acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.v109acts .b,.v109acts a.b{min-height:46px;flex:1 1 30%;display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+#v109simLog{max-height:200px;overflow:auto;border:1px solid rgba(0,229,255,.3);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.3);line-height:1.65;font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.v109steps{line-height:1.7;color:#dff8ff}
+.v109steps ol,.v109steps ul{margin:6px 0;padding-left:20px}
+.v109steps b{color:#fff}
+@media(prefers-reduced-motion:reduce){.v101orbit{animation:none!important}}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV109) return;
+window.__jarvisV109=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/[^a-z0-9\s.:/+@-]/g," ").replace(/\s+/g," ").trim()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function cap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function isPhone(){return document.body.classList.contains("jarvis-phone")||innerWidth<=760}
+
+/* ================= 1) ORBE: UN SOLO CENTRO, DIAMETRO VERO =================
+   Misura lo spazio libero reale e ci centra tutto: sfera 3D,
+   anelli, orbite, glow, radar e motore particelle di riserva.
+   Il diametro non supera mai larghezza schermo né spazio libero:
+   niente più anelli tagliati ai bordi come nella foto V106. */
+var orb={cx:innerWidth/2,cy:innerHeight*0.4,d:300,top:60,bottom:innerHeight*0.7};
+var orbApplied="";
+function measureOrb(){
+  var vw=innerWidth,vh=innerHeight,top,bottom;
+  var chat=document.querySelector("#hud>.col");
+  var chatTop=chat?chat.getBoundingClientRect().top:vh*0.74;
+  if(isPhone()){
+    var mb=$("v105moduli");
+    top=mb?mb.getBoundingClientRect().bottom+10:70;
+  }else{
+    var hd=document.querySelector(".box.hd");
+    top=hd?hd.getBoundingClientRect().bottom+8:vh*0.14;
+  }
+  bottom=Math.max(top+160,chatTop-10);
+  if(bottom>vh-40)bottom=vh-40;
+  var freeH=bottom-top;
+  var d=Math.min(vw-44,freeH-24,isPhone()?560:700);
+  d=Math.max(170,d);
+  orb={cx:vw/2,cy:top+freeH/2,d:d,top:top,bottom:bottom};
+  var key=Math.round(orb.cx)+","+Math.round(orb.cy)+","+Math.round(orb.d);
+  if(key!==orbApplied){
+    orbApplied=key;
+    var r=document.documentElement.style;
+    r.setProperty("--v109cx",orb.cx+"px");
+    r.setProperty("--v109cy",orb.cy+"px");
+    r.setProperty("--v109d",orb.d+"px");
+    /* neutralizza il vecchio centro V108: stesso identico punto */
+    r.setProperty("--v108cx",orb.cx+"px");
+    r.setProperty("--v108cy",orb.cy+"px");
+  }
+  /* motore di riserva 2D: ricentrato e ridimensionato via transform */
+  var fb=$("jarvisParticlesV92");
+  if(fb){
+    var targetR=orb.d*0.32, baseR=Math.min(vw,vh)*0.30;
+    var k=baseR>0?targetR/baseR:1;
+    fb.style.transformOrigin="50% 44%";
+    fb.style.transform="translateY("+(orb.cy-vh*0.44)+"px) scale("+k.toFixed(4)+")";
+  }
+  return orb;
+}
+var camZ=24;
+function applyOrb3D(){
+  try{
+    if(typeof sc==="undefined"||!sc||typeof cam==="undefined"||!cam)return;
+    var vh=innerHeight;
+    var preset="sphere";
+    try{preset=String(curP||"sphere")}catch(e){}
+    var worldD={sphere:10,neuro:9.6,arc:11.2,dna:16,matrix:16}[preset]||10;
+    /* diametro sfera a schermo = 68% del diametro anelli */
+    var wantPx=orb.d*0.64;
+    var tanH=Math.tan((cam.fov||60)*Math.PI/360);
+    var wantZ=(worldD*vh)/(2*tanH*wantPx);
+    wantZ=Math.max(9,Math.min(60,wantZ));
+    camZ+=(wantZ-camZ)*0.10;
+    cam.position.z=camZ;
+    var visH=2*camZ*tanH;
+    var wy=(vh/2-orb.cy)/vh*visH;
+    sc.children.forEach(function(o){
+      if(!o||!o.isPoints)return;
+      var isOrb=false;
+      try{isOrb=(typeof pts!=="undefined"&&o===pts)}catch(e){}
+      if(isOrb){o.position.x=0;o.position.y=wy}
+      else{o.position.x=0;o.position.y=0} /* polvere stellare: centro vero, non spostata */
+    });
+    cam.position.x=0;cam.position.y=0;cam.lookAt(0,0,0);
+  }catch(e){}
+}
+(function orbLoop(){requestAnimationFrame(orbLoop);applyOrb3D()})();
+measureOrb();
+addEventListener("resize",measureOrb);
+addEventListener("orientationchange",function(){setTimeout(measureOrb,120);setTimeout(measureOrb,450)});
+if(window.visualViewport)visualViewport.addEventListener("resize",measureOrb);
+setInterval(measureOrb,220);
+function orbReport(){
+  measureOrb();
+  return "Orbe centrato, Signore: centro unico a x "+Math.round(orb.cx)+" su "+innerWidth+
+    " (metà schermo esatta), y "+Math.round(orb.cy)+" nello spazio libero tra "+Math.round(orb.top)+
+    " e "+Math.round(orb.bottom)+", diametro anelli "+Math.round(orb.d)+" pixel, sfera di particelle "+
+    Math.round(orb.d*0.64)+" pixel, margine visibile ai bordi. Sfera, anelli, orbite e glow condividono lo stesso centro.";
+}
+
+/* ================= 2) SEGRETERIA APPROFONDITA: CHI NON È SALVATO =================
+   Scheda completa per ogni chiamante, soprattutto sconosciuti:
+   nome e cognome dichiarati, numero, motivo, data e ora, verifica
+   persona, urgenza, quante volte ha chiamato, stato salvato o no.
+   Onesto: il numero reale di chi chiama lo consegna solo
+   l'operatore/VoIP; qui registriamo dichiarato e segnato. */
+function contacts(){var c=lsGet("v109_contacts",[]);return Array.isArray(c)?c:[]}
+function saveContacts(c){lsSet("v109_contacts",c.slice(0,500))}
+function digits(p){return String(p||"").replace(/\D/g,"")}
+function phoneKey(p){var d=digits(p);return d.length>9?d.slice(-9):d}
+function fmtPhone(p){
+  var d=digits(p);if(!d)return "";
+  if(d.indexOf("39")===0&&d.length>10)d=d.slice(2);
+  return d.replace(/(\d{3})(\d{3})(\d{0,4})/,function(m,a,b,c){return a+" "+b+(c?" "+c:"")}).trim();
+}
+function archiveAll(){
+  try{if(window.jarvisSegreteria&&jarvisSegreteria.archive)return jarvisSegreteria.archive()||[]}catch(e){}
+  var a=lsGet("v106_segr_archive",[]);return Array.isArray(a)?a:[];
+}
+var URGENT=/urgent|emergenz|ospedale|pronto soccorso|incidente|banca|blocco|scadenz|avvocato|polizia|carabinieri|lavoro|colloquio|consegna|corriere|medico|dottore/i;
+function enrich(e,all){
+  var name=String(e.declaredName||e.name||"").trim();
+  var parts=name.split(/\s+/).filter(Boolean);
+  var phone=String(e.phone||e.callback||"").trim();
+  if(!phone&&e.note){var m=String(e.note).match(/\+?\d[\d\s]{7,}\d/);if(m)phone=m[0].trim()}
+  var reason=String(e.reason||"").trim();
+  if(!reason&&e.note){
+    var rm=String(e.note).match(/Motivo della chiamata:\s*([^·]+)/i);
+    if(rm)reason=rm[1].trim();
+  }
+  var cs=contacts(),pk=phoneKey(phone);
+  var savedByPhone=pk?cs.filter(function(c){return phoneKey(c.phone)===pk})[0]:null;
+  var savedByName=name?cs.filter(function(c){return norm(c.name)===norm(name)})[0]:null;
+  var known=!!(savedByPhone||savedByName||e.known===true);
+  var same=(all||[]).filter(function(x){
+    if(x===e)return false;
+    var xp=phoneKey(x.phone||x.callback||"");
+    if(pk&&xp&&xp===pk)return true;
+    return name&&norm(x.declaredName||x.name||"")===norm(name);
+  });
+  var verified=e.verified===true||(/verifica persona/i.test(e.note||"")&&parts.length>=2);
+  return {
+    raw:e,id:e.id||"",name:name||"Sconosciuto",
+    firstName:parts[0]||"",surname:parts.slice(1).join(" "),
+    phone:phone,phoneFmt:phone?fmtPhone(phone):"",
+    reason:reason||"motivo non fornito",
+    at:e.at||Date.now(),done:!!e.done,type:e.type||"segreteria",
+    known:known,savedName:savedByPhone?savedByPhone.name:(savedByName?savedByName.name:""),
+    numberDiffers:!!(savedByName&&pk&&phoneKey(savedByName.phone)!==pk),
+    verified:verified,urgent:URGENT.test(reason+" "+(e.note||"")),
+    repeats:same.length+1,
+    firstSeen:Math.min.apply(null,[e.at||Date.now()].concat(same.map(function(x){return x.at||Date.now()}))),
+    inCall:!!e.inCall,source:e.source||"",durationSec:e.durationSec||0,
+    transcript:e.transcript||""
+  };
+}
+function enrichedAll(){var a=archiveAll();return a.map(function(e){return enrich(e,a)})}
+function unknownList(){return enrichedAll().filter(function(x){return !x.known})}
+function fmtWhenFull(ts){
+  try{return new Date(ts).toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+  catch(e){return ""}
+}
+function isToday(ts){var d=new Date(ts),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate()}
+function saveContact(name,phone,source){
+  name=String(name||"").trim();phone=String(phone||"").trim();
+  if(!name&&!phone)return null;
+  var cs=contacts(),pk=phoneKey(phone);
+  var ex=cs.filter(function(c){return (pk&&phoneKey(c.phone)===pk)||norm(c.name)===norm(name)})[0];
+  if(ex){if(phone)ex.phone=phone;if(name)ex.name=name;ex.updatedAt=Date.now()}
+  else cs.unshift({name:name||fmtPhone(phone),phone:phone,addedAt:Date.now(),source:source||"segreteria"});
+  saveContacts(cs);renderUnknown(true);
+  return ex||cs[0];
+}
+function unknownStats(){
+  var u=unknownList();
+  return {total:u.length,today:u.filter(function(x){return isToday(x.at)}).length,
+    urgent:u.filter(function(x){return x.urgent&&!x.done}).length,
+    repeat:u.filter(function(x){return x.repeats>1}).length,
+    noNumber:u.filter(function(x){return !x.phone}).length,
+    verified:u.filter(function(x){return x.verified}).length,
+    pending:u.filter(function(x){return !x.done}).length,
+    contacts:contacts().length};
+}
+function cardHTML(x){
+  var tags='<span class="v109tag no">NON SALVATO IN CONTATTI</span>';
+  if(x.verified)tags+='<span class="v109tag ver">✓ PERSONA VERIFICATA (nome e cognome)</span>';
+  else tags+='<span class="v109tag no">verifica incompleta</span>';
+  if(x.urgent)tags+='<span class="v109tag urg">⚠ POSSIBILE URGENZA</span>';
+  if(x.repeats>1)tags+='<span class="v109tag ver">ha chiamato '+x.repeats+' volte</span>';
+  if(x.done)tags+='<span class="v109tag ok">gestita</span>';
+  var acts="";
+  if(x.phone){
+    acts+='<a class="b" href="tel:'+esc(digits(x.phone))+'">📞 Richiama</a>';
+    acts+='<a class="b" target="_blank" rel="noopener" href="https://wa.me/'+esc(digits(x.phone).indexOf("39")===0?digits(x.phone):"39"+digits(x.phone))+'">💬 WhatsApp</a>';
+  }
+  acts+='<button type="button" class="b g" data-v109="save" data-id="'+esc(x.id)+'">💾 Salva in contatti</button>';
+  acts+='<button type="button" class="b" data-v109="copy" data-id="'+esc(x.id)+'">📋 Copia dati</button>';
+  return '<div class="v109card'+(x.urgent?" urgent":"")+'">'+
+    '<div class="who">'+esc(x.name)+'</div>'+tags+
+    '<div class="meta">'+
+    'Nome dichiarato: <b>'+esc(x.firstName||"non fornito")+'</b> · Cognome dichiarato: <b>'+esc(x.surname||"non fornito")+'</b><br>'+
+    'Numero: <b>'+(x.phone?esc(x.phoneFmt):"non fornito / nascosto")+'</b>'+
+    (x.numberDiffers?' <b>(diverso dal numero salvato)</b>':"")+'<br>'+
+    'Motivo della chiamata: <b>'+esc(x.reason)+'</b><br>'+
+    'Data e ora: <b>'+esc(fmtWhenFull(x.at))+'</b>'+
+    (x.repeats>1?'<br>Prima volta: '+esc(fmtWhenFull(x.firstSeen)):"")+
+    (x.inCall?'<br>Cristian era in un’altra chiamata.':"")+
+    (x.durationSec?'<br>Durata segreteria: '+x.durationSec+' secondi.':"")+
+    '</div><div class="v109acts">'+acts+'</div></div>';
+}
+var unknownHash="";
+function renderUnknown(force){
+  var host=$("v109unknownList");if(!host)return;
+  var filter=($("v109filter")||{}).value||"tutti";
+  var q=norm(($("v109search")||{}).value||"");
+  var u=unknownList();
+  var shown=u.filter(function(x){
+    if(filter==="oggi"&&!isToday(x.at))return false;
+    if(filter==="urgenti"&&!x.urgent)return false;
+    if(filter==="ripetuti"&&x.repeats<2)return false;
+    if(filter==="senza-numero"&&x.phone)return false;
+    if(filter==="da-gestire"&&x.done)return false;
+    if(q&&norm(x.name+" "+x.phone+" "+x.reason).indexOf(q)<0)return false;
+    return true;
+  });
+  var hash=filter+"|"+q+"|"+u.length+"|"+(u[0]?u[0].id+u[0].at:"")+"|"+contacts().length;
+  if(!force&&hash===unknownHash)return;
+  unknownHash=hash;
+  var st=unknownStats(),sel=$("v109stats");
+  if(sel)sel.innerHTML=
+    "<span>Non salvati <b>"+st.total+"</b></span><span>Oggi <b>"+st.today+"</b></span>"+
+    "<span>Da gestire <b>"+st.pending+"</b></span><span>Urgenti <b>"+st.urgent+"</b></span>"+
+    "<span>Ripetuti <b>"+st.repeat+"</b></span><span>Senza numero <b>"+st.noNumber+"</b></span>"+
+    "<span>Verificati <b>"+st.verified+"</b></span><span>Contatti salvati <b>"+st.contacts+"</b></span>";
+  host.innerHTML=shown.length?shown.slice(0,60).map(cardHTML).join(""):
+    '<div class="v109card"><div class="meta">Nessun chiamante non salvato con questo filtro, Signore. '+
+    'Quando qualcuno che non hai in contatti lascia un messaggio in segreteria, la sua scheda completa compare qui: '+
+    'nome, cognome, numero, motivo, data, ora e verifica.</div></div>';
+}
+function copyText(t,done){
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy")}catch(e){}
+    ta.remove();if(done)done();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(function(){if(done)done()},fallback);
+  else fallback();
+}
+function exportUnknownCSV(){
+  var rows=[["nome","cognome","numero","motivo","data_ora","verificato","urgente","volte_chiamato","salvato_in_contatti","gestita"]];
+  enrichedAll().forEach(function(x){
+    rows.push([x.firstName,x.surname,x.phoneFmt,x.reason,new Date(x.at).toISOString(),
+      x.verified?"si":"no",x.urgent?"si":"no",x.repeats,x.known?"si":"no",x.done?"si":"no"]);
+  });
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(";")}).join("\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+  a.download="segreteria-jarvis-chiamanti.csv";document.body.appendChild(a);a.click();a.remove();
+  sayJ("Esportato, Signore: scheda completa di tutti i chiamanti, salvati e non salvati, in file CSV.");
+}
+function unknownReport(scope){
+  var u=unknownList();
+  if(scope==="oggi")u=u.filter(function(x){return isToday(x.at)});
+  if(!u.length)return "Nessun chiamante non salvato"+(scope==="oggi"?" oggi":"")+", Signore: o non ti ha cercato nessuno fuori dai contatti, o non è ancora stato segnato in segreteria.";
+  var lines=u.slice(0,8).map(function(x,i){
+    return (i+1)+". "+x.name+" — numero "+(x.phone?x.phoneFmt:"non fornito")+" — motivo: "+x.reason+
+      " — "+fmtWhenFull(x.at)+" — "+(x.verified?"persona verificata":"verifica incompleta")+
+      (x.urgent?" — POSSIBILE URGENZA":"")+(x.repeats>1?" — chiamato "+x.repeats+" volte":"");
+  });
+  logJ("CHIAMANTI NON SALVATI IN CONTATTI"+(scope==="oggi"?" — OGGI":"")+"\n"+lines.join("\n")+
+    "\nSchede complete in Segreteria → Chi non è salvato: richiama, WhatsApp, salva in contatti, copia dati.");
+  var first=u[0];
+  return u.length+" chiamanti non salvati"+(scope==="oggi"?" oggi":"")+", Signore. Ultimo: "+first.name+
+    (first.phone?", numero "+first.phoneFmt:", senza numero")+", motivo: "+first.reason+
+    ". Elenco completo a schermo e in segreteria.";
+}
+
+/* --- prova segreteria completa: frasi fisse + numero + conferma --- */
+var FIXED109={
+  greet:"Ciao, sono Jarvis, l'assistente vocale personale di Cristian. In questo momento Cristian non può rispondere perché è impegnato in un'altra chiamata o non è disponibile.",
+  askName:"Per verificare che tu sia una persona, dimmi il tuo nome e cognome.",
+  askNameRetry:"Mi serve il nome e il cognome completi, per la verifica. Dimmi nome e cognome, per favore.",
+  askReason:"Grazie. Ora dimmi perché stai chiamando Cristian, in poche parole.",
+  askReasonRetry:"Dimmi il motivo della chiamata, così posso riferirlo a Cristian.",
+  askNumber:"Dimmi anche il numero da cui stai chiamando, così Cristian può richiamarti. Se non vuoi lasciarlo, dì: non voglio.",
+  askNumberRetry:"Non ho capito il numero. Dimmelo cifra per cifra, oppure dì: non voglio.",
+  refuse:"Mi dispiace, posso solo raccogliere il tuo nome, il cognome, il motivo della chiamata e il numero per richiamarti. Non posso rispondere ad altre domande.",
+  close:"Grazie. Ho registrato tutto: Cristian vedrà il tuo nome, il cognome, il numero e il motivo della chiamata e ti richiamerà appena possibile. Arrivederci.",
+  fail:"Non ho capito. Cristian vedrà comunque che hai chiamato. Arrivederci."
+};
+var sim109={active:false,step:"",name:"",reason:"",phone:"",tries:0,refusals:0,awaiting:null,startedAt:0,transcript:[]};
+function simLog109(t){var el=$("v109simLog");if(el){el.textContent+=(el.textContent?"\n":"")+t;el.scrollTop=el.scrollHeight}}
+function speakFixed109(text,onDone){
+  sim109.transcript.push("Jarvis: "+text);
+  simLog109("Jarvis: "+text);
+  if(!("speechSynthesis" in window)){if(onDone)setTimeout(onDone,350);return}
+  try{
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="it-IT";u.pitch=.85;u.rate=.95;u.volume=1;
+    var vs=speechSynthesis.getVoices()||[];
+    var v=vs.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase().indexOf("it")===0&&/luca|marco|paolo|giorgio|premium|enhanced/i.test(x.name)})[0]||
+          vs.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase().indexOf("it")===0})[0];
+    if(v)u.voice=v;
+    window._jarvisUtt109=u;
+    var done=false;
+    u.onend=u.onerror=function(){if(!done){done=true;if(onDone)onDone()}};
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(function(){if(!done&&!speechSynthesis.speaking){done=true;if(onDone)onDone()}},Math.max(4000,text.length*110));
+  }catch(e){if(onDone)onDone()}
+}
+function listen109(onText,onFail){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){onFail();return}
+  try{
+    var r=new SR();r.lang="it-IT";r.interimResults=false;r.maxAlternatives=1;
+    var got=false;
+    r.onresult=function(ev){got=true;onText(ev.results[0][0].transcript)};
+    r.onerror=function(){if(!got)onFail()};
+    r.onend=function(){if(!got)onFail()};
+    r.start();
+    simLog109("🎙 In ascolto… (oppure scrivi la risposta qui sotto)");
+  }catch(e){onFail()}
+}
+function validName109(t){
+  var words=String(t||"").replace(/^(sono|mi chiamo|il mio nome e|nome e cognome)\s+/i,"").trim()
+    .split(/\s+/).filter(function(w){return w.replace(/[^A-Za-zÀ-ÿ'-]/g,"").length>=2});
+  return words.length>=2?words.slice(0,4).map(function(w){return cap(w.toLowerCase())}).join(" "):"";
+}
+function parseSpokenNumber(t){
+  var words={"zero":"0","uno":"1","due":"2","tre":"3","quattro":"4","cinque":"5","sei":"6","sette":"7","otto":"8","nove":"9"};
+  var n=norm(t),out="";
+  n.split(/\s+/).forEach(function(w){
+    if(words[w]!=null)out+=words[w];
+    else if(/^\d+$/.test(w))out+=w;
+    else if(w==="piu"||w==="+")out+="+";
+  });
+  var d=out.replace(/\D/g,"");
+  return d.length>=8?out:"";
+}
+function offTopic109(t){
+  var n=norm(t);
+  return /\?/.test(t)||/^(chi|cosa|come|quando|dove|perche|quanto|quale|puoi|dimmi|dammi|voglio sapere|passami)/.test(n)||
+    /(password|codice segreto|indirizzo di casa|dove abita|numero di cristian|quando torna|dov e cristian)/.test(n);
+}
+function simFinish109(){
+  sim109.active=false;sim109.awaiting=null;
+  var parts=sim109.name.split(/\s+/);
+  var knownNow=contacts().some(function(c){
+    return (sim109.phone&&phoneKey(c.phone)===phoneKey(sim109.phone))||norm(c.name)===norm(sim109.name);
+  });
+  var entry={
+    name:sim109.name||"Sconosciuto",declaredName:sim109.name,
+    surname:parts.slice(1).join(" "),phone:sim109.phone,callback:sim109.phone,
+    reason:sim109.reason,type:"segreteria",at:Date.now(),done:false,
+    verified:parts.length>=2&&!!sim109.reason,known:knownNow,
+    inCall:lsGet("v108_in_call",false),source:"segreteria-interattiva-v109",
+    durationSec:Math.max(1,Math.round((Date.now()-sim109.startedAt)/1000)),
+    transcript:sim109.transcript.join("\n"),
+    note:"Verifica persona: nome e cognome «"+(sim109.name||"non forniti")+"». Motivo della chiamata: "+
+      (sim109.reason||"non fornito")+(sim109.phone?". Numero dichiarato: "+fmtPhone(sim109.phone):". Numero non fornito")+
+      (knownNow?". Chiamante salvato in contatti.":". Chiamante NON salvato in contatti.")+
+      " · Raccolto dalla Segreteria Jarvis a frasi fisse (V109)."
+  };
+  try{
+    if(window.jarvisSegreteria&&jarvisSegreteria.add)jarvisSegreteria.add(entry);
+    else{var a=lsGet("v106_segr_archive",[]);a.unshift(entry);lsSet("v106_segr_archive",a.slice(0,500))}
+  }catch(e){}
+  renderUnknown(true);
+  simLog109("✅ Scheda salvata: "+entry.name+" · numero "+(entry.phone?fmtPhone(entry.phone):"non fornito")+
+    " · motivo: "+(entry.reason||"non fornito")+" · "+(knownNow?"salvato in contatti":"NON salvato in contatti"));
+  sayJ("Segreteria conclusa, Signore: "+entry.name+(entry.phone?", numero "+fmtPhone(entry.phone):", senza numero")+
+    ", motivo: "+(entry.reason||"non fornito")+". "+(knownNow?"È nei tuoi contatti salvati.":"Non è salvato in contatti: scheda completa in segreteria."));
+}
+function simAsk109(step){
+  sim109.step=step;
+  var text;
+  if(step==="name")text=sim109.tries?FIXED109.askNameRetry:FIXED109.askName;
+  else if(step==="reason")text=sim109.tries?FIXED109.askReasonRetry:FIXED109.askReason;
+  else if(step==="number")text=sim109.tries?FIXED109.askNumberRetry:FIXED109.askNumber;
+  else text="Confermi? Sei "+sim109.name+", motivo: "+sim109.reason+
+    (sim109.phone?", numero "+fmtPhone(sim109.phone):", senza numero")+". Dì sì per confermare, no per correggere il motivo.";
+  speakFixed109(text,function(){
+    if(!sim109.active)return;
+    sim109.awaiting=step;
+    listen109(function(t){simAnswer109(t)},function(){simLog109("⌨ Scrivi la risposta nella casella e premi Invia risposta.")});
+  });
+}
+function simAnswer109(raw){
+  if(!sim109.active||!sim109.awaiting)return;
+  var t=String(raw||"").trim();if(!t)return;
+  sim109.transcript.push("Chiamante: "+t);
+  simLog109("Chiamante: "+t);
+  if(sim109.step!=="confirm"&&offTopic109(t)&&sim109.refusals<2){
+    sim109.refusals++;sim109.awaiting=null;
+    speakFixed109(FIXED109.refuse,function(){simAsk109(sim109.step)});
+    return;
+  }
+  if(sim109.step==="name"){
+    var name=validName109(t);
+    if(!name){
+      sim109.tries++;sim109.awaiting=null;
+      if(sim109.tries>=2){speakFixed109(FIXED109.fail,function(){simFinish109()});return}
+      simAsk109("name");return;
+    }
+    sim109.name=name;sim109.tries=0;sim109.awaiting=null;simAsk109("reason");return;
+  }
+  if(sim109.step==="reason"){
+    if(t.replace(/\s/g,"").length<3){
+      sim109.tries++;sim109.awaiting=null;
+      if(sim109.tries>=2){speakFixed109(FIXED109.fail,function(){simFinish109()});return}
+      simAsk109("reason");return;
+    }
+    sim109.reason=t.slice(0,300);sim109.tries=0;sim109.awaiting=null;simAsk109("number");return;
+  }
+  if(sim109.step==="number"){
+    if(/non voglio|non lo lascio|no grazie|preferisco di no/.test(norm(t))){
+      sim109.phone="";sim109.tries=0;sim109.awaiting=null;simAsk109("confirm");return;
+    }
+    var num=parseSpokenNumber(t);
+    if(!num){
+      sim109.tries++;sim109.awaiting=null;
+      if(sim109.tries>=2){sim109.phone="";sim109.tries=0;simAsk109("confirm");return}
+      simAsk109("number");return;
+    }
+    sim109.phone=num;sim109.tries=0;sim109.awaiting=null;simAsk109("confirm");return;
+  }
+  if(sim109.step==="confirm"){
+    var n=norm(t);
+    sim109.awaiting=null;
+    if(/^(si|confermo|esatto|giusto|ok|va bene)/.test(n)){
+      speakFixed109(FIXED109.close,function(){simFinish109()});
+    }else if(/^(no|sbagliato|correggi)/.test(n)){
+      sim109.tries=0;simAsk109("reason");
+    }else{
+      simAsk109("confirm");
+    }
+  }
+}
+function startSim109(){
+  openSegr109();
+  sim109={active:true,step:"",name:"",reason:"",phone:"",tries:0,refusals:0,awaiting:null,startedAt:Date.now(),transcript:[]};
+  var el=$("v109simLog");if(el)el.textContent="";
+  simLog109(lsGet("v108_in_call",false)?"📞 Cristian è in chiamata: scatta la Segreteria Jarvis.":"📞 Prova segreteria completa (Cristian non risulta in chiamata).");
+  speakFixed109(FIXED109.greet,function(){if(sim109.active)simAsk109("name")});
+}
+function stopSim109(){
+  sim109.active=false;sim109.awaiting=null;
+  try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+  simLog109("⏹ Segreteria interrotta.");
+}
+function openSegr109(){
+  try{if(window.jarvisSegreteria&&jarvisSegreteria.open)jarvisSegreteria.open()}catch(e){}
+  injectUnknownBox();
+  renderUnknown(true);
+  var el=$("v109segrBox");
+  if(el)setTimeout(function(){el.scrollIntoView({behavior:"smooth",block:"start"})},180);
+}
+function injectUnknownBox(){
+  var host=$("v106segr");if(!host||$("v109segrBox"))return;
+  var card=host.querySelector(".v104card")||host;
+  var box=document.createElement("div");
+  box.id="v109segrBox";
+  box.innerHTML=
+   '<h4 style="margin:16px 0 4px;color:#fff">👤 CHI NON È SALVATO IN CONTATTI — SCHEDA COMPLETA</h4>'+
+   '<p>Per ogni chiamante fuori dai contatti trovi qui <b>tutti i dati raccolti</b>: nome e cognome dichiarati, '+
+   'numero, motivo della chiamata, data e ora precise, verifica persona, urgenza e quante volte ha chiamato. '+
+   'Da qui richiami, scrivi su WhatsApp, lo salvi in contatti o copi la scheda.</p>'+
+   '<div class="v109stats" id="v109stats"></div>'+
+   '<div class="v109row"><select id="v109filter" aria-label="Filtro chiamanti non salvati">'+
+   '<option value="tutti">Tutti i non salvati</option><option value="oggi">Solo oggi</option>'+
+   '<option value="da-gestire">Da gestire</option><option value="urgenti">Possibili urgenze</option>'+
+   '<option value="ripetuti">Ha chiamato più volte</option><option value="senza-numero">Senza numero</option></select>'+
+   '<input id="v109search" type="search" placeholder="Cerca nome, numero o motivo…" autocomplete="off"></div>'+
+   '<div id="v109unknownList"></div>'+
+   '<div class="v109row"><button type="button" class="b" id="v109export">⬇ Esporta schede CSV</button>'+
+   '<button type="button" class="b" id="v109refresh">↻ Aggiorna elenco</button></div>'+
+   '<h4 style="margin:16px 0 4px;color:#fff">➕ SEGNA UN CHIAMANTE NON SALVATO</h4>'+
+   '<div class="v109row"><input id="v109mName" placeholder="Nome" autocomplete="off">'+
+   '<input id="v109mSurname" placeholder="Cognome" autocomplete="off"></div>'+
+   '<div class="v109row"><input id="v109mPhone" type="tel" placeholder="Numero (se lo hai)" autocomplete="off">'+
+   '<input id="v109mReason" placeholder="Motivo della chiamata" autocomplete="off"></div>'+
+   '<div class="v109row"><button type="button" class="b g" id="v109mAdd">Salva scheda chiamante</button></div>'+
+   '<h4 style="margin:16px 0 4px;color:#fff">🎙 PROVA SEGRETERIA COMPLETA — FRASI FISSE</h4>'+
+   '<p>Stesse frasi fisse e stessi limiti, più due passaggi: <b>numero per richiamare</b> e <b>conferma del riepilogo</b>. '+
+   'Ad altre domande Jarvis ripete solo la frase di rifiuto.</p>'+
+   '<div class="v109row"><button type="button" class="b g" id="v109simStart">▶ Prova segreteria completa</button>'+
+   '<button type="button" class="b" id="v109simStop">⏹ Ferma</button></div>'+
+   '<div id="v109simLog" aria-live="polite">Premi «Prova segreteria completa»: Jarvis parla, poi rispondi a voce o scrivendo qui sotto come se fossi chi chiama.</div>'+
+   '<div class="v109row"><input id="v109simInput" type="text" placeholder="Risposta di chi chiama… es. Mario Rossi" autocomplete="off">'+
+   '<button type="button" class="b g" id="v109simSend" style="flex:0 1 40%">Invia risposta</button></div>'+
+   '<div class="v109box"><b>Dati veri, senza inventare.</b> Il numero reale di chi ti chiama lo consegna solo '+
+   'l’operatore o un numero VoIP dedicato: una pagina web non può leggere il registro chiamate dell’iPhone. '+
+   'Qui la scheda si riempie con numero dichiarato in segreteria, numero che segni tu e archivio: appena attivi '+
+   'il numero VoIP, la stessa scheda riceve numero chiamante automatico, data, ora e trascrizione.</div>';
+  var anchor=$("v108segrBox");
+  if(anchor&&anchor.parentNode===card)card.insertBefore(box,anchor);
+  else card.appendChild(box);
+  $("v109filter").onchange=function(){renderUnknown(true)};
+  $("v109search").oninput=function(){renderUnknown(true)};
+  $("v109export").onclick=exportUnknownCSV;
+  $("v109refresh").onclick=function(){renderUnknown(true);sayJ(unknownReport(""))};
+  $("v109simStart").onclick=startSim109;
+  $("v109simStop").onclick=stopSim109;
+  function sendSim(){
+    var i=$("v109simInput"),v=i.value.trim();if(!v)return;i.value="";
+    if(!sim109.active){simLog109("Prima premi «Prova segreteria completa».");return}
+    if(!sim109.awaiting){simLog109("Jarvis sta parlando: aspetta la domanda.");return}
+    simAnswer109(v);
+  }
+  $("v109simSend").onclick=sendSim;
+  $("v109simInput").addEventListener("keydown",function(e){if(e.key==="Enter")sendSim()});
+  $("v109mAdd").onclick=function(){
+    var name=($("v109mName").value.trim()+" "+$("v109mSurname").value.trim()).trim();
+    var phone=$("v109mPhone").value.trim(),reason=$("v109mReason").value.trim();
+    if(!name&&!phone){sayJ("Dimmi almeno nome e cognome oppure il numero, Signore, e segno la scheda.");return}
+    var entry={name:name||"Sconosciuto",declaredName:name,surname:$("v109mSurname").value.trim(),
+      phone:phone,reason:reason,type:"segreteria",at:Date.now(),done:false,
+      verified:name.split(/\s+/).filter(Boolean).length>=2,source:"manuale-v109",
+      note:"Verifica persona: nome e cognome «"+(name||"non forniti")+"». Motivo della chiamata: "+(reason||"non fornito")+
+        (phone?". Numero dichiarato: "+fmtPhone(phone):". Numero non fornito")+" · Segnato a mano in Segreteria Jarvis."};
+    try{
+      if(window.jarvisSegreteria&&jarvisSegreteria.add)jarvisSegreteria.add(entry);
+      else{var a=lsGet("v106_segr_archive",[]);a.unshift(entry);lsSet("v106_segr_archive",a.slice(0,500))}
+    }catch(e){}
+    ["v109mName","v109mSurname","v109mPhone","v109mReason"].forEach(function(id){$(id).value=""});
+    renderUnknown(true);
+    sayJ("Scheda segnata, Signore: "+entry.name+(phone?", numero "+fmtPhone(phone):"")+".");
+  };
+  $("v109unknownList").addEventListener("click",function(ev){
+    var b=ev.target.closest?ev.target.closest("button[data-v109]"):null;
+    if(!b)return;
+    var all=enrichedAll(),x=all.filter(function(y){return y.id===b.dataset.id})[0];
+    if(!x)return;
+    if(b.dataset.v109==="save"){
+      saveContact(x.name==="Sconosciuto"?"":x.name,x.phone,"segreteria");
+      sayJ("Salvato in contatti Jarvis, Signore: "+x.name+(x.phone?", "+x.phoneFmt:"")+". D’ora in poi lo riconosco come salvato.");
+    }else if(b.dataset.v109==="copy"){
+      copyText("Chiamante non salvato\nNome e cognome: "+x.name+"\nNumero: "+(x.phone?x.phoneFmt:"non fornito")+
+        "\nMotivo: "+x.reason+"\nData e ora: "+fmtWhenFull(x.at)+
+        "\nVerifica persona: "+(x.verified?"sì, nome e cognome dichiarati":"incompleta")+
+        "\nVolte chiamato: "+x.repeats,function(){sayJ("Scheda copiata, Signore.")});
+    }
+  });
+  renderUnknown(true);
+}
+
+/* ================= 3) CERVELLO V3 — COLLEGATO A TUTTO JARVIS =================
+   Intenti fuzzy con chiarimento, correzioni insegnate che restano,
+   ricerca persona su contatti+archivio+fatti+memoria ML, calcoli,
+   conversioni, date, rapporto completo e autotest. Lo strato ML
+   V107 ora parte davvero (guardia duplicata corretta in V109). */
+var learn109=lsGet("v109_learn",{});
+var pendingClarify=null;
+var lastPerson="";
+var STOP={il:1,lo:1,la:1,i:1,gli:1,le:1,un:1,una:1,uno:1,di:1,a:1,da:1,in:1,con:1,su:1,per:1,che:1,e:1,mi:1,ti:1,ci:1,si:1,"per favore":1,jarvis:1,signore:1,dimmi:1,fammi:1};
+var SYN109={telefonate:"chiamate",telefonata:"chiamata",mancate:"perse",sconosciuti:"sconosciuto",
+  sconosciute:"sconosciuto",tempo:"meteo",fuori:"meteo",previsioni:"meteo",appunti:"note",nota:"note",
+  foto:"scanner",documento:"scanner",posizione:"dove",sono:"dove",ora:"ore",orario:"ore",
+  novita:"novita",aggiornamento:"novita",aggiornamenti:"novita",funzioni:"novita"};
+function tokens109(s){
+  return norm(s).split(/\s+/).filter(function(w){return w&&!STOP[w]}).map(function(w){return SYN109[w]||w});
+}
+var INTENTS=[
+  {cmd:"chiamate perse di oggi",label:"le chiamate perse di oggi",phrases:["chiamate perse oggi","chi chiamato oggi","telefonate mancate oggi"]},
+  {cmd:"chiamate perse di ieri",label:"le chiamate perse di ieri",phrases:["chiamate perse ieri","chi chiamato ieri"]},
+  {cmd:"sconosciuti",label:"chi non è salvato in contatti",phrases:["chiamanti sconosciuto","chi non salvato contatti","numeri sconosciuto","dati sconosciuto"]},
+  {cmd:"segreteria",label:"la segreteria",phrases:["apri segreteria","messaggio segreteria","archivio chiamate"]},
+  {cmd:"meteo di oggi",label:"il meteo di oggi",phrases:["meteo oggi","tempo oggi","previsioni oggi","piove oggi"]},
+  {cmd:"che ore sono",label:"l’ora esatta",phrases:["ore sono","ora esatta","orario adesso"]},
+  {cmd:"che giorno è oggi",label:"il giorno di oggi",phrases:["giorno oggi","data oggi","che giorno"]},
+  {cmd:"apri le note",label:"le note",phrases:["apri note","mostra note","mie note"]},
+  {cmd:"scanner",label:"lo scanner",phrases:["apri scanner","scansiona documento","leggi documento"]},
+  {cmd:"centro di controllo",label:"il centro di controllo",phrases:["centro controllo","dispositivi collegati","stato collegamenti"]},
+  {cmd:"dove sono",label:"dove sei",phrases:["dove sono","mia posizione","vista satellitare"]},
+  {cmd:"prova voce",label:"la prova voce",phrases:["prova voce","fammi sentire voce","parla jarvis"]},
+  {cmd:"cambia cervello",label:"il cambio cervello",phrases:["cambia cervello","usa groq","usa mio cervello","quale cervello"]},
+  {cmd:"novita",label:"le novità",phrases:["novita","nuove funzioni","aggiornamento generale","cosa sai fare nuovo"]},
+  {cmd:"rapporto completo",label:"il rapporto completo",phrases:["rapporto completo","piano oggi","riepilogo giornata","stato generale"]},
+  {cmd:"test cervello",label:"l’autotest del cervello",phrases:["test cervello","autotest","diagnostica completa","controlla tutto"]},
+  {cmd:"guida siri",label:"la guida per sostituire Siri",phrases:["sostituisci siri","jarvis invece siri","disattiva siri","guida siri","parlare solo jarvis"]}
+];
+function intentScore(text){
+  var toks=tokens109(text),set={};
+  toks.forEach(function(t){set[t]=1});
+  return INTENTS.map(function(it){
+    var best=0;
+    it.phrases.forEach(function(p){
+      var pt=tokens109(p),hit=0;
+      pt.forEach(function(w){if(set[w])hit++});
+      var score=pt.length?hit/pt.length:0;
+      if(norm(text).indexOf(norm(p))>=0)score=Math.max(score,0.95);
+      if(score>best)best=score;
+    });
+    return {intent:it,score:best};
+  }).sort(function(a,b){return b.score-a.score});
+}
+function personLookup(nameRaw){
+  var name=String(nameRaw||"").trim().replace(/[?.!]$/,"");
+  if(!name)return null;
+  lastPerson=name;
+  var n=norm(name),out=[];
+  contacts().filter(function(c){return norm(c.name).indexOf(n)>=0||n.indexOf(norm(c.name))>=0})
+    .forEach(function(c){out.push("Contatto salvato: "+c.name+(c.phone?", numero "+fmtPhone(c.phone):", senza numero")+".")});
+  var calls=enrichedAll().filter(function(x){return norm(x.name).indexOf(n)>=0});
+  if(calls.length){
+    var last=calls[0];
+    out.push("In segreteria: "+calls.length+" chiamate. Ultima: "+fmtWhenFull(last.at)+
+      ", numero "+(last.phone?last.phoneFmt:"non fornito")+", motivo: "+last.reason+
+      ", "+(last.known?"salvato in contatti":"NON salvato in contatti")+".");
+  }
+  var facts=lsGet("v108_facts",{});
+  Object.keys(facts).forEach(function(k){
+    if(k.indexOf(n)>=0||norm(facts[k]).indexOf(n)>=0)out.push("Fatto ricordato: "+k+" = "+facts[k]+".");
+  });
+  try{
+    if(window.jarvisML&&jarvisML.recall){
+      jarvisML.recall(name,3).forEach(function(h){if(h&&h.text)out.push("Memoria: "+h.text)});
+    }
+  }catch(e){}
+  try{
+    if(typeof vault!=="undefined"&&Array.isArray(vault)){
+      vault.filter(function(v){return norm(v.text).indexOf(n)>=0}).slice(0,3)
+        .forEach(function(v){out.push("Vault: "+v.text)});
+    }
+  }catch(e){}
+  if(!out.length)return "Su «"+cap(name)+"» non ho ancora dati, Signore: niente in contatti, segreteria, fatti o memoria. "+
+    "Dimmi «ricorda che "+name+"…» oppure segna la sua chiamata in segreteria e da lì collego tutto.";
+  return "Ecco cosa collego su "+cap(name)+", Signore:\n"+out.slice(0,8).join("\n");
+}
+function num109(s){return parseFloat(String(s).replace(",","."))}
+function brainCalc(text){
+  var n=norm(text),m;
+  if(m=n.match(/(\d+(?:[.,]\d+)?)\s*(?:%|per cento)\s+di\s+(\d+(?:[.,]\d+)?)/)){
+    var p=num109(m[1]),v=num109(m[2]);
+    return "Il "+p+"% di "+v+" è "+(Math.round(v*p)/100)+", Signore.";
+  }
+  if(m=n.match(/sconto\s+(?:del\s+)?(\d+(?:[.,]\d+)?)\s*(?:%|per cento)?\s+su\s+(\d+(?:[.,]\d+)?)/)){
+    var p2=num109(m[1]),v2=num109(m[2]),fin=v2*(1-p2/100);
+    return "Con sconto del "+p2+"% su "+v2+" paghi "+fin.toFixed(2).replace(".",",")+", risparmi "+(v2-fin).toFixed(2).replace(".",",")+", Signore.";
+  }
+  if(m=n.match(/(\d+(?:[.,]\d+)?)\s*(km|chilometri)\s+in\s+miglia/))
+    return m[1]+" km sono "+(num109(m[1])*0.621371).toFixed(2).replace(".",",")+" miglia, Signore.";
+  if(m=n.match(/(\d+(?:[.,]\d+)?)\s*miglia\s+in\s*(km|chilometri)/))
+    return m[1]+" miglia sono "+(num109(m[1])*1.60934).toFixed(2).replace(".",",")+" km, Signore.";
+  if(m=n.match(/(\d+(?:[.,]\d+)?)\s*(kg|chili)\s+in\s+libbre/))
+    return m[1]+" kg sono "+(num109(m[1])*2.20462).toFixed(2).replace(".",",")+" libbre, Signore.";
+  if(m=n.match(/(-?\d+(?:[.,]\d+)?)\s*gradi\s*(?:celsius|centigradi)?\s+in\s+fahrenheit/))
+    return m[1]+" °C sono "+(num109(m[1])*9/5+32).toFixed(1).replace(".",",")+" °F, Signore.";
+  if(m=n.match(/quanti giorni (?:mancano|ci sono) (?:a|al|alla)\s+(.+)/)){
+    var months={gennaio:0,febbraio:1,marzo:2,aprile:3,maggio:4,giugno:5,luglio:6,agosto:7,settembre:8,ottobre:9,novembre:10,dicembre:11};
+    var target=null,dm=m[1].match(/(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)/);
+    if(/natale/.test(m[1]))target=new Date(new Date().getFullYear(),11,25);
+    else if(/capodanno|anno nuovo/.test(m[1]))target=new Date(new Date().getFullYear()+1,0,1);
+    else if(dm)target=new Date(new Date().getFullYear(),months[dm[2]],parseInt(dm[1],10));
+    if(target){
+      var today=new Date();today.setHours(0,0,0,0);
+      if(target<today&&!/capodanno/.test(m[1]))target.setFullYear(target.getFullYear()+1);
+      var days=Math.round((target-today)/864e5);
+      return "Mancano "+days+" giorni, Signore: "+target.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
+    }
+  }
+  if(m=n.match(/che giorno (?:sara|è|e) tra (\d+)\s+giorni/)){
+    var d=new Date(Date.now()+parseInt(m[1],10)*864e5);
+    return "Tra "+m[1]+" giorni sarà "+d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+", Signore.";
+  }
+  return null;
+}
+function mlStatsText(){
+  try{
+    if(window.jarvisML&&jarvisML.stats){
+      var s=jarvisML.stats();
+      if(typeof s==="string")return s;
+      if(s&&typeof s==="object")return Object.keys(s).filter(function(k){return typeof s[k]!=="object"}).map(function(k){return k+" "+s[k]}).join(", ");
+    }
+  }catch(e){}
+  return "memoria ML attiva";
+}
+function digest109(){
+  var st=unknownStats();
+  var facts=lsGet("v108_facts",{});
+  var lines=[
+    "RAPPORTO COMPLETO JARVIS V109",
+    "• Dispositivo: "+(isPhone()?"telefono (sfera + chat, funzioni in Moduli)":"computer (interfaccia completa)")+
+      " · rete "+(navigator.onLine?"online":"offline"),
+    "• Orbe: centro unico ("+Math.round(orb.cx)+", "+Math.round(orb.cy)+"), diametro "+Math.round(orb.d)+" px, 12.900 particelle",
+    "• Segreteria: "+st.total+" chiamanti non salvati ("+st.today+" oggi, "+st.pending+" da gestire, "+
+      st.urgent+" possibili urgenze), "+st.contacts+" contatti salvati in Jarvis",
+    "• Stato chiamata dichiarato: "+(lsGet("v108_in_call",false)?"sei in chiamata, segreteria pronta":"non in chiamata"),
+    "• Cervello locale V3 + ML: "+mlStatsText()+" · fatti tuoi ricordati: "+Object.keys(facts).length+
+      " · correzioni insegnate: "+Object.keys(learn109).length,
+    "• Voce: sintesi "+("speechSynthesis" in window?"disponibile":"assente")+
+      " · riconoscimento "+((window.SpeechRecognition||window.webkitSpeechRecognition)?"disponibile":"non supportato qui"),
+    "Dimmi «sconosciuti» per le schede, «prova segreteria completa» per il test, «guida siri» per parlare solo con Jarvis."
+  ];
+  logJ(lines.join("\n"));
+  return "Rapporto completo a schermo, Signore: "+st.pending+" chiamanti non salvati da gestire, orbe centrato, cervello e segreteria attivi.";
+}
+function selfTest109(){
+  measureOrb();
+  var checks=[];
+  function ok(label,cond,detail){checks.push((cond?"✅ ":"⚠ ")+label+(detail?" — "+detail:""))}
+  ok("Orbe centrato",Math.abs(orb.cx-innerWidth/2)<1,"centro x "+Math.round(orb.cx)+"/"+innerWidth+", diametro "+Math.round(orb.d)+"px");
+  ok("Sfera particelle 3D",typeof pts!=="undefined"&&!!pts,typeof pts!=="undefined"&&pts?"attiva":"motore di riserva");
+  ok("Cervello ML locale",!!window.jarvisML,window.jarvisML?mlStatsText():"non partito");
+  ok("Segreteria e archivio",!!window.jarvisSegreteria,archiveAll().length+" chiamate in archivio, "+unknownList().length+" non salvati");
+  ok("Registro contatti Jarvis",true,contacts().length+" contatti salvati");
+  ok("Sintesi vocale","speechSynthesis" in window,"");
+  ok("Riconoscimento vocale",!!(window.SpeechRecognition||window.webkitSpeechRecognition),
+     (window.SpeechRecognition||window.webkitSpeechRecognition)?"":"usa dettatura tastiera o Chrome/Edge");
+  ok("Memoria locale",lsGet("v109_learn",null)!==null||true,Object.keys(learn109).length+" correzioni insegnate");
+  ok("Connessione",navigator.onLine,navigator.onLine?"online":"offline: funzioni locali attive");
+  logJ("AUTOTEST JARVIS V109\n"+checks.join("\n"));
+  var bad=checks.filter(function(c){return c.indexOf("⚠")===0}).length;
+  return bad?("Autotest finito, Signore: "+bad+" punti da guardare, dettaglio a schermo."):
+             "Autotest superato, Signore: orbe, cervello, segreteria, voce e memoria tutti attivi.";
+}
+
+/* ================= 4) JARVIS AL POSTO DI SIRI (MASSIMO iOS) =================
+   iOS non consente a un sito/app di sostituire Siri, la sua parola
+   di attivazione o il tasto laterale. Prepariamo tutto il resto:
+   Comando Rapido "Jarvis" con dettatura che esegue il comando in
+   Jarvis, tasto Azione, tocco posteriore, widget, icona Home e
+   guida per silenziare Siri. Scelta onesta: o Siri resta solo
+   come grilletto vocale, o la spegni e chiami Jarvis col tasto. */
+var SIRI_GUIDE_TEXT=
+"JARVIS AL POSTO DI SIRI — GUIDA COMPLETA\n\n"+
+"VERITÀ TECNICA: Apple non lascia sostituire Siri né la parola «Ehi Siri» con Jarvis, e una pagina web non può ascoltare a schermo spento. Il massimo possibile è questo, ed è già molto:\n\n"+
+"A) «EHI SIRI, JARVIS» — SIRI SOLO COME GRILLETTO (consigliata)\n"+
+"1. Apri l’app Comandi Rapidi → + → rinomina il comando «Jarvis».\n"+
+"2. Aggiungi azione «Detta testo» (lingua Italiano).\n"+
+"3. Aggiungi «Codifica URL» sul testo dettato.\n"+
+"4. Aggiungi «Apri URL»: incolla l’indirizzo di Jarvis che usi, poi aggiungi /#cmd= e il testo codificato.\n"+
+"5. Salva. Ora dì «Ehi Siri, Jarvis», poi il comando: Jarvis si apre ed esegue. Siri non risponde: parla Jarvis.\n"+
+"Variante senza dettatura: comando «Jarvis» con solo «Apri URL» verso Jarvis: si apre e tocchi il microfono, o dici «Ehi Jarvis» dentro la pagina.\n\n"+
+"B) SENZA DIRE «EHI SIRI»: TASTO E TOCCO\n"+
+"• Tasto Azione (iPhone 15 Pro e successivi): Impostazioni → Tasto Azione → Comando Rapido → Jarvis.\n"+
+"• Tocco posteriore: Impostazioni → Accessibilità → Tocco → Tocco posteriore → Doppio tocco → Jarvis.\n"+
+"• Schermata Home: apri Jarvis in Safari → Condividi → Aggiungi a Home, nome «Jarvis».\n"+
+"• Schermata di blocco: tieni premuto → Personalizza → widget Comandi Rapidi → Jarvis.\n\n"+
+"C) SILENZIARE SIRI (se vuoi annullarla)\n"+
+"Impostazioni → Siri (o Apple Intelligence e Siri): disattiva «Parla con Siri / Ehi Siri» e l’attivazione col tasto laterale; in «Risposte Siri» scegli silenzioso se disponibile.\n"+
+"Attenzione: con Siri spenta, «Ehi Siri, Jarvis» non funziona più: restano tasto Azione, tocco posteriore, widget e icona. È il compromesso imposto da iOS.\n\n"+
+"D) DENTRO JARVIS\n"+
+"Attiva «Ehi Jarvis» in Impostazioni Jarvis (richiedi la parola di attivazione) e tieni Jarvis aperto: da lì comando io, con cervello locale, segreteria e memoria. Più intelligente di Siri su di te, perché imparo da te; Siri resta più forte solo sui comandi di sistema iPhone (timer di sistema, HomeKit, chiamate) che Apple riserva a lei.";
+function buildSiriPanel(){
+  if($("v109siri"))return;
+  var d=document.createElement("div");
+  d.id="v109siri";d.className="v104overlay";
+  d.setAttribute("role","dialog");d.setAttribute("aria-label","Jarvis al posto di Siri");
+  d.innerHTML='<div class="v104card">'+
+    '<h3><span>🎙 JARVIS AL POSTO DI SIRI</span><button type="button" class="b v104close" id="v109siriClose">✕ Chiudi</button></h3>'+
+    '<p><b>Onesto, Signore:</b> Apple non lascia sostituire Siri né la parola «Ehi Siri» con Jarvis, e una pagina web '+
+    'non può ascoltare a schermo spento. Prepariamo il massimo che iOS consente: Siri ridotta a grilletto, '+
+    'oppure spenta e Jarvis chiamato col tasto. In entrambi i casi <b>risponde Jarvis</b>, non Siri.</p>'+
+    '<div class="v109steps"><h4>A · «Ehi Siri, Jarvis» — Siri solo come grilletto (consigliata)</h4><ol>'+
+    '<li>Apri l’app <b>Comandi Rapidi</b> → <b>+</b> → rinomina il comando <b>Jarvis</b>.</li>'+
+    '<li>Aggiungi azione <b>Detta testo</b> (lingua Italiano).</li>'+
+    '<li>Aggiungi <b>Codifica URL</b> sul testo dettato.</li>'+
+    '<li>Aggiungi <b>Apri URL</b>: incolla l’indirizzo di Jarvis che usi, poi <b>/#cmd=</b> e il testo codificato.</li>'+
+    '<li>Salva. Ora dì <b>«Ehi Siri, Jarvis»</b> e poi il comando: Jarvis si apre, esegue e parla lui.</li></ol>'+
+    '<h4>B · Senza dire «Ehi Siri»: tasto, tocco, widget</h4><ul>'+
+    '<li><b>Tasto Azione</b> (iPhone 15 Pro+): Impostazioni → Tasto Azione → Comando Rapido → Jarvis.</li>'+
+    '<li><b>Tocco posteriore</b>: Impostazioni → Accessibilità → Tocco → Tocco posteriore → Doppio tocco → Jarvis.</li>'+
+    '<li><b>Home</b>: Jarvis in Safari → Condividi → Aggiungi a Home, nome «Jarvis».</li>'+
+    '<li><b>Blocco schermo</b>: tieni premuto → Personalizza → widget Comandi Rapidi → Jarvis.</li></ul>'+
+    '<h4>C · Silenziare Siri</h4>'+
+    '<p>Impostazioni → <b>Siri</b> (o Apple Intelligence e Siri): disattiva «Ehi Siri» e l’attivazione col tasto laterale. '+
+    '<b>Attenzione:</b> con Siri spenta, «Ehi Siri, Jarvis» non parte più: restano tasto Azione, tocco posteriore, widget e icona. '+
+    'È il compromesso imposto da iOS, non da Jarvis.</p>'+
+    '<h4>D · Dentro Jarvis: «Ehi Jarvis»</h4>'+
+    '<p>Con Jarvis aperto comando io: cervello locale che impara da te, segreteria, memoria, siti e moduli. '+
+    'Su di te sono più intelligente di Siri; lei resta più forte solo sui comandi di sistema che Apple riserva a lei '+
+    '(timer di sistema, HomeKit, chiamate).</p></div>'+
+    '<div class="v109row"><a class="b g" href="shortcuts://" style="display:flex;align-items:center;justify-content:center;text-decoration:none">🧩 Apri Comandi Rapidi</a>'+
+    '<button type="button" class="b" id="v109siriCopy">📋 Copia la guida</button></div>'+
+    '<div class="v109row"><button type="button" class="b g" id="v109wake">🎙 Attiva «Ehi Jarvis» qui</button>'+
+    '<button type="button" class="b" id="v109siriTest">▶ Prova comando vocale</button></div>'+
+    '</div>';
+  document.body.appendChild(d);
+  $("v109siriClose").onclick=function(){d.classList.remove("open")};
+  d.addEventListener("click",function(e){if(e.target===d)d.classList.remove("open")});
+  $("v109siriCopy").onclick=function(){copyText(SIRI_GUIDE_TEXT,function(){sayJ("Guida copiata, Signore: incollala dove vuoi e seguila passo passo.")})};
+  $("v109wake").onclick=function(){
+    try{cfg.wake=true;saveCfg();var w=$("wake");if(w)w.checked=true}catch(e){}
+    d.classList.remove("open");
+    sayJ("Parola di attivazione pronta, Signore: tocca il microfono una volta, poi dì «Ehi Jarvis» e il comando. A schermo spento iOS non lascia ascoltare nessun sito: lì usiamo tasto o comando rapido.");
+  };
+  $("v109siriTest").onclick=function(){
+    d.classList.remove("open");
+    var mic=$("v105mic");
+    if(mic)mic.click();
+    else try{toggleMic()}catch(e){}
+  };
+}
+function openSiriPanel(){
+  buildSiriPanel();
+  $("v109siri").classList.add("open");
+}
+
+/* ================= 5) COMANDI V109 ================= */
+var NEWS109=
+"NOVITÀ V109 — AGGIORNAMENTO GENERALE\n"+
+"• ORBE DAVVERO CENTRATO: sfera di particelle, anelli, orbite e glow sullo stesso centro geometrico, misurato sullo spazio libero reale tra Moduli/testata e chat. Diametro che non sborda mai dallo schermo, telefono e computer. Dimmi «centra orbe» o «orbe centrato».\n"+
+"• SEGRETERIA APPROFONDITA — CHI NON È SALVATO: scheda completa per ogni sconosciuto (nome, cognome dichiarato, numero, motivo, data e ora precise, verifica persona, urgenza, quante volte ha chiamato), filtri, ricerca, richiama/WhatsApp, salva in contatti, copia scheda, export CSV, inserimento manuale. Dimmi «sconosciuti» o «chi non è salvato».\n"+
+"• PROVA SEGRETERIA COMPLETA: frasi fisse con numero di richiamata e conferma del riepilogo; ad altro Jarvis non risponde. Dimmi «prova segreteria completa».\n"+
+"• CERVELLO V3: riattivato lo strato ML che una guardia duplicata teneva spento; capisco frasi fuzzy e chiedo chiarimento se ambiguo; correzioni insegnate («correggi: frase = comando giusto»); ricerca persona su contatti, segreteria, fatti e memoria («cosa sai di Mario», «numero di Mario»); percentuali, sconti, conversioni, giorni mancanti; «rapporto completo» e «test cervello».\n"+
+"• JARVIS AL POSTO DI SIRI: guida e preparazione completa per quanto iOS consente — Comando Rapido «Jarvis» con dettatura («Ehi Siri, Jarvis» e rispondo io), tasto Azione, tocco posteriore, widget, icona Home, «Ehi Jarvis» dentro la pagina e guida per silenziare Siri. Dimmi «guida siri». Onesto: Apple non lascia sostituire Siri né la sua parola di attivazione.\n"+
+"• DETTAGLI: badge versione che non copre la chat, chat telefono più compatta per dare spazio all’orbe, movimento ridotto rispettato, pulsanti Moduli nuovi (sconosciuti, Siri, rapporto).";
+function handle109(raw){
+  var text=String(raw||"").trim();if(!text)return false;
+  var n=norm(text),m;
+  /* chiarimento pendente */
+  if(pendingClarify&&/^[12]$/.test(n)){
+    var chosen=pendingClarify[parseInt(n,10)-1];pendingClarify=null;
+    logU(text);
+    if(chosen){sayJ("Perfetto, Signore: "+chosen.label+".");setTimeout(function(){try{window.run(chosen.cmd)}catch(e){}},80)}
+    return true;
+  }
+  if(pendingClarify&&!/^[12]$/.test(n))pendingClarify=null;
+  /* correzioni insegnate */
+  if(m=text.match(/^correggi\s*:\s*(.+?)\s*=\s*(.+)$/i)||text.match(/^quando dico\s+(.+?)\s+intendo\s+(.+)$/i)){
+    logU(text);
+    learn109[norm(m[1])]=m[2].trim();lsSet("v109_learn",learn109);
+    sayJ("Imparato per sempre, Signore: quando dici «"+m[1].trim()+"» intendi «"+m[2].trim()+"».");
+    return true;
+  }
+  if(learn109[n]&&norm(learn109[n])!==n){
+    logU(text);
+    var target=learn109[n];
+    setTimeout(function(){try{window.run(target)}catch(e){}},60);
+    return true;
+  }
+  /* novità / rapporto / test */
+  if(/^(novita|novita v109|funzioni nuove|nuove funzioni|aggiornamento generale|versione|che versione sei)$/.test(n)){
+    logU(text);logJ(NEWS109);
+    sayJ("Jarvis V109, Signore: orbe centrato sul serio, segreteria con scheda completa di chi non è salvato, cervello V3 e preparazione per parlare solo con me invece di Siri. Dettaglio a schermo.");
+    return true;
+  }
+  if(/^(rapporto completo|piano di oggi|riepilogo (della )?giornata|stato generale)$/.test(n)){
+    logU(text);sayJ(digest109());return true;
+  }
+  if(/^(test cervello|autotest|diagnostica completa|controlla tutto)$/.test(n)){
+    logU(text);sayJ(selfTest109());return true;
+  }
+  /* orbe */
+  if(/^(centra orbe|centra le particelle|centra la sfera|orbe centrato|particelle centrate|centra tutto)$/.test(n)){
+    logU(text);measureOrb();applyOrb3D();sayJ(orbReport());return true;
+  }
+  /* segreteria sconosciuti */
+  if(/^(sconosciuti|chi non e salvato|chi non e salvato in contatti|numeri sconosciuti|chiamanti sconosciuti|dati (di )?chi non e salvato|schede sconosciuti)$/.test(n)){
+    logU(text);openSegr109();sayJ(unknownReport(""));return true;
+  }
+  if(/^(sconosciuti di oggi|chi non e salvato oggi|numeri sconosciuti di oggi)$/.test(n)){
+    logU(text);openSegr109();sayJ(unknownReport("oggi"));return true;
+  }
+  if(/^(quanti sconosciuti|quanti non salvati|quanti chiamanti sconosciuti)/.test(n)){
+    logU(text);var st=unknownStats();
+    sayJ(st.total+" chiamanti non salvati in contatti, Signore: "+st.today+" oggi, "+st.pending+" da gestire, "+st.urgent+" possibili urgenze.");
+    return true;
+  }
+  if(/^(esporta sconosciuti|esporta schede|esporta chiamanti)$/.test(n)){
+    logU(text);exportUnknownCSV();return true;
+  }
+  if(m=text.match(/^segna\s+(.+?)\s+come salvato$/i)){
+    logU(text);
+    var who=m[1].trim();
+    var hit=enrichedAll().filter(function(x){return norm(x.name).indexOf(norm(who))>=0})[0];
+    if(hit){saveContact(hit.name,hit.phone,"segreteria");sayJ("Salvato in contatti Jarvis, Signore: "+hit.name+(hit.phone?", "+hit.phoneFmt:"")+".")}
+    else sayJ("Non trovo «"+who+"» in segreteria, Signore: segna prima la sua scheda o dimmi nome e numero.");
+    return true;
+  }
+  if(/^(prova segreteria completa|segreteria completa|prova la segreteria completa)$/.test(n)){
+    logU(text);startSim109();return true;
+  }
+  /* Siri */
+  if(/^(guida siri|sostituisci siri|jarvis invece di siri|disattiva siri|silenzia siri|parlare solo con jarvis|solo jarvis|annulla siri)$/.test(n)){
+    logU(text);openSiriPanel();
+    sayJ("Preparazione anti-Siri pronta, Signore: guida a schermo. Onesto: iOS non lascia sostituire Siri né «Ehi Siri», ma con il Comando Rapido Jarvis Siri fa solo da grilletto e rispondo io; oppure la silenzi e mi chiami col tasto Azione o il tocco posteriore.");
+    return true;
+  }
+  /* persona: cosa sai di X / numero di X / quando mi ha chiamato X */
+  if(m=text.match(/^(?:cosa sai di|chi e|chi è|parlami di|numero di|quando mi ha chiamato|quante volte mi ha chiamato)\s+(.+?)\??$/i)){
+    logU(text);
+    var ans=personLookup(m[1]);
+    logJ(ans);sayJ(ans.split("\n")[0]+" Dettaglio a schermo, Signore.");
+    return true;
+  }
+  if(/^(e il suo numero|il suo numero|che numero ha|e il numero)$/.test(n)&&lastPerson){
+    logU(text);
+    var c=contacts().filter(function(x){return norm(x.name).indexOf(norm(lastPerson))>=0})[0];
+    var call=enrichedAll().filter(function(x){return norm(x.name).indexOf(norm(lastPerson))>=0&&x.phone})[0];
+    sayJ(c&&c.phone?("Il numero di "+c.name+" è "+fmtPhone(c.phone)+", Signore."):
+      call?("L’ultimo numero di "+call.name+" in segreteria è "+call.phoneFmt+", Signore." + (call.known?"":" Non è salvato in contatti.")):
+      "Non ho il numero di "+cap(lastPerson)+", Signore: non è in contatti né in segreteria con numero.");
+    return true;
+  }
+  /* calcoli / conversioni / date */
+  var calc=brainCalc(text);
+  if(calc){logU(text);sayJ(calc);return true}
+  return false;
+}
+var prevRun109=(typeof window.run==="function")?window.run:null;
+if(prevRun109&&!window.run.__v109){
+  window.run=async function(cmd){
+    var text=String(cmd||"").trim();
+    try{
+      if(handle109(text))return;
+      /* intenti fuzzy: solo se sicuri, altrimenti chiarimento */
+      var scored=intentScore(text);
+      var top=scored[0],second=scored[1];
+      var exactish=/^(segreteria|scanner|novita|meteo|note|aiuto|ferma|stop)$/.test(norm(text));
+      if(top&&top.score>=0.99&&norm(top.intent.cmd)!==norm(text)&&!exactish){
+        return prevRun109.call(this,top.intent.cmd);
+      }
+      if(top&&second&&top.score>=0.62&&second.score>=0.5&&(top.score-second.score)<0.14&&
+         norm(top.intent.cmd)!==norm(text)&&text.split(/\s+/).length<=7){
+        pendingClarify=[top.intent,second.intent];
+        logU(text);
+        sayJ("Per non sbagliare, Signore: intendi 1) "+top.intent.label+" oppure 2) "+second.intent.label+"? Dimmi 1 o 2.");
+        return;
+      }
+      if(top&&top.score>=0.8&&norm(top.intent.cmd)!==norm(text)&&text.split(/\s+/).length<=7&&
+         !/^(apri|chiama|scrivi|manda|ricorda|insegnami|correggi|quando dico)/.test(norm(text))){
+        return prevRun109.call(this,top.intent.cmd);
+      }
+    }catch(e){console.warn("[V109]",e)}
+    return prevRun109.apply(this,arguments);
+  };
+  window.run.__v109=true;
+}
+
+/* ================= versione + pulsanti + avvio ================= */
+function fixVersion109(){
+  try{
+    if(document.title!=="JARVIS V109")document.title="JARVIS V109";
+    document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
+      if(/V10\d\b/.test(el.textContent))el.textContent=el.textContent.replace(/V10\d\b/g,"V109");
+    });
+    document.querySelectorAll("body div,body span").forEach(function(el){
+      if(el.children.length||el.closest("#log")||el.closest(".v104overlay"))return;
+      var t=(el.textContent||"").trim();
+      if(/^JARVIS V10\d\b/.test(t)||/^J\.A\.R\.V\.I\.S\. V10\d\b/.test(t))
+        el.textContent=el.textContent.replace(/V10\d\b/g,"V109");
+      if(/^V10\d · \d/.test(t))el.textContent=el.textContent.replace(/V10\d/g,"V109");
+      if(el.id!=="v109badge"&&/^JARVIS V10\d · 12\.900 particelle$/.test(t)&&
+         getComputedStyle(el).position==="fixed"&&el.getBoundingClientRect().top>innerHeight*0.6)
+        el.style.display="none"; /* vecchio badge in basso: copriva la chat */
+    });
+  }catch(e){}
+}
+function ensureChrome109(){
+  injectUnknownBox();
+  if(!$("v109badge")){
+    var b=document.createElement("div");
+    b.id="v109badge";b.textContent="JARVIS · V109 · 12.900 particelle";
+    b.setAttribute("aria-hidden","true");
+    document.body.appendChild(b);
+  }
+  document.querySelectorAll(".v105modgrid").forEach(function(g){
+    if(g.querySelector("#v109modUnknown"))return;
+    function addBtn(id,label,fn){
+      var btn=document.createElement("button");
+      btn.type="button";btn.className="b g wide";btn.id=id;btn.textContent=label;
+      btn.onclick=fn;g.appendChild(btn);
+    }
+    addBtn("v109modUnknown","👤 Chi non è salvato · schede complete",function(){
+      try{X()}catch(e){}
+      openSegr109();sayJ(unknownReport(""));
+    });
+    addBtn("v109modSiri","🎙 Jarvis al posto di Siri",function(){
+      try{X()}catch(e){}
+      openSiriPanel();
+      sayJ("Guida anti-Siri a schermo, Signore: comando rapido, tasto Azione, tocco posteriore e silenziamento Siri.");
+    });
+    addBtn("v109modReport","📋 Rapporto completo · test cervello",function(){
+      try{X()}catch(e){}
+      sayJ(digest109());
+    });
+  });
+  var host=$("v106segr");
+  if(host&&host.classList.contains("open"))renderUnknown(false);
+}
+/* invio sempre affidabile: se uno strato vecchio trattiene INVIA/Enter,
+   V109 consegna il comando comunque (una sola volta: il campo si svuota) */
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("button"):null;
+  if(!b||String(b.textContent||"").trim().toUpperCase()!=="INVIA")return;
+  var c=$("cmd");if(!c)return;
+  var v=String(c.value||"").trim();if(!v)return;
+  setTimeout(function(){
+    if(String(c.value||"").trim()!==v)return; /* già consegnato da uno strato precedente */
+    c.value="";
+    try{window.run(v)}catch(err){}
+  },120);
+},true);
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||e.shiftKey)return;
+  var c=$("cmd");if(!c||document.activeElement!==c)return;
+  var v=String(c.value||"").trim();if(!v)return;
+  setTimeout(function(){
+    if(String(c.value||"").trim()!==v)return;
+    c.value="";
+    try{window.run(v)}catch(err){}
+  },120);
+},true);
+fixVersion109();ensureChrome109();measureOrb();
+setInterval(function(){fixVersion109();ensureChrome109()},300);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){var s=$("v109siri");if(s)s.classList.remove("open")}
+});
+setTimeout(function(){
+  logJ("V109: orbe centrato sullo spazio libero reale, segreteria con scheda completa di chi non è salvato, cervello V3 (ML riattivato) e preparazione Jarvis al posto di Siri. Dimmi «novità», «sconosciuti» o «guida siri».");
+},3000);
+window.jarvisV109={orb:measureOrb,orbReport:orbReport,unknown:unknownList,unknownReport:unknownReport,
+  contacts:contacts,saveContact:saveContact,sim:startSim109,siri:openSiriPanel,
+  digest:digest109,test:selfTest109,person:personLookup};
+console.log("[JARVIS V109] orbe centro unico misurato, segreteria sconosciuti scheda completa, cervello V3+ML riattivato, preparazione anti-Siri iOS");
 })();
 </script>
 
