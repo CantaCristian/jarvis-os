@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V100</title>
+<title>JARVIS V101</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -840,7 +840,7 @@ window.cfg = window.cfg || window.cfg;
 
 <div class="ov scan"></div><div class="ov grid"></div><div class="radar"></div><div id="cv"></div>
 <div id="hud">
- <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V100</div><div id="clk" style="font-size:10px">--:--:--</div></div>
+ <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V101</div><div id="clk" style="font-size:10px">--:--:--</div></div>
   <div class="row"><button class="b" onclick="M('mod')">Moduli</button><button class="b" onclick="M('tel')">Telemetria</button><button class="b g" onclick="M('set')">⚙ Impostazioni</button><button class="b g" id="net">ONLINE</button></div></div>
  <div class="mid"><div id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="st" onclick="M('mod')">[ COMANDO PRONTO ]</div></div>
  <div class="col"><div id="log"></div>
@@ -7758,7 +7758,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!wire()){ var t=0,iv=setInterval(function(){t++; if(wire()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V100'; }catch(e){} }, 1000);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V101'; }catch(e){} }, 1000);
   console.log('[JARVIS] ultima versione stack ricostruita');
 })();
 </script>
@@ -8020,7 +8020,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!install()){ var t=0,iv=setInterval(function(){t++; if(install()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V100'; }catch(e){} }, 900);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V101'; }catch(e){} }, 900);
   console.log('[JARVIS v45] app universali + rubrica WhatsApp');
 })();
 </script>
@@ -9665,7 +9665,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   setTimeout(function(){
     try{
       var el=document.querySelector('.box.hd .t');
-      if(el) el.textContent = 'J.A.R.V.I.S. V100';
+      if(el) el.textContent = 'J.A.R.V.I.S. V101';
     }catch(e){}
   }, 600);
 
@@ -11854,7 +11854,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
 </script>
 
 <script>
-(function(){var b=document.createElement('div');b.textContent='JARVIS V100 · 12.900 particelle';
+(function(){var b=document.createElement('div');b.textContent='JARVIS V101 · 12.900 particelle';
 b.style.cssText='position:fixed;left:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:9998;font:11px monospace;color:#22d3ee;opacity:.75;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis';
 document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);setTimeout(function(){b.remove()},10000);})();
 </script>
@@ -12497,11 +12497,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- nomi e versione allineati ---------- */
   function fixNames() {
     try {
-      document.title = "JARVIS V100";
+      document.title = "JARVIS V101";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V100/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V100";
+      if (head && !/V101/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V101";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V100/.test(gate.textContent)) gate.textContent = "JARVIS V100";
+      if (gate && !/V101/.test(gate.textContent)) gate.textContent = "JARVIS V101";
     } catch (e) {}
   }
   fixNames();
@@ -12828,7 +12828,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     const notes = allNotes();
     if (!notes.length) { noteMeta("Nessuna nota da esportare."); return; }
     downloadText("jarvis-note.txt",
-      "NOTE DI JARVIS V100\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
+      "NOTE DI JARVIS V101\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
       notes.map(noteAsText).join("\n---\n\n"));
     noteMeta("Esportate " + notes.length + " note.");
     speak("Note esportate, Signore.");
@@ -12955,7 +12955,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   scanPanel.className = "v96panel";
   scanPanel.id = "v96scanner";
   scanPanel.innerHTML =
-    '<div class="v96head"><div class="t">🔎 SCANNER V100</div>' +
+    '<div class="v96head"><div class="t">🔎 SCANNER V101</div>' +
     '<button class="b" id="v96sTorch" type="button">🔦 Torcia</button>' +
     '<button class="b" id="v96sFlip" type="button">🔄 Camera</button>' +
     '<button class="b" id="v96sClose" type="button">✕ Chiudi</button></div>' +
@@ -13744,7 +13744,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
       const notes = allNotes();
       if (!notes.length) { speak("Nessuna nota da esportare, Signore."); return true; }
       downloadText("jarvis-note.txt",
-        "NOTE DI JARVIS V100\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
+        "NOTE DI JARVIS V101\nEsportate il " + new Date().toLocaleString("it-IT") + "\n\n" +
         notes.map(noteAsText).join("\n---\n\n"));
       speak("Esportate " + notes.length + " note in un file di testo, Signore.");
       return true;
@@ -13883,11 +13883,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames97() {
     try {
-      document.title = "JARVIS V100";
+      document.title = "JARVIS V101";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V100/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V100";
+      if (head && !/V101/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V101";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V100/.test(gate.textContent)) gate.textContent = "JARVIS V100";
+      if (gate && !/V101/.test(gate.textContent)) gate.textContent = "JARVIS V101";
     } catch (e) {}
   }
   fixNames97();
@@ -14575,11 +14575,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames98() {
     try {
-      document.title = "JARVIS V100";
+      document.title = "JARVIS V101";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V100/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V100";
+      if (head && !/V101/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V101";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V100/.test(gate.textContent)) gate.textContent = "JARVIS V100";
+      if (gate && !/V101/.test(gate.textContent)) gate.textContent = "JARVIS V101";
     } catch (e) {}
   }
   fixNames98();
@@ -15226,7 +15226,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 (function () {
   if (window.__jarvisV99) return;
   window.__jarvisV99 = true;
-  var V99_STAMP = "V100 · 14/12/2026 00:24 CET";
+  var V99_STAMP = "V101 · 14/12/2026 07:42 CET";
   var $id = function (id) { return document.getElementById(id); };
   var lsGet = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   var lsSet = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -15240,11 +15240,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- identità V99 (anche contro i vecchi strati) ---------- */
   function fixNames99() {
     try {
-      if (document.title !== "JARVIS V100") document.title = "JARVIS V100";
+      if (document.title !== "JARVIS V101") document.title = "JARVIS V101";
       var head = document.querySelector(".box.hd .t");
-      if (head && head.textContent !== "J.A.R.V.I.S. V100") head.textContent = "J.A.R.V.I.S. V100";
+      if (head && head.textContent !== "J.A.R.V.I.S. V101") head.textContent = "J.A.R.V.I.S. V101";
       var gate = document.querySelector("#gate .t");
-      if (gate && !/V100/.test(gate.textContent)) gate.textContent = "JARVIS V100";
+      if (gate && !/V101/.test(gate.textContent)) gate.textContent = "JARVIS V101";
       if (head && !$id("v99stamp")) {
         var st = document.createElement("div");
         st.id = "v99stamp";
@@ -16289,7 +16289,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
             "• ponte pc / screenshot pc / volume pc su · bot telegram on/off · presenza on/off\n" +
             "• particelle / particelle 12900 / particelle adattive · ferma · pulisci chat\n" +
             "• e tutto il resto a voce o scrivendo: domande, calcoli, meteo, promemoria, app, memoria.";
-          try { if (typeof info === "function") info("AIUTO JARVIS V100", help); } catch (e) {}
+          try { if (typeof info === "function") info("AIUTO JARVIS V101", help); } catch (e) {}
           say99("Ecco i comandi principali a schermo, Signore. I nuovi: centro di controllo, accessi, aggiungi sito, piano e prossimo passo.");
           return;
         }
@@ -16386,7 +16386,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 })();
 </script>
 <!-- ============================================================
-     JARVIS V100 — GRAFICA SUPERIORE (14/12/2026 00:24 CET)
+     JARVIS V101 — GRAFICA SUPERIORE (14/12/2026 00:24 CET)
      Strato visivo sopra V99: nessun motore particelle duplicato.
      L'orbe resta quello esistente (12.900 particelle centrate,
      adattamento FPS degli strati precedenti); qui si aggiungono
@@ -16606,11 +16606,11 @@ body.v100q0 .hd:after{animation:none}
 }
 </style>
 <script>
-/* JARVIS V100 — reattore visivo + consensi (nessun motore duplicato) */
+/* JARVIS V101 — reattore visivo + consensi (nessun motore duplicato) */
 (function(){
   if(window.__jarvisV100) return;
   window.__jarvisV100 = true;
-  var STAMP = "V100 · 14/12/2026 00:24 CET";
+  var STAMP = "V101 · 14/12/2026 07:42 CET";
   var reduced = false;
   try{ reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
 
@@ -16628,7 +16628,7 @@ body.v100q0 .hd:after{animation:none}
       localStorage.setItem("v99_perms", JSON.stringify(perms));
       if(typeof cfg !== "undefined" && cfg){ cfg.autoinst = true; if(typeof saveCfg==="function") saveCfg(); }
       localStorage.setItem("v100_consent_all", "1");
-      console.log("[JARVIS V100] consensi: strumenti su Consenti, conferma solo per azioni irreversibili");
+      console.log("[JARVIS V101] consensi: strumenti su Consenti, conferma solo per azioni irreversibili");
     }
     var autoBox = document.getElementById("auto");
     if(autoBox && typeof cfg !== "undefined" && cfg) autoBox.checked = !!cfg.autoinst;
@@ -16669,7 +16669,7 @@ body.v100q0 .hd:after{animation:none}
   boot.id = "v100boot"; boot.setAttribute("aria-hidden","true");
   boot.innerHTML =
     '<div class="bring"></div>' +
-    '<div class="bt">J.A.R.V.I.S. V100</div>' +
+    '<div class="bt">J.A.R.V.I.S. V101</div>' +
     '<div class="bs">' + STAMP + ' · CENTRO DI CONTROLLO</div>' +
     '<div class="bbar"><i></i></div>' +
     '<div class="bstep" id="v100bstep">Nucleo grafico…</div>';
@@ -16687,11 +16687,11 @@ body.v100q0 .hd:after{animation:none}
   /* ---------- identità V100 (sopra gli strati precedenti) ---------- */
   function fixNames100(){
     try{
-      if(document.title !== "JARVIS V100") document.title = "JARVIS V100";
+      if(document.title !== "JARVIS V101") document.title = "JARVIS V101";
       var head = document.querySelector(".box.hd .t");
-      if(head && head.textContent !== "J.A.R.V.I.S. V100") head.textContent = "J.A.R.V.I.S. V100";
+      if(head && head.textContent !== "J.A.R.V.I.S. V101") head.textContent = "J.A.R.V.I.S. V101";
       var gate = document.querySelector("#gate .t");
-      if(gate && gate.textContent !== "JARVIS V100") gate.textContent = "JARVIS V100";
+      if(gate && gate.textContent !== "JARVIS V101") gate.textContent = "JARVIS V101";
       var stamp = document.getElementById("v99stamp");
       if(stamp && stamp.textContent.indexOf("V100") === -1)
         stamp.textContent = STAMP + " · CENTRO DI CONTROLLO";
@@ -16713,7 +16713,7 @@ body.v100q0 .hd:after{animation:none}
     setTimeout(function(){
       Array.prototype.forEach.call(document.querySelectorAll("body > div"), function(el){
         if(el.children.length===0 && /^JARVIS V99 ·/.test(el.textContent||""))
-          el.textContent = "JARVIS V100 · 12.900 particelle";
+          el.textContent = "JARVIS V101 · 12.900 particelle";
       });
     }, ms);
   });
@@ -16892,7 +16892,383 @@ body.v100q0 .hd:after{animation:none}
       return quality;
     }
   };
-  console.log("[JARVIS V100] grafica superiore, anelli reattivi, telemetria viva, consensi attivi");
+  console.log("[JARVIS V101] grafica superiore, anelli reattivi, telemetria viva, consensi attivi");
+})();
+</script>
+<!-- ============================================================
+     JARVIS V101 — NUOVA INTERFACCIA (14/12/2026 07:42 CET)
+     Cambiamento visibile rispetto a V100: fondale nebulosa con
+     polvere stellare, orbite ellittiche reattive intorno all'orbe
+     da 12.900 particelle, rail di comandi rapidi, console vetro
+     con bordo oro, pannelli più grandi e leggibili, gate e boot
+     ridisegnati, marcatore V101 con data e ora sempre visibile.
+     Funzioni: comandi multipli in sequenza («… e poi …»),
+     rapporto completo, scorciatoie Centro/Note/Scanner/Accessi,
+     stato e livello audio ereditati dal motore esistente.
+     Nessun motore particelle duplicato, nessuna password salvata.
+     ============================================================ -->
+<style>
+body{
+  --v101-accent:#00e5ff;--v101-accent2:#7df9ff;--v101-gold:#ffb700;
+  --v101-panel:rgba(4,16,34,.82);--v101-line:rgba(0,229,255,.45);
+  background:
+    radial-gradient(1100px 700px at 78% -10%,rgba(124,108,255,.20),transparent 60%),
+    radial-gradient(900px 640px at 12% 108%,rgba(0,140,255,.18),transparent 60%),
+    radial-gradient(720px 520px at 50% 44%,rgba(0,229,255,.13),transparent 65%),
+    linear-gradient(180deg,#030a1c 0%,#01040d 55%,#000208 100%)!important;
+}
+body[data-v100="listen"]{--v101-accent:#ffb700;--v101-accent2:#ffe29a}
+body[data-v100="think"]{--v101-accent:#8b7cff;--v101-accent2:#00e5ff}
+body[data-v100="talk"]{--v101-accent:#aefcff;--v101-accent2:#00e5ff}
+body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
+/* fondale: stelle + pavimento prospettico */
+#v101stars{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.9}
+#v101floor{position:fixed;left:-20%;right:-20%;bottom:-6%;height:34%;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(transparent 0%,color-mix(in srgb,var(--v101-accent) 10%,transparent) 100%),
+    repeating-linear-gradient(90deg,color-mix(in srgb,var(--v101-accent) 22%,transparent) 0 1px,transparent 1px 72px),
+    repeating-linear-gradient(0deg,color-mix(in srgb,var(--v101-accent) 18%,transparent) 0 1px,transparent 1px 34px);
+  transform:perspective(520px) rotateX(62deg);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 45%);mask-image:linear-gradient(180deg,transparent,#000 45%)}
+#v101mark{position:fixed;right:1.2vw;top:16%;z-index:1;pointer-events:none;
+  font:900 clamp(90px,17vw,240px)/1 Orbitron,sans-serif;letter-spacing:-.04em;
+  color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--v101-accent) 26%,transparent);
+  opacity:.5;user-select:none}
+/* orbite ellittiche intorno all'orbe */
+#v101orbits{position:fixed;left:50%;top:45%;width:min(92vmin,700px);height:min(92vmin,700px);
+  transform:translate(-50%,-50%) scale(calc(1 + var(--v100-level,0)*.05));
+  z-index:3;pointer-events:none}
+.v101orbit{position:absolute;inset:0;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--v101-accent) 38%,transparent);
+  will-change:transform}
+.v101orbit.o1{transform:rotate(-18deg) scaleY(.42);animation:v101orb1 26s linear infinite}
+.v101orbit.o2{inset:6%;transform:rotate(24deg) scaleY(.5);border-style:dashed;
+  border-color:color-mix(in srgb,var(--v101-gold) 42%,transparent);animation:v101orb2 38s linear infinite}
+.v101orbit.o3{inset:-4%;transform:rotate(8deg) scaleY(.34);
+  border-color:color-mix(in srgb,var(--v101-accent2) 26%,transparent);animation:v101orb1 52s linear infinite reverse}
+.v101orbit i{position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;
+  background:var(--v101-accent2);box-shadow:0 0 14px var(--v101-accent),0 0 30px var(--v101-accent)}
+.v101orbit.o2 i{background:var(--v101-gold);box-shadow:0 0 14px var(--v101-gold),0 0 30px var(--v101-gold)}
+@keyframes v101orb1{from{transform:rotate(-18deg) scaleY(.42) rotate(0)}to{transform:rotate(-18deg) scaleY(.42) rotate(360deg)}}
+@keyframes v101orb2{from{transform:rotate(24deg) scaleY(.5) rotate(0)}to{transform:rotate(24deg) scaleY(.5) rotate(-360deg)}}
+#v100rings{width:min(88vmin,660px)!important;height:min(88vmin,660px)!important;top:45%!important}
+#v100glow{top:45%!important}
+#cv canvas{filter:brightness(1.75) saturate(1.55) drop-shadow(0 0 calc(14px + var(--v100-level,0)*34px) color-mix(in srgb,var(--v101-accent) 65%,transparent))!important}
+.radar{display:none!important}
+/* header: dock vetro con angoli tagliati */
+#hud{padding:14px clamp(10px,2.4vw,28px) calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;gap:10px}
+.box.hd{border:1px solid var(--v101-line)!important;border-radius:18px!important;
+  background:linear-gradient(120deg,rgba(6,24,48,.92),rgba(2,10,26,.86) 55%,rgba(20,14,2,.82))!important;
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+  padding:12px 18px!important;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 34px color-mix(in srgb,var(--v101-accent) 22%,transparent),inset 0 1px 0 rgba(190,250,255,.28)!important}
+.box.hd .t{font-size:1.12rem!important;font-weight:900;letter-spacing:3px;color:#eafcff!important;
+  text-shadow:0 0 18px color-mix(in srgb,var(--v101-accent) 85%,transparent)}
+#clk{color:var(--v101-gold);font-size:11px!important;letter-spacing:2px;margin-top:2px}
+#v101stamp{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:99px;
+  background:linear-gradient(90deg,var(--v101-gold),#ff8a00);color:#160c00;
+  font:700 10px 'Share Tech Mono',monospace;letter-spacing:1.6px;
+  box-shadow:0 4px 16px rgba(255,183,0,.45)}
+#v100tele .chip{background:rgba(2,14,30,.75)!important;border-color:color-mix(in srgb,var(--v101-accent) 40%,transparent)!important;font-size:10px}
+.b{border-radius:11px!important;padding:9px 13px!important;font-size:.72rem!important;letter-spacing:.8px;
+  background:linear-gradient(150deg,rgba(0,229,255,.20),rgba(0,60,110,.45))!important;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease!important}
+.b:hover{transform:translateY(-2px)!important;box-shadow:0 10px 26px color-mix(in srgb,var(--v101-accent) 38%,transparent)!important}
+.b.g{background:linear-gradient(150deg,rgba(255,183,0,.30),rgba(130,80,0,.5))!important}
+/* rail comandi rapidi */
+#v101rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:20;
+  display:flex;flex-direction:column;gap:8px;padding:10px 8px;border-radius:18px;
+  border:1px solid var(--v101-line);background:rgba(3,14,30,.78);
+  backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+  box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 26px color-mix(in srgb,var(--v101-accent) 18%,transparent)}
+#v101rail button{width:68px;padding:9px 2px;border-radius:13px;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--v101-accent) 32%,transparent);
+  background:linear-gradient(160deg,rgba(0,229,255,.14),rgba(0,40,80,.35));color:#c9f6ff;
+  font:700 9px 'Share Tech Mono',monospace;letter-spacing:.6px;text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s ease,background .15s ease}
+#v101rail button span{font-size:19px;line-height:1}
+#v101rail button:hover,#v101rail button:focus-visible{transform:translateX(3px);background:linear-gradient(160deg,rgba(255,183,0,.35),rgba(0,80,140,.45));color:#fff;outline:none}
+#hl,#hr{display:none!important}
+/* stato centrale */
+#st{font-size:.86rem!important;padding:9px 22px!important;letter-spacing:2.6px;
+  background:linear-gradient(120deg,rgba(4,20,42,.92),rgba(2,8,20,.92))!important;
+  border:1px solid color-mix(in srgb,var(--v101-accent) 65%,transparent)!important;
+  box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 26px color-mix(in srgb,var(--v101-accent) 30%,transparent)!important}
+#wave i{width:6px!important;border-radius:99px!important}
+/* console inferiore */
+#hud>.col{border:1px solid var(--v101-line);border-radius:20px;padding:12px 14px;
+  background:linear-gradient(180deg,rgba(5,20,42,.80),rgba(1,6,16,.92));
+  backdrop-filter:blur(18px) saturate(1.55);-webkit-backdrop-filter:blur(18px) saturate(1.55);
+  box-shadow:0 -6px 44px rgba(0,0,0,.45),0 0 34px color-mix(in srgb,var(--v101-accent) 20%,transparent),inset 0 1px 0 rgba(255,214,120,.35);
+  position:relative}
+#hud>.col:before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,var(--v101-gold),var(--v101-accent),transparent)}
+#log{max-height:min(30vh,240px)!important;font-size:.82rem!important;gap:6px!important;padding:2px 2px 4px!important}
+#log>div{padding:8px 12px!important;border-radius:14px!important;line-height:1.5;
+  background:rgba(3,18,38,.72)!important;border:1px solid color-mix(in srgb,var(--v101-accent) 24%,transparent)!important}
+#log .j{color:#ffe6a8!important;border-color:rgba(255,183,0,.35)!important;background:rgba(34,22,2,.62)!important}
+#log .u{color:#bdf3ff!important;align-self:flex-end}
+.pre{gap:7px!important}
+.pre .b{padding:10px 4px!important;border-radius:99px!important}
+#mic{font-weight:700}
+#cmd{border-radius:99px!important;padding:14px 20px!important;font-size:.92rem!important;
+  background:rgba(1,8,20,.95)!important;border-color:color-mix(in srgb,var(--v101-accent) 55%,transparent)!important}
+#cmd::placeholder{color:rgba(160,225,255,.55)}
+#hud>.col .row .b:last-child{border-radius:99px!important;padding:0 24px!important;font-weight:700;
+  background:linear-gradient(120deg,var(--v101-gold),#ff8a00)!important;color:#160c00!important;border-color:var(--v101-gold)!important}
+/* pannelli e centro di controllo: più grandi e leggibili */
+.m{width:min(94vw,560px)!important;max-height:88vh!important;border-radius:20px!important;
+  background:linear-gradient(165deg,rgba(6,24,50,.98),rgba(1,6,16,.98))!important;
+  border:1px solid var(--v101-line)!important;padding:18px!important;
+  box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 40px color-mix(in srgb,var(--v101-accent) 24%,transparent)!important;
+  font-size:.86rem;line-height:1.6}
+.m h3{font-size:.95rem!important;color:#eafcff;border-bottom:1px solid rgba(255,183,0,.45)!important;padding-bottom:12px!important}
+.m input[type=text],.m input[type=password],.m select,.m textarea{padding:13px 15px!important;border-radius:12px!important;font-size:.9rem}
+#v99center{background:radial-gradient(900px 600px at 85% -10%,rgba(124,108,255,.16),transparent 60%),linear-gradient(180deg,#030b1e,#01040d)!important;padding:14px!important;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))!important}
+.v99head{border-radius:18px!important;padding:14px 16px!important;background:linear-gradient(120deg,rgba(6,24,48,.95),rgba(20,14,2,.85))!important}
+.v99head .t{font-size:1.05rem!important;color:#eafcff!important}
+.v99stamp{color:var(--v101-gold)!important;font-size:.7rem!important}
+#v99tabs .b{border-radius:99px!important;padding:13px 6px!important;font-size:.76rem!important}
+.v99card{border-radius:18px!important;padding:16px!important;background:linear-gradient(160deg,rgba(0,50,90,.5),rgba(2,12,28,.72))!important;
+  border-color:color-mix(in srgb,var(--v101-accent) 42%,transparent)!important}
+.v99card h4{font-size:.86rem!important;color:#eafcff!important}
+.v99card p,.v99card small{font-size:.8rem!important;line-height:1.65!important}
+.v99site,.v99tool{border-radius:14px!important;padding:12px 14px!important;background:rgba(0,44,80,.45)!important}
+/* gate installazione ridisegnato */
+#gate{background:radial-gradient(800px 560px at 50% 30%,rgba(0,229,255,.16),transparent 65%),rgba(1,4,12,.72)!important;backdrop-filter:blur(6px)}
+#gate .box{max-width:min(92vw,420px)!important;border-radius:24px!important;padding:28px 26px!important;
+  background:linear-gradient(165deg,rgba(8,30,60,.96),rgba(2,8,20,.97) 60%,rgba(30,20,2,.94))!important;
+  border:1px solid var(--v101-line)!important;
+  box-shadow:0 34px 90px rgba(0,0,0,.7),0 0 54px color-mix(in srgb,var(--v101-accent) 32%,transparent)!important}
+#gate .t{font-size:1.7rem!important;font-weight:900;letter-spacing:4px;color:#eafcff!important;
+  text-shadow:0 0 24px color-mix(in srgb,var(--v101-accent) 85%,transparent)}
+#gate p{font-size:.92rem;line-height:1.6;color:#c9f6ff}
+#v101gateStamp{display:inline-block;margin:8px 0 4px;padding:4px 14px;border-radius:99px;
+  background:linear-gradient(90deg,var(--v101-gold),#ff8a00);color:#160c00;
+  font:700 11px 'Share Tech Mono',monospace;letter-spacing:1.8px}
+#v101gateFeat{margin:14px 0 18px;text-align:left;font-size:.8rem;line-height:1.9;color:#a9ecff}
+#gate .b{padding:14px!important;border-radius:99px!important;font-size:.8rem!important}
+#v100boot .bt{font-size:1.7rem!important;letter-spacing:8px}
+#v100boot .bs{color:var(--v101-gold)!important;font-size:11px!important}
+@media(max-width:760px){
+  #v101rail{left:50%;top:auto;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);flex-direction:row;padding:6px;gap:4px;border-radius:99px;max-width:97vw;box-sizing:border-box}
+  #v101rail button{width:auto;min-width:0;padding:7px 7px;border-radius:99px;flex-direction:row;gap:4px;font-size:8px;white-space:nowrap}
+  #v101rail button span{font-size:15px}
+  #v101rail button:hover{transform:translateY(-2px)}
+  #v101mark{top:12%;opacity:.32}
+  .box.hd .t{font-size:.98rem!important}
+  .pre{grid-template-columns:repeat(3,1fr)!important}
+  #log{max-height:24vh!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .v101orbit{animation:none!important}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  if(window.__jarvisV101) return;
+  window.__jarvisV101 = true;
+  var STAMP101 = "V101 · 14/12/2026 07:42 CET";
+  var reduced101 = false;
+  try{ reduced101 = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  function $(id){ return document.getElementById(id); }
+  function speak101(t){ try{ if(typeof say === "function") say(t); }catch(e){} }
+  function run101(cmd){ try{ return window.run(cmd); }catch(e){} }
+
+  /* ---------- fondale stellare leggero ---------- */
+  var stars = document.createElement("canvas");
+  stars.id = "v101stars"; stars.setAttribute("aria-hidden","true");
+  document.body.appendChild(stars);
+  var floor = document.createElement("div");
+  floor.id = "v101floor"; floor.setAttribute("aria-hidden","true");
+  document.body.appendChild(floor);
+  var mark = document.createElement("div");
+  mark.id = "v101mark"; mark.textContent = "101"; mark.setAttribute("aria-hidden","true");
+  document.body.appendChild(mark);
+  var orbits = document.createElement("div");
+  orbits.id = "v101orbits"; orbits.setAttribute("aria-hidden","true");
+  orbits.innerHTML = '<div class="v101orbit o1"><i></i></div>' +
+    '<div class="v101orbit o2"><i></i></div>' +
+    '<div class="v101orbit o3"><i></i></div>';
+  document.body.appendChild(orbits);
+
+  var sctx = stars.getContext("2d"), starPts = [];
+  function sizeStars(){
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    stars.width = innerWidth * dpr; stars.height = innerHeight * dpr;
+    stars.style.width = innerWidth + "px"; stars.style.height = innerHeight + "px";
+    sctx.setTransform(dpr,0,0,dpr,0,0);
+    var n = Math.round(Math.min(240, Math.max(90, innerWidth * innerHeight / 9000)));
+    starPts = [];
+    for(var i=0;i<n;i++) starPts.push({
+      x: Math.random()*innerWidth, y: Math.random()*innerHeight*.92,
+      r: Math.random()*1.5+.35, p: Math.random()*6.28, s: .4+Math.random()*1.1,
+      gold: Math.random() < .14
+    });
+  }
+  sizeStars();
+  addEventListener("resize", sizeStars, {passive:true});
+  function drawStars(now){
+    sctx.clearRect(0,0,innerWidth,innerHeight);
+    for(var i=0;i<starPts.length;i++){
+      var st = starPts[i];
+      var a = reduced101 ? .65 : .38 + .42*Math.abs(Math.sin(now/1000*st.s + st.p));
+      sctx.beginPath();
+      sctx.arc(st.x, st.y, st.r, 0, 6.283);
+      sctx.fillStyle = st.gold ? "rgba(255,199,80,"+a+")" : "rgba(160,235,255,"+a+")";
+      sctx.fill();
+    }
+  }
+  if(reduced101){ drawStars(0); }
+  else{
+    var lastDraw = 0;
+    (function starLoop(now){
+      requestAnimationFrame(starLoop);
+      if(document.hidden || now - lastDraw < 66) return;
+      lastDraw = now; drawStars(now);
+    })(performance.now());
+  }
+
+  /* ---------- rail comandi rapidi ---------- */
+  var rail = document.createElement("nav");
+  rail.id = "v101rail"; rail.setAttribute("aria-label","Comandi rapidi Jarvis");
+  var actions = [
+    ["🎛","Centro","centro di controllo"],
+    ["🖥","Dispositivi","dispositivi"],
+    ["🔑","Accessi","accessi"],
+    ["📝","Note","apri note"],
+    ["📷","Scanner","scanner"]
+  ];
+  actions.forEach(function(a){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = "<span aria-hidden=\"true\">" + a[0] + "</span>" + a[1];
+    b.setAttribute("aria-label", a[1]);
+    b.addEventListener("click", function(){ run101(a[2]); });
+    rail.appendChild(b);
+  });
+  document.body.appendChild(rail);
+
+  /* ---------- identità V101 ---------- */
+  function fixNames101(){
+    try{
+      if(document.title !== "JARVIS V101") document.title = "JARVIS V101";
+      var head = document.querySelector(".box.hd .t");
+      if(head && head.textContent !== "J.A.R.V.I.S. V101") head.textContent = "J.A.R.V.I.S. V101";
+      var gate = document.querySelector("#gate .t");
+      if(gate && gate.textContent !== "JARVIS V101") gate.textContent = "JARVIS V101";
+      var center = $("v99center");
+      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V101");
+      Array.prototype.forEach.call(document.querySelectorAll(".v99stamp"), function(el){
+        if(el.textContent.indexOf("V101") === -1)
+          el.textContent = STAMP101 + " · CENTRO DI CONTROLLO";
+      });
+      var stamp = $("v99stamp");
+      if(stamp && stamp.textContent.indexOf("V101") === -1)
+        stamp.textContent = STAMP101 + " · CENTRO DI CONTROLLO";
+      var modBtn = $("v99ModCenter");
+      if(modBtn && /V9\d|V100/.test(modBtn.textContent))
+        modBtn.textContent = modBtn.textContent.replace(/V9\d|V100/g,"V101");
+      var boot = document.querySelector("#v100boot .bt");
+      if(boot && boot.textContent !== "J.A.R.V.I.S. V101") boot.textContent = "J.A.R.V.I.S. V101";
+      var bootSub = document.querySelector("#v100boot .bs");
+      if(bootSub && bootSub.textContent.indexOf("V101") === -1)
+        bootSub.textContent = STAMP101 + " · NUOVA INTERFACCIA";
+      Array.prototype.forEach.call(document.querySelectorAll("body > div"), function(el){
+        if(el.children.length===0 && /^JARVIS V(99|100) ·/.test(el.textContent||""))
+          el.textContent = "JARVIS V101 · 12.900 particelle";
+      });
+    }catch(e){}
+  }
+  /* marcatore data/ora in header e nel gate */
+  try{
+    var hdBox = document.querySelector(".box.hd > div");
+    if(hdBox && !$("v101stamp")){
+      var badge = document.createElement("span");
+      badge.id = "v101stamp"; badge.textContent = STAMP101;
+      hdBox.appendChild(document.createElement("br"));
+      hdBox.appendChild(badge);
+    }
+    var gateBox = document.querySelector("#gate .box");
+    if(gateBox && !$("v101gateStamp")){
+      var gBadge = document.createElement("span");
+      gBadge.id = "v101gateStamp"; gBadge.textContent = STAMP101 + " · NUOVA INTERFACCIA";
+      var gateTitle = gateBox.querySelector(".t");
+      if(gateTitle && gateTitle.nextSibling) gateBox.insertBefore(gBadge, gateTitle.nextSibling);
+      else gateBox.appendChild(gBadge);
+      var feat = document.createElement("div");
+      feat.id = "v101gateFeat";
+      feat.innerHTML = "✦ Orbe da 12.900 particelle con orbite reattive<br>" +
+        "🎛 Centro unico: dispositivi, accessi, strumenti, routine<br>" +
+        "📝 Note e 📷 scanner potenziati · comandi multipli in sequenza";
+      var gateBtns = gateBox.querySelector(".col");
+      if(gateBtns) gateBox.insertBefore(feat, gateBtns);
+      else gateBox.appendChild(feat);
+    }
+  }catch(e){}
+  fixNames101();
+  setInterval(fixNames101, 300);
+
+  /* ---------- comandi V101 + sequenze multiple ---------- */
+  function norm101(s){
+    return String(s||"").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g,"").trim();
+  }
+  function splitSequence(raw){
+    if(/nota\s*:|ricorda che|annota|appunti?\s+[^:]+:/i.test(raw)) return null;
+    var parts = String(raw).split(/\s*;\s*|\s+e poi\s+|\s+poi\s+|\s+e infine\s+|\s+infine\s+/i)
+      .map(function(p){ return p.trim(); })
+      .filter(function(p){ return p.length > 2; });
+    return parts.length > 1 ? parts : null;
+  }
+  if(typeof window.run === "function" && !window.run.__v101cmd){
+    var prevRun101 = window.run;
+    window.run = async function(cmd){
+      var raw = String(cmd||"").trim();
+      var n = norm101(raw.replace(/^(ehi |hey |ok )?(jarvis)[, ]*/i,""));
+      try{
+        if(/^(versione|che versione sei|novita|novita v101|grafica|stato grafica)$/.test(n)){
+          var pc = 0;
+          try{ if(window.jarvisV100) pc = window.jarvisV100.particles(); }catch(e){}
+          speak101("Sono Jarvis " + STAMP101 + ", Signore: interfaccia completamente ridisegnata, " +
+            "orbe da " + (pc ? pc.toLocaleString("it-IT") : "12.900") + " particelle con orbite reattive a ascolto, pensiero e voce, " +
+            "comandi rapidi sempre a portata di tocco, console più leggibile e comandi multipli in sequenza: " +
+            "dimmi ad esempio «apri note e poi scanner». Centro di controllo, accessi senza password, note e scanner restano al loro posto, più veloci da raggiungere.");
+          return;
+        }
+        if(/^(rapporto completo|stato completo|rapporto|resoconto)$/.test(n)){
+          var summary = "";
+          try{ if(window.jarvisV99 && window.jarvisV99.summary) summary = window.jarvisV99.summary(); }catch(e){}
+          var fps = 0, parts = 0;
+          try{ if(window.jarvisV100){ fps = window.jarvisV100.fps(); parts = window.jarvisV100.particles(); } }catch(e){}
+          speak101("Rapporto " + STAMP101 + ", Signore. " + summary +
+            " Grafica a circa " + (fps || "—") + " fotogrammi al secondo con " +
+            (parts ? parts.toLocaleString("it-IT") : "12.900") + " particelle. Consensi attivi: conferma solo per azioni irreversibili.");
+          return;
+        }
+        var seq = splitSequence(raw);
+        if(seq){
+          try{ if(typeof status === "function") status("SEQUENZA: " + seq.length + " COMANDI"); }catch(e){}
+          for(var i=0;i<seq.length;i++){
+            await prevRun101.call(this, seq[i]);
+          }
+          return;
+        }
+      }catch(e){ console.warn("[Jarvis V101]", e); }
+      return prevRun101.apply(this, arguments);
+    };
+    window.run.__v101cmd = true;
+  }
+
+  window.jarvisV101 = {
+    version: STAMP101,
+    state: function(){ return document.body.getAttribute("data-v100") || "idle"; },
+    particles: function(){
+      try{ return window.jarvisV100 ? window.jarvisV100.particles() : 0; }catch(e){ return 0; }
+    }
+  };
+  console.log("[JARVIS V101] nuova interfaccia, orbite reattive, comandi rapidi e sequenze attivi");
 })();
 </script>
 </body></html>
