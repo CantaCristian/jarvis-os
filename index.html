@@ -22387,7 +22387,12 @@ function thinkSequence(raw){
 #v104callMeta{color:#9fdcff;margin-top:5px;overflow-wrap:anywhere}
 #v104callScript{text-align:left;border:1px solid rgba(255,183,0,.45);background:rgba(34,22,2,.55);border-radius:14px;padding:12px;margin:14px 0;line-height:1.6;color:#ffe6a8}
 #v104call .v104row{justify-content:center}
-#v104callNow{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:15px 24px!important;font-size:.85rem!important;border-radius:99px!important;font-weight:700;background:linear-gradient(120deg,#35f2a6,#00b978)!important;color:#00150c!important;border-color:#35f2a6!important;min-height:52px}
+#v104callNow{display:flex;align-items:center;justify-content:center;text-decoration:none;padding:17px 24px!important;font-size:.95rem!important;border-radius:99px!important;font-weight:800;background:linear-gradient(120deg,#35f2a6,#00b978)!important;color:#00150c!important;border-color:#35f2a6!important;min-height:60px;width:100%;box-sizing:border-box}
+#v104callVoice{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:99px!important;font-size:.88rem!important;font-weight:800;background:linear-gradient(120deg,#ffb700,#ff8a00)!important;color:#1c0f00!important;border-color:#ffb700!important}
+#v104callSteps{text-align:left;line-height:1.65;color:#dff8ff;border:1px solid rgba(0,229,255,.4);border-radius:14px;padding:11px 13px;margin:12px 0;background:rgba(0,44,80,.35);font-size:.8rem}
+#v104callFallback{margin:12px 0;padding:11px;border:1px dashed rgba(125,249,255,.55);border-radius:14px;background:rgba(0,0,0,.3);line-height:1.55}
+#v104callFallbackNum{display:block;font:800 1.35rem Orbitron,sans-serif;letter-spacing:1px;color:#7ff3ff;text-decoration:none;margin:4px 0;overflow-wrap:anywhere}
+#v104callStatus{min-height:1.3em;color:#ffe6a8;font-size:.8rem;line-height:1.5;margin:8px 0 0}
 #v104call .b{min-height:48px}
 .v104seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .v104seg .b[aria-pressed="true"]{background:var(--g)!important;color:#160c00!important;border-color:var(--g)!important;font-weight:700}
@@ -23008,17 +23013,35 @@ function cleanPhone(p){
   var d=String(p||"").replace(/[^\d+]/g,"");
   if(d.indexOf("+")===0)return d;
   var o=d.replace(/\D/g,"");
+  if(/^0039\d{6,}$/.test(o))return"+"+o.slice(2);
   if(/^3\d{8,9}$/.test(o))return"+39"+o;
   if(/^39\d{8,12}$/.test(o))return"+"+o;
   if(o.length>=6)return o;
   return"";
+}
+/* madre/mamma/mia madre (e simili) sono lo stesso contatto */
+var REL_ALIAS={madre:"madre",mamma:"madre",padre:"padre",papa:"padre",
+  sorella:"sorella",fratello:"fratello",nonna:"nonna",nonno:"nonno",
+  moglie:"moglie",marito:"marito",fidanzata:"fidanzata",fidanzato:"fidanzato",
+  figlio:"figlio",figlia:"figlia",zio:"zio",zia:"zia",cugino:"cugino",cugina:"cugina"};
+var REL_PRETTY={madre:"Mamma",padre:"Papà",sorella:"Sorella",fratello:"Fratello",
+  nonna:"Nonna",nonno:"Nonno",moglie:"Moglie",marito:"Marito",
+  fidanzata:"Fidanzata",fidanzato:"Fidanzato",figlio:"Figlio",figlia:"Figlia",
+  zio:"Zio",zia:"Zia",cugino:"Cugino",cugina:"Cugina"};
+function contactKey(name){
+  var n=norm(name).replace(/^(il|la|lo|mio|mia|tuo|tua)\s+/,"").replace(/^(mio|mia)\s+/,"").trim();
+  return REL_ALIAS[n]||n;
+}
+function prettyContactName(name){
+  var k=contactKey(name);
+  return REL_PRETTY[k]||String(name||"").trim();
 }
 function allContacts(){
   var map={};
   function add(name,phone){
     name=String(name||"").trim();phone=cleanPhone(phone);
     if(!name||!phone)return;
-    var k=norm(name);if(!map[k])map[k]={name:name,phone:phone};
+    var k=contactKey(name);if(!map[k])map[k]={name:name,phone:phone};
   }
   (lsGet("jcontacts_v42",[])||[]).forEach(function(c){if(c)add(c.name,c.phone)});
   var a=lsGet("jcontacts",{});if(a&&typeof a==="object")Object.keys(a).forEach(function(k){add(k,a[k])});
@@ -23033,15 +23056,16 @@ function findContact(query){
   var raw=String(query||"").trim();if(!raw)return null;
   var direct=cleanPhone(raw);
   if(direct&&raw.replace(/\D/g,"").length>=6)return{name:direct,phone:direct};
-  var n=norm(raw),list=allContacts();
-  return list.filter(function(c){return norm(c.name)===n})[0]||
+  var n=norm(raw),key=contactKey(raw),list=allContacts();
+  return list.filter(function(c){return contactKey(c.name)===key})[0]||
+    list.filter(function(c){return norm(c.name)===n})[0]||
     list.filter(function(c){return norm(c.name).split(" ").indexOf(n)>=0})[0]||
     list.filter(function(c){return norm(c.name).indexOf(n)>=0||n.indexOf(norm(c.name))>=0})[0]||null;
 }
 function saveContact(name,phone,silent){
   name=String(name||"").trim();phone=cleanPhone(phone);
   if(!name||!phone)return null;
-  var list=(lsGet("jcontacts_v42",[])||[]).filter(function(c){return norm(c&&c.name)!==norm(name)});
+  var list=(lsGet("jcontacts_v42",[])||[]).filter(function(c){return contactKey(c&&c.name)!==contactKey(name)});
   list.unshift({name:name,phone:phone,at:Date.now()});
   lsSet("jcontacts_v42",list.slice(0,500));
   var a=lsGet("jcontacts",{});a[name]=phone;lsSet("jcontacts",a);
@@ -23067,9 +23091,22 @@ function buildCall(){
     '<button type="button" class="b" id="v104speakMe" aria-pressed="false">🗣 Parlo io</button></div>'+
     '<div id="v104callScript"></div>'+
     '<textarea id="v104callMessage" placeholder="Cosa deve dire Jarvis? Es. ricordargli l’appuntamento di domani alle 10"></textarea>'+
+    '<div id="v104callSteps"><b>Come funziona, in ordine:</b><br>'+
+    '1️⃣ Scrivi il numero una sola volta e tocca <b>Salva contatto</b> (es. Mamma).<br>'+
+    '2️⃣ Tocca <b>Chiama ora</b>: parte la vera chiamata dal tuo numero e iOS ti chiede conferma.<br>'+
+    '3️⃣ Metti la chiamata in <b>vivavoce</b>.<br>'+
+    '4️⃣ Quando risponde, tocca <b>Riproduci voce Jarvis</b>: Jarvis si dichiara e legge il messaggio ad alta voce.</div>'+
+    '<div class="v104row"><button type="button" class="b g" id="v104callSave">💾 Salva contatto</button>'+
+    '<button type="button" class="b" id="v104callCopyNum">📋 Copia numero</button></div>'+
+    '<p id="v104callStatus" aria-live="polite"></p>'+
+    '<div class="v104row"><a id="v104callNow" href="#" aria-label="Avvia la vera chiamata">📞 Chiama ora</a></div>'+
+    '<div class="v104row"><button type="button" class="b" id="v104callVoice">🔊 Riproduci voce Jarvis</button>'+
+    '<button type="button" class="b" id="v104callVoiceStop">⏹ Ferma voce</button></div>'+
+    '<div id="v104callFallback"><small>Se la chiamata non parte da qui, componi tu questo numero dal telefono:</small>'+
+    '<a id="v104callFallbackNum" href="#">— numero da salvare —</a>'+
+    '<small>Su iPad senza SIM il tocco su Chiama ora usa FaceTime o l’iPhone vicino: se non succede nulla, apri Jarvis sul telefono oppure componi il numero qui sopra dal telefono.</small></div>'+
     '<p style="text-align:left;border:1px solid rgba(255,183,0,.5);border-radius:12px;padding:10px;background:rgba(34,22,2,.45)"><small id="v104callLimit"></small></p>'+
     '<div class="v104row">'+
-    '<a id="v104callNow" href="#" aria-label="Avvia la vera chiamata">📞 Chiama ora</a>'+
     '<button type="button" class="b g" id="v104callWhats">💬 Presentazione WhatsApp</button>'+
     '<button type="button" class="b" id="v104callCopy">📋 Copia testo</button>'+
     '<button type="button" class="b" id="v104callClose">Chiudi</button></div>'+
@@ -23080,16 +23117,44 @@ function buildCall(){
   $("v104speakJarvis").onclick=function(){callState.jarvisSpeaks=true;renderCall()};
   $("v104speakMe").onclick=function(){callState.jarvisSpeaks=false;renderCall()};
   ["v104callWho","v104callNumber","v104callMessage"].forEach(function(id){
-    $(id).addEventListener("input",function(){syncCallFromInputs();renderCall(false)});
+    $(id).addEventListener("input",function(){
+      if(id==="v104callWho"){
+        /* cambiando nome, il numero segue il contatto salvato (niente numeri vecchi) */
+        var c=findContact($("v104callWho").value.trim());
+        if(c)$("v104callNumber").value=c.phone;
+        else if($("v104callNumber").value.trim()===callState.phone)$("v104callNumber").value="";
+      }
+      syncCallFromInputs();renderCall(false);
+    });
   });
+  $("v104callSave").onclick=function(){
+    syncCallFromInputs();
+    if(!callState.name){callStatus("Scrivi prima il nome, es. Mamma.");$("v104callWho").focus();return}
+    if(!callState.phone){callStatus("Scrivi il numero di "+prettyContactName(callState.name)+" e tocca di nuovo Salva contatto.");$("v104callNumber").focus();return}
+    var saved=saveContact(prettyContactName(callState.name),callState.phone,false);
+    callState.name=saved.name;renderCall(true);
+    callStatus("✅ Salvato: "+saved.name+" · "+saved.phone+". La prossima volta dì «chiama mia madre» e il numero è già pronto.");
+    sayJ("Numero di "+saved.name+" salvato, Signore: la prossima volta la chiamata parte subito con Chiama ora.");
+  };
+  $("v104callCopyNum").onclick=function(){
+    syncCallFromInputs();
+    if(!callState.phone){callStatus("Nessun numero da copiare: scrivilo e salvalo.");return}
+    copyText(callState.phone,"Numero copiato, Signore: "+callState.phone);
+  };
+  $("v104callVoice").onclick=function(){playJarvisVoice()};
+  $("v104callVoiceStop").onclick=function(){stopJarvisVoice()};
   $("v104callNow").addEventListener("click",function(e){
     syncCallFromInputs();
     if(!callState.phone){
       e.preventDefault();
-      sayJ("Mi manca il numero, Signore: scrivilo nella schermata oppure dimmi «aggiungi contatto» con nome e numero.");
+      callStatus("⚠️ Manca il numero: scrivilo qui sopra, tocca Salva contatto, poi Chiama ora.");
+      sayJ("Mi manca il numero, Signore: scrivilo nella schermata, salvalo una volta e poi tocca Chiama ora.");
       $("v104callNumber").focus();return;
     }
-    if(callState.name&&callState.name!==callState.phone)saveContact(callState.name,callState.phone,true);
+    /* href aggiornato in questo stesso tocco: è il gesto che iOS accetta per tel: */
+    this.href="tel:"+callState.phone;
+    var fb=$("v104callFallbackNum");if(fb)fb.href="tel:"+callState.phone;
+    if(callState.name&&callState.name!==callState.phone)saveContact(prettyContactName(callState.name),callState.phone,true);
     callState.startedAt=Date.now();
     $("v104callMeta").textContent="Chiamata vera in avvio dal dispositivo · "+callState.phone;
     addSyncLog("Chiamata avviata verso "+(callState.name||callState.phone)+
@@ -23111,11 +23176,48 @@ function syncCallFromInputs(){
   var who=$("v104callWho"),num=$("v104callNumber"),msg=$("v104callMessage");
   if(who)callState.name=who.value.trim();
   if(num&&num.value.trim())callState.phone=cleanPhone(num.value);
-  else if(callState.name){var c=findContact(callState.name);if(c)callState.phone=c.phone}
+  else if(callState.name){var c=findContact(callState.name);callState.phone=c?c.phone:""}
+  else callState.phone="";
   if(msg)callState.message=msg.value.trim();
 }
+function callStatus(t){var el=$("v104callStatus");if(el)el.textContent=t||""}
+/* Voce di Jarvis: sintesi del dispositivo, avviata dal tocco (gesto che iOS accetta).
+   Si dichiara sempre Jarvis, assistente di Cristian, e legge il messaggio. */
+function playJarvisVoice(){
+  buildCall();syncCallFromInputs();renderCall(false);
+  var text=callScript();
+  if(!("speechSynthesis" in window)){
+    callStatus("Questo browser non ha la voce: leggi tu il testo qui sopra, oppure apri Jarvis sul telefono.");
+    logJ(text);return;
+  }
+  try{
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="it-IT";u.pitch=.85;u.rate=.94;u.volume=1;
+    var vs=speechSynthesis.getVoices()||[];
+    var v=vs.filter(function(x){return typeof cfg!=="undefined"&&cfg.voice&&x.name===cfg.voice})[0]||
+      vs.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase().indexOf("it")===0&&/luca|marco|paolo|giorgio|premium|enhanced|siri/i.test(x.name)})[0]||
+      vs.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase().indexOf("it")===0})[0];
+    if(v)u.voice=v;
+    u.onstart=function(){callStatus("🔊 Jarvis sta parlando in vivavoce…");statusJ("VOCE JARVIS IN RIPRODUZIONE")};
+    u.onend=function(){callStatus("Voce Jarvis finita. Puoi riprodurla di nuovo o parlare tu.");statusJ("CHIAMATA PRONTA: TOCCA CHIAMA ORA")};
+    u.onerror=function(ev){
+      if(ev&&(ev.error==="interrupted"||ev.error==="canceled"))return;
+      callStatus("La voce non è partita: alza il volume, togli il silenzioso e tocca di nuovo Riproduci voce Jarvis.");
+    };
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    logJ("Voce Jarvis: «"+text+"»");
+  }catch(e){
+    callStatus("La voce non è partita: alza il volume e tocca di nuovo Riproduci voce Jarvis.");
+  }
+}
+function stopJarvisVoice(){
+  try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+  callStatus("Voce fermata.");
+}
 function callScript(){
-  var who=callState.name&&callState.name!==callState.phone?callState.name:"";
+  var who=callState.name&&callState.name!==callState.phone?prettyContactName(callState.name):"";
   var hello=who?"Buongiorno "+who+", ":"Buongiorno, ";
   var base=hello+"sono Jarvis, l’assistente personale di Cristian. "+
     "Chiamo per conto di Cristian perché me lo ha chiesto lui.";
@@ -23138,10 +23240,13 @@ function renderCall(updateInputs){
   $("v104callScript").textContent="«"+callScript()+"»";
   var now=$("v104callNow");
   now.href=callState.phone?"tel:"+callState.phone:"#";
-  now.textContent=callState.jarvisSpeaks?"📞 Chiama ora — presentazione Jarvis":"📞 Chiama ora";
+  now.textContent=callState.phone?"📞 Chiama ora · "+callState.phone:"📞 Chiama ora (prima salva il numero)";
+  var fb=$("v104callFallbackNum");
+  if(fb){fb.href=callState.phone?"tel:"+callState.phone:"#";
+    fb.textContent=callState.phone||"— numero da salvare —";}
   $("v104callLimit").textContent=callState.jarvisSpeaks?
-    "Chiama ora avvia la vera chiamata dal dispositivo. Limite onesto: iOS/web non lasciano comporre in silenzio né inserire la voce di Jarvis nella chiamata cellulare; Jarvis prepara presentazione e messaggio (anche WhatsApp). Per la sua voce in telefonata serve un numero dedicato/VoIP esterno, sempre dichiarandosi Jarvis.":
-    "La chiamata vera parte dal tuo dispositivo con il tocco su Chiama ora: iOS chiede quel tocco e non lascia comporre in silenzio da una pagina web.";
+    "Limiti onesti iOS: la chiamata parte dal tuo numero solo con il tuo tocco su Chiama ora e la conferma di iOS, mai in silenzio. La voce di Jarvis non entra da sola nella linea telefonica: suona in vivavoce dal dispositivo e il microfono la raccoglie, quindi alza il volume; iOS può abbassare o fermare l’audio web durante la chiamata. Il modo più affidabile: chiamata in vivavoce sul telefono e Riproduci voce Jarvis da iPad o PC vicino, oppure prova prima con lo stesso telefono. Jarvis si dichiara sempre Jarvis, assistente di Cristian.":
+    "La chiamata vera parte dal tuo numero con il tocco su Chiama ora e la conferma di iOS: una pagina web non può comporre in silenzio. Se vuoi che parli Jarvis, scegli «Jarvis chiama per me» e usa Riproduci voce Jarvis in vivavoce.";
 }
 function startCallTimer(){
   clearInterval(callState.timer);
@@ -23157,7 +23262,7 @@ function startCallTimer(){
 function openCall(name,message,jarvisSpeaks){
   buildCall();
   var c=name?findContact(name):null;
-  callState.name=c?c.name:String(name||"").trim();
+  callState.name=c?c.name:prettyContactName(name);
   callState.phone=c?c.phone:(cleanPhone(name)||"");
   if(callState.phone&&callState.name===callState.phone&&c)callState.name=c.name;
   callState.message=String(message||"").trim();
@@ -23167,11 +23272,13 @@ function openCall(name,message,jarvisSpeaks){
   $("v104call").classList.add("open");
   statusJ("CHIAMATA PRONTA: TOCCA CHIAMA ORA");
   if(callState.phone){
+    callStatus("Numero pronto: "+callState.phone+". Tocca Chiama ora, metti in vivavoce e, quando risponde, Riproduci voce Jarvis.");
     sayJ(callState.jarvisSpeaks?
-      "Chiamata pronta per "+(callState.name||callState.phone)+", Signore. Mi dichiaro Jarvis e chiamo per conto tuo: tocca Chiama ora per avviare la vera chiamata dal dispositivo.":
+      "Chiamata pronta per "+(callState.name||callState.phone)+", Signore, numero "+callState.phone+". Tocca Chiama ora: parte dal tuo numero. Metti in vivavoce e quando risponde tocca Riproduci voce Jarvis: mi dichiaro Jarvis e leggo il messaggio.":
       "Chiamata pronta per "+(callState.name||callState.phone)+", Signore: tocca Chiama ora e parli tu.");
   }else if(callState.name){
-    sayJ("Non ho il numero di "+callState.name+", Signore: scrivilo nella schermata chiamata e lo salvo in rubrica.");
+    callStatus("Non ho ancora il numero di "+callState.name+": scrivilo qui e tocca Salva contatto, una volta sola.");
+    sayJ("Non ho ancora il numero di "+callState.name+", Signore: scrivilo nella schermata, tocca Salva contatto una volta sola e poi Chiama ora parte subito.");
     setTimeout(function(){$("v104callNumber").focus()},350);
   }else{
     sayJ("Dimmi chi chiamare, Signore: mi presenterò come Jarvis, il tuo assistente, mai fingendo di essere te.");
@@ -23179,6 +23286,7 @@ function openCall(name,message,jarvisSpeaks){
   }
 }
 function closeCall(){
+  stopJarvisVoice();
   var d=$("v104call");if(d)d.classList.remove("open");
   clearInterval(callState.timer);callState.startedAt=0;
   statusJ("COMANDO PRONTO");
@@ -23186,14 +23294,16 @@ function closeCall(){
 async function handleCallCommand(raw,remote){
   var text=String(raw||"").trim();
   var n=norm(text);
-  var jarvisSpeaks=/al posto mio|per conto mio|parla tu|parli tu|presentati|dichiara|come jarvis|tu al telefono/.test(n)||remote;
+  /* di serie parla la voce di Jarvis in vivavoce; «parlo io» la disattiva */
+  var jarvisSpeaks=!/parlo io|parlero io|ci parlo io/.test(n);
+  text=text.replace(/\b(?:e\s+)?(?:fai partire|riproduci|metti)\s+(?:la\s+)?voce(?:\s+registrata)?(?:\s+di\s+jarvis)?\b/gi,"").trim();
   var message="";
   var mm=text.match(/\b(?:digli|dille|dicendo|e\s+di(?:gli|lle)?|messaggio)\s+(?:che\s+)?(.+)$/i);
   if(mm){message=mm[1].trim();text=text.slice(0,mm.index).trim()}
   var who="";
   var m=text.match(/(?:chiama|telefona(?:\s+a)?|fai una chiamata(?:\s+a)?|parla tu con|contatta)\s+(.+)$/i);
   if(m)who=m[1];
-  who=who.replace(/\b(al posto mio|per conto mio|come jarvis|presentandoti come jarvis|dichiarando di essere jarvis|tu|per me)\b/gi,"")
+  who=who.replace(/\b(al posto mio|per conto mio|come jarvis|presentandoti come jarvis|dichiarando di essere jarvis|parlo io|tu|per me)\b/gi,"")
          .replace(/^a\s+/i,"").replace(/[.!?]+$/,"").trim();
   if(/^(112|118)$/.test(who.replace(/\D/g,""))){
     openCall(who,"",false);
@@ -23253,9 +23363,17 @@ async function handle104(raw){
   if(/^(apri schermata chiamata|schermata chiamata|chiamate)$/.test(n)){
     logU(text);openCall("","",true);return true;
   }
+  if(/^(riproduci voce jarvis|fai partire la voce( registrata)?( di jarvis)?|voce jarvis|parla tu ora)$/.test(n)){
+    logU(text);
+    if(!$("v104call")||!$("v104call").classList.contains("open"))openCall("","",true);
+    playJarvisVoice();return true;
+  }
+  if(/^(ferma voce|stop voce|silenzio jarvis)$/.test(n)){
+    logU(text);stopJarvisVoice();return true;
+  }
   if(/^(aiuto collegamenti|aiuto chiamate|come chiami al posto mio|puoi chiamare al posto mio)$/.test(n)){
     logU(text);
-    sayJ("Sì, Signore: dimmi «chiama Mario al posto mio e digli che arrivo alle dieci». Preparo la schermata, mi dichiaro Jarvis, assistente di Cristian, e la vera chiamata parte dal tuo dispositivo con Chiama ora. iOS non mi lascia comporre in silenzio né parlare dentro la chiamata cellulare: per quello serve un numero dedicato o VoIP esterno.");
+    sayJ("Sì, Signore: dimmi «chiama mia madre e dille che arrivo alle dieci». Se non ho il numero lo scrivi una volta e lo salvo. Poi tocchi Chiama ora e la vera chiamata parte dal tuo numero, metti in vivavoce e tocchi Riproduci voce Jarvis: mi dichiaro Jarvis, assistente di Cristian, e leggo il messaggio ad alta voce. Limite iOS: non posso comporre in silenzio né entrare da solo nella linea telefonica, la voce suona in vivavoce e il microfono la raccoglie.");
     openCall("","",true);return true;
   }
   return false;
@@ -23293,8 +23411,9 @@ document.addEventListener("keydown",function(e){
 window.jarvisLink={open:openPanel,sync:function(){return syncNow(true)},
   state:function(){return{pc:devState("pc"),phone:devState("phone"),alexa:devState("alexa"),
     peers:peerList(),bridge:bridgeState,lastSyncAt:lastSyncAt,mode:effectivePhone()?"telefono":"computer"}},
-  call:openCall,setMode:setModePref,send:sendRemoteCommand};
-console.log("[JARVIS V104] telefono semplice, PC completo, collegamento PC-telefono-Alexa e chiamate Jarvis attivi");
+  call:openCall,voice:playJarvisVoice,stopVoice:stopJarvisVoice,
+  saveContact:saveContact,findContact:findContact,setMode:setModePref,send:sendRemoteCommand};
+console.log("[JARVIS V104+] chiamata dal tuo numero con Chiama ora tel:, contatto madre salvato, voce Jarvis in vivavoce");
 })();
 </script>
 
