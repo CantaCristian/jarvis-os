@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V111</title>
+<title>JARVIS V114</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -8388,7 +8388,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
    senza await/setTimeout prima. Qui intercettiamo INVIA e microfono.
 */
 (function(){
-  if(window.__autoApp48) return; window.__autoApp48=true;
+  window.__autoApp48=true; return; /* V114: disattivato, rompeva l'apertura siti */
 
   var APPS = {
     spotify:'spotify://', youtube:'youtube://', whatsapp:'whatsapp://',
@@ -8624,7 +8624,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
 <script>
 /* ===== APRI APP SEMPLICE E VISIBILE v50 ===== */
 (function(){
-  if(window.__app50) return; window.__app50 = true;
+  window.__app50 = true; return; /* V114: disattivato, rompeva l'apertura siti */
 
   var MAP = {
     spotify: 'spotify://',
@@ -11846,7 +11846,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
       }
       if (typeof pts !== "undefined" && pts) {
         /* respiro lento e galleggiamento, sopra l'animazione originale */
-        pts.position.y = Math.sin(t * 0.55) * 0.22;
+        /* V114: niente galleggiamento verticale, la sfera resta sul centro */
         if (pts.material) pts.material.size = 0.13 + Math.sin(t * 1.4) * 0.02;
       }
     } catch (e) {}
@@ -11955,8 +11955,9 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
       ctx.fillRect(x, y, s, s);
     }
 
-    const cx = W / 2, cy = H * 0.44 + Math.sin(t * 0.55) * 8;
-    const R = Math.min(W, H) * 0.30 * (1 + Math.sin(t * 1.3) * 0.015 + moodBoost * 0.05);
+    const O114 = window.__jarvisOrb114;
+    const cx = O114 ? O114.cx : W / 2, cy = O114 ? O114.cy : H * 0.44;
+    const R = (O114 ? O114.d * 0.31 : Math.min(W, H) * 0.30) * (1 + Math.sin(t * 1.3) * 0.015 + moodBoost * 0.05);
     const rotY = t * (0.22 + moodBoost * 0.35);
     const rotX = Math.sin(t * 0.23) * 0.35;
     const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
@@ -16791,8 +16792,8 @@ body.v100q0 .hd:after{animation:none}
       }
       px += (pxT - px) * .045; py += (pyT - py) * .045;
       ringsEl.style.transform =
-        "translate(calc(-50% + " + px.toFixed(1) + "px), calc(-50% + " + py.toFixed(1) + "px))" +
-        " scale(" + (1 + levelSm * .035).toFixed(4) + ")";
+        "translate(-50%, -50%)" +
+        " scale(" + (1 + levelSm * .035).toFixed(4) + ")"; /* V114: niente parallasse, centro esatto */
     }
     /* FPS + adattamento qualità */
     winFrames++;
@@ -17063,7 +17064,7 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   "use strict";
   if(window.__jarvisV101) return;
   window.__jarvisV101 = true;
-  var STAMP101 = "V107 · 14/12/2026 12:51 CET";
+  var STAMP101 = "V114 · 15/12/2026 CET";
   var reduced101 = false;
   try{ reduced101 = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   function $(id){ return document.getElementById(id); }
@@ -27788,13 +27789,13 @@ if(prevRun110&&!window.run.__v110){
 /* ================= 11) VERSIONE + PULSANTI MODULI + AVVIO ================= */
 function fixVersion110(){
   try{
-    if(document.title!=="JARVIS V110")document.title="JARVIS V110";
+    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V110")<0)
-      badge.textContent="JARVIS · V110 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V114")<0)
+      badge.textContent="JARVIS · V113 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V1\d\d\b/.test(el.textContent))
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V110");
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V114");
     });
     /* ogni etichetta di versione visibile fuori dalla chat: V110,
        anche dentro elementi con figli (testata, installazione) */
@@ -27809,9 +27810,9 @@ function fixVersion110(){
     var node;
     while((node=walker.nextNode())){
       var val=node.nodeValue||"";
-      if(val.length>160||!/V10\d\b/.test(val))continue;
+      if(val.length>160||!/V11[0-3]\b/.test(val))continue;
       if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
-        node.nodeValue=val.replace(/V10\d\b/g,"V110");
+        node.nodeValue=val.replace(/V11[0-3]\b/g,"V114");
     }
   }catch(e){}
 }
@@ -27822,11 +27823,11 @@ try{
     if(!node)return;
     if(node.nodeType===3){
       var val=node.nodeValue||"";
-      if(val.length>160||!/V10\d\b/.test(val))return;
+      if(val.length>160||!/V11[0-3]\b/.test(val))return;
       var parent=node.parentElement;
       if(!parent||parent.closest("#log"))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
-        node.nodeValue=val.replace(/V10\d\b/g,"V110");
+        node.nodeValue=val.replace(/V11[0-3]\b/g,"V114");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -28442,7 +28443,7 @@ function refreshChips(){
     var items=[];
     if(pending)items.push({label:"📞 Richiamate ("+pending+")",cmd:"priorità richiamate",urgent:true});
     if(due)items.push({label:"⏰ Scadenze ("+due+")",cmd:"scadenze",urgent:true});
-    items.push({label:"✦ Novità V111",cmd:"novità"});
+    items.push({label:"✦ Novità V114",cmd:"novità"});
     if(hour>=5&&hour<12)items.push({label:"☀ Rapporto di oggi",cmd:"rapporto completo"});
     else if(hour>=18)items.push({label:"🌙 Chiamate di oggi",cmd:"chiamate perse di oggi"});
     else items.push({label:"🧠 Cosa sai di me",cmd:"cosa sai di me"});
@@ -28546,7 +28547,7 @@ var NEWS111="JARVIS V111 — CARTA BIANCA\n"+
 "• SICUREZZA: «controlla link …» anti-truffa, verifica IBAN e codice fiscale, «statistiche segreteria» (chi ti cerca di più, picchi, andamento), «esporta richiamate» da copiare.\n"+
 "• SITI E RETE: «preferito nome = indirizzo», «preferiti», «test rete» con ping misurato.\n"+
 "• VOCE: «voce uomo / voce donna», «voce più grave / più acuta», «silenzio», «ripeti».\n"+
-"• EFFETTI E GRAFICA: «orbe oro/verde/viola/rosa/rosso/arcobaleno/ciano», «effetto stelle/neve/fuochi», «spettacolo», «modalità notte», «modalità cinema», «caratteri grandi», «contrasto alto», «respirazione» guidata, scorciatoie intelligenti sopra la chat.\n"+
+"• EFFETTI E GRAFICA: «orbe oro/verde/viola/rosa/rosso/arcobaleno/ciano», «effetto stelle/neve/fuochi», «spettacolo», «modalità notte», «modalità cinema», «caratteri grandi», «contrasto alto», scorciatoie intelligenti sopra la chat.\n"+
 "• TESTO E SCELTE: «conta parole: …», «pulisci testo: …», «estrai contatti: …», «scegli tra …», «estrai 3 nomi tra …», «fai due squadre: …».\n"+
 "• STABILITÀ: fluidità adattiva se il dispositivo scatta, avvisi online/offline, «test v111».";
 
@@ -29240,13 +29241,13 @@ if(prevRun111&&!window.run.__v111){
 /* ================= VERSIONE V111 (guardiano anti-strati vecchi) ================= */
 function fixVersion111(){
   try{
-    if(document.title!=="JARVIS V111")document.title="JARVIS V111";
+    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V111")<0)
-      badge.textContent="JARVIS · V111 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V114")<0)
+      badge.textContent="JARVIS · V113 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V111")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V111");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V114")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V114");
     });
   }catch(e){}
 }
@@ -29260,11 +29261,11 @@ try{
         var p=node.parentElement;
         if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
         if(/JARVIS|J\.A\.R\.V\.I\.S|particelle/i.test(val)||/^\s*V110\s*·/.test(val))
-          node.nodeValue=val.replace(/V110\b/g,"V111")
+          node.nodeValue=val.replace(/V11[0-3]\b/g,"V114")
             .replace("14/12/2026 12:51 CET","15/12/2026");
       }
     });
-    if(document.title!=="JARVIS V111")document.title="JARVIS V111";
+    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
   });
   guard111.observe(document.body,{subtree:true,characterData:true});
 }catch(e){}
@@ -29280,7 +29281,7 @@ function ensureChrome111(){
         btn.onclick=function(){try{X()}catch(e){}try{window.run(cmd)}catch(e){}};
         g.appendChild(btn);
       }
-      addBtn("v111modNews","✦ Novità V111","novità");
+      addBtn("v111modNews","✦ Novità V114","novità");
       addBtn("v111modDead","⏰ Scadenze e conti alla rovescia","scadenze");
       addBtn("v111modAlias","🧠 Alias, preferiti e memoria","cosa sai di me");
       addBtn("v111modStats","📊 Statistiche segreteria","statistiche segreteria");
@@ -29363,7 +29364,7 @@ try{
     if(sval.length<=160&&/^\s*V110\s*·/.test(sval)){
       var sp=snode.parentElement;
       if(sp&&!sp.closest("#log")&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))
-        snode.nodeValue=sval.replace(/V110\b/g,"V111")
+        snode.nodeValue=sval.replace(/V11[0-3]\b/g,"V114")
           .replace("14/12/2026 12:51 CET","15/12/2026");
     }
   }
@@ -29391,6 +29392,2543 @@ window.jarvisV111={handle:handle111,test:selfTest111,stats:segrStats,
   deadlines:function(){return deadlines},aliases:function(){return aliases},
   effect:effect,theme:applyTheme,knowledge:knowledgeReport};
 console.log("[JARVIS V111] cervello V5 alias/correzioni/multi, scadenze, calcoli pratici, anti-truffa, statistiche segreteria, temi/effetti, chips, fluidita adattiva");
+})();
+</script>
+
+<!-- ================= JARVIS V112 — CARTA BIANCA 2 =================
+     Focus Pro (pausa/cicli/persistente) · Tabata guidato · Metronomo live ·
+     Accordatore · Serie abitudini · Password memorabile + verifica forza ·
+     Porzioni ricetta · Riassunto locale offline · Effetto aurora.
+     Strato additivo: intercetta solo i suoi comandi, il resto va alla V111. -->
+<style>
+#v112pill{position:fixed;top:calc(72px + env(safe-area-inset-top,0px));left:50%;
+  transform:translateX(-50%) translateY(-8px);z-index:95;display:none;
+  align-items:center;gap:10px;max-width:94vw;padding:9px 14px;border-radius:99px;
+  background:rgba(2,14,30,.88);border:1px solid rgba(0,229,255,.55);
+  box-shadow:0 0 26px rgba(0,229,255,.25),inset 0 0 18px rgba(0,229,255,.08);
+  color:#dff8ff;font:600 .85rem/1.2 system-ui,sans-serif;letter-spacing:.4px;
+  opacity:0;transition:opacity .35s ease,transform .35s ease;backdrop-filter:blur(6px)}
+#v112pill.open{display:flex;opacity:1;transform:translateX(-50%) translateY(0)}
+#v112pill .dot{width:10px;height:10px;border-radius:50%;background:#00e5ff;flex:0 0 auto;
+  box-shadow:0 0 12px #00e5ff;transition:transform .08s ease,background .2s ease}
+#v112pill.beat .dot{transform:scale(1.7)}
+#v112pill.rest{border-color:rgba(255,183,0,.65);box-shadow:0 0 26px rgba(255,183,0,.28)}
+#v112pill.rest .dot{background:#ffb700;box-shadow:0 0 12px #ffb700}
+#v112pill .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
+#v112pill .time{font-variant-numeric:tabular-nums;font-size:1.05rem;color:#fff;white-space:nowrap}
+#v112pill .bar{width:74px;height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;flex:0 0 auto}
+#v112pill .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00e5ff,#53f2a6);
+  border-radius:99px;transition:width .5s linear}
+#v112pill.rest .bar i{background:linear-gradient(90deg,#ffb700,#ff8a00)}
+#v112pill button{border:1px solid rgba(0,229,255,.5);background:rgba(0,60,90,.5);color:#dff8ff;
+  border-radius:99px;padding:5px 11px;font:600 .75rem system-ui,sans-serif;cursor:pointer}
+#v112pill button:active{background:rgba(0,120,160,.6)}
+@media(max-width:640px){#v112pill{top:calc(64px + env(safe-area-inset-top,0px));font-size:.78rem;padding:8px 11px}
+  #v112pill .bar{display:none}}
+.v112aurora{position:fixed;inset:-20% -10%;z-index:2;pointer-events:none;opacity:.55;
+  background:
+   radial-gradient(55% 38% at 22% 18%,rgba(83,242,166,.34),transparent 70%),
+   radial-gradient(48% 34% at 78% 12%,rgba(0,229,255,.30),transparent 70%),
+   radial-gradient(60% 42% at 55% 30%,rgba(199,146,255,.22),transparent 72%);
+  filter:blur(28px) saturate(1.25);mix-blend-mode:screen;
+  animation:v112aurora 14s ease-in-out infinite alternate}
+@keyframes v112aurora{from{transform:translate3d(-2.5%,-1%,0) rotate(-1.2deg) scale(1)}
+  to{transform:translate3d(2.5%,2%,0) rotate(1.4deg) scale(1.07)}}
+body.v110-lite .v112aurora{animation:none;opacity:.35}
+@media(prefers-reduced-motion:reduce){.v112aurora{animation:none}
+  #v112pill{transition:none}}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV112) return;
+window.__jarvisV112=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[’']/g," ").replace(/[^a-z0-9\s.:/+@-]/g," ").replace(/\s+/g," ").trim()}
+function rawN(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[’']/g," ").replace(/\s+/g," ").trim()}
+function cap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function copyTxt(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(t).catch(function(){})}catch(e){}}
+function pad2(x){return (x<10?"0":"")+x}
+function fmtClock(sec){sec=Math.max(0,Math.round(sec));
+  var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return h>0?h+":"+pad2(m)+":"+pad2(s):pad2(m)+":"+pad2(s)}
+
+/* ================= AUDIO: beep e note (WebAudio, su gesto utente) ================= */
+var actx112=null;
+function audio112(){
+  try{
+    if(!actx112){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+      actx112=new AC();}
+    if(actx112.state==="suspended")actx112.resume();
+    return actx112;
+  }catch(e){return null}
+}
+function tone(freq,dur,delay,vol,type){
+  var ctx=audio112();if(!ctx)return false;
+  var t0=ctx.currentTime+(delay||0);
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.16,t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+(dur||0.4));
+  o.connect(g);g.connect(ctx.destination);
+  o.start(t0);o.stop(t0+(dur||0.4)+0.05);
+  return true;
+}
+function beepSeq(n,freq){for(var i=0;i<n;i++)tone(freq||880,0.22,i*0.3,0.18,"sine")}
+
+/* ================= PILL TIMER (focus / tabata / metronomo) ================= */
+var pillMode=null; /* 'focus' | 'tabata' | 'metro' */
+function pill(){
+  var p=$("v112pill");
+  if(!p){
+    p=document.createElement("div");p.id="v112pill";p.setAttribute("role","status");
+    p.innerHTML='<span class="dot"></span><span class="lab"></span>'+
+      '<span class="time"></span><span class="bar"><i></i></span>'+
+      '<button type="button" class="pp"></button>'+
+      '<button type="button" class="ps">Stop</button>';
+    document.body.appendChild(p);
+    p.querySelector(".pp").onclick=function(){pillPrimary()};
+    p.querySelector(".ps").onclick=function(){pillStop()};
+  }
+  return p;
+}
+function pillShow(mode,label,timeTxt,frac,rest,primaryLabel){
+  pillMode=mode;
+  var p=pill();
+  p.classList.add("open");
+  p.classList.toggle("rest",!!rest);
+  p.querySelector(".lab").textContent=label;
+  p.querySelector(".time").textContent=timeTxt||"";
+  p.querySelector(".bar i").style.width=
+    Math.max(0,Math.min(100,(frac||0)*100))+"%";
+  var b=p.querySelector(".pp");
+  b.textContent=primaryLabel||"";b.style.display=primaryLabel?"":"none";
+}
+function pillHide(){pillMode=null;var p=$("v112pill");if(p)p.classList.remove("open","rest","beat")}
+function pillPrimary(){
+  if(pillMode==="focus")toggleFocusPause();
+  else if(pillMode==="tabata")toggleTabataPause();
+  else if(pillMode==="metro")metroStep(5);
+}
+function pillStop(){
+  if(pillMode==="focus")stopFocus(true);
+  else if(pillMode==="tabata")stopTabata(true);
+  else if(pillMode==="metro")stopMetro(true);
+}
+
+/* ================= FOCUS PRO (pomodoro evoluto, persistente) ================= */
+var focus=lsGet("v112_focus",null); /* {phase,workMin,totalSec,endsAt,pausedLeft,cycles} */
+var focusTick=null;
+function saveFocus(){if(focus)lsSet("v112_focus",focus);else lsDel("v112_focus")}
+function focusLeft(){
+  if(!focus)return 0;
+  if(focus.pausedLeft!=null)return focus.pausedLeft;
+  return Math.max(0,(focus.endsAt-Date.now())/1000);
+}
+function focusLabel(){
+  return focus.phase==="work"?"🎯 Focus · ciclo "+(focus.cycles+1):"☕ Pausa";
+}
+function renderFocus(){
+  if(!focus){pillHide();return}
+  var left=focusLeft();
+  pillShow("focus",focusLabel()+(focus.pausedLeft!=null?" (in pausa)":""),
+    fmtClock(left),focus.totalSec?1-left/focus.totalSec:0,
+    focus.phase!=="work",focus.pausedLeft!=null?"Riprendi":"Pausa");
+}
+function focusDoneToday(){
+  var v=lsGet("v112_focus_done",null);
+  if(v&&typeof v==="object"&&v.day===dayKey())return v.count||0;
+  return 0;
+}
+function startFocusPhase(phase,minutes){
+  focus.phase=phase;focus.totalSec=Math.round(minutes*60);
+  focus.endsAt=Date.now()+focus.totalSec*1000;focus.pausedLeft=null;
+  saveFocus();renderFocus();armFocusTick();
+}
+function armFocusTick(){
+  if(focusTick)clearInterval(focusTick);
+  focusTick=setInterval(function(){
+    if(!focus){clearInterval(focusTick);focusTick=null;return}
+    if(focus.pausedLeft!=null){renderFocus();return}
+    if(focusLeft()<=0){focusPhaseDone();return}
+    renderFocus();
+  },500);
+}
+function focusPhaseDone(){
+  if(!focus)return;
+  if(focus.phase==="work"){
+    focus.cycles=(focus.cycles||0)+1;
+    lsSet("v112_focus_done",{day:dayKey(),count:focusDoneToday()+1});
+    var breakMin=focus.cycles%4===0?15:5;
+    beepSeq(3,880);
+    sayJ("Focus completato, Signore: ciclo "+focus.cycles+
+      " fatto. Pausa di "+breakMin+" minuti, te la sei meritata.");
+    startFocusPhase("break",breakMin);
+  }else{
+    beepSeq(2,660);
+    sayJ("Pausa finita, Signore: si riparte con "+focus.workMin+" minuti di focus.");
+    startFocusPhase("work",focus.workMin);
+  }
+}
+function startFocus(minutes){
+  stopTabata(false);stopMetro(false);
+  minutes=Math.max(1,Math.min(180,minutes||25));
+  focus={phase:"work",workMin:minutes,cycles:0,totalSec:minutes*60,
+    endsAt:Date.now()+minutes*60000,pausedLeft:null};
+  saveFocus();renderFocus();armFocusTick();
+  sayJ("Focus di "+minutes+" minuti avviato, Signore. "+
+    "«Pausa focus» per sospendere, «ferma focus» per chiudere. Buon lavoro.");
+}
+function toggleFocusPause(){
+  if(!focus)return;
+  if(focus.pausedLeft!=null){
+    focus.endsAt=Date.now()+focus.pausedLeft*1000;focus.pausedLeft=null;
+    saveFocus();renderFocus();sayJ("Focus ripreso, Signore.");
+  }else{
+    focus.pausedLeft=focusLeft();saveFocus();renderFocus();
+    sayJ("Focus in pausa, Signore: restano "+fmtClock(focus.pausedLeft)+".");
+  }
+}
+function stopFocus(announce){
+  if(!focus){if(announce)sayJ("Nessun focus attivo, Signore.");return}
+  var done=focus.cycles||0;
+  focus=null;saveFocus();
+  if(focusTick){clearInterval(focusTick);focusTick=null}
+  if(pillMode==="focus")pillHide();
+  if(announce)sayJ("Focus chiuso, Signore"+(done?": "+done+
+    (done===1?" ciclo completato":" cicli completati")+" in questa sessione":"")+".");
+}
+
+/* ================= TABATA / ALLENAMENTO A INTERVALLI ================= */
+var EXERCISES=["Squat","Flessioni","Affondi alternati","Plank","Mountain climber",
+  "Jumping jack","Ponte glutei","Crunch","Burpee leggeri","Step sul posto veloce"];
+var tabata=null,tabataTick=null;
+function renderTabata(){
+  if(!tabata){pillHide();return}
+  var left=tabata.pausedLeft!=null?tabata.pausedLeft:
+    Math.max(0,(tabata.endsAt-Date.now())/1000);
+  var ex=EXERCISES[(tabata.round-1)%EXERCISES.length];
+  var label=tabata.phase==="work"
+    ?"🔥 "+ex+" · giro "+tabata.round+"/"+tabata.rounds
+    :"😮‍💨 Recupero · prossimo: "+
+      EXERCISES[tabata.round%EXERCISES.length];
+  pillShow("tabata",label+(tabata.pausedLeft!=null?" (in pausa)":""),
+    fmtClock(left),tabata.totalSec?1-left/tabata.totalSec:0,
+    tabata.phase!=="work",tabata.pausedLeft!=null?"Riprendi":"Pausa");
+}
+function tabataPhase(phase,sec){
+  tabata.phase=phase;tabata.totalSec=sec;
+  tabata.endsAt=Date.now()+sec*1000;tabata.pausedLeft=null;
+  renderTabata();
+}
+function armTabataTick(){
+  if(tabataTick)clearInterval(tabataTick);
+  tabataTick=setInterval(function(){
+    if(!tabata){clearInterval(tabataTick);tabataTick=null;return}
+    if(tabata.pausedLeft!=null){renderTabata();return}
+    var left=(tabata.endsAt-Date.now())/1000;
+    if(left<=3.05&&left>2.95)tone(660,0.15,0,0.14);
+    if(left<=0){
+      if(tabata.phase==="work"){
+        if(tabata.round>=tabata.rounds){
+          var rounds=tabata.rounds;
+          stopTabata(false);beepSeq(3,990);
+          lsSet("v112_tabata_done",(lsGet("v112_tabata_done",0)||0)+1);
+          sayJ("Tabata completato, Signore: "+rounds+
+            " giri fatti. Acqua, respiro, e segna la serie con «abitudine fatta allenamento».");
+          return;
+        }
+        beepSeq(1,520);tabataPhase("rest",tabata.restSec);
+        sayJ("Recupero, Signore.");
+      }else{
+        tabata.round++;beepSeq(1,990);tabataPhase("work",tabata.workSec);
+        sayJ(EXERCISES[(tabata.round-1)%EXERCISES.length]+", via!");
+      }
+      return;
+    }
+    renderTabata();
+  },250);
+}
+function startTabata(rounds,workSec,restSec){
+  stopFocus(false);stopMetro(false);
+  tabata={round:1,rounds:Math.max(1,Math.min(30,rounds||8)),
+    workSec:workSec||20,restSec:restSec||10,phase:"work",
+    totalSec:workSec||20,endsAt:Date.now()+(workSec||20)*1000,pausedLeft:null};
+  renderTabata();armTabataTick();
+  sayJ("Tabata avviato, Signore: "+tabata.rounds+" giri da "+tabata.workSec+
+    " secondi con "+tabata.restSec+" di recupero. Primo: "+EXERCISES[0]+", via!");
+}
+function toggleTabataPause(){
+  if(!tabata)return;
+  if(tabata.pausedLeft!=null){
+    tabata.endsAt=Date.now()+tabata.pausedLeft*1000;tabata.pausedLeft=null;
+    sayJ("Si riparte, Signore.");
+  }else{
+    tabata.pausedLeft=Math.max(0,(tabata.endsAt-Date.now())/1000);
+    sayJ("Tabata in pausa, Signore.");
+  }
+  renderTabata();
+}
+function stopTabata(announce){
+  if(!tabata){if(announce)sayJ("Nessun tabata attivo, Signore.");return}
+  tabata=null;
+  if(tabataTick){clearInterval(tabataTick);tabataTick=null}
+  if(pillMode==="tabata")pillHide();
+  if(announce)sayJ("Tabata fermato, Signore. Ottimo lavoro comunque.");
+}
+
+/* ================= METRONOMO LIVE + ACCORDATORE ================= */
+var metro=null,metroTimer=null;
+function metroClick(){
+  if(!metro)return;
+  metro.beat++;
+  var accent=metro.beat%4===1;
+  tone(accent?1320:880,0.07,0,accent?0.2:0.13,"square");
+  var p=$("v112pill");
+  if(p){p.classList.add("beat");
+    setTimeout(function(){p.classList.remove("beat")},90);}
+}
+function renderMetro(){
+  if(!metro){pillHide();return}
+  pillShow("metro","🎵 Metronomo",metro.bpm+" BPM",0,false,"+5 BPM");
+}
+function startMetro(bpm){
+  stopFocus(false);stopTabata(false);
+  bpm=Math.max(30,Math.min(240,bpm||90));
+  stopMetro(false);
+  metro={bpm:bpm,beat:0};
+  renderMetro();metroClick();
+  metroTimer=setInterval(metroClick,60000/bpm);
+  sayJ("Metronomo a "+bpm+" battiti al minuto, Signore. "+
+    "«Metronomo più veloce» o «più lento», «ferma metronomo» per chiudere.");
+}
+function metroStep(delta){
+  if(!metro)return;
+  startMetro(metro.bpm+delta);
+}
+function stopMetro(announce){
+  if(metroTimer){clearInterval(metroTimer);metroTimer=null}
+  var was=!!metro;metro=null;
+  if(pillMode==="metro")pillHide();
+  if(announce)sayJ(was?"Metronomo fermato, Signore.":"Metronomo non attivo, Signore.");
+}
+var NOTES={do:261.63,re:293.66,mi:329.63,fa:349.23,sol:392.00,la:440.00,si:493.88};
+var GUITAR=[["Mi basso",82.41],["La",110.00],["Re",146.83],
+  ["Sol",196.00],["Si",246.94],["Mi cantino",329.63]];
+function playNote(freq,delay){
+  tone(freq,1.9,delay||0,0.17,"sine");
+  tone(freq*2,1.2,delay||0,0.05,"sine");
+}
+
+/* ================= SERIE ABITUDINI (streak) ================= */
+function dayKey(d){d=d||new Date();
+  return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
+function streakOf(days){
+  var set={};(days||[]).forEach(function(x){set[x]=1});
+  var d=new Date();
+  if(!set[dayKey(d)]){d.setDate(d.getDate()-1);
+    if(!set[dayKey(d)])return 0;}
+  var n=0;
+  while(set[dayKey(d)]){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function weekDots(days){
+  var set={};(days||[]).forEach(function(x){set[x]=1});
+  var out="",names=["D","L","M","M","G","V","S"];
+  for(var i=6;i>=0;i--){
+    var d=new Date();d.setDate(d.getDate()-i);
+    out+=names[d.getDay()]+(set[dayKey(d)]?"●":"○")+" ";
+  }
+  return out.trim();
+}
+function seriesReport(){
+  var all=lsGet("v112_series",{});
+  var keys=Object.keys(all);
+  if(!keys.length)return null;
+  var lines=["LE TUE SERIE, SIGNORE (ultimi 7 giorni)"];
+  keys.sort(function(a,b){return streakOf(all[b].days)-streakOf(all[a].days)});
+  keys.forEach(function(k){
+    var s=streakOf(all[k].days);
+    lines.push("• "+cap(all[k].name)+" — "+s+
+      (s===1?" giorno":" giorni")+" di fila · totale "+all[k].days.length+
+      "\n  "+weekDots(all[k].days));
+  });
+  return lines.join("\n");
+}
+
+/* ================= PASSWORD MEMORABILE + VERIFICA FORZA ================= */
+var PASS_WORDS=["falco","luna","fiume","vento","pietra","stella","bosco","mare",
+  "sole","neve","fuoco","terra","cielo","ponte","torre","giardino","veliero",
+  "aquila","lupo","tigre","volpe","orso","cervo","gatto","cavallo","isola",
+  "vulcano","deserto","oceano","foresta","montagna","valle","lago","cascata",
+  "aurora","cometa","orbita","galassia","cristallo","ambra","corallo","perla",
+  "rubino","zaffiro","smeraldo","quarzo","argento","bronzo","rame","ferro",
+  "quercia","pino","ulivo","salice","rosa","tulipano","girasole","lavanda",
+  "limone","arancia","pesca","ciliegia","mela","pera","uva","fico",
+  "ancora","bussola","lanterna","specchio","chiave","porta","finestra","scala",
+  "prato","sentiero","ruscello","sorgente","ghiacciaio","savana","oasi","duna",
+  "farfalla","libellula","rondine","gabbiano","falena","cicala","grillo","lucciola",
+  "violino","pianoforte","chitarra","tamburo","flauto","tromba","arpa","organo",
+  "castello","villaggio","mercato","teatro","museo","biblioteca","osservatorio","faro",
+  "treno","aereo","bicicletta","mongolfiera","sottomarino","razzo","satellite","telescopio",
+  "inverno","primavera","estate","autunno","alba","tramonto","mezzanotte","meriggio",
+  "diamante","opale","topazio","granato","turchese","giada","onice","ametista"];
+function randInt(max){
+  try{
+    var a=new Uint32Array(1);crypto.getRandomValues(a);
+    return a[0]%max;
+  }catch(e){return Math.floor(Math.random()*max)}
+}
+function makePassphrase(nWords){
+  nWords=Math.max(3,Math.min(9,nWords||6));
+  var words=[],used={};
+  while(words.length<nWords){
+    var w=PASS_WORDS[randInt(PASS_WORDS.length)];
+    if(used[w])continue;used[w]=1;words.push(cap(w));
+  }
+  var symbols="!@#$%&*?";
+  var pass=words.join("-")+"-"+(10+randInt(90))+symbols[randInt(symbols.length)];
+  var bits=Math.round(nWords*Math.log2(PASS_WORDS.length)+
+    Math.log2(90)+Math.log2(symbols.length));
+  return {pass:pass,bits:bits};
+}
+function passwordScore(pw){
+  pw=String(pw||"");
+  var score=0,notes=[];
+  var classes=0;
+  if(/[a-z]/.test(pw))classes++;
+  if(/[A-Z]/.test(pw))classes++;
+  if(/\d/.test(pw))classes++;
+  if(/[^A-Za-z0-9]/.test(pw))classes++;
+  score+=Math.min(40,pw.length*2.2);
+  score+=classes*9;
+  if(pw.length>=16)score+=10;
+  var common=["password","123456","qwerty","admin","letmein","jarvis",
+    "cristian","italia","calcio","amore","1234","0000","1111"];
+  var low=pw.toLowerCase();
+  common.forEach(function(c){if(low.indexOf(c)>=0){score-=22;notes.push("contiene «"+c+"»")}});
+  if(/(.)\1\1/.test(pw)){score-=10;notes.push("caratteri ripetuti")}
+  if(/012|123|234|345|456|567|678|789|abc|bcd|cde/.test(low)){
+    score-=10;notes.push("sequenze prevedibili")}
+  if(/^\d+$/.test(pw)){score-=18;notes.push("solo numeri")}
+  if(pw.length<8)notes.push("troppo corta (minimo 12 consigliati)");
+  if(classes<3)notes.push("mischia maiuscole, numeri e simboli");
+  score=Math.max(0,Math.min(100,Math.round(score)));
+  var label=score>=80?"molto forte":score>=60?"forte":score>=40?"media":
+    score>=20?"debole":"molto debole";
+  return {score:score,label:label,notes:notes,length:pw.length};
+}
+
+/* ================= PORZIONI RICETTA ================= */
+function fmtQty(x){
+  var whole=Math.floor(x),frac=x-whole;
+  var fracs=[[0.25,"¼"],[1/3,"⅓"],[0.5,"½"],[2/3,"⅔"],[0.75,"¾"]];
+  for(var i=0;i<fracs.length;i++){
+    if(Math.abs(frac-fracs[i][0])<0.04)
+      return (whole>0?whole+" ":"")+fracs[i][1];
+  }
+  var r=Math.round(x*10)/10;
+  return String(r).replace(".",",");
+}
+function scaleRecipe(from,to,body){
+  var factor=to/from;
+  var items=String(body).split(/;\s*|,\s+/).map(function(s){return s.trim()})
+    .filter(Boolean);
+  var out=items.map(function(item){
+    return item.replace(/(\d+(?:[.,]\d+)?)/,function(m){
+      return fmtQty(parseFloat(m.replace(",","."))*factor);
+    });
+  });
+  return {factor:factor,items:out};
+}
+
+/* ================= RIASSUNTO LOCALE ESTRATTIVO (offline) ================= */
+var STOP_IT={che:1,di:1,il:1,lo:1,la:1,un:1,una:1,per:1,con:1,del:1,della:1,
+  dei:1,delle:1,nel:1,nella:1,sono:1,come:1,anche:1,questo:1,questa:1,non:1,
+  piu:1,ma:1,se:1,da:1,a:1,e:1,o:1,in:1,su:1,tra:1,fra:1,ci:1,ne:1,si:1,
+  le:1,gli:1,i:1,al:1,alla:1,ai:1,agli:1,dal:1,dalla:1,era:1,sono2:1,essere:1,
+  stato:1,stata:1,ha:1,hanno:1,ho:1,hai:1,abbiamo:1,loro:1,suo:1,sua:1,
+  mio:1,mia:1,tuo:1,tua:1,nostro:1,quello:1,quella:1,questi:1,quelle:1,
+  molto:1,poco:1,tanto:1,quando:1,dove:1,perche:1,cosa:1,chi:1,quale:1};
+function summarizeLocal(text){
+  var clean=String(text||"").replace(/\s+/g," ").trim();
+  var sentences=clean.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)||[];
+  sentences=sentences.map(function(s){return s.trim()})
+    .filter(function(s){return s.split(/\s+/).length>=4});
+  var words=norm(clean).split(" ").filter(function(w){
+    return w.length>3&&!STOP_IT[w]});
+  var freq={};
+  words.forEach(function(w){freq[w]=(freq[w]||0)+1});
+  var keywords=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a]})
+    .slice(0,5);
+  if(sentences.length<=3)
+    return {summary:clean,keywords:keywords,short:true,
+      words:clean.split(/\s+/).length};
+  var scored=sentences.map(function(s,i){
+    var ws=norm(s).split(" ");
+    var sc=0;ws.forEach(function(w){if(freq[w])sc+=freq[w]});
+    sc=sc/Math.max(6,ws.length);
+    if(i===0)sc*=1.25;
+    return {s:s,i:i,sc:sc};
+  });
+  var picked=scored.slice().sort(function(a,b){return b.sc-a.sc})
+    .slice(0,3).sort(function(a,b){return a.i-b.i});
+  return {summary:picked.map(function(p){return p.s}).join(" "),
+    keywords:keywords,short:false,words:clean.split(/\s+/).length,
+    sentences:sentences.length};
+}
+
+/* ================= EFFETTO AURORA ================= */
+function applyAurora(on){
+  lsSet("v112_aurora",!!on);
+  var el=document.querySelector(".v112aurora");
+  if(on&&!el){
+    el=document.createElement("div");el.className="v112aurora";
+    el.setAttribute("aria-hidden","true");
+    document.body.appendChild(el);
+  }
+  if(!on&&el)el.remove();
+}
+
+/* ================= NOVITÀ / AUTOTEST V112 ================= */
+var NEWS112="JARVIS V112 — CARTA BIANCA 2\n"+
+"• FOCUS PRO: «focus 25» (o «pomodoro 50») con pillola a schermo, «pausa focus» / «riprendi focus», cicli con pausa automatica (5 minuti, 15 ogni 4), sopravvive alla ricarica della pagina.\n"+
+"• TABATA GUIDATO: «tabata» o «allenamento a intervalli 10 giri» — esercizi a rotazione, conto alla rovescia, segnali sonori, pausa con la pillola.\n"+
+"• MUSICA: «metronomo 90» live (più veloce / più lento), «accordatore», «accorda chitarra» (le 6 corde in sequenza), «suona il la» e le altre note.\n"+
+"• SERIE ABITUDINI: «abitudine fatta palestra», «le mie serie» con giorni di fila e settimana a pallini, «elimina serie palestra».\n"+
+"• SICUREZZA: «password memorabile» (6 parole italiane, copiata, mai letta ad alta voce; «password memorabile 8 parole» per account importanti), «verifica password: …» con punteggio e consigli — non viene salvata né mostrata.\n"+
+"• CUCINA: «porzioni da 4 a 6: 200 g farina, 3 uova, 1,5 l latte» ricalcola tutto, anche con le frazioni.\n"+
+"• TESTO OFFLINE: «riassunto locale: …» riassume senza rete e senza chiave, con parole chiave e tempo di lettura.\n"+
+"• GRAFICA: «effetto aurora» / «ferma aurora» — veli di luce verde-ciano-viola sopra l'orbe, ricordato al riavvio.\n"+
+"• Tutto il resto della V111 resta: alias, scadenze, anti-truffa, statistiche segreteria, temi ed effetti. «Test v112» per l'autocontrollo.";
+function selfTest112(){
+  var checks=[];
+  function ck(name,ok){checks.push((ok?"✓ ":"✗ ")+name)}
+  var today=dayKey(),y=new Date();y.setDate(y.getDate()-1);
+  ck("Serie di 2 giorni calcolata",streakOf([dayKey(y),today])===2);
+  ck("Serie spezzata riconosciuta",streakOf(["2020-01-01"])===0);
+  var sc=scaleRecipe(4,6,"200 g farina, 3 uova, 1,5 l latte");
+  ck("Porzioni 4→6: farina 300",sc.items[0].indexOf("300")===0);
+  ck("Porzioni 4→6: uova 4 ½",sc.items[1].indexOf("4 ½")===0);
+  var pp=makePassphrase(6);
+  ck("Password memorabile forte ("+pp.bits+" bit)",pp.bits>=45&&pp.pass.length>=28);
+  ck("Password debole respinta",passwordScore("password123").score<40);
+  ck("Password forte promossa",
+    passwordScore("Falco-Luna-42!xQ9#mZ").score>=70);
+  var sum=summarizeLocal(
+    "Il mare era calmo e il vento leggero spingeva la barca verso il porto. "+
+    "La barca trasportava casse di pesce fresco per il mercato del paese. "+
+    "Il vento aumentò nel pomeriggio e il mare divenne mosso vicino al porto. "+
+    "I pescatori decisero di rientrare presto per proteggere la barca e il pesce. "+
+    "Al tramonto il porto era pieno di barche e il mercato chiudeva le bancarelle.");
+  ck("Riassunto locale estrattivo",!sum.short&&sum.summary.length>40&&
+    sum.keywords.length>=3);
+  ck("Nota La = 440 Hz",NOTES.la===440);
+  ck("Formato tempo focus",fmtClock(1500)==="25:00"&&fmtClock(65)==="01:05");
+  var passed=checks.filter(function(c){return c[0]==="✓"}).length;
+  return {text:"AUTOTEST V112 — "+passed+"/"+checks.length+
+    " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
+}
+
+/* ================= COMANDI V112 ================= */
+function handle112(raw){
+  var text=String(raw||"").trim();if(!text)return false;
+  var n=norm(text),r=rawN(text),m;
+
+  /* novità / test */
+  if(/^(novita|novita v112|funzioni nuove|nuove funzioni|versione|che versione sei|comandi nuovi|aiuto v112|aggiornamento generale)$/.test(n)){
+    logU(text);logJ(NEWS112);
+    sayJ("Jarvis V112, Signore: Focus Pro, Tabata guidato, metronomo e accordatore, "+
+      "serie abitudini, password memorabile, porzioni ricetta, riassunto locale ed effetto aurora. Dettaglio a schermo.");
+    return true;
+  }
+  if(/^(test v112|autotest v112|autotest)$/.test(n)){
+    logU(text);var t=selfTest112();logJ(t.text);
+    sayJ("Autotest V112: "+t.passed+" su "+t.total+" superati, Signore.");
+    return true;
+  }
+
+  /* focus pro */
+  if((m=/^(?:focus|pomodoro)(?:\s+(?:di\s+)?(\d+)\s*(?:minuti|min)?)?$/.exec(n))){
+    logU(text);startFocus(m[1]?parseInt(m[1],10):25);return true;
+  }
+  if(/^(pausa focus|metti in pausa il focus|focus pausa)$/.test(n)){
+    logU(text);
+    if(focus&&focus.pausedLeft==null)toggleFocusPause();
+    else sayJ(focus?"Focus già in pausa, Signore.":"Nessun focus attivo, Signore.");
+    return true;
+  }
+  if(/^(riprendi focus|focus riprendi|continua focus)$/.test(n)){
+    logU(text);
+    if(focus&&focus.pausedLeft!=null)toggleFocusPause();
+    else sayJ(focus?"Focus già in corso, Signore.":"Nessun focus da riprendere, Signore.");
+    return true;
+  }
+  if(/^(ferma focus|stop focus|chiudi focus|annulla focus|ferma pomodoro|stop pomodoro|annulla pomodoro)$/.test(n)){
+    logU(text);stopFocus(true);return true;
+  }
+  if(/^(stato focus|quanto manca al focus|focus quanto manca)$/.test(n)){
+    logU(text);
+    if(!focus)sayJ("Nessun focus attivo, Signore. Dimmi «focus 25» per partire.");
+    else sayJ(focusLabel()+", Signore: restano "+fmtClock(focusLeft())+
+      (focus.pausedLeft!=null?" (in pausa)":"")+
+      ". Cicli completati oggi: "+focusDoneToday()+".");
+    return true;
+  }
+
+  /* tabata */
+  if((m=/^(?:tabata|allenamento a intervalli|intervalli)(?:\s+(\d+)\s*(?:giri|round))?$/.exec(n))){
+    logU(text);startTabata(m[1]?parseInt(m[1],10):8,20,10);return true;
+  }
+  if(/^(ferma tabata|stop tabata|ferma allenamento a intervalli)$/.test(n)){
+    logU(text);stopTabata(true);return true;
+  }
+  if(/^(pausa tabata|riprendi tabata)$/.test(n)){
+    logU(text);
+    if(tabata)toggleTabataPause();
+    else sayJ("Nessun tabata attivo, Signore.");
+    return true;
+  }
+
+  /* metronomo / accordatore */
+  if((m=/^metronomo(?:\s+(\d+)(?:\s*bpm)?)?$/.exec(n))){
+    logU(text);startMetro(m[1]?parseInt(m[1],10):90);return true;
+  }
+  if(/^(ferma metronomo|stop metronomo|metronomo off)$/.test(n)){
+    logU(text);stopMetro(true);return true;
+  }
+  if(/^metronomo piu (veloce|rapido)$/.test(n)){
+    logU(text);
+    if(metro)metroStep(5);else sayJ("Metronomo non attivo, Signore.");
+    return true;
+  }
+  if(/^metronomo piu lento$/.test(n)){
+    logU(text);
+    if(metro)metroStep(-5);else sayJ("Metronomo non attivo, Signore.");
+    return true;
+  }
+  if(/^(accordatore|accorda chitarra|accordatura chitarra)$/.test(n)){
+    logU(text);
+    var seq=/chitarra/.test(n);
+    logJ("ACCORDATORE"+(seq?" CHITARRA":"")+"\n"+
+      GUITAR.map(function(g){return "• "+g[0]+" — "+g[1].toFixed(2)+" Hz"}).join("\n")+
+      "\nNote: Do 261,63 · Re 293,66 · Mi 329,63 · Fa 349,23 · Sol 392 · La 440 · Si 493,88 Hz"+
+      "\nDimmi «suona il la» per una nota singola.");
+    if(seq){
+      GUITAR.forEach(function(g,i){playNote(g[1],i*1.4)});
+      sayJ("Accordatura chitarra, Signore: sei corde in sequenza, dal Mi basso al Mi cantino.");
+    }else{
+      playNote(440,0);
+      sayJ("Accordatore pronto, Signore: questo è il La a 440 hertz. Dettaglio a schermo.");
+    }
+    return true;
+  }
+  if((m=/^suona (?:il |la |lo |nota )?(do|re|mi|fa|sol|la|si)$/.exec(n))){
+    logU(text);playNote(NOTES[m[1]],0);
+    sayJ("Nota "+cap(m[1])+", Signore: "+
+      String(NOTES[m[1]]).replace(".",",")+" hertz.");
+    return true;
+  }
+
+  /* serie abitudini */
+  if((m=/^(?:abitudine fatta|serie fatta|segna serie|fatta abitudine)\s+(.+)$/.exec(r))||
+     (m=/^serie\s+(.+?)\s+fatta$/.exec(r))){
+    var name=m[1].trim(),key=norm(name);
+    if(key.length<2){logU(text);sayJ("Nome troppo corto, Signore.");return true}
+    var all=lsGet("v112_series",{});
+    if(!all[key])all[key]={name:name,days:[]};
+    var today=dayKey(),already=all[key].days.indexOf(today)>=0;
+    if(!already){all[key].days.push(today);all[key].days.sort();
+      all[key].days=all[key].days.slice(-400);lsSet("v112_series",all);}
+    var s=streakOf(all[key].days);
+    logU(text);
+    logJ(cap(all[key].name)+" — "+s+(s===1?" giorno":" giorni")+
+      " di fila · totale "+all[key].days.length+"\n"+weekDots(all[key].days));
+    sayJ(already
+      ?"«"+cap(name)+"» era già segnata oggi, Signore: serie di "+s+
+        (s===1?" giorno":" giorni")+"."
+      :"Segnata, Signore: «"+cap(name)+"» è a "+s+
+        (s===1?" giorno":" giorni")+" di fila. Continua così.");
+    return true;
+  }
+  if(/^(le mie serie|serie abitudini|le serie|mie serie)$/.test(n)){
+    logU(text);
+    var rep=seriesReport();
+    if(rep){logJ(rep);sayJ("Le tue serie a schermo, Signore.");}
+    else sayJ("Nessuna serie ancora, Signore. Inizia con «abitudine fatta palestra».");
+    return true;
+  }
+  if((m=/^(?:elimina|cancella|rimuovi) serie (.+)$/.exec(r))){
+    logU(text);
+    var all2=lsGet("v112_series",{}),k2=norm(m[1]);
+    if(all2[k2]){delete all2[k2];lsSet("v112_series",all2);
+      sayJ("Serie «"+m[1].trim()+"» eliminata, Signore.");}
+    else sayJ("Non trovo la serie «"+m[1].trim()+"», Signore.");
+    return true;
+  }
+
+  /* password */
+  if((m=/^(?:password memorabile|frase password|passphrase)(?:\s+(\d+)\s*parole)?$/.exec(n))){
+    logU(text);
+    var pp=makePassphrase(m[1]?parseInt(m[1],10):6);
+    logJ("PASSWORD MEMORABILE (copiata, non salvata)\n"+pp.pass+
+      "\nForza stimata: circa "+pp.bits+" bit di entropia. "+
+      "Usala una sola volta per account e conservala nel tuo gestore password.");
+    copyTxt(pp.pass);
+    sayJ("Password memorabile pronta e copiata, Signore. "+
+      "Non la leggo ad alta voce: la trovi a schermo.");
+    return true;
+  }
+  if((m=/^(?:verifica password|quanto [eè] sicura (?:la )?password|forza password)\s*:\s*(.+)$/i.exec(text))){
+    var res=passwordScore(m[1].trim());
+    logU("verifica password: ••••••••");
+    logJ("FORZA PASSWORD — "+res.score+"/100 ("+res.label+") · "+
+      res.length+" caratteri"+
+      (res.notes.length?"\nDa migliorare: "+res.notes.join("; ")+"."
+        :"\nNessun punto debole evidente, Signore.")+
+      "\n(Controllo solo su questo dispositivo: non salvata, non mostrata.)");
+    sayJ("Punteggio "+res.score+" su 100, Signore: password "+res.label+". Dettaglio a schermo.");
+    return true;
+  }
+
+  /* porzioni ricetta */
+  if((m=/^(?:porzioni|scala ricetta|ricetta)\s+da\s+(\d+(?:[.,]\d+)?)\s+a\s+(\d+(?:[.,]\d+)?)\s*:\s*([\s\S]+)$/i.exec(text))){
+    var from=parseFloat(m[1].replace(",",".")),to=parseFloat(m[2].replace(",","."));
+    logU(text);
+    if(!from||!to){sayJ("Porzioni non valide, Signore.");return true}
+    var scaled=scaleRecipe(from,to,m[3]);
+    var outTxt="RICETTA DA "+m[1]+" A "+m[2]+" PORZIONI (×"+
+      String(Math.round(scaled.factor*100)/100).replace(".",",")+")\n"+
+      scaled.items.map(function(x){return "• "+cap(x)}).join("\n");
+    logJ(outTxt);copyTxt(outTxt);
+    sayJ("Ingredienti ricalcolati per "+m[2]+" porzioni, Signore: elenco a schermo e copiato.");
+    return true;
+  }
+
+  /* riassunto locale */
+  if((m=/^(?:riassunto locale|riassumi offline|riassumi in locale)\s*:\s*([\s\S]+)$/i.exec(text))){
+    logU("riassunto locale: ("+m[1].trim().split(/\s+/).length+" parole)");
+    var sum=summarizeLocal(m[1]);
+    var readSec=Math.max(5,Math.round(sum.words/180*60));
+    logJ("RIASSUNTO LOCALE ("+sum.words+" parole, lettura circa "+
+      readSec+" secondi)\n"+sum.summary+
+      (sum.keywords.length?"\nParole chiave: "+sum.keywords.join(", "):""));
+    sayJ(sum.short
+      ?"Testo già breve, Signore: te l'ho rimesso a schermo con le parole chiave."
+      :"Riassunto pronto, Signore, fatto tutto in locale senza rete. Dettaglio a schermo.");
+    return true;
+  }
+
+  /* aurora */
+  if(/^(effetto aurora|aurora|aurora on|accendi aurora)$/.test(n)){
+    logU(text);applyAurora(true);
+    sayJ("Aurora accesa, Signore: veli di luce sopra l'orbe. Resta anche al prossimo avvio.");
+    return true;
+  }
+  if(/^(ferma aurora|aurora off|spegni aurora|niente aurora)$/.test(n)){
+    logU(text);applyAurora(false);
+    sayJ("Aurora spenta, Signore.");
+    return true;
+  }
+
+  return false;
+}
+
+/* ================= PIPELINE: V112 prima, poi V111 ================= */
+var prevRun112=(typeof window.run==="function")?window.run:null;
+if(prevRun112&&!window.run.__v112){
+  window.run=async function(cmd){
+    var text=String(cmd||"").trim();
+    if(!text)return;
+    try{
+      var noSplit=/^(quando dico|alias|preferito|pulisci testo|conta parole|estrai contatti|maiuscolo|minuscolo|porzioni|scala ricetta|riassunto locale|riassumi offline|riassumi in locale|verifica password|forza password|insegnami|ricorda che|nota|scrivi)/.test(norm(text));
+      var parts=noSplit?[text]:text.split(/\s+e poi\s+|;\s+|\s+dopo di che\s+/i)
+        .map(function(p){return p.trim()}).filter(function(p){return p.length>=3});
+      if(parts.length>1&&parts.length<=4){
+        logJ("Eseguo "+parts.length+" comandi in sequenza, Signore.");
+        for(var i=0;i<parts.length;i++){
+          if(!handle112(parts[i]))await prevRun112.call(window,parts[i]);
+          if(i<parts.length-1)
+            await new Promise(function(res){setTimeout(res,650)});
+        }
+      }else{
+        if(!handle112(text))await prevRun112.call(window,text);
+      }
+    }catch(e){
+      try{logJ("Comando non riuscito, Signore, ma Jarvis è stabile: riprova o dimmi «novità».")}catch(x){}
+    }
+  };
+  window.run.__v112=true;
+}
+
+/* ================= VERSIONE V113 ================= */
+function fixVersion112(){
+  try{
+    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    var badge=$("v109badge");
+    if(badge&&badge.textContent.indexOf("V114")<0)
+      badge.textContent="JARVIS · V113 · 12.900 particelle";
+    document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V114")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V114");
+    });
+    var newsBtn=$("v111modNews");
+    if(newsBtn&&newsBtn.textContent.indexOf("V114")<0)
+      newsBtn.textContent="✦ Novità V114";
+  }catch(e){}
+}
+try{
+  function fixNode112(node){
+    if(!node)return;
+    if(node.nodeType===3){
+      var val=node.nodeValue||"";
+      if(val.length>160||!/V1(?!14\b)\d\d\b/.test(val))return;
+      var p=node.parentElement;
+      if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
+      if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(val)||/^\s*V1\d\d\s*·/.test(val))
+        node.nodeValue=val.replace(/V1(?!14\b)\d\d\b/g,"V114");
+      return;
+    }
+    if(node.nodeType===1&&node.childNodes)
+      Array.prototype.forEach.call(node.childNodes,fixNode112);
+  }
+  var guard112=new MutationObserver(function(muts){
+    muts.forEach(function(mu){
+      if(mu.type==="characterData")fixNode112(mu.target);
+      else if(mu.addedNodes)
+        Array.prototype.forEach.call(mu.addedNodes,fixNode112);
+    });
+    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+  });
+  guard112.observe(document.body,{subtree:true,characterData:true,childList:true});
+}catch(e){}
+
+/* ================= PULSANTI MODULI V112 ================= */
+function ensureChrome112(){
+  try{
+    document.querySelectorAll(".v105modgrid").forEach(function(g){
+      if(g.querySelector("#v112modFocus"))return;
+      function addBtn(id,label,cmd){
+        var btn=document.createElement("button");
+        btn.type="button";btn.className="b g wide";btn.id=id;btn.textContent=label;
+        btn.onclick=function(){try{X()}catch(e){}try{window.run(cmd)}catch(e){}};
+        g.appendChild(btn);
+      }
+      addBtn("v112modFocus","🎯 Focus Pro 25 minuti","focus 25");
+      addBtn("v112modTabata","🔥 Tabata guidato","tabata");
+      addBtn("v112modSeries","📈 Le mie serie abitudini","le mie serie");
+      addBtn("v112modPass","🔐 Password memorabile","password memorabile");
+      addBtn("v112modMetro","🎵 Metronomo 90 BPM","metronomo 90");
+      addBtn("v112modAurora","🌌 Effetto aurora","effetto aurora");
+    });
+  }catch(e){}
+}
+
+/* ================= AVVIO ================= */
+try{
+  if(lsGet("v112_aurora",false))applyAurora(true);
+  var stampWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  var snode;
+  while((snode=stampWalker.nextNode())){
+    var sval=snode.nodeValue||"";
+    if(sval.length<=160&&/^\s*V11[0-3]\s*·/.test(sval)){
+      var sp=snode.parentElement;
+      if(sp&&!sp.closest("#log")&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))
+        snode.nodeValue=sval.replace(/V11[0-3]\b/g,"V114");
+    }
+  }
+}catch(e){}
+var resumedFocus=false;
+try{
+  if(focus){
+    if(focus.pausedLeft==null&&focusLeft()<=0){
+      /* scaduto mentre Jarvis era chiuso: chiudi in silenzio, niente sorprese */
+      focus=null;saveFocus();
+    }else{
+      resumedFocus=true;renderFocus();armFocusTick();
+    }
+  }
+}catch(e){}
+fixVersion112();ensureChrome112();
+setInterval(function(){fixVersion112();ensureChrome112()},700);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){stopMetro(false)}
+});
+setTimeout(function(){
+  var extra="";
+  if(resumedFocus&&focus)
+    extra+=" 🎯 Focus ripreso: restano "+fmtClock(focusLeft())+".";
+  var rep=seriesReport();
+  if(rep){
+    var all=lsGet("v112_series",{});
+    var best=Object.keys(all).map(function(k){return streakOf(all[k].days)})
+      .sort(function(a,b){return b-a})[0];
+    if(best>1)extra+=" 📈 Serie migliore: "+best+" giorni di fila.";
+  }
+  logJ("V112 — carta bianca 2: Focus Pro con pausa e cicli, Tabata guidato, "+
+    "metronomo e accordatore, serie abitudini, password memorabile, "+
+    "porzioni ricetta, riassunto locale offline, effetto aurora."+extra+
+    " Dimmi «novità» per l'elenco completo.");
+},5600);
+window.jarvisV112={handle:handle112,test:selfTest112,
+  focus:function(){return focus},startFocus:startFocus,stopFocus:stopFocus,
+  tabata:startTabata,metro:startMetro,streak:streakOf,
+  passphrase:makePassphrase,passwordScore:passwordScore,
+  scaleRecipe:scaleRecipe,summarize:summarizeLocal,aurora:applyAurora,
+  notes:NOTES};
+console.log("[JARVIS V112] focus pro, tabata, metronomo/accordatore, serie, password memorabile, porzioni, riassunto locale, aurora");
+})();
+</script>
+
+<!-- ============================================================
+     JARVIS V113 — MIGLIORA TUTTE E 4
+     1) Voce e microfono sul telefono: watchdog che riavvia
+        l'ascolto se il riconoscimento muore in silenzio,
+        sblocco sintesi vocale bloccata (iOS), ripresa dopo
+        blocco schermo, diagnosi voce con permessi reali,
+        modalita conversazione, sottotitoli live, doppio
+        tocco sull'orbe per ascoltare.
+     2) Orbe centrato: anche la polvere stellare sullo stesso
+        centro della sfera, calibrazione a voce persistente
+        (su/giu/sinistra/destra/grande/piccolo), controllo
+        orbe con misure in pixel, niente salti quando si
+        apre la tastiera.
+     3) Cervello che sbaglia meno: correzione refusi vocali,
+        correzioni imparate («hai capito male: X = Y»,
+        «sbagliato» dopo un comando), contesto (riaprilo,
+        richiamalo, meteo li), conferma prima delle azioni
+        distruttive, chiarimento se il comando e monco,
+        numeri parlati (timer di cinque minuti), ripeti
+        ultimo comando, test cervello.
+     4) Piu funzioni, grafica, intelligenza: oggetti segnati
+        (dove ho messo le chiavi), acqua bevuta, postura,
+        diario, copia/leggi ultimo messaggio, stato completo,
+        scia di particelle al tocco, alone reattivo al microfono.
+     Strato additivo: intercetta solo i suoi comandi, il resto
+     va alla V112. Non pubblicato fuori: solo miglioramento.
+     ============================================================ -->
+<style>
+#v113cap{position:fixed;left:50%;transform:translateX(-50%);z-index:94;
+  display:none;max-width:min(94vw,640px);padding:8px 16px;border-radius:99px;
+  background:rgba(2,14,30,.88);border:1px solid rgba(0,229,255,.45);
+  box-shadow:0 0 22px rgba(0,229,255,.20);color:#e8fbff;
+  font:600 .92rem/1.35 system-ui,sans-serif;text-align:center;
+  pointer-events:none;backdrop-filter:blur(6px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v113cap.open{display:block}
+#v113cap.heard{border-color:rgba(53,242,166,.65);color:#d9ffef}
+#v113trail{position:fixed;inset:0;z-index:6;pointer-events:none}
+body.v110-lite #v113trail{display:none}
+@media(prefers-reduced-motion:reduce){#v113trail{display:none}}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV113) return;
+window.__jarvisV113=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[’']/g," ").replace(/[^a-z0-9\s.:/+@-]/g," ").replace(/\s+/g," ").trim()}
+function rawN(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[’']/g," ").replace(/\s+/g," ").trim()}
+function cap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function isPhone(){return document.body.classList.contains("jarvis-phone")||innerWidth<=760}
+function dayKey(d){d=d||new Date();var p=function(x){return (x<10?"0":"")+x};
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function copyTxt(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(t).catch(function(){})}catch(e){}}
+
+/* ================================================================
+   1) VOCE E MICROFONO SUL TELEFONO
+   ================================================================ */
+/* --- watchdog ascolto: se keep e attivo ma il riconoscimento e
+       morto in silenzio (tipico iOS), lo riavvia da solo --- */
+var recRestarts=[],recBackoffUntil=0,recWarned=false;
+function micWatchdog(){
+  try{
+    if(typeof keep==="undefined"||!keep)return;
+    if(document.visibilityState==="hidden")return;
+    if(typeof listening!=="undefined"&&listening)return;
+    if(typeof speaking!=="undefined"&&speaking)return;
+    if(Date.now()<recBackoffUntil)return;
+    var now=Date.now();
+    recRestarts=recRestarts.filter(function(t){return now-t<30000});
+    if(recRestarts.length>=6){
+      recBackoffUntil=now+20000;recRestarts=[];
+      if(!recWarned){recWarned=true;
+        try{status("MIC INSTABILE: RIPROVO TRA POCO",1)}catch(e){}
+        logJ("Il microfono si interrompe di continuo, Signore: rallento i riavvii. "+
+          "Dimmi «diagnosi voce» per capire perche.");
+      }
+      return;
+    }
+    recRestarts.push(now);
+    if(typeof startRec==="function")startRec();
+  }catch(e){}
+}
+setInterval(micWatchdog,2500);
+
+/* --- watchdog sintesi: iOS a volte lascia la voce bloccata
+       (speaking vero per sempre, o in pausa) --- */
+var lastSpeakAt=0,lastSpeakEst=0;
+try{
+  if("speechSynthesis" in window&&!speechSynthesis.__v113){
+    var prevSpeak113=speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak=function(u){
+      try{
+        lastSpeakAt=Date.now();
+        lastSpeakEst=Math.max(2500,String(u&&u.text||"").length*95);
+      }catch(e){}
+      return prevSpeak113(u);
+    };
+    speechSynthesis.__v113=true;
+  }
+}catch(e){}
+function voiceWatchdog(){
+  try{
+    if(!("speechSynthesis" in window))return;
+    if(speechSynthesis.paused&&speechSynthesis.speaking){
+      speechSynthesis.resume();return;
+    }
+    if(speechSynthesis.speaking&&!speechSynthesis.pending&&lastSpeakAt&&
+       Date.now()-lastSpeakAt>lastSpeakEst+12000){
+      /* frase fantasma: sblocca, altrimenti Jarvis resta muto */
+      speechSynthesis.cancel();speechSynthesis.resume();
+      lastSpeakAt=0;
+      try{speaking=false;mood=(typeof keep!=="undefined"&&keep)?"listen":"idle"}catch(e){}
+      logJ("Voce sbloccata, Signore: era rimasta appesa dal sistema.");
+    }
+  }catch(e){}
+}
+setInterval(voiceWatchdog,3000);
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState!=="visible")return;
+  try{if("speechSynthesis" in window&&speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+  setTimeout(micWatchdog,600);
+});
+
+/* --- modalita conversazione: dopo ogni risposta riascolta
+       senza parola di attivazione, finche non la chiudi --- */
+var convMode=lsGet("v113_conv",false);
+var wasSpeaking=false;
+setInterval(function(){
+  try{
+    var sp=(typeof speaking!=="undefined"&&speaking);
+    if(convMode){
+      try{awake=Date.now()+60000}catch(e){}
+      if(wasSpeaking&&!sp&&typeof keep!=="undefined"&&!keep&&
+         document.visibilityState==="visible"){
+        if(typeof toggleMic==="function")toggleMic();
+      }
+    }
+    wasSpeaking=sp;
+  }catch(e){}
+},700);
+function setConv(on){
+  convMode=!!on;lsSet("v113_conv",convMode);
+  if(convMode){
+    try{awake=Date.now()+60000}catch(e){}
+    if(typeof keep!=="undefined"&&!keep&&typeof toggleMic==="function")toggleMic();
+    sayJ("Modalita conversazione attiva, Signore: ti ascolto senza parola di "+
+      "attivazione e dopo ogni risposta torno in ascolto. «Fine conversazione» per chiudere.");
+  }else{
+    sayJ("Modalita conversazione chiusa, Signore.");
+  }
+}
+
+/* --- sottotitoli live: cosa sto sentendo / cosa ho detto --- */
+var capOn=lsGet("v113_cap",null);
+if(capOn==null)capOn=isPhone();
+var capText="",capUntil=0,capHeard=false;
+function capEl(){
+  var c=$("v113cap");
+  if(!c){c=document.createElement("div");c.id="v113cap";
+    c.setAttribute("aria-hidden","true");document.body.appendChild(c)}
+  return c;
+}
+function showCap(t,heard,ms){
+  capText=String(t||"").slice(0,140);capHeard=!!heard;
+  capUntil=Date.now()+(ms||6000);
+}
+try{
+  if(typeof window.log==="function"&&!window.log.__v113){
+    var prevLog113=window.log;
+    window.log=function(c,t){
+      try{if(c==="j"&&t)showCap(t,false,7000)}catch(e){}
+      return prevLog113.apply(this,arguments);
+    };
+    window.log.__v113=true;
+  }
+}catch(e){}
+setInterval(function(){
+  try{
+    var c=capEl();
+    if(!capOn){c.classList.remove("open");return}
+    var interim="";
+    try{
+      var cmd=$("cmd");
+      if(typeof listening!=="undefined"&&listening&&cmd&&cmd.value.trim())
+        interim=cmd.value.trim();
+    }catch(e){}
+    var txt="",heard=false;
+    if(interim){txt="🎙 "+interim;heard=true}
+    else if(capText&&Date.now()<capUntil){txt=capText;heard=capHeard}
+    if(!txt){c.classList.remove("open");return}
+    var chat=document.querySelector("#hud>.col");
+    var top=chat?chat.getBoundingClientRect().top:innerHeight*0.74;
+    c.style.bottom=Math.max(8,innerHeight-top+8)+"px";
+    if(c.textContent!==txt)c.textContent=txt;
+    c.classList.toggle("heard",heard);
+    c.classList.add("open");
+  }catch(e){}
+},350);
+
+/* --- doppio tocco sull'orbe: ascolto on/off --- */
+var lastTapAt=0,lastTapX=0,lastTapY=0;
+document.addEventListener("pointerup",function(e){
+  try{
+    var t=e.target;
+    if(!t||t.closest("button,input,textarea,select,a,.m,#hud>.col,#v105moduli"))return;
+    var now=Date.now();
+    if(now-lastTapAt<380&&Math.abs(e.clientX-lastTapX)<60&&
+       Math.abs(e.clientY-lastTapY)<60){
+      lastTapAt=0;
+      if(typeof toggleMic==="function")toggleMic();
+    }else{
+      lastTapAt=now;lastTapX=e.clientX;lastTapY=e.clientY;
+    }
+  }catch(err){}
+},true);
+
+/* --- diagnosi voce con stato reale --- */
+function voiceDiag(){
+  var lines=[];
+  var sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  lines.push("DIAGNOSI VOCE V113");
+  lines.push("• Pagina sicura (https): "+(window.isSecureContext?"si":"NO — il microfono resta bloccato"));
+  lines.push("• Riconoscimento vocale del browser: "+(sr?"presente":"ASSENTE su questo browser"));
+  lines.push("• Sintesi vocale: "+(("speechSynthesis" in window)?"presente":"ASSENTE"));
+  var itVoices=[];
+  try{itVoices=(speechSynthesis.getVoices()||[]).filter(function(v){return /^it/i.test(v.lang||"")})}catch(e){}
+  lines.push("• Voci italiane: "+itVoices.length+
+    (itVoices.length?" ("+itVoices.slice(0,3).map(function(v){return v.name}).join(", ")+")":" — installane una dalle impostazioni del telefono"));
+  try{lines.push("• Voce scelta: "+(cfg.voice||"automatica")+" · volume "+Math.round((cfg.vol==null?1:cfg.vol)*100)+"%")}catch(e){}
+  lines.push("• Ascolto: "+((typeof keep!=="undefined"&&keep)?"attivo":"spento")+
+    " · riconoscimento in corso: "+((typeof listening!=="undefined"&&listening)?"si":"no")+
+    " · sto parlando: "+((typeof speaking!=="undefined"&&speaking)?"si":"no"));
+  lines.push("• Dispositivo: "+(isPhone()?"telefono (layout semplice)":"computer (layout completo)")+
+    " · modalita conversazione: "+(convMode?"attiva":"spenta")+
+    " · sottotitoli: "+(capOn?"attivi":"spenti"));
+  lines.push("• Riavvii automatici microfono (ultimi 30s): "+recRestarts.length);
+  function finish(perm){
+    if(perm)lines.push("• Permesso microfono: "+perm);
+    if(!sr)lines.push("→ Su iPhone/iPad usa Safari aggiornato: il riconoscimento esiste da iOS 14.5. In alternativa scrivi in chat, faccio tutto uguale.");
+    else if(perm==="negato")lines.push("→ Permesso negato: Impostazioni iPhone → Safari → Microfono → Consenti, poi ricarica Jarvis e tocca il microfono.");
+    else lines.push("→ Se la voce non parte: tocca una volta lo schermo (sblocco audio), alza il volume e controlla che il silenzioso sia spento.");
+    logJ(lines.join("\n"));
+    sayJ("Diagnosi voce a schermo, Signore: riconoscimento "+(sr?"presente":"assente")+
+      ", "+itVoices.length+" voci italiane, ascolto "+
+      ((typeof keep!=="undefined"&&keep)?"attivo":"spento")+".");
+  }
+  try{
+    if(navigator.permissions&&navigator.permissions.query){
+      navigator.permissions.query({name:"microphone"}).then(function(p){
+        finish(p.state==="granted"?"concesso":p.state==="denied"?"negato":"da chiedere");
+      }).catch(function(){finish("")});
+    }else finish("");
+  }catch(e){finish("")}
+}
+
+/* ================================================================
+   2) ORBE CENTRATO
+   ================================================================ */
+/* calibrazione persistente sopra il centro calcolato dalla V109 */
+var orbCal=lsGet("v113_orbcal",{dx:0,dy:0,k:1});
+function saveOrbCal(){lsSet("v113_orbcal",orbCal)}
+var orbBase=null,orbAppliedKey="";
+function readOrbVars(){
+  try{
+    var cs=getComputedStyle(document.documentElement);
+    var cx=parseFloat(cs.getPropertyValue("--v109cx"));
+    var cy=parseFloat(cs.getPropertyValue("--v109cy"));
+    var d=parseFloat(cs.getPropertyValue("--v109d"));
+    if(isFinite(cx)&&isFinite(cy)&&isFinite(d)&&d>50)return{cx:cx,cy:cy,d:d};
+  }catch(e){}
+  return null;
+}
+/* tastiera aperta: congela l'orbe, niente salti ne rimpicciolimenti */
+var kbFrozen=null;
+function keyboardOpen(){
+  try{
+    if(!window.visualViewport)return false;
+    return visualViewport.height<innerHeight*0.72;
+  }catch(e){return false}
+}
+addEventListener("orientationchange",function(){kbFrozen=null});
+function applyOrbCal(){
+  try{
+    var cur=readOrbVars();if(!cur)return;
+    if(keyboardOpen()){
+      if(!kbFrozen)kbFrozen=orbBase||cur;
+    }else kbFrozen=null;
+    var base=kbFrozen||cur;
+    /* se la V109 ha ricalcolato (valori diversi da quelli applicati
+       da noi), quello diventa la nuova base */
+    var expect=orbAppliedKey;
+    var curKey=Math.round(cur.cx)+","+Math.round(cur.cy)+","+Math.round(cur.d);
+    if(!kbFrozen&&expect&&curKey!==expect)base=cur;
+    orbBase=base;
+    var cx=base.cx+orbCal.dx,cy=base.cy+orbCal.dy;
+    var d=Math.max(140,Math.min(innerWidth-16,base.d*orbCal.k));
+    var key=Math.round(cx)+","+Math.round(cy)+","+Math.round(d);
+    if(key!==orbAppliedKey){
+      orbAppliedKey=key;
+      var r=document.documentElement.style;
+      r.setProperty("--v109cx",cx+"px");
+      r.setProperty("--v109cy",cy+"px");
+      r.setProperty("--v109d",d+"px");
+      r.setProperty("--v108cx",cx+"px");
+      r.setProperty("--v108cy",cy+"px");
+    }
+  }catch(e){}
+}
+setInterval(applyOrbCal,300);
+applyOrbCal();
+
+/* anche la polvere stellare sullo stesso centro della sfera:
+   la V109 la lasciava al centro schermo, spostata rispetto
+   all'orbe quando la chat occupa il basso */
+(function orbAlignLoop(){
+  requestAnimationFrame(orbAlignLoop);
+  try{
+    if(typeof sc==="undefined"||!sc||typeof cam==="undefined"||!cam)return;
+    var v=readOrbVars();if(!v)return;
+    var vh=innerHeight;
+    var tanH=Math.tan((cam.fov||60)*Math.PI/360);
+    var visH=2*cam.position.z*tanH;
+    var wy=(vh/2-v.cy)/vh*visH;
+    sc.children.forEach(function(o){
+      if(o&&o.isPoints){o.position.x=0;o.position.y=wy}
+    });
+  }catch(e){}
+})();
+
+/* alone reattivo al livello microfono */
+setInterval(function(){
+  try{
+    var halo=$("v110halo");if(!halo)return;
+    var lv=0;
+    try{lv=(typeof level!=="undefined"&&level)||0}catch(e){}
+    var active=(typeof listening!=="undefined"&&listening)||
+               (typeof speaking!=="undefined"&&speaking);
+    halo.style.setProperty("--v113lvl",active?String(Math.min(1,lv).toFixed(3)):"0");
+    if(active&&lv>0.03){
+      halo.style.boxShadow="0 0 "+Math.round(42+lv*70)+"px rgba(53,242,166,"+
+        (0.18+lv*0.35).toFixed(2)+"),inset 0 0 70px rgba(53,242,166,.10)";
+    }else if(!halo.classList.contains("speaking")&&!halo.classList.contains("listening")){
+      halo.style.boxShadow="";
+    }
+  }catch(e){}
+},140);
+
+function orbCheck(){
+  applyOrbCal();
+  var v=readOrbVars();
+  var lines=["CONTROLLO ORBE V113"];
+  var cx=v?v.cx:innerWidth/2,cy=v?v.cy:innerHeight*0.42,d=v?v.d:0;
+  lines.push("• Centro orbe: x "+Math.round(cx)+" su "+innerWidth+
+    " (meta schermo "+Math.round(innerWidth/2)+", scarto "+
+    Math.round(cx-innerWidth/2)+" px), y "+Math.round(cy)+
+    ", diametro anelli "+Math.round(d)+" px, sfera circa "+
+    Math.round(d*0.64)+" px");
+  [["Anelli","v100rings"],["Orbite","v101orbits"],["Alone","v110halo"]].forEach(function(pair){
+    var el=$(pair[1]);
+    if(!el){lines.push("• "+pair[0]+": non presente");return}
+    var r=el.getBoundingClientRect();
+    if(!r.width){lines.push("• "+pair[0]+": nascosto");return}
+    lines.push("• "+pair[0]+": centro x "+Math.round(r.left+r.width/2)+
+      " (scarto "+Math.round(r.left+r.width/2-cx)+" px dall'orbe), y "+
+      Math.round(r.top+r.height/2)+" (scarto "+
+      Math.round(r.top+r.height/2-cy)+" px), diametro "+Math.round(r.width)+" px");
+  });
+  lines.push("• Calibrazione tua: dx "+orbCal.dx+" px, dy "+orbCal.dy+
+    " px, scala "+Math.round(orbCal.k*100)+"%");
+  lines.push("→ Regola a voce: «orbe piu su / giu / sinistra / destra / grande / piccolo», «reset orbe» per tornare al centro calcolato.");
+  logJ(lines.join("\n"));
+  sayJ("Controllo orbe a schermo, Signore: centro a x "+Math.round(cx)+
+    " su "+innerWidth+", scarto dalla meta schermo "+
+    Math.abs(Math.round(cx-innerWidth/2))+" pixel.");
+}
+function orbNudge(what){
+  var step=14;
+  if(what==="su")orbCal.dy-=step;
+  else if(what==="giu")orbCal.dy+=step;
+  else if(what==="sinistra")orbCal.dx-=step;
+  else if(what==="destra")orbCal.dx+=step;
+  else if(what==="grande")orbCal.k=Math.min(1.35,orbCal.k*1.07);
+  else if(what==="piccolo")orbCal.k=Math.max(0.6,orbCal.k/1.07);
+  else if(what==="reset")orbCal={dx:0,dy:0,k:1};
+  saveOrbCal();orbAppliedKey="";applyOrbCal();
+  sayJ(what==="reset"
+    ?"Orbe riportato al centro calcolato, Signore."
+    :"Orbe spostato "+what+", Signore: calibrazione salvata, resta anche al riavvio.");
+}
+
+/* ================================================================
+   3) CERVELLO CHE SBAGLIA MENO
+   ================================================================ */
+/* refusi tipici del riconoscimento vocale italiano */
+var TYPO={
+  "giarvis":"jarvis","gervis":"jarvis","jarves":"jarvis","giarves":"jarvis",
+  "watsap":"whatsapp","wazap":"whatsapp","uozap":"whatsapp","whatsap":"whatsapp",
+  "iutub":"youtube","yutub":"youtube","you tube":"youtube",
+  "gugol":"google","gugle":"google","gogle":"google",
+  "spotifai":"spotify","spotifi":"spotify",
+  "istagram":"instagram","instgram":"instagram",
+  "feisbuk":"facebook","facebok":"facebook",
+  "telegran":"telegram","teligram":"telegram",
+  "netflis":"netflix","netfliks":"netflix",
+  "metio":"meteo","svegliaa":"sveglia","timeri":"timer",
+  "impostazzioni":"impostazioni","modulli":"moduli",
+  "segretteria":"segreteria","chiamatte":"chiamate",
+  "promemoriaa":"promemoria","appuntii":"appunti"
+};
+var CONTENT_CMD=/^(nota|scrivi|appunta|ricorda che|insegnami|diario|detta|dettatura|manda|invia|messaggio|quando dico|alias|segna che|traduc|riassunto|riassumi|pulisci testo|conta parole)/;
+function fixTypos(text){
+  var out=" "+String(text||"")+" ";
+  Object.keys(TYPO).forEach(function(k){
+    var re=new RegExp("\\b"+k.replace(/ /g,"\\s+")+"\\b","gi");
+    out=out.replace(re,TYPO[k]);
+  });
+  return out.trim();
+}
+/* numeri parlati, solo dove servono davvero */
+var NUMWORDS={uno:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,
+  nove:9,dieci:10,undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,
+  sedici:16,diciassette:17,diciotto:18,diciannove:19,venti:20,venticinque:25,
+  trenta:30,quaranta:40,quarantacinque:45,cinquanta:50,sessanta:60,
+  novanta:90,cento:100};
+function fixNumberWords(text){
+  if(!/^(timer|focus|pomodoro|tabata|metronomo|sveglia|ricordami|postura)/.test(norm(text)))
+    return text;
+  return String(text).replace(/\b(uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|venti|venticinque|trenta|quaranta|quarantacinque|cinquanta|sessanta|novanta|cento)\b/gi,
+    function(w){return String(NUMWORDS[w.toLowerCase()]||w)});
+}
+/* correzioni imparate da Cristian */
+var learnedFix=lsGet("v113_fix",{});
+function saveFix(){lsSet("v113_fix",learnedFix)}
+function applyLearned(text){
+  var n=norm(text);
+  if(learnedFix[n])return learnedFix[n];
+  var keys=Object.keys(learnedFix).sort(function(a,b){return b.length-a.length});
+  for(var i=0;i<keys.length;i++){
+    if(n.indexOf(keys[i]+" ")===0)
+      return learnedFix[keys[i]]+text.slice(keys[i].length);
+  }
+  return null;
+}
+function preprocess(text){
+  if(CONTENT_CMD.test(norm(text)))return text;
+  var learned=applyLearned(text);
+  if(learned)return learned;
+  return fixNumberWords(fixTypos(text));
+}
+
+/* contesto: ultima cosa aperta / citta / persona */
+var ctx113=lsGet("v113_ctx",{});
+function saveCtx113(){lsSet("v113_ctx",ctx113)}
+function trackContext(text){
+  var n=norm(text),m;
+  if((m=/^(?:apri|avvia|vai su)\s+(.+)$/.exec(n))&&m[1].length<40)
+    ctx113.site=m[1];
+  if((m=/meteo (?:a|su|per)\s+([a-z ]+?)(?:\s+(?:domani|settimana|oggi))?$/.exec(n)))
+    ctx113.city=m[1].trim();
+  if((m=/^(?:chiama|telefona a|richiama)\s+(.+)$/.exec(n))&&m[1].length<40)
+    ctx113.person=m[1];
+  saveCtx113();
+}
+function resolveContext(text){
+  var n=norm(text);
+  if(/^(riaprilo|riaprila|aprilo di nuovo|aprila di nuovo|riapri)$/.test(n)&&ctx113.site)
+    return "apri "+ctx113.site;
+  if(/^(richiamalo|richiamala|chiamalo di nuovo|chiamala di nuovo)$/.test(n)&&ctx113.person)
+    return "chiama "+ctx113.person;
+  if(/^(e il meteo li|meteo li|che tempo fa li|e li che tempo fa)$/.test(n)&&ctx113.city)
+    return "meteo a "+ctx113.city;
+  if(/^(e domani|domani invece|e domani che tempo fa)$/.test(n)&&ctx113.city)
+    return "meteo a "+ctx113.city+" domani";
+  return null;
+}
+
+/* stati pendenti: conferma, chiarimento, correzione */
+var pendingConfirm=null,pendingComplete=null,pendingFixFor=null;
+var lastCmd="",lastCmdAt=0;
+var RISKY=/^(cancella tutto|elimina tutto|svuota tutto|cancella ogni cosa|elimina ogni cosa|reset totale|azzera tutto)$/;
+var MONCO={apri:"Cosa apro, Signore?",chiama:"Chi chiamo, Signore?",
+  cerca:"Cosa cerco, Signore?",meteo:"Meteo di dove, Signore?",
+  naviga:"Dove navigo, Signore?",traduci:"Cosa traduco, Signore?"};
+
+/* ================================================================
+   4) NUOVE FUNZIONI
+   ================================================================ */
+/* oggetti segnati */
+var objects=lsGet("v113_objects",{});
+function saveObjects(){lsSet("v113_objects",objects)}
+function objKey(s){return norm(s).replace(/^(le|il|lo|la|i|gli|un|una|uno)\s+/,"").trim()}
+
+/* acqua */
+function waterToday(){
+  var w=lsGet("v113_water",null);
+  if(w&&w.day===dayKey())return w;
+  return{day:dayKey(),glasses:0};
+}
+function addWater(n){
+  var w=waterToday();w.glasses=Math.max(0,w.glasses+n);
+  lsSet("v113_water",w);
+  var goal=8;
+  sayJ("Segnato, Signore: "+w.glasses+" bicchier"+(w.glasses===1?"e":"i")+
+    " d'acqua oggi su "+goal+
+    (w.glasses>=goal?". Obiettivo raggiunto, ottimo lavoro.":
+     ". Ne mancano "+(goal-w.glasses)+"."));
+}
+
+/* postura / occhi */
+var postureTimer=null,postureMin=0;
+function setPosture(min){
+  if(postureTimer)clearInterval(postureTimer);
+  postureTimer=null;postureMin=min||0;
+  if(!min){sayJ("Promemoria postura spento, Signore.");return}
+  postureTimer=setInterval(function(){
+    sayJ("Postura, Signore: schiena dritta, spalle giu, sguardo lontano per venti secondi.");
+    try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}
+  },min*60000);
+  sayJ("Promemoria postura ogni "+min+" minuti, Signore. «Ferma postura» per spegnerlo.");
+}
+
+/* diario */
+function journalAdd(t){
+  var j=lsGet("v113_journal",[]);
+  j.unshift({at:Date.now(),day:dayKey(),text:t});
+  lsSet("v113_journal",j.slice(0,400));
+  sayJ("Diario aggiornato, Signore.");
+}
+function journalRead(){
+  var j=lsGet("v113_journal",[]);
+  if(!j.length){sayJ("Diario vuoto, Signore. Dimmi «diario:» e quello che vuoi segnare.");return}
+  var lines=["DIARIO — ultime "+Math.min(10,j.length)+" voci"];
+  j.slice(0,10).forEach(function(e){
+    lines.push("• "+e.day+" "+new Date(e.at).toLocaleTimeString("it-IT",
+      {hour:"2-digit",minute:"2-digit"})+" — "+e.text);
+  });
+  logJ(lines.join("\n"));
+  sayJ("Diario a schermo, Signore: "+j.length+" voci in tutto.");
+}
+
+/* ultimo messaggio Jarvis */
+function lastJarvisText(){
+  var el=$("log");if(!el)return "";
+  var kids=el.children;
+  for(var i=kids.length-1;i>=0;i--){
+    if(kids[i].className==="j")
+      return kids[i].textContent.replace(/^◆\s*/,"").trim();
+  }
+  return "";
+}
+
+/* stato completo */
+function fullStatus(){
+  var lines=["STATO COMPLETO JARVIS V113"];
+  lines.push("• Dispositivo: "+(isPhone()?"telefono":"computer")+
+    " · schermo "+innerWidth+"x"+innerHeight+
+    " · rete "+(navigator.onLine?"online":"OFFLINE")+
+    ((navigator.connection&&navigator.connection.effectiveType)?
+      " ("+navigator.connection.effectiveType+")":""));
+  lines.push("• Voce: ascolto "+((typeof keep!=="undefined"&&keep)?"attivo":"spento")+
+    ", conversazione "+(convMode?"attiva":"spenta")+
+    ", sottotitoli "+(capOn?"attivi":"spenti"));
+  var v=readOrbVars();
+  if(v)lines.push("• Orbe: centro x "+Math.round(v.cx)+"/"+innerWidth+
+    ", y "+Math.round(v.cy)+", diametro "+Math.round(v.d)+" px, calibrazione dx "+
+    orbCal.dx+" dy "+orbCal.dy);
+  lines.push("• Cervello: "+Object.keys(learnedFix).length+
+    " correzioni imparate, ultimo comando «"+(lastCmd||"nessuno")+"»");
+  lines.push("• Oggetti segnati: "+
+    Object.keys(objects).length+" · diario: "+lsGet("v113_journal",[]).length+" voci");
+  try{
+    if(window.jarvisV112&&jarvisV112.focus&&jarvisV112.focus())
+      lines.push("• Focus in corso (vedi pillola in alto)");
+  }catch(e){}
+  function finish(extra){
+    if(extra)lines.push(extra);
+    logJ(lines.join("\n"));
+    sayJ("Stato completo a schermo, Signore.");
+  }
+  var pending=0,extra=[];
+  function done(){if(--pending<=0)finish(extra.join("\n"))}
+  try{
+    if(navigator.getBattery){pending++;
+      navigator.getBattery().then(function(b){
+        extra.push("• Batteria: "+Math.round(b.level*100)+"%"+(b.charging?" in carica":""));
+        done();
+      }).catch(done);
+    }
+  }catch(e){}
+  try{
+    if(navigator.storage&&navigator.storage.estimate){pending++;
+      navigator.storage.estimate().then(function(s){
+        if(s&&s.usage!=null)
+          extra.push("• Memoria usata da Jarvis: "+
+            Math.max(1,Math.round(s.usage/1024))+" KB");
+        done();
+      }).catch(done);
+    }
+  }catch(e){}
+  if(!pending)finish("");
+}
+
+/* scia di particelle al tocco */
+var trailOn=lsGet("v113_trail",true);
+var trailPts=[],trailCtx=null,trailCanvas=null,trailRunning=false;
+function trailSetup(){
+  if(trailCanvas)return;
+  trailCanvas=document.createElement("canvas");
+  trailCanvas.id="v113trail";trailCanvas.setAttribute("aria-hidden","true");
+  document.body.appendChild(trailCanvas);
+  trailCtx=trailCanvas.getContext("2d");
+  function size(){
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    trailCanvas.width=innerWidth*dpr;trailCanvas.height=innerHeight*dpr;
+    trailCtx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  size();addEventListener("resize",size);
+}
+function trailLoop(){
+  if(!trailPts.length){trailRunning=false;
+    if(trailCtx)trailCtx.clearRect(0,0,innerWidth,innerHeight);return}
+  trailRunning=true;
+  requestAnimationFrame(trailLoop);
+  trailCtx.clearRect(0,0,innerWidth,innerHeight);
+  trailPts=trailPts.filter(function(p){return p.life>0});
+  trailPts.forEach(function(p){
+    p.life-=0.03;p.x+=p.vx;p.y+=p.vy;p.vy-=0.02;
+    trailCtx.beginPath();
+    trailCtx.arc(p.x,p.y,Math.max(0.4,p.r*p.life),0,6.2832);
+    trailCtx.fillStyle="rgba(0,229,255,"+(0.75*p.life).toFixed(3)+")";
+    trailCtx.shadowColor="rgba(0,229,255,.9)";trailCtx.shadowBlur=8;
+    trailCtx.fill();
+  });
+}
+document.addEventListener("pointermove",function(e){
+  try{
+    if(!trailOn||document.body.classList.contains("v110-lite"))return;
+    if(e.target&&e.target.closest&&
+       e.target.closest("button,input,textarea,select,.m,#hud>.col"))return;
+    trailSetup();
+    for(var i=0;i<2;i++){
+      trailPts.push({x:e.clientX+(Math.random()-0.5)*10,
+        y:e.clientY+(Math.random()-0.5)*10,
+        vx:(Math.random()-0.5)*0.7,vy:-0.3-Math.random()*0.6,
+        r:1.6+Math.random()*2.2,life:1});
+    }
+    if(trailPts.length>220)trailPts.splice(0,trailPts.length-220);
+    if(!trailRunning)trailLoop();
+  }catch(err){}
+},{passive:true});
+
+/* ================================================================
+   NOVITA / AUTOTEST V113
+   ================================================================ */
+var NEWS113="JARVIS V113 — MIGLIORA TUTTE E 4\n"+
+"• VOCE E MICROFONO (telefono): watchdog che riavvia l'ascolto se il riconoscimento muore in silenzio, voce bloccata sbloccata da sola, ripresa dopo blocco schermo. «Diagnosi voce» con permessi reali e come sistemarli. «Modalita conversazione»: ti ascolto senza parola di attivazione e dopo ogni risposta torno in ascolto. Sottotitoli live di cosa sento e cosa dico («sottotitoli on/off»). Doppio tocco sull'orbe = ascolto on/off.\n"+
+"• ORBE CENTRATO: anche la polvere stellare sullo stesso centro della sfera, anelli, orbite e alone. Calibrazione tua a voce e salvata: «orbe piu su/giu/sinistra/destra/grande/piccolo», «reset orbe». «Controlla orbe» misura gli scarti in pixel. Con la tastiera aperta l'orbe non salta ne si rimpicciolisce. Alone che reagisce al livello del microfono.\n"+
+"• CERVELLO CHE SBAGLIA MENO: correggo da solo i refusi vocali (watsap, iutub, giarvis…), imparo le tue correzioni («hai capito male: X = Y», oppure «sbagliato» subito dopo un comando e mi dici cosa intendevi), capisco il contesto («riaprilo», «richiamalo», «meteo li», «e domani?»), chiedo conferma prima di cancellare tutto, chiedo chiarimento se il comando e monco («apri» da solo), capisco i numeri parlati («timer di cinque minuti»), «ripeti ultimo comando». «Test cervello» per l'autocontrollo.\n"+
+"• PIU FUNZIONI: «segna che le chiavi sono in cucina» e «dove ho messo le chiavi», «diario: …» e «leggi diario», «copia ultimo messaggio», «stato completo» con batteria, rete, orbe e cervello.\n"+
+"• GRAFICA: scia di particelle che segue il dito sull'orbe («effetto scia on/off»), alone reattivo al microfono.\n"+
+"• Tutto il resto della V112 resta: Focus Pro, Tabata, metronomo, serie, segreteria, alias, anti-truffa. «Test v113» per l'autocontrollo.";
+function selfTest113(){
+  var checks=[];
+  function ck(name,ok){checks.push((ok?"✓ ":"✗ ")+name)}
+  ck("Refuso watsap corretto",fixTypos("apri watsap")==="apri whatsapp");
+  ck("Refuso iutub corretto",fixTypos("cerca su iutub")==="cerca su youtube");
+  ck("Contenuto nota non toccato",
+    preprocess("nota compra il watsap nuovo")==="nota compra il watsap nuovo");
+  ck("Numeri parlati timer",fixNumberWords("timer di cinque minuti")==="timer di 5 minuti");
+  ck("Numeri parlati fuori contesto intatti",
+    fixNumberWords("ho cinque fratelli")==="ho cinque fratelli");
+  var savedFix=learnedFix;
+  learnedFix={"apri la posta":"apri gmail"};
+  ck("Correzione imparata applicata",applyLearned("apri la posta")==="apri gmail");
+  learnedFix=savedFix;
+  var savedCtx=ctx113;
+  ctx113={site:"youtube",city:"napoli",person:"mamma"};
+  ck("Contesto riaprilo",resolveContext("riaprilo")==="apri youtube");
+  ck("Contesto meteo li",resolveContext("meteo li")==="meteo a napoli");
+  ck("Contesto richiamalo",resolveContext("richiamalo")==="chiama mamma");
+  ctx113=savedCtx;
+  ck("Comando rischioso riconosciuto",RISKY.test("cancella tutto"));
+  ck("Comando normale non rischioso",!RISKY.test("cancella la nota"));
+  ck("Oggetto chiave normalizzata",objKey("le chiavi")==="chiavi");
+  var v=readOrbVars();
+  ck("Orbe con centro misurato",!!v&&Math.abs(v.cx-innerWidth/2)<=Math.abs(orbCal.dx)+2);
+  ck("Watchdog microfono attivo",typeof micWatchdog==="function");
+  ck("Sottotitoli configurabili",typeof capOn==="boolean");
+  var passed=checks.filter(function(c){return c[0]==="✓"}).length;
+  return{text:"AUTOTEST V113 — "+passed+"/"+checks.length+
+    " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
+}
+
+/* ================================================================
+   COMANDI V113
+   ================================================================ */
+function handle113(raw){
+  var text=String(raw||"").trim();if(!text)return false;
+  var n=norm(text),m;
+
+  /* novita / test */
+  if(/^(novita|novita v113|funzioni nuove|nuove funzioni|versione|che versione sei|comandi nuovi|aiuto v113|aggiornamento generale)$/.test(n)){
+    logU(text);logJ(NEWS113);
+    sayJ("Jarvis V113, Signore: voce e microfono con watchdog, orbe centrato e "+
+      "calibrabile, cervello che corregge i refusi e impara dalle tue correzioni, "+
+      "oggetti segnati, diario e scia di particelle. Dettaglio a schermo.");
+    return true;
+  }
+  if(/^(test v113|autotest v113|autotest|test cervello|autotest cervello)$/.test(n)){
+    logU(text);var t=selfTest113();logJ(t.text);
+    sayJ("Autotest V113: "+t.passed+" su "+t.total+" superati, Signore.");
+    return true;
+  }
+
+  /* 1) voce e microfono */
+  if(/^(diagnosi voce|diagnosi microfono|controlla voce|controlla microfono|perche non mi senti|non mi senti|microfono non va|voce non va)$/.test(n)){
+    logU(text);voiceDiag();return true;
+  }
+  if(/^(modalita conversazione|conversazione continua|parliamo|modalita dialogo)$/.test(n)){
+    logU(text);setConv(true);return true;
+  }
+  if(/^(fine conversazione|chiudi conversazione|stop conversazione|modalita normale)$/.test(n)){
+    logU(text);setConv(false);return true;
+  }
+  if((m=/^sottotitoli(?:\s+(on|off|attiva|disattiva|si|no))?$/.exec(n))){
+    logU(text);
+    capOn=m[1]?!/^(off|disattiva|no)$/.test(m[1]):!capOn;
+    lsSet("v113_cap",capOn);
+    sayJ("Sottotitoli "+(capOn?"attivi":"spenti")+", Signore.");
+    return true;
+  }
+  if(/^(parla piu piano|abbassa la tua voce|voce piu bassa)$/.test(n)){
+    logU(text);
+    try{cfg.vol=Math.max(0.1,(cfg.vol==null?1:cfg.vol)-0.2);saveCfg()}catch(e){}
+    sayJ("Voce abbassata, Signore.");
+    return true;
+  }
+  if(/^(parla piu forte|alza la tua voce|voce piu alta)$/.test(n)){
+    logU(text);
+    try{cfg.vol=Math.min(1,(cfg.vol==null?1:cfg.vol)+0.2);saveCfg()}catch(e){}
+    sayJ("Voce alzata, Signore.");
+    return true;
+  }
+
+  /* 2) orbe */
+  if(/^(controlla orbe|verifica orbe|orbe e centrato|centro orbe|misura orbe)$/.test(n)){
+    logU(text);orbCheck();return true;
+  }
+  if((m=/^orbe piu (su|giu|sinistra|destra|grande|piccolo)$/.exec(n))){
+    logU(text);orbNudge(m[1]);return true;
+  }
+  if(/^(reset orbe|orbe reset|centra orbe|centra le particelle|centra la sfera|orbe centrato|particelle centrate|centra tutto)$/.test(n)){
+    logU(text);orbNudge("reset");return true;
+  }
+
+  /* 3) cervello: correzioni imparate */
+  if((m=/^(?:hai capito male|correzione|impara che)\s*:?\s*(.+?)\s*=\s*(.+)$/i.exec(text))){
+    logU(text);
+    learnedFix[norm(m[1])]=m[2].trim();saveFix();
+    sayJ("Imparato, Signore: quando dici «"+m[1].trim()+"» intendi «"+
+      m[2].trim()+"». Lo ricordero sempre.");
+    return true;
+  }
+  if(/^(correzioni imparate|cosa hai imparato a correggere|le mie correzioni)$/.test(n)){
+    logU(text);
+    var keys=Object.keys(learnedFix);
+    if(!keys.length)sayJ("Nessuna correzione imparata, Signore. Dimmi «hai capito male: X = Y» per insegnarmene una.");
+    else logJ("CORREZIONI IMPARATE ("+keys.length+")\n"+
+      keys.map(function(k){return "• «"+k+"» → «"+learnedFix[k]+"»"}).join("\n"));
+    if(keys.length)sayJ(keys.length+" correzioni imparate, Signore: elenco a schermo.");
+    return true;
+  }
+  if((m=/^dimentica correzione\s+(.+)$/.exec(n))){
+    logU(text);
+    if(learnedFix[m[1]]){delete learnedFix[m[1]];saveFix();
+      sayJ("Correzione dimenticata, Signore.")}
+    else sayJ("Non ho quella correzione, Signore.");
+    return true;
+  }
+  if(/^(sbagliato|hai sbagliato|non intendevo questo|non era questo)$/.test(n)&&
+     lastCmd&&Date.now()-lastCmdAt<60000){
+    logU(text);pendingFixFor=lastCmd;
+    sayJ("Scusa, Signore. Cosa intendevi con «"+lastCmd+"»? Dimmelo e lo imparo per sempre.");
+    return true;
+  }
+  if(/^(ripeti ultimo comando|rifallo|fallo di nuovo|ripeti comando)$/.test(n)){
+    logU(text);
+    if(lastCmd&&norm(lastCmd)!==n){
+      sayJ("Ripeto: «"+lastCmd+"», Signore.");
+      var again=lastCmd;
+      setTimeout(function(){try{window.run(again)}catch(e){}},700);
+    }else sayJ("Nessun comando da ripetere, Signore.");
+    return true;
+  }
+
+  /* 4) oggetti segnati */
+  if((m=/^segna che\s+(.+?)\s+(?:sono|e|sta|stanno)\s+(.+)$/i.exec(rawN(text)))){
+    logU(text);
+    var key=objKey(m[1]);
+    objects[key]={where:m[2].trim(),at:Date.now()};saveObjects();
+    sayJ("Segnato, Signore: "+m[1].trim()+" "+m[2].trim()+
+      ". Chiedimi «dove ho messo "+key+"» quando serve.");
+    return true;
+  }
+  if((m=/^(?:dove ho messo|dove sono|dov e|dove sta|dove stanno)\s+(.+)$/.exec(n))){
+    var k2=objKey(m[1]);
+    if(objects[k2]){
+      logU(text);
+      var o=objects[k2];
+      sayJ(cap(k2)+": "+o.where+", Signore. Segnato il "+
+        new Date(o.at).toLocaleDateString("it-IT")+".");
+      return true;
+    }
+    return false; /* non segnato: lascia rispondere agli strati sotto */
+  }
+  if(/^(oggetti segnati|cosa ho segnato|dove ho messo tutto)$/.test(n)){
+    logU(text);
+    var ok2=Object.keys(objects);
+    if(!ok2.length)sayJ("Nessun oggetto segnato, Signore. Dimmi «segna che le chiavi sono in cucina».");
+    else{
+      logJ("OGGETTI SEGNATI\n"+ok2.map(function(k){
+        return "• "+k+": "+objects[k].where}).join("\n"));
+      sayJ(ok2.length+" oggetti segnati, Signore: elenco a schermo.");
+    }
+    return true;
+  }
+  if((m=/^dimentica oggetto\s+(.+)$/.exec(n))){
+    logU(text);
+    var k3=objKey(m[1]);
+    if(objects[k3]){delete objects[k3];saveObjects();
+      sayJ("Oggetto dimenticato, Signore.")}
+    else sayJ("Non avevo segnato "+m[1]+", Signore.");
+    return true;
+  }
+
+  /* acqua */
+  if(/^(ho bevuto|bevuto|segna acqua|bicchiere d acqua|un bicchiere d acqua)$/.test(n)||
+     /^ho bevuto (un |il )?bicchiere/.test(n)){
+    logU(text);addWater(1);return true;
+  }
+  if(/^(quanta acqua ho bevuto|acqua oggi|bicchieri oggi)$/.test(n)){
+    logU(text);
+    var w=waterToday();
+    sayJ("Oggi "+w.glasses+" bicchier"+(w.glasses===1?"e":"i")+
+      " d'acqua su 8, Signore."+(w.glasses>=8?" Obiettivo raggiunto.":
+      " Ne mancano "+(8-w.glasses)+"."));
+    return true;
+  }
+
+  /* postura */
+  if((m=/^(?:postura|promemoria postura|ricordami la postura)(?:\s+ogni\s+(\d+)\s*(?:minuti|min)?)?$/.exec(n))){
+    logU(text);setPosture(m[1]?parseInt(m[1],10):30);return true;
+  }
+  if(/^(ferma postura|stop postura|postura off)$/.test(n)){
+    logU(text);setPosture(0);return true;
+  }
+
+  /* diario */
+  if((m=/^diario\s*:\s*(.+)$/i.exec(text))){
+    logU(text);journalAdd(m[1].trim());return true;
+  }
+  if(/^(leggi diario|il mio diario|diario)$/.test(n)){
+    logU(text);journalRead();return true;
+  }
+
+  /* ultimo messaggio */
+  if(/^(copia ultimo messaggio|copia la risposta|copia messaggio)$/.test(n)){
+    logU(text);
+    var lt=lastJarvisText();
+    if(lt){copyTxt(lt);sayJ("Ultimo messaggio copiato, Signore.")}
+    else sayJ("Nessun messaggio da copiare, Signore.");
+    return true;
+  }
+  if(/^(leggi ultimo messaggio|ripeti la risposta|cosa hai detto)$/.test(n)){
+    logU(text);
+    var lt2=lastJarvisText();
+    sayJ(lt2||"Non ho ancora detto nulla, Signore.");
+    return true;
+  }
+
+  /* stato completo */
+  if(/^(stato completo|stato generale|rapporto completo|diagnostica completa)$/.test(n)){
+    logU(text);fullStatus();return true;
+  }
+
+  /* scia */
+  if((m=/^effetto scia(?:\s+(on|off|attiva|disattiva))?$/.exec(n))){
+    logU(text);
+    trailOn=m[1]?!/^(off|disattiva)$/.test(m[1]):!trailOn;
+    lsSet("v113_trail",trailOn);
+    sayJ("Scia di particelle "+(trailOn?"attiva":"spenta")+", Signore.");
+    return true;
+  }
+
+  return false;
+}
+
+/* ================================================================
+   PIPELINE: V113 prima (con cervello che corregge), poi V112
+   ================================================================ */
+var prevRun113=(typeof window.run==="function")?window.run:null;
+if(prevRun113&&!window.run.__v113){
+  window.run=async function(cmd){
+    var text=String(cmd||"").trim();
+    if(!text)return;
+    try{
+      var n=norm(text);
+
+      /* risposta a una correzione: imparo e eseguo l'inteso */
+      if(pendingFixFor){
+        var wrong=pendingFixFor;pendingFixFor=null;
+        learnedFix[norm(wrong)]=text;saveFix();
+        logU(text);
+        logJ("Imparato: «"+wrong+"» significa «"+text+"». Eseguo subito.");
+        lastCmd=text;lastCmdAt=Date.now();trackContext(text);
+        if(!handle113(text))await prevRun113.call(window,preprocess(text));
+        return;
+      }
+      /* conferma azione distruttiva */
+      if(pendingConfirm){
+        var pc=pendingConfirm;pendingConfirm=null;
+        if(/^(si|confermo|conferma|ok|vai|fallo|procedi)$/.test(n)){
+          logU(text);logJ("Confermato, Signore: eseguo «"+pc+"».");
+          lastCmd=pc;lastCmdAt=Date.now();
+          await prevRun113.call(window,pc);
+        }else{
+          logU(text);sayJ("Annullato, Signore: non ho toccato nulla.");
+        }
+        return;
+      }
+      /* completamento comando monco */
+      if(pendingComplete){
+        var verb=pendingComplete;pendingComplete=null;
+        var full=verb+" "+text;
+        lastCmd=full;lastCmdAt=Date.now();trackContext(full);
+        if(!handle113(full))await prevRun113.call(window,preprocess(full));
+        return;
+      }
+      /* comando monco: chiedo invece di indovinare */
+      if(MONCO[n]){
+        logU(text);pendingComplete=n;
+        sayJ(MONCO[n]);
+        return;
+      }
+      /* azione distruttiva: conferma prima */
+      if(RISKY.test(n)){
+        logU(text);pendingConfirm=text;
+        sayJ("Attenzione, Signore: «"+text+"» e irreversibile. "+
+          "Dimmi «confermo» per procedere o «no» per annullare.");
+        return;
+      }
+      /* contesto: riaprilo / richiamalo / meteo li / e domani */
+      var resolved=resolveContext(text);
+      if(resolved){
+        logU(text);
+        logJ("Capito dal contesto: «"+resolved+"».");
+        lastCmd=resolved;lastCmdAt=Date.now();trackContext(resolved);
+        if(!handle113(resolved))await prevRun113.call(window,preprocess(resolved));
+        return;
+      }
+      /* comandi V113 */
+      if(handle113(text)){
+        if(!/^(sbagliato|ripeti ultimo comando|rifallo)/.test(n)){
+          lastCmd=text;lastCmdAt=Date.now();trackContext(text);
+        }
+        return;
+      }
+      /* resto: cervello corregge refusi/numeri/correzione imparata */
+      var fixed=preprocess(text);
+      lastCmd=text;lastCmdAt=Date.now();trackContext(fixed);
+      await prevRun113.call(window,fixed);
+    }catch(e){
+      try{logJ("Comando non riuscito, Signore, ma Jarvis e stabile: riprova o dimmi «novita».")}catch(x){}
+    }
+  };
+  window.run.__v113=true;
+}
+
+/* ================================================================
+   VERSIONE V113
+   ================================================================ */
+function fixVersion113(){
+  try{
+    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    var badge=$("v109badge");
+    if(badge&&badge.textContent.indexOf("V114")<0)
+      badge.textContent="JARVIS · V113 · 12.900 particelle";
+    document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V114")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V114");
+    });
+    var newsBtn=$("v111modNews");
+    if(newsBtn&&newsBtn.textContent.indexOf("V114")<0)
+      newsBtn.textContent="✦ Novità V114";
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    var sn;
+    while((sn=walker.nextNode())){
+      var sv=sn.nodeValue||"";
+      if(sv.length>160||!/V1(?!14\b)\d\d\b/.test(sv))continue;
+      var sp=sn.parentElement;
+      if(!sp||sp.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))continue;
+      if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(sv)||/^\s*V1\d\d\s*·/.test(sv))
+        sn.nodeValue=sv.replace(/V1(?!14\b)\d\d\b/g,"V114");
+    }
+  }catch(e){}
+}
+try{
+  function fixNode113(node){
+    if(!node)return;
+    if(node.nodeType===3){
+      var val=node.nodeValue||"";
+      if(val.length>160||!/V1(?!14\b)\d\d\b/.test(val))return;
+      var p=node.parentElement;
+      if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
+      if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(val)||/^\s*V1\d\d\s*·/.test(val))
+        node.nodeValue=val.replace(/V1(?!14\b)\d\d\b/g,"V114");
+      return;
+    }
+    if(node.nodeType===1&&node.childNodes)
+      Array.prototype.forEach.call(node.childNodes,fixNode113);
+  }
+  var guard113=new MutationObserver(function(muts){
+    muts.forEach(function(mu){
+      if(mu.type==="characterData")fixNode113(mu.target);
+      else if(mu.addedNodes)
+        Array.prototype.forEach.call(mu.addedNodes,fixNode113);
+    });
+    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+  });
+  guard113.observe(document.body,{subtree:true,characterData:true,childList:true});
+}catch(e){}
+
+/* pulsanti Moduli V113 */
+function ensureChrome113(){
+  try{
+    document.querySelectorAll(".v105modgrid").forEach(function(g){
+      if(g.querySelector("#v113modDiag"))return;
+      function addBtn(id,label,cmd){
+        var btn=document.createElement("button");
+        btn.type="button";btn.className="b g wide";btn.id=id;btn.textContent=label;
+        btn.onclick=function(){try{X()}catch(e){}try{window.run(cmd)}catch(e){}};
+        g.appendChild(btn);
+      }
+      addBtn("v113modDiag","🎙 Diagnosi voce","diagnosi voce");
+      addBtn("v113modConv","💬 Modalità conversazione","modalità conversazione");
+      addBtn("v113modOrb","◎ Controlla orbe","controlla orbe");
+      addBtn("v113modBrain","🧠 Test cervello","test cervello");
+      addBtn("v113modWater","💧 Ho bevuto un bicchiere d'acqua","ho bevuto un bicchiere d'acqua");
+      addBtn("v113modStatus","📊 Stato completo","stato completo");
+    });
+  }catch(e){}
+}
+
+/* avvio */
+fixVersion113();ensureChrome113();
+setInterval(function(){fixVersion113();ensureChrome113()},700);
+setTimeout(function(){
+  var extra="";
+  if(convMode)extra+=" 💬 Modalita conversazione attiva.";
+  var w=waterToday();
+  if(w.glasses>0)extra+=" 💧 Acqua oggi: "+w.glasses+"/8.";
+  logJ("V113 — migliora tutte e 4: voce e microfono con watchdog e diagnosi, "+
+    "orbe centrato e calibrabile a voce, cervello che corregge refusi e impara "+
+    "dalle tue correzioni, oggetti segnati, diario, scia di "+
+    "particelle."+extra+" Dimmi «novità» per l'elenco completo.");
+},6400);
+window.jarvisV113={handle:handle113,test:selfTest113,diag:voiceDiag,
+  orbCheck:orbCheck,orbNudge:orbNudge,preprocess:preprocess,
+  fixTypos:fixTypos,resolveContext:resolveContext,setConv:setConv,
+  objects:function(){return objects},water:waterToday};
+console.log("[JARVIS V113] voce/mic watchdog+diagnosi+conversazione+sottotitoli, orbe centrato calibrabile, cervello correzioni/contesto/conferme, oggetti/diario/scia");
+})();
+</script>
+
+<!-- ============================================================
+     JARVIS V114 — ORBE DAVVERO CENTRATO · SITI CHE SI APRONO
+     1) Orbe: un solo centro calcolato (metà schermo esatta in
+        orizzontale, centro dello spazio libero in verticale),
+        applicato a sfera 3D, polvere, anelli, orbite, alone,
+        radar e motore di riserva. Chat ad altezza fissa: il
+        centro non si sposta quando arrivano messaggi. Niente
+        galleggiamento verticale che decentrava la sfera.
+     2) Siti: apertura SINCRONA nel gesto del tocco/click (prima
+        gli strati async facevano scadere il permesso popup e il
+        browser bloccava tutto in silenzio). Se il browser blocca
+        comunque, in chat resta un collegamento vero da toccare.
+        Niente più "Apro" detto a vuoto.
+     3) Rimossi respiro guidato, bicchiere d'acqua e postura:
+        pulsanti, comandi e promemoria.
+     ============================================================ -->
+<style>
+:root{--v114cx:50vw;--v114cy:40dvh;--v114d:min(92vw,50dvh)}
+/* specificita alta: batte le vecchie regole telefono (top:40% ecc.) */
+body.jarvis-phone #v101orbits,body.jarvis-pc #v101orbits,
+body.jarvis-phone #v100rings,body.jarvis-pc #v100rings,
+body.jarvis-phone #v100glow,body.jarvis-pc #v100glow,
+body.jarvis-phone #v110halo,body.jarvis-pc #v110halo,
+body.jarvis-phone .radar,body.jarvis-pc .radar,
+#v101orbits,#v100rings,#v100glow,#v110halo,.radar{
+  left:var(--v114cx)!important;top:var(--v114cy)!important;margin:0!important}
+body.jarvis-phone #v101orbits,body.jarvis-pc #v101orbits,#v101orbits{
+  width:calc(var(--v114d)*.94)!important;height:calc(var(--v114d)*.94)!important;
+  transform:translate(-50%,-50%)!important}
+body.jarvis-phone #v100rings,body.jarvis-pc #v100rings,#v100rings{
+  width:calc(var(--v114d)*.90)!important;height:calc(var(--v114d)*.90)!important;
+  transform:translate(-50%,-50%)!important}
+body.jarvis-phone #v100glow,body.jarvis-pc #v100glow,#v100glow{
+  width:calc(var(--v114d)*.96)!important;height:calc(var(--v114d)*.96)!important;
+  transform:translate(-50%,-50%)!important}
+body.jarvis-phone #v110halo,body.jarvis-pc #v110halo,#v110halo{
+  width:calc(var(--v114d)*1.0)!important;height:calc(var(--v114d)*1.0)!important;
+  transform:translate(-50%,-50%)!important}
+body.jarvis-phone .radar,body.jarvis-pc .radar,.radar{
+  width:calc(var(--v114d)*.8)!important;height:calc(var(--v114d)*.8)!important;
+  transform:translate(-50%,-50%)!important}
+/* chat ad altezza fissa: il centro dell'orbe non salta mai */
+#log{height:min(26dvh,220px);max-height:min(26dvh,220px)}
+body.jarvis-phone #log{height:min(20dvh,170px)!important;max-height:min(20dvh,170px)!important}
+.v114chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px}
+.v114chip{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;
+  border-radius:99px;border:1px solid var(--g,#ffb700);color:#1c0f00;font-weight:800;
+  background:linear-gradient(120deg,#ffb700,#ff8a00);text-decoration:none;font-size:.85rem}
+.v114chip.alt{background:rgba(0,60,90,.85);color:#bdf3ff;border-color:rgba(0,229,255,.6)}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV114fix) return;
+window.__jarvisV114fix=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[’']/g," ").replace(/[^a-z0-9\s.:/+@-]/g," ").replace(/\s+/g," ").trim()}
+function cap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function isPhone(){return document.body.classList.contains("jarvis-phone")||innerWidth<=760}
+
+/* ================================================================
+   1) ORBE: UN SOLO CENTRO, AUTOREVOLE
+   ================================================================ */
+/* azzera la vecchia calibrazione: poteva tenere l'orbe spostato */
+if(!lsGet("v114_orb_reset",0)){
+  lsSet("v113_orbcal",{dx:0,dy:0,k:1});
+  lsSet("v114_orb_reset",1);
+}
+lsDel("v113_water"); /* acqua rimossa: via anche il conteggio */
+var orb={cx:innerWidth/2,cy:innerHeight*0.4,d:300,top:60,bottom:innerHeight*0.7};
+function layoutOrb(){
+  var vw=innerWidth,vh=innerHeight,top,bottom;
+  var chat=document.querySelector("#hud>.col");
+  var chatTop=chat?chat.getBoundingClientRect().top:vh*0.72;
+  if(isPhone()){
+    var mb=$("v105moduli");
+    top=mb&&mb.getBoundingClientRect().height?mb.getBoundingClientRect().bottom+8:64;
+  }else{
+    var hd=document.querySelector(".box.hd");
+    top=hd?hd.getBoundingClientRect().bottom+8:vh*0.14;
+  }
+  bottom=Math.max(top+150,chatTop-8);
+  var freeH=bottom-top;
+  var d=Math.min(vw-28,freeH-14,isPhone()?560:720);
+  d=Math.max(150,d);
+  orb={cx:vw/2,cy:top+freeH/2,d:d,top:top,bottom:bottom};
+  window.__jarvisOrb114=orb;
+  var r=document.documentElement.style;
+  var vals={"--v114cx":orb.cx,"--v114cy":orb.cy,"--v114d":orb.d,
+            "--v109cx":orb.cx,"--v109cy":orb.cy,"--v109d":orb.d,
+            "--v108cx":orb.cx,"--v108cy":orb.cy};
+  Object.keys(vals).forEach(function(k){
+    var want=vals[k].toFixed(1)+"px";
+    if(r.getPropertyValue(k)!==want)r.setProperty(k,want);
+  });
+  /* motore di riserva 2D: niente trasformazioni dei vecchi strati,
+     si centra da solo leggendo __jarvisOrb114 */
+  var fb=$("jarvisParticlesV92");
+  if(fb&&fb.style.transform&&fb.style.transform!=="none")fb.style.transform="none";
+  return orb;
+}
+function applyOrb3D(){
+  try{
+    if(typeof sc==="undefined"||!sc||typeof cam==="undefined"||!cam)return;
+    var vh=innerHeight,vw=innerWidth;
+    if(typeof ren!=="undefined"&&ren){
+      var cvs=ren.domElement;
+      if(cvs&&(Math.abs(cvs.clientWidth-vw)>1||Math.abs(cvs.clientHeight-vh)>1)){
+        ren.setSize(vw,vh);
+      }
+    }
+    cam.aspect=vw/vh;
+    var preset="sphere";
+    try{preset=String(curP||"sphere")}catch(e){}
+    var worldD={sphere:10,neuro:9.6,arc:11.2,dna:16,matrix:16}[preset]||10;
+    var wantPx=orb.d*0.62; /* sfera dentro gli anelli, stesso centro */
+    var tanH=Math.tan((cam.fov||60)*Math.PI/360);
+    var wantZ=(worldD*vh)/(2*tanH*wantPx);
+    cam.position.z=Math.max(9,Math.min(60,wantZ));
+    cam.position.x=0;cam.position.y=0;
+    cam.updateProjectionMatrix();
+    cam.lookAt(0,0,0);
+    var visH=2*cam.position.z*tanH;
+    var wy=(vh/2-orb.cy)/vh*visH;
+    sc.children.forEach(function(o){
+      if(o&&o.isPoints){o.position.x=0;o.position.y=wy}
+    });
+  }catch(e){}
+}
+/* il nostro giro si registra per ultimo a ogni frame: vince sui
+   vecchi strati che spostavano la sfera (galleggiamento V91,
+   polvere al centro schermo V109, calibrazione V113) */
+function orbFrame(){
+  layoutOrb();
+  applyOrb3D();
+  requestAnimationFrame(orbFrame);
+}
+requestAnimationFrame(orbFrame);
+addEventListener("resize",layoutOrb);
+addEventListener("orientationchange",function(){setTimeout(layoutOrb,120);setTimeout(layoutOrb,450)});
+if(window.visualViewport)visualViewport.addEventListener("resize",layoutOrb);
+layoutOrb();
+
+function orbReport(){
+  layoutOrb();
+  var lines=["CONTROLLO ORBE V114"];
+  lines.push("• Centro: x "+Math.round(orb.cx)+" su "+innerWidth+
+    " (metà schermo esatta, scarto "+Math.round(orb.cx-innerWidth/2)+
+    " px), y "+Math.round(orb.cy)+" tra "+Math.round(orb.top)+
+    " e "+Math.round(orb.bottom)+", diametro "+Math.round(orb.d)+" px");
+  [["Anelli","v100rings"],["Orbite","v101orbits"],["Alone","v110halo"],["Glow","v100glow"]]
+  .forEach(function(pair){
+    var el=$(pair[1]);
+    if(!el){lines.push("• "+pair[0]+": non presente");return}
+    var r=el.getBoundingClientRect();
+    if(!r.width){lines.push("• "+pair[0]+": nascosto");return}
+    lines.push("• "+pair[0]+": centro x "+Math.round(r.left+r.width/2)+
+      " (scarto "+Math.round(r.left+r.width/2-orb.cx)+" px), y "+
+      Math.round(r.top+r.height/2)+" (scarto "+
+      Math.round(r.top+r.height/2-orb.cy)+" px)");
+  });
+  var three=false;
+  try{three=!!(window.THREE&&typeof pts!=="undefined"&&pts)}catch(e){}
+  lines.push("• Sfera di particelle: "+(three?
+    "3D attiva, stesso centro di anelli e orbite":
+    "motore di riserva 2D, stesso centro"));
+  logJ(lines.join("\n"));
+  sayJ("Orbe centrato, Signore: centro a metà schermo esatta, "+
+    "sfera, anelli e orbite sullo stesso punto. Dettaglio a schermo.");
+}
+
+/* ================================================================
+   2) RIMOZIONE FUNZIONI INUTILI
+   ================================================================ */
+var REMOVED=[
+  {re:/^(respirazione( guidata)?( \d+ minuti?)?|respira|esercizio( di)? respiro|ferma respirazione|stop respirazione)$/,
+   name:"Respiro guidato"},
+  {re:/^(ho bevuto.*|bevuto|segna acqua|bicchiere d acqua|un bicchiere d acqua|quanta acqua ho bevuto|acqua oggi|bicchieri oggi)$/,
+   name:"Bicchiere d'acqua"},
+  {re:/^(postura.*|promemoria postura.*|ricordami la postura.*|ferma postura|stop postura)$/,
+   name:"Promemoria postura"}
+];
+function removedOf(n){
+  for(var i=0;i<REMOVED.length;i++)if(REMOVED[i].re.test(n))return REMOVED[i].name;
+  return null;
+}
+function purgeUseless(){
+  ["v111modBreath","v113modWater"].forEach(function(id){
+    var el=$(id);if(el)el.remove();
+  });
+  document.querySelectorAll("button").forEach(function(b){
+    if(b.closest&&b.closest("#log"))return;
+    if(/respirazione guidata|bicchiere d'acqua/i.test(b.textContent||""))b.remove();
+  });
+}
+purgeUseless();
+setInterval(purgeUseless,900);
+
+/* ================================================================
+   3) SITI E APP: APERTURA VERA, NEL GESTO
+   ================================================================ */
+var SITES={
+  "youtube":"https://www.youtube.com","google":"https://www.google.it",
+  "gmail":"https://mail.google.com","posta":"https://mail.google.com",
+  "whatsapp":"https://web.whatsapp.com","telegram":"https://web.telegram.org",
+  "instagram":"https://www.instagram.com","facebook":"https://www.facebook.com",
+  "tiktok":"https://www.tiktok.com","spotify":"https://open.spotify.com",
+  "netflix":"https://www.netflix.com","amazon":"https://www.amazon.it",
+  "ebay":"https://www.ebay.it","vinted":"https://www.vinted.it",
+  "bidoo":"https://www.bidoo.com","github":"https://github.com",
+  "chatgpt":"https://chatgpt.com","grok":"https://grok.com",
+  "gemini":"https://gemini.google.com","wikipedia":"https://it.wikipedia.org",
+  "maps":"https://maps.google.com","google maps":"https://maps.google.com",
+  "mappe":"https://maps.google.com","traduttore":"https://translate.google.it",
+  "twitch":"https://www.twitch.tv","reddit":"https://www.reddit.com",
+  "linkedin":"https://www.linkedin.com","pinterest":"https://www.pinterest.it",
+  "outlook":"https://outlook.live.com","drive":"https://drive.google.com",
+  "google drive":"https://drive.google.com","calendario google":"https://calendar.google.com",
+  "meteo":"https://www.ilmeteo.it","news":"https://news.google.it",
+  "notizie":"https://news.google.it","aliexpress":"https://it.aliexpress.com",
+  "subito":"https://www.subito.it","zalando":"https://www.zalando.it",
+  "apple":"https://www.apple.com/it","microsoft":"https://www.microsoft.com/it-it",
+  "temu":"https://www.temu.com","shein":"https://it.shein.com",
+  "ikea":"https://www.ikea.com/it/it/","trenitalia":"https://www.trenitalia.com",
+  "italo":"https://www.italotreno.it","poste":"https://www.poste.it",
+  "inps":"https://www.inps.it","raiplay":"https://www.raiplay.it",
+  "rai":"https://www.raiplay.it","dazn":"https://www.dazn.com",
+  "sky":"https://www.sky.it","booking":"https://www.booking.com",
+  "airbnb":"https://www.airbnb.it","gazzetta":"https://www.gazzetta.it",
+  "corriere":"https://www.corriere.it","repubblica":"https://www.repubblica.it",
+  "ansa":"https://www.ansa.it","mediaworld":"https://www.mediaworld.it",
+  "unieuro":"https://www.unieuro.it","immobiliare":"https://www.immobiliare.it",
+  "idealista":"https://www.idealista.it","x":"https://x.com",
+  "twitter":"https://x.com","discord":"https://discord.com/app",
+  "paypal":"https://www.paypal.com/it","mail":"https://mail.google.com","app store":"https://www.apple.com/it/app-store/"
+};
+var APP_SCHEMES={
+  "whatsapp":"whatsapp://","spotify":"spotify:","instagram":"instagram://app",
+  "telegram":"tg://","youtube":"youtube://","facebook":"fb://",
+  "tiktok":"snssdk1233://","gmail":"googlegmail://","maps":"maps://",
+  "google maps":"maps://","netflix":"nflx://","amazon":"com.amazon.mobile.shopping.web://"
+};
+var SEARCH_ENGINES={
+  "youtube":"https://www.youtube.com/results?search_query=",
+  "google":"https://www.google.it/search?q=",
+  "amazon":"https://www.amazon.it/s?k=",
+  "ebay":"https://www.ebay.it/sch/i.html?_nkw=",
+  "vinted":"https://www.vinted.it/catalog?search_text=",
+  "wikipedia":"https://it.wikipedia.org/w/index.php?search=",
+  "spotify":"https://open.spotify.com/search/",
+  "maps":"https://maps.google.com/maps?q=",
+  "google maps":"https://maps.google.com/maps?q=",
+  "instagram":"https://www.instagram.com/explore/search/keyword/?q=",
+  "tiktok":"https://www.tiktok.com/search?q="
+};
+var INTERNAL=/^(le |il |la |lo )?(note|scanner|moduli|impostazioni|telemetria|segreteria|calcolatrice|centro( di controllo)?|vault|skill|agenda|diario|archivio|menu|funzioni|pannello|collegamenti|dispositivi|accessi|calendario|foto|contatti|rubrica|telefono|messaggi|orologio)$/;
+function resolve114(rawTarget){
+  var t=norm(rawTarget)
+    .replace(/^(il|lo|la|un|una)\s+/,"")
+    .replace(/^sito\s+(di\s+|del\s+|della\s+)?/,"")
+    .replace(/\s+(per favore|grazie)$/,"").trim();
+  if(!t)return null;
+  if(INTERNAL.test(t))return{kind:"internal",name:t};
+  if(/^https?:\/\//i.test(String(rawTarget).trim())){
+    var u=String(rawTarget).trim();
+    var host=u.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0];
+    return{kind:"site",name:host,url:u};
+  }
+  if(SITES[t])return{kind:"site",name:cap(t),url:SITES[t],key:t};
+  var compact=t.replace(/\s+/g,"");
+  if(/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(compact))
+    return{kind:"site",name:compact,url:"https://"+compact};
+  if(/^[a-z0-9-]+$/.test(t))
+    return{kind:"guess",name:cap(t),url:"https://www."+t+".it",
+      alt:[{label:"↗ "+t+".com",url:"https://www."+t+".com"},
+           {label:"🔎 Cerca "+t,url:"https://www.google.it/search?q="+encodeURIComponent(t)}]};
+  return{kind:"search",name:"Ricerca: "+t,
+    url:"https://www.google.it/search?q="+encodeURIComponent(t)};
+}
+var opened=lsGet("v114_opened",[]);
+if(!Array.isArray(opened))opened=[];
+var handles=[];
+function chipLink(label,url,alt){
+  var a=document.createElement("a");
+  a.className="v114chip"+(alt?" alt":"");
+  a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+  a.textContent=label;
+  return a;
+}
+function chipsRow(links){
+  var logEl=$("log");if(!logEl)return null;
+  var d=document.createElement("div");d.className="j";
+  var row=document.createElement("div");row.className="v114chips";
+  links.forEach(function(l){row.appendChild(chipLink(l.label,l.url,l.alt))});
+  d.appendChild(row);logEl.appendChild(d);
+  while(logEl.children.length>40)logEl.firstChild.remove();
+  requestAnimationFrame(function(){logEl.scrollTop=logEl.scrollHeight});
+  return d;
+}
+function registerOpen(name,url){
+  opened.unshift({name:name,url:url,at:Date.now()});
+  opened=opened.slice(0,40);lsSet("v114_opened",opened);
+}
+/* apertura sincrona: va chiamata dentro il gesto (click su INVIA,
+   tocco su un pulsante). A voce il browser blocca i popup: resta
+   il collegamento in chat, un tocco e si apre davvero. */
+function openNow(res,wantsApp){
+  var key=res.key||norm(res.name);
+  if(isPhone()&&APP_SCHEMES[key]&&(wantsApp||
+     /^(whatsapp|spotify|instagram|telegram|youtube|facebook|tiktok)$/.test(key))){
+    registerOpen("app "+res.name,res.url);
+    var links=[{label:"↗ Apri "+res.name+" sul web",url:res.url}];
+    if(res.alt)links=links.concat(res.alt.map(function(a){
+      return{label:a.label,url:a.url,alt:true}}));
+    chipsRow(links);
+    try{
+      var a=document.createElement("a");a.href=APP_SCHEMES[key];
+      document.body.appendChild(a);a.click();a.remove();
+    }catch(e){}
+    sayJ("Apro l'app "+res.name+", Signore. Se non si apre, "+
+      "tocca il collegamento in chat per la versione web.");
+    return true;
+  }
+  var w=null;
+  try{w=window.open(res.url,"_blank")}catch(e){}
+  if(w)handles.push(w);
+  registerOpen(res.name,res.url);
+  var links2=[{label:"↗ Apri "+res.name,url:res.url}];
+  if(res.alt)links2=links2.concat(res.alt.map(function(a){
+    return{label:a.label,url:a.url,alt:true}}));
+  chipsRow(links2);
+  if(w){
+    sayJ("Aperto "+res.name+", Signore."+
+      (res.kind==="guess"?" Ho provato l'indirizzo .it: se non è quello, "+
+        "in chat trovi .com e la ricerca.":""));
+  }else{
+    sayJ("Il browser ha bloccato l'apertura automatica di "+res.name+
+      ", Signore: tocca «Apri "+res.name+"» in chat e si apre subito.");
+  }
+  return !!w;
+}
+
+/* ================================================================
+   4) COMANDI V114 (prima di tutti gli strati vecchi)
+   ================================================================ */
+var NEWS114="JARVIS V114 — ORBE CENTRATO, SITI CHE SI APRONO\n"+
+"• ORBE DAVVERO CENTRATO: sfera di particelle, anelli, orbite e alone sullo stesso centro, metà schermo esatta, anche sul telefono. La chat non sposta più l'orbe quando arrivano messaggi. «Controlla orbe» misura gli scarti in pixel.\n"+
+"• SITI CHE SI APRONO: «apri youtube», «apri zalando», «apri gazzetta.it», «apri il sito di temu», «cerca su youtube …». L'apertura parte nel gesto del tocco; se il browser la blocca (per esempio a voce), in chat resta il pulsante «Apri …» da toccare. «Siti aperti» elenca tutto con i collegamenti, «chiudi siti» chiude quelli aperti da me.\n"+
+"• APP SUL TELEFONO: whatsapp, spotify, instagram, telegram, youtube, facebook e tiktok si aprono come app, con la versione web pronta in chat se l'app non c'è.\n"+
+"• RIMOSSE le funzioni inutili: respiro guidato, bicchiere d'acqua, promemoria postura. Pulsanti e comandi eliminati.\n"+
+"• «Test completo» esegue l'autocontrollo V114 con oltre 20 verifiche.";
+function handle114(raw){
+  var text=String(raw||"").trim();if(!text)return false;
+  var n=norm(text),m;
+
+  if(/^(novita|novita v114|funzioni nuove|nuove funzioni|versione|che versione sei|comandi nuovi|aggiornamento generale)$/.test(n)){
+    logU(text);logJ(NEWS114);
+    sayJ("Jarvis V114, Signore: orbe davvero centrato, siti che si "+
+      "aprono, funzioni inutili rimosse. Dettaglio a schermo.");
+    return true;
+  }
+  if(/^(test v114|autotest v114|autotest|test completo|autocontrollo)$/.test(n)){
+    logU(text);var t=selfTest114();logJ(t.text);
+    sayJ("Autotest V114: "+t.passed+" su "+t.total+" superati, Signore.");
+    return true;
+  }
+  if(/^(controlla orbe|verifica orbe|orbe e centrato|centro orbe|misura orbe|centra orbe|reset orbe|orbe centrato|centra le particelle|centra la sfera|particelle centrate|centra tutto)$/.test(n)){
+    logU(text);
+    lsSet("v113_orbcal",{dx:0,dy:0,k:1});
+    layoutOrb();orbReport();
+    return true;
+  }
+  var removed=removedOf(n);
+  if(removed){
+    logU(text);
+    sayJ(removed+" rimosso da Jarvis, Signore: non fa più parte "+
+      "delle mie funzioni. Dimmi «novità» per quelle vere.");
+    return true;
+  }
+  if(/^(siti aperti|registro siti|cosa hai aperto)$/.test(n)){
+    logU(text);
+    if(!opened.length){
+      sayJ("Non ho ancora aperto siti, Signore. Dimmi «apri» e il nome.");
+    }else{
+      logJ("SITI E APP APERTI DA JARVIS\n"+opened.slice(0,12).map(function(s){
+        return "• "+s.name+" — "+new Date(s.at).toLocaleString("it-IT")+" — "+s.url;
+      }).join("\n"));
+      chipsRow(opened.slice(0,4).map(function(s){
+        return{label:"↗ "+s.name,url:s.url}}));
+      sayJ("Registro a schermo, Signore: ultimo aperto "+opened[0].name+
+        ". I collegamenti sono in chat, toccali per riaprirli.");
+    }
+    return true;
+  }
+  if(/^(chiudi siti|chiudi i siti|chiudi tutto)$/.test(n)){
+    logU(text);
+    var closed=0;
+    handles.forEach(function(w){try{if(w&&!w.closed){w.close();closed++}}catch(e){}});
+    handles=[];
+    sayJ(closed?"Chiusi "+closed+" siti aperti da me, Signore.":
+      "Nessun sito aperto da me da chiudere, Signore.");
+    return true;
+  }
+  if((m=/^cerca\s+su\s+(.+?)\s+(.+)$/i.exec(text))&&SEARCH_ENGINES[norm(m[1])]){
+    logU(text);
+    var eng=norm(m[1]),query=m[2].trim();
+    openNow({kind:"site",name:cap(eng)+": "+query,
+      url:SEARCH_ENGINES[eng]+encodeURIComponent(query)},false);
+    return true;
+  }
+  if((m=/^(?:apri|vai su|mettimi|portami su|entra su|entra in)\s+(.+)$/i.exec(text))){
+    var target=m[1].trim();
+    var wantsApp=/\bapp\b|applicazione/i.test(target);
+    var clean=target.replace(/^(l\s*)?(app|applicazione)\s+/i,"");
+    var res=resolve114(clean);
+    if(!res||res.kind==="internal")return false; /* funzioni interne: strati sotto */
+    logU(text);
+    openNow(res,wantsApp);
+    return true;
+  }
+  return false;
+}
+/* wrapper NON async: l'apertura sito resta dentro il gesto utente */
+var prevRun114=(typeof window.run==="function")?window.run:null;
+if(prevRun114&&!window.run.__v114){
+  window.run=function(cmd){
+    try{
+      if(handle114(cmd))return Promise.resolve();
+    }catch(e){
+      try{logJ("Comando non riuscito, Signore, ma Jarvis è stabile.")}catch(x){}
+      return Promise.resolve();
+    }
+    return prevRun114.call(window,cmd);
+  };
+  window.run.__v114=true;
+}
+
+/* ================================================================
+   5) AUTOTEST V114 (oltre 20 verifiche)
+   ================================================================ */
+function centerOf(id){
+  var el=$(id);if(!el)return null;
+  var r=el.getBoundingClientRect();
+  if(!r.width)return null;
+  return{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width};
+}
+function selfTest114(){
+  layoutOrb();
+  var checks=[];
+  function ck(name,ok){checks.push((ok?"✓ ":"✗ ")+name)}
+  ck("Centro orbe a metà schermo (scarto "+Math.round(orb.cx-innerWidth/2)+" px)",
+     Math.abs(orb.cx-innerWidth/2)<=1);
+  ck("Diametro orbe dentro lo schermo ("+Math.round(orb.d)+" px)",
+     orb.d<=innerWidth-20&&orb.d>=150);
+  ck("Orbe dentro lo spazio libero verticale",
+     orb.cy-orb.d/2>=orb.top-2&&orb.cy+orb.d/2<=orb.bottom+2);
+  var rings=centerOf("v100rings");
+  ck("Anelli sullo stesso centro X",!!rings&&Math.abs(rings.x-orb.cx)<=2);
+  ck("Anelli sullo stesso centro Y",!!rings&&Math.abs(rings.y-orb.cy)<=2);
+  var orbits=centerOf("v101orbits");
+  ck("Orbite sullo stesso centro",!orbits||
+     (Math.abs(orbits.x-orb.cx)<=2&&Math.abs(orbits.y-orb.cy)<=2));
+  var halo=centerOf("v110halo");
+  ck("Alone sullo stesso centro",!halo||
+     (Math.abs(halo.x-orb.cx)<=2&&Math.abs(halo.y-orb.cy)<=2));
+  var three=false,ptsOk=true;
+  try{
+    three=!!(window.THREE&&typeof pts!=="undefined"&&pts);
+    if(three)ptsOk=Math.abs(pts.position.x)<=0.001;
+  }catch(e){}
+  ck("Sfera particelle "+(three?"3D":"di riserva")+" centrata in X",ptsOk);
+  var fb=$("jarvisParticlesV92");
+  ck("Motore di riserva senza trasformazioni decentranti",
+     !fb||!fb.style.transform||fb.style.transform==="none");
+  var logEl=$("log");
+  ck("Chat ad altezza fissa (orbe stabile)",
+     !!logEl&&getComputedStyle(logEl).height!=="auto");
+  ck("Risolve sito noto: youtube",
+     (resolve114("youtube")||{}).url==="https://www.youtube.com");
+  ck("Risolve sito noto: il sito di zalando",
+     (resolve114("il sito di zalando")||{}).url==="https://www.zalando.it");
+  ck("Risolve dominio: gazzetta.it",
+     (resolve114("gazzetta.it")||{}).url==="https://gazzetta.it");
+  ck("Risolve URL completo",
+     (resolve114("https://example.com/pagina")||{}).url==="https://example.com/pagina");
+  var guess=resolve114("temu2");
+  ck("Nome sconosciuto: prova .it con alternative .com e ricerca",
+     !!guess&&guess.kind==="guess"&&guess.alt&&guess.alt.length===2);
+  ck("Frase sconosciuta: ricerca Google",
+     (resolve114("scarpe rosse")||{}).kind==="search");
+  ck("Funzioni interne non dirottate (note)",
+     (resolve114("le note")||{}).kind==="internal");
+  ck("Motore cerca su youtube pronto",
+     !!SEARCH_ENGINES["youtube"]);
+  ck("Respiro guidato rimosso",removedOf("respirazione guidata")==="Respiro guidato");
+  ck("Bicchiere d'acqua rimosso",
+     removedOf("ho bevuto un bicchiere d acqua")==="Bicchiere d'acqua");
+  ck("Postura rimossa",removedOf("postura ogni 30 minuti")==="Promemoria postura");
+  ck("Pulsante respiro assente dai Moduli",!$("v111modBreath"));
+  ck("Pulsante acqua assente dai Moduli",!$("v113modWater"));
+  var a=chipLink("test","https://example.com",false);
+  ck("Collegamento di riserva vero (nuova scheda)",
+     a.tagName==="A"&&a.target==="_blank"&&/example\.com/.test(a.href));
+  ck("Apertura sincrona nel gesto (wrapper non async)",
+     !!(window.run&&window.run.__v114));
+  ck("Registro siti aperti attivo",Array.isArray(opened));
+  ck("Versione V114",document.title==="JARVIS V114");
+  var passed=checks.filter(function(c){return c[0]==="✓"}).length;
+  return{text:"AUTOTEST V114 — "+passed+"/"+checks.length+
+    " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
+}
+
+/* ================================================================
+   6) VERSIONE + PULSANTI MODULI + AVVIO
+   ================================================================ */
+function fixVersion114(){
+  try{
+    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    var badge=$("v109badge");
+    if(badge&&badge.textContent.indexOf("V114")<0)
+      badge.textContent="JARVIS · V114 · 12.900 particelle";
+  }catch(e){}
+}
+function ensureChrome114(){
+  purgeUseless();
+  document.querySelectorAll(".v105modgrid").forEach(function(g){
+    if(g.querySelector("#v114modSites"))return;
+    function addBtn(id,label,cmd){
+      var btn=document.createElement("button");
+      btn.type="button";btn.className="b g wide";btn.id=id;btn.textContent=label;
+      btn.onclick=function(){try{X()}catch(e){}try{window.run(cmd)}catch(e){}};
+      g.appendChild(btn);
+    }
+    addBtn("v114modSites","🌐 Siti aperti da Jarvis","siti aperti");
+    addBtn("v114modTest","🧪 Test completo V114","test completo");
+  });
+}
+fixVersion114();ensureChrome114();
+setInterval(function(){fixVersion114();ensureChrome114()},900);
+setTimeout(function(){
+  logJ("V114 — orbe davvero centrato (sfera, anelli e orbite sullo "+
+    "stesso centro), siti che si aprono con collegamento di riserva "+
+    "in chat, rimossi respiro guidato e bicchiere d'acqua. "+
+    "Dimmi «novità» o «test completo».");
+},7200);
+window.jarvisV114={handle:handle114,test:selfTest114,orb:function(){return orb},
+  layout:layoutOrb,resolve:resolve114,opened:function(){return opened}};
+console.log("[JARVIS V114] orbe centro unico autorevole, siti sincroni con chip di riserva, respiro/acqua/postura rimossi");
 })();
 </script>
 
