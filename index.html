@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head>
 <script>
-/* JARVIS V122 — GOVERNATORE ANTI-FREEZE + TELEFONO LEGGERO (grafica e identita' di Cristian invariate).
+/* JARVIS V123 — GOVERNATORE ANTI-FREEZE + TELEFONO LEGGERO (grafica e identita' di Cristian invariate).
    120 versioni impilate registravano decine di loop di particelle, 100+ timer e
    osservatori che saturavano la CPU del telefono: schermo congelato, orologio
    fermo, impossibile scrivere o parlare. Qui il lavoro viene solo razionato:
@@ -17,8 +17,19 @@
   window.__jarvisPhone=PHONE;
   var active=0, ids={};
   window.setInterval=function(fn,delay){
+    /* V123: i riscrittori cosmetici degli strati vecchi (versioni, pulsanti
+       Moduli, purge) hanno gia' girato una volta all'avvio: farli ripetere
+       ogni 300-900 ms percorreva il DOM in continuazione e bloccava il
+       telefono. Qui girano un'ultima volta dopo l'avvio e mai piu'. */
+    try{
+      var src=String(fn);
+      if(/fixVersion|fixNames|fixIdentity|ensureChrome|ensureButtons|purgeUI|purgeUseless|removeRail|paintVersion|injectBrainUI|ensureParticles/.test(src)){
+        setTimeout(function(){ try{ fn(); }catch(e){} },2500);
+        return 0;
+      }
+    }catch(e){}
     delay=+delay||0; var minD=PHONE?900:350; if(delay<minD) delay=minD;
-    if(active>=(PHONE?40:80) && delay<10000) return 0;
+    if(active>=(PHONE?28:80) && delay<10000) return 0;
     active++; var id=realSI(fn,delay); ids[id]=1; return id;
   };
   window.clearInterval=function(id){
@@ -849,7 +860,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V122</title>
+<title>JARVIS V123</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -917,7 +928,7 @@ window.cfg = window.cfg || window.cfg;
 
 <div class="ov scan"></div><div class="ov grid"></div><div class="radar"></div><div id="cv"></div>
 <div id="hud">
- <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V122</div><div id="clk" style="font-size:10px">--:--:--</div></div>
+ <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V123</div><div id="clk" style="font-size:10px">--:--:--</div></div>
   <div class="row"><button class="b" onclick="M('mod')">Moduli</button><button class="b" onclick="M('tel')">Telemetria</button><button class="b g" onclick="M('set')">⚙ Impostazioni</button><button class="b g" id="net">ONLINE</button></div></div>
  <div class="mid"><div id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="st" onclick="M('mod')">[ COMANDO PRONTO ]</div></div>
  <div class="col"><div id="log"></div>
@@ -7839,7 +7850,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!wire()){ var t=0,iv=setInterval(function(){t++; if(wire()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V120'; }catch(e){} }, 1000);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V123'; }catch(e){} }, 1000);
   console.log('[JARVIS] ultima versione stack ricostruita');
 })();
 </script>
@@ -8101,7 +8112,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   }
   if(!install()){ var t=0,iv=setInterval(function(){t++; if(install()||t>80) clearInterval(iv);},100); }
 
-  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V120'; }catch(e){} }, 900);
+  setTimeout(function(){ try{ var el=document.querySelector('.box.hd .t'); if(el) el.textContent='J.A.R.V.I.S. V123'; }catch(e){} }, 900);
   console.log('[JARVIS v45] app universali + rubrica WhatsApp');
 })();
 </script>
@@ -9746,7 +9757,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   setTimeout(function(){
     try{
       var el=document.querySelector('.box.hd .t');
-      if(el) el.textContent = 'J.A.R.V.I.S. V120';
+      if(el) el.textContent = 'J.A.R.V.I.S. V123';
     }catch(e){}
   }, 600);
 
@@ -10717,7 +10728,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
 <!-- JARVIS 84 - MEGA PACK - TANTE NUOVE FUNZIONI -->
 <script>
 (function(){
- var NOME = "Jarvis V120";
+ var NOME = "Jarvis V123";
 
  // --- AGGIORNA NOME E TUTTO A JARVIS 84 ---
  try{
@@ -10791,7 +10802,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
  n = n.replace(/^(ehi |hey |ok )?(jarvis)[, ]*/i,'');
 
  // --- NOME / VERSIONE ---
- if(/^versione$/.test(n)){ speak('Sono Jarvis V120'); return true; }
+ if(/^versione$/.test(n)){ speak('Sono Jarvis V123'); return true; }
  if(/^come ti chiami$/.test(n)){ speak('Mi chiamo Jarvis V120'); return true; }
  if(/^cosa sai fare$/.test(n) || /^aiuto$/.test(n) || /^comandi$/.test(n)){
  speak('So fare tantissime cose: promemoria, note, batteria, copia negli appunti, schermo intero, vibrazione, barzellette, indovina il numero, conto alla rovescia, quiz, idee, password, diario umore, scarica testo, orario, data, meteo, e molto altro. Dimmi cosa vuoi.');
@@ -11437,13 +11448,13 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
   /* Nome in alto: JARVIS V120, stessa grafica */
-  document.title = "JARVIS V120";
+  document.title = "JARVIS V123";
   function renameHeader() {
     document.querySelectorAll("h1,h2,.title,.logo,.brand,header *").forEach(el => {
       if (el.children.length) return;
       const t = el.textContent || "";
       if (/stark os ultra|stark os/i.test(t)) el.textContent = t.replace(/stark os ultra|stark os/i, "V87");
-      else if (/^j\.?a\.?r\.?v\.?i\.?s\.?$/i.test(t.trim())) el.textContent = "JARVIS V120";
+      else if (/^j\.?a\.?r\.?v\.?i\.?s\.?$/i.test(t.trim())) el.textContent = "JARVIS V123";
     });
   }
   renameHeader();
@@ -11935,7 +11946,7 @@ const _r31=run;run=function(c){const t=String(c).trim(),n=norm(t);let m;const go
 </script>
 
 <script>
-(function(){var b=document.createElement('div');b.textContent='JARVIS V120 · 12.900 particelle';
+(function(){var b=document.createElement('div');b.textContent='JARVIS V123 · 12.900 particelle';
 b.style.cssText='position:fixed;left:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:9998;font:11px monospace;color:#22d3ee;opacity:.75;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis';
 document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);setTimeout(function(){b.remove()},10000);})();
 </script>
@@ -12580,11 +12591,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- nomi e versione allineati ---------- */
   function fixNames() {
     try {
-      document.title = "JARVIS V120";
+      document.title = "JARVIS V123";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V107/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V120";
+      if (head && !/V107/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V123";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V120";
+      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V123";
     } catch (e) {}
   }
   fixNames();
@@ -13038,7 +13049,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   scanPanel.className = "v96panel";
   scanPanel.id = "v96scanner";
   scanPanel.innerHTML =
-    '<div class="v96head"><div class="t">🔎 SCANNER V120</div>' +
+    '<div class="v96head"><div class="t">🔎 SCANNER V123</div>' +
     '<button class="b" id="v96sTorch" type="button">🔦 Torcia</button>' +
     '<button class="b" id="v96sFlip" type="button">🔄 Camera</button>' +
     '<button class="b" id="v96sClose" type="button">✕ Chiudi</button></div>' +
@@ -13697,7 +13708,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     let m;
 
     /* identità e novità */
-    if (/^(versione|che versione sei)$/.test(n)) { speak("Sono Jarvis V120, Signore: particelle aumentate e adattive, note complete, scanner nuovo e cervello con più contesto."); return true; }
+    if (/^(versione|che versione sei)$/.test(n)) { speak("Sono Jarvis V123, Signore: particelle aumentate e adattive, note complete, scanner nuovo e cervello con più contesto."); return true; }
     if (/^come ti chiami$/.test(n)) { speak("Mi chiamo Jarvis, versione V98, al vostro servizio Signore."); return true; }
     if (/^(novita|novita v96|cosa sai fare di nuovo|nuove funzioni)$/.test(n)) {
       speak("Novità V98, Signore: particelle aumentate ma adattive, così la sfera è piena e fluida. " +
@@ -13966,11 +13977,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames97() {
     try {
-      document.title = "JARVIS V120";
+      document.title = "JARVIS V123";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V107/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V120";
+      if (head && !/V107/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V123";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V120";
+      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V123";
     } catch (e) {}
   }
   fixNames97();
@@ -14486,7 +14497,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     let m;
 
     if (/^(versione|che versione sei)$/.test(n)) {
-      speak("Sono Jarvis V120, Signore: particelle adattive, note complete, scanner nuovo e controllo completo del computer tramite ponte.");
+      speak("Sono Jarvis V123, Signore: particelle adattive, note complete, scanner nuovo e controllo completo del computer tramite ponte.");
       return true;
     }
     if (/^(novita|novita v97|cosa sai fare di nuovo|nuove funzioni)$/.test(n)) {
@@ -14658,11 +14669,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 
   function fixNames98() {
     try {
-      document.title = "JARVIS V120";
+      document.title = "JARVIS V123";
       const head = document.querySelector(".box.hd .t");
-      if (head && !/V107/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V120";
+      if (head && !/V107/.test(head.textContent)) head.textContent = "J.A.R.V.I.S. V123";
       const gate = document.querySelector("#gate .t");
-      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V120";
+      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V123";
     } catch (e) {}
   }
   fixNames98();
@@ -15237,7 +15248,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
       const n = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
       try {
         if (/^(versione|che versione sei)$/.test(n)) {
-          speak98("Sono Jarvis V120, Signore: moduli PC, Alexa e Telegram in un'unica sezione, " +
+          speak98("Sono Jarvis V123, Signore: moduli PC, Alexa e Telegram in un'unica sezione, " +
             "12.900 particelle centrate nel cerchio e audio e microfono sistemati su iPad.");
           return;
         }
@@ -15298,7 +15309,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
 (function () {
   if (window.__jarvisV99) return;
   window.__jarvisV99 = true;
-  var V99_STAMP = "V120 · 14/12/2026 12:51 CET";
+  var V99_STAMP = "V123 · 15/12/2026 CET";
   var $id = function (id) { return document.getElementById(id); };
   var lsGet = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   var lsSet = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -15312,11 +15323,11 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   /* ---------- identità V99 (anche contro i vecchi strati) ---------- */
   function fixNames99() {
     try {
-      if (document.title !== "JARVIS V120") document.title = "JARVIS V120";
+      if (document.title !== "JARVIS V123") document.title = "JARVIS V123";
       var head = document.querySelector(".box.hd .t");
-      if (head && head.textContent !== "J.A.R.V.I.S. V120") head.textContent = "J.A.R.V.I.S. V120";
+      if (head && head.textContent !== "J.A.R.V.I.S. V123") head.textContent = "J.A.R.V.I.S. V123";
       var gate = document.querySelector("#gate .t");
-      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V120";
+      if (gate && !/V107/.test(gate.textContent)) gate.textContent = "JARVIS V123";
       if (head && !$id("v99stamp")) {
         var st = document.createElement("div");
         st.id = "v99stamp";
@@ -15623,7 +15634,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
   var center = document.createElement("div");
   center.id = "v99center";
   center.setAttribute("role", "dialog");
-  center.setAttribute("aria-label", "Centro di controllo Jarvis V120");
+  center.setAttribute("aria-label", "Centro di controllo Jarvis V123");
   center.innerHTML =
     '<div class="v99head"><div class="t">🎛 CENTRO DI CONTROLLO</div>' +
     '<span class="v99stamp">' + V99_STAMP + '</span>' +
@@ -15764,7 +15775,7 @@ document.body.appendChild(b);setTimeout(function(){b.style.opacity='0'},9000);se
     if (grid && !$id("v99ModCenter")) {
       var bc = document.createElement("button");
       bc.className = "b g"; bc.id = "v99ModCenter"; bc.type = "button";
-      bc.textContent = "🎛 Centro di controllo V120";
+      bc.textContent = "🎛 Centro di controllo V123";
       bc.onclick = function () { try { X(); } catch (e) {} openCenter("dispositivi"); };
       var ba = document.createElement("button");
       ba.className = "b g"; ba.id = "v99ModAccess"; ba.type = "button";
@@ -16682,7 +16693,7 @@ body.v100q0 .hd:after{animation:none}
 (function(){
   if(window.__jarvisV100) return;
   window.__jarvisV100 = true;
-  var STAMP = "V120 · 14/12/2026 12:51 CET";
+  var STAMP = "V123 · 15/12/2026 CET";
   var reduced = false;
   try{ reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
 
@@ -16741,7 +16752,7 @@ body.v100q0 .hd:after{animation:none}
   boot.id = "v100boot"; boot.setAttribute("aria-hidden","true");
   boot.innerHTML =
     '<div class="bring"></div>' +
-    '<div class="bt">J.A.R.V.I.S. V120</div>' +
+    '<div class="bt">J.A.R.V.I.S. V123</div>' +
     '<div class="bs">' + STAMP + ' · CENTRO DI CONTROLLO</div>' +
     '<div class="bbar"><i></i></div>' +
     '<div class="bstep" id="v100bstep">Nucleo grafico…</div>';
@@ -16759,11 +16770,11 @@ body.v100q0 .hd:after{animation:none}
   /* ---------- identità V100 (sopra gli strati precedenti) ---------- */
   function fixNames100(){
     try{
-      if(document.title !== "JARVIS V120") document.title = "JARVIS V120";
+      if(document.title !== "JARVIS V123") document.title = "JARVIS V123";
       var head = document.querySelector(".box.hd .t");
-      if(head && head.textContent !== "J.A.R.V.I.S. V120") head.textContent = "J.A.R.V.I.S. V120";
+      if(head && head.textContent !== "J.A.R.V.I.S. V123") head.textContent = "J.A.R.V.I.S. V123";
       var gate = document.querySelector("#gate .t");
-      if(gate && gate.textContent !== "JARVIS V120") gate.textContent = "JARVIS V120";
+      if(gate && gate.textContent !== "JARVIS V123") gate.textContent = "JARVIS V123";
       var stamp = document.getElementById("v99stamp");
       if(stamp && stamp.textContent.indexOf("V100") === -1)
         stamp.textContent = STAMP + " · CENTRO DI CONTROLLO";
@@ -16775,7 +16786,7 @@ body.v100q0 .hd:after{animation:none}
       if(modBtn && modBtn.textContent.indexOf("V99") !== -1)
         modBtn.textContent = modBtn.textContent.replace("V99","V100");
       var center = document.getElementById("v99center");
-      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V120");
+      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V123");
     }catch(e){}
   }
   fixNames100();
@@ -16784,8 +16795,8 @@ body.v100q0 .hd:after{animation:none}
   [300,1200,3000].forEach(function(ms){
     setTimeout(function(){
       Array.prototype.forEach.call(document.querySelectorAll("body > div"), function(el){
-        if(el.children.length===0 && /^JARVIS V120 ·/.test(el.textContent||""))
-          el.textContent = "JARVIS V120 · 12.900 particelle";
+        if(el.children.length===0 && /^JARVIS V123 ·/.test(el.textContent||""))
+          el.textContent = "JARVIS V123 · 12.900 particelle";
       });
     }, ms);
   });
@@ -17141,7 +17152,7 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   "use strict";
   if(window.__jarvisV101) return;
   window.__jarvisV101 = true;
-  var STAMP101 = "V120 · 15/12/2026 CET";
+  var STAMP101 = "V123 · 15/12/2026 CET";
   var reduced101 = false;
   try{ reduced101 = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   function $(id){ return document.getElementById(id); }
@@ -17225,13 +17236,13 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   /* ---------- identità V101 ---------- */
   function fixNames101(){
     try{
-      if(document.title !== "JARVIS V120") document.title = "JARVIS V120";
+      if(document.title !== "JARVIS V123") document.title = "JARVIS V123";
       var head = document.querySelector(".box.hd .t");
-      if(head && head.textContent !== "J.A.R.V.I.S. V120") head.textContent = "J.A.R.V.I.S. V120";
+      if(head && head.textContent !== "J.A.R.V.I.S. V123") head.textContent = "J.A.R.V.I.S. V123";
       var gate = document.querySelector("#gate .t");
-      if(gate && gate.textContent !== "JARVIS V120") gate.textContent = "JARVIS V120";
+      if(gate && gate.textContent !== "JARVIS V123") gate.textContent = "JARVIS V123";
       var center = $("v99center");
-      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V120");
+      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V123");
       Array.prototype.forEach.call(document.querySelectorAll(".v99stamp"), function(el){
         if(el.textContent.indexOf("V107") === -1)
           el.textContent = STAMP101 + " · CENTRO DI CONTROLLO";
@@ -17243,13 +17254,13 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
       if(modBtn && /V9\d|V100|V101/.test(modBtn.textContent))
         modBtn.textContent = modBtn.textContent.replace(/V9\d|V100|V101/g,"V107");
       var boot = document.querySelector("#v100boot .bt");
-      if(boot && boot.textContent !== "J.A.R.V.I.S. V120") boot.textContent = "J.A.R.V.I.S. V120";
+      if(boot && boot.textContent !== "J.A.R.V.I.S. V123") boot.textContent = "J.A.R.V.I.S. V123";
       var bootSub = document.querySelector("#v100boot .bs");
       if(bootSub && bootSub.textContent.indexOf("V107") === -1)
         bootSub.textContent = STAMP101 + " · NUOVA INTERFACCIA";
       Array.prototype.forEach.call(document.querySelectorAll("body > div"), function(el){
         if(el.children.length===0 && /^JARVIS V(99|100|101) ·/.test(el.textContent||""))
-          el.textContent = "JARVIS V120 · 12.900 particelle";
+          el.textContent = "JARVIS V123 · 12.900 particelle";
       });
     }catch(e){}
   }
@@ -18115,7 +18126,7 @@ body.v102lowfx .v101orbit{animation:none!important}
   "use strict";
   if(window.__jarvisV107) return;
   window.__jarvisV107 = true;
-  var STAMP102 = "V120 · 14/12/2026 12:51 CET";
+  var STAMP102 = "V123 · 15/12/2026 CET";
   var isIOS102 = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var reduced102 = false;
@@ -18131,22 +18142,22 @@ body.v102lowfx .v101orbit{animation:none!important}
   /* ---------- identità V107 (stessa grafica, marcatore nuovo) ---------- */
   function fixIdentity102(){
     try{
-      if(document.title !== "JARVIS V120") document.title = "JARVIS V120";
+      if(document.title !== "JARVIS V123") document.title = "JARVIS V123";
       var head = document.querySelector(".box.hd .t");
-      if(head && head.textContent !== "J.A.R.V.I.S. V120") head.textContent = "J.A.R.V.I.S. V120";
+      if(head && head.textContent !== "J.A.R.V.I.S. V123") head.textContent = "J.A.R.V.I.S. V123";
       var gate = document.querySelector("#gate .t");
-      if(gate && gate.textContent !== "JARVIS V120") gate.textContent = "JARVIS V120";
+      if(gate && gate.textContent !== "JARVIS V123") gate.textContent = "JARVIS V123";
       var badge = $("v101stamp");
       if(badge && badge.textContent !== STAMP102) badge.textContent = STAMP102;
       var mark = $("v101mark");
       if(mark && mark.textContent !== "102") mark.textContent = "102";
       var center = $("v99center");
-      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V120");
+      if(center) center.setAttribute("aria-label","Centro di controllo Jarvis V123");
       Array.prototype.forEach.call(document.querySelectorAll(".v99stamp"),function(el){
         if(el.textContent.indexOf("V107") === -1) el.textContent = STAMP102 + " · CENTRO DI CONTROLLO";
       });
       var boot = document.querySelector("#v100boot .bt");
-      if(boot && boot.textContent !== "J.A.R.V.I.S. V120") boot.textContent = "J.A.R.V.I.S. V120";
+      if(boot && boot.textContent !== "J.A.R.V.I.S. V123") boot.textContent = "J.A.R.V.I.S. V123";
       var scanTitle = document.querySelector("#v96scanner .v96head .t");
       if(scanTitle && scanTitle.textContent.indexOf("V107") === -1)
         scanTitle.textContent = scanTitle.textContent.replace(/V10\d/,"V107");
@@ -19930,7 +19941,7 @@ body.v102lowfx .v101orbit{animation:none!important}
       try{
         if(/^(versione|che versione sei|novita|novita v102)$/.test(n)){
           logU(raw);
-          sayF("Sono Jarvis V120, Signore: stessa estetica, barra laterale rimossa — centro, dispositivi, accessi, note e scanner si comandano a voce o scrivendo. " +
+          sayF("Sono Jarvis V123, Signore: stessa estetica, barra laterale rimossa — centro, dispositivi, accessi, note e scanner si comandano a voce o scrivendo. " +
             "App aperte subito senza conferma, Comandi Rapidi iOS con ritorno immediato qui, cassaforte credenziali cifrata solo su questo dispositivo, " +
             "scanner con qualità inquadratura e scatto automatico, e cervello solo Groq che pianifica ed esegue tutto Jarvis.");
           return Promise.resolve();
@@ -21955,7 +21966,7 @@ function thinkSequence(raw){
     if(/^(aiuto|comandi|cosa sai fare|help)$/.test(n)){ logU(text); helpAll(); return Promise.resolve(); }
     if(/^(versione|che versione sei|novita)$/.test(n)){
       logU(text);
-      sayJ("Sono Jarvis V120, Signore, stessa estetica. Ora il cervello principale è il tuo, locale e senza chiave; Groq si attiva solo se lo chiedi tu con «usa Groq». "+
+      sayJ("Sono Jarvis V123, Signore, stessa estetica. Ora il cervello principale è il tuo, locale e senza chiave; Groq si attiva solo se lo chiedi tu con «usa Groq». "+
         "Barra laterale rimossa, app istantanee, Comandi Rapidi con ritorno, cassaforte cifrata, scanner potenziato, note, centro di controllo e moduli comandati a voce o scrivendo.");
       return Promise.resolve();
     }
@@ -23545,11 +23556,11 @@ if(prevRun104&&!window.run.__v104){
 /* ---------- avvio e manutenzione costante ---------- */
 function fixVersion105(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var head=document.querySelector(".box.hd .t");
-    if(head&&head.textContent!=="J.A.R.V.I.S. V120")head.textContent="J.A.R.V.I.S. V120";
+    if(head&&head.textContent!=="J.A.R.V.I.S. V123")head.textContent="J.A.R.V.I.S. V123";
     var gate=document.querySelector("#gate .t");
-    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V120";
+    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V123";
     [document.querySelector(".box.hd"),$("gate")].forEach(function(root){
       if(!root)return;
       Array.prototype.forEach.call(root.querySelectorAll("*"),function(el){
@@ -24158,11 +24169,11 @@ if(prevRun106&&!window.run.__v106){
 /* ---------- versione V106 ---------- */
 function fixVersion106(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var head=document.querySelector(".box.hd .t");
-    if(head&&head.textContent!=="J.A.R.V.I.S. V120")head.textContent="J.A.R.V.I.S. V120";
+    if(head&&head.textContent!=="J.A.R.V.I.S. V123")head.textContent="J.A.R.V.I.S. V123";
     var gate=document.querySelector("#gate .t");
-    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V120";
+    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V123";
     Array.prototype.forEach.call(document.querySelectorAll("body *"),function(el){
       if(el.children.length||el.closest("#log,#v106segr,#v104call,#v104panel"))return;
       var t=el.textContent||"";
@@ -25029,7 +25040,7 @@ var NOVITA107=
 function handleExtra(text,n){
   var m;
   if(/^(novita|funzioni nuove|nuove funzioni|cosa hai aggiunto|aggiornamento|versione|che versione sei)$/.test(n)){
-    logU(text);infoJ("JARVIS V120",NOVITA107);
+    logU(text);infoJ("JARVIS V123",NOVITA107);
     sayJ("Jarvis V120, Signore: chiamata in uscita rimossa, segreteria con elenco per giornata, cervello ML locale che impara da te e siti aperti sotto controllo. Dettaglio completo a schermo.");
     return true;
   }
@@ -25177,11 +25188,11 @@ function ensureButtons107(){
 }
 function fixVersion107(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var head=document.querySelector(".box.hd .t");
-    if(head&&head.textContent!=="J.A.R.V.I.S. V120")head.textContent="J.A.R.V.I.S. V120";
+    if(head&&head.textContent!=="J.A.R.V.I.S. V123")head.textContent="J.A.R.V.I.S. V123";
     var gate=document.querySelector("#gate .t");
-    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V120";
+    if(gate&&/V10[0-9]/.test(gate.textContent))gate.textContent="JARVIS V123";
     Array.prototype.forEach.call(document.querySelectorAll("body *"),function(el){
       if(el.children.length||el.closest("#log,#v106segr,#v107ml,#v107sites,#info"))return;
       var t=el.textContent||"";
@@ -25756,7 +25767,7 @@ if(prevRun108&&!window.run.__v108){
 /* ================= versione + pulsanti ================= */
 function fixVersion108(){
   try{
-    document.title="JARVIS V120";
+    document.title="JARVIS V123";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V10[0-7]\b/.test(el.textContent))el.textContent=el.textContent.replace(/V10[0-7]\b/,"V108");
     });
@@ -26796,7 +26807,7 @@ if(prevRun109&&!window.run.__v109){
 /* ================= versione + pulsanti + avvio ================= */
 function fixVersion109(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V10\d\b/.test(el.textContent))el.textContent=el.textContent.replace(/V10\d\b/g,"V109");
     });
@@ -26816,7 +26827,7 @@ function ensureChrome109(){
   injectUnknownBox();
   if(!$("v109badge")){
     var b=document.createElement("div");
-    b.id="v109badge";b.textContent="JARVIS · V122 · 12.900 particelle";
+    b.id="v109badge";b.textContent="JARVIS · V123 · 12.900 particelle";
     b.setAttribute("aria-hidden","true");
     document.body.appendChild(b);
   }
@@ -27866,13 +27877,13 @@ if(prevRun110&&!window.run.__v110){
 /* ================= 11) VERSIONE + PULSANTI MODULI + AVVIO ================= */
 function fixVersion110(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V122")<0)
-      badge.textContent="JARVIS · V122 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V123")<0)
+      badge.textContent="JARVIS · V123 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V1\d\d\b/.test(el.textContent))
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V123");
     });
     /* ogni etichetta di versione visibile fuori dalla chat: V110,
        anche dentro elementi con figli (testata, installazione) */
@@ -27889,7 +27900,7 @@ function fixVersion110(){
       var val=node.nodeValue||"";
       if(val.length>160||!/V11[0-3]\b/.test(val))continue;
       if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
-        node.nodeValue=val.replace(/V11[0-9]\b/g,"V120");
+        node.nodeValue=val.replace(/V11[0-9]\b/g,"V123");
     }
   }catch(e){}
 }
@@ -27904,7 +27915,7 @@ try{
       var parent=node.parentElement;
       if(!parent||parent.closest("#log"))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
-        node.nodeValue=val.replace(/V11[0-9]\b/g,"V120");
+        node.nodeValue=val.replace(/V11[0-9]\b/g,"V123");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -27917,7 +27928,7 @@ try{
         Array.prototype.forEach.call(mu.addedNodes,fixVersionNode);
     });
   });
-  versionGuard.observe(document.body,{subtree:true,characterData:true,childList:true});
+  /* V123: versionGuard spento, etichette fissate alla sorgente */
 }catch(e){}
 function ensureChrome110(){
   document.querySelectorAll(".v105modgrid").forEach(function(g){
@@ -28520,7 +28531,7 @@ function refreshChips(){
     var items=[];
     if(pending)items.push({label:"📞 Richiamate ("+pending+")",cmd:"priorità richiamate",urgent:true});
     if(due)items.push({label:"⏰ Scadenze ("+due+")",cmd:"scadenze",urgent:true});
-    items.push({label:"✦ Novità V120",cmd:"novità"});
+    items.push({label:"✦ Novità V123",cmd:"novità"});
     if(hour>=5&&hour<12)items.push({label:"☀ Rapporto di oggi",cmd:"rapporto completo"});
     else if(hour>=18)items.push({label:"🌙 Chiamate di oggi",cmd:"chiamate perse di oggi"});
     else items.push({label:"🧠 Cosa sai di me",cmd:"cosa sai di me"});
@@ -29318,13 +29329,13 @@ if(prevRun111&&!window.run.__v111){
 /* ================= VERSIONE V120 (guardiano anti-strati vecchi) ================= */
 function fixVersion111(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V122")<0)
-      badge.textContent="JARVIS · V122 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V123")<0)
+      badge.textContent="JARVIS · V123 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V120")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V123")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V123");
     });
   }catch(e){}
 }
@@ -29338,13 +29349,13 @@ try{
         var p=node.parentElement;
         if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
         if(/JARVIS|J\.A\.R\.V\.I\.S|particelle/i.test(val)||/^\s*V110\s*·/.test(val))
-          node.nodeValue=val.replace(/V11[0-9]\b/g,"V120")
+          node.nodeValue=val.replace(/V11[0-9]\b/g,"V123")
             .replace("14/12/2026 12:51 CET","15/12/2026");
       }
     });
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
   });
-  guard111.observe(document.body,{subtree:true,characterData:true});
+  /* V123: guard111 spento, etichette fissate alla sorgente */
 }catch(e){}
 
 /* ================= PULSANTI MODULI V111 ================= */
@@ -29358,7 +29369,7 @@ function ensureChrome111(){
         btn.onclick=function(){try{X()}catch(e){}try{window.run(cmd)}catch(e){}};
         g.appendChild(btn);
       }
-      addBtn("v111modNews","✦ Novità V120","novità");
+      addBtn("v111modNews","✦ Novità V123","novità");
       addBtn("v111modDead","⏰ Scadenze e conti alla rovescia","scadenze");
       addBtn("v111modAlias","🧠 Alias, preferiti e memoria","cosa sai di me");
       addBtn("v111modStats","📊 Statistiche segreteria","statistiche segreteria");
@@ -29441,7 +29452,7 @@ try{
     if(sval.length<=160&&/^\s*V110\s*·/.test(sval)){
       var sp=snode.parentElement;
       if(sp&&!sp.closest("#log")&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))
-        snode.nodeValue=sval.replace(/V11[0-9]\b/g,"V120")
+        snode.nodeValue=sval.replace(/V11[0-9]\b/g,"V123")
           .replace("14/12/2026 12:51 CET","15/12/2026");
     }
   }
@@ -30251,17 +30262,17 @@ if(prevRun112&&!window.run.__v112){
 /* ================= VERSIONE V120 ================= */
 function fixVersion112(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V122")<0)
-      badge.textContent="JARVIS · V122 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V123")<0)
+      badge.textContent="JARVIS · V123 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V120")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V123")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V123");
     });
     var newsBtn=$("v111modNews");
-    if(newsBtn&&newsBtn.textContent.indexOf("V120")<0)
-      newsBtn.textContent="✦ Novità V120";
+    if(newsBtn&&newsBtn.textContent.indexOf("V123")<0)
+      newsBtn.textContent="✦ Novità V123";
   }catch(e){}
 }
 try{
@@ -30273,7 +30284,7 @@ try{
       var p=node.parentElement;
       if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(val)||/^\s*V1\d\d\s*·/.test(val))
-        node.nodeValue=val.replace(/V1(?!20\b)\d\d\b/g,"V120");
+        node.nodeValue=val.replace(/V1(?!23\b)\d\d\b/g,"V123");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -30285,9 +30296,9 @@ try{
       else if(mu.addedNodes)
         Array.prototype.forEach.call(mu.addedNodes,fixNode112);
     });
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
   });
-  guard112.observe(document.body,{subtree:true,characterData:true,childList:true});
+  /* V123: guard112 spento, etichette fissate alla sorgente */
 }catch(e){}
 
 /* ================= PULSANTI MODULI V112 ================= */
@@ -30321,7 +30332,7 @@ try{
     if(sval.length<=160&&/^\s*V11[0-3]\s*·/.test(sval)){
       var sp=snode.parentElement;
       if(sp&&!sp.closest("#log")&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))
-        snode.nodeValue=sval.replace(/V11[0-9]\b/g,"V120");
+        snode.nodeValue=sval.replace(/V11[0-9]\b/g,"V123");
     }
   }
 }catch(e){}
@@ -31360,17 +31371,17 @@ if(prevRun113&&!window.run.__v113){
    ================================================================ */
 function fixVersion113(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V122")<0)
-      badge.textContent="JARVIS · V122 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V123")<0)
+      badge.textContent="JARVIS · V123 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V120")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V123")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V123");
     });
     var newsBtn=$("v111modNews");
-    if(newsBtn&&newsBtn.textContent.indexOf("V120")<0)
-      newsBtn.textContent="✦ Novità V120";
+    if(newsBtn&&newsBtn.textContent.indexOf("V123")<0)
+      newsBtn.textContent="✦ Novità V123";
     var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     var sn;
     while((sn=walker.nextNode())){
@@ -31379,7 +31390,7 @@ function fixVersion113(){
       var sp=sn.parentElement;
       if(!sp||sp.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))continue;
       if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(sv)||/^\s*V1\d\d\s*·/.test(sv))
-        sn.nodeValue=sv.replace(/V1(?!20\b)\d\d\b/g,"V120");
+        sn.nodeValue=sv.replace(/V1(?!23\b)\d\d\b/g,"V123");
     }
   }catch(e){}
 }
@@ -31392,7 +31403,7 @@ try{
       var p=node.parentElement;
       if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(val)||/^\s*V1\d\d\s*·/.test(val))
-        node.nodeValue=val.replace(/V1(?!20\b)\d\d\b/g,"V120");
+        node.nodeValue=val.replace(/V1(?!23\b)\d\d\b/g,"V123");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -31404,9 +31415,9 @@ try{
       else if(mu.addedNodes)
         Array.prototype.forEach.call(mu.addedNodes,fixNode113);
     });
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
   });
-  guard113.observe(document.body,{subtree:true,characterData:true,childList:true});
+  /* V123: guard113 spento, etichette fissate alla sorgente */
 }catch(e){}
 
 /* pulsanti Moduli V113 */
@@ -31964,7 +31975,7 @@ function selfTest114(){
   ck("Apertura sincrona nel gesto (wrapper non async)",
      !!(window.run&&window.run.__v114));
   ck("Registro siti aperti attivo",Array.isArray(opened));
-  ck("Versione V120",document.title==="JARVIS V120");
+  ck("Versione V123",document.title==="JARVIS V123");
   var passed=checks.filter(function(c){return c[0]==="✓"}).length;
   return{text:"AUTOTEST V120 — "+passed+"/"+checks.length+
     " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
@@ -31975,10 +31986,10 @@ function selfTest114(){
    ================================================================ */
 function fixVersion114(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V122")<0)
-      badge.textContent="JARVIS · V122 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V123")<0)
+      badge.textContent="JARVIS · V123 · 12.900 particelle";
   }catch(e){}
 }
 function ensureChrome114(){
@@ -32650,7 +32661,7 @@ function selfTest115(){
      typeof setPerf115==="function"&&
      document.body.classList.contains("v115-perf")===!!lsGet("v115_perf",false)||
      (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches));
-  ck("Versione V120",document.title==="JARVIS V120");
+  ck("Versione V123",document.title==="JARVIS V123");
   var passed=checks.filter(function(c){return c[0]==="✓"}).length;
   return{text:"AUTOTEST V120 — "+passed+"/"+checks.length+
     " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
@@ -32659,14 +32670,14 @@ function selfTest115(){
 /* ================= 9) VERSIONE + PULSANTI MODULI + AVVIO ================= */
 function fixVersion115(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V122")<0)
-      badge.textContent="JARVIS · V122 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V123")<0)
+      badge.textContent="JARVIS · V123 · 12.900 particelle";
     document.querySelectorAll("button").forEach(function(b){
       if(b.closest&&b.closest("#log"))return;
       if(/Novità V11[0-9]/.test(b.textContent||""))
-        b.textContent=b.textContent.replace(/Novità V11[0-9]/,"Novità V120");
+        b.textContent=b.textContent.replace(/Novità V11[0-9]/,"Novità V123");
       if(/Test completo V11[0-9]/.test(b.textContent||""))
         b.textContent=b.textContent.replace(/Test completo V11[0-9]/,"Test completo V120");
     });
@@ -33876,7 +33887,7 @@ function selfTest120(){
   ck("Wrapper sincrono nel gesto (siti veri)",
      !!(window.run&&window.run.__v120&&window.run.__v115&&window.run.__v114));
   ck("Telefono semplice / PC completo rilevato",typeof isPhone()==="boolean");
-  ck("Versione V120",document.title==="JARVIS V120");
+  ck("Versione V123",document.title==="JARVIS V123");
   var passed=checks.filter(function(c){return c[0]==="✓"}).length;
   return{text:"AUTOTEST V120 — "+passed+"/"+checks.length+
     " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
@@ -33885,14 +33896,14 @@ function selfTest120(){
 /* ================= VERSIONE + PULSANTI MODULI + AVVIO ================= */
 function fixVersion120(){
   try{
-    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    if(document.title!=="JARVIS V123")document.title="JARVIS V123";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V122")<0)
-      badge.textContent="JARVIS · V122 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V123")<0)
+      badge.textContent="JARVIS · V123 · 12.900 particelle";
     document.querySelectorAll("button").forEach(function(b){
       if(b.closest&&b.closest("#log"))return;
       if(/Novità V11[0-9]/.test(b.textContent||""))
-        b.textContent=b.textContent.replace(/Novità V11[0-9]/,"Novità V120");
+        b.textContent=b.textContent.replace(/Novità V11[0-9]/,"Novità V123");
       if(/Test completo V11[0-9]/.test(b.textContent||""))
         b.textContent=b.textContent.replace(/Test completo V11[0-9]/,"Test completo V120");
     });
@@ -33910,7 +33921,7 @@ function ensureChrome120(){
     addBtn("v120modPrio","🎯 Priorità di oggi","priorità di oggi");
     addBtn("v120modDiag","🩺 Diagnostica completa","diagnostica completa");
     addBtn("v120modBackup","💾 Backup completo (senza segreti)","backup completo");
-    addBtn("v120modNews","✦ Novità V120","novità");
+    addBtn("v120modNews","✦ Novità V123","novità");
   });
 }
 fixVersion120();ensureChrome120();
@@ -34025,7 +34036,7 @@ console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa
       setTimeout(function(){ speak('Timer finito, Cristian: '+mm[1]+' '+mm[2]+' passati.'); },ms);
       return {module:m,answer:'Timer avviato: '+mm[1]+' '+mm[2]+'. Ti avviso io.'}; }
     if(/(chi sei|come ti chiami)/.test(n))
-      return {module:m,answer:'Sono Jarvis V120, il tuo assistente personale, Cristian. Cervello con '+MODULES.length+' moduli attivi, orbe da 12.900 particelle, voce, memoria e azioni su tutti i tuoi dispositivi.'};
+      return {module:m,answer:'Sono Jarvis V123, il tuo assistente personale, Cristian. Cervello con '+MODULES.length+' moduli attivi, orbe da 12.900 particelle, voce, memoria e azioni su tutti i tuoi dispositivi.'};
     if(/(quanti moduli|moduli del cervello|elenco moduli|lista moduli|mostra.*moduli)/.test(n)){
       var lines=AREAS.map(function(a,i){ return (i+1)+'. '+a[0]+' (10): '+a[1].split('|').join(', '); });
       return {module:m,answer:'Cervello Jarvis V120: '+MODULES.length+' moduli attivi in 20 aree.\n'+lines.join('\n')};
@@ -34084,35 +34095,26 @@ console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa
   /* ---------- orologio vivo + etichette V120 + input sempre attivo ---------- */
   function pad(x){ return (x<10?'0':'')+x; }
   function fixUI(){
+    /* V123: solo orologio e badge (elementi singoli per id). Niente piu'
+       scansione di tutti i div/span/small ogni secondo. */
     try{
-      var h=document.querySelector('.box.hd .t');
-      if(h && h.textContent!=='J.A.R.V.I.S. V122') h.textContent='J.A.R.V.I.S. V122';
-      var clk=$('clk'), d=new Date();
+      var d=new Date();
+      var clk=$('clk');
       if(clk) clk.textContent='SYSTEM TIME: '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
-      if(document.title!=='JARVIS V122') document.title='JARVIS V122';
       var badge=$('v109badge');
-      if(badge){ badge.style.letterSpacing='0.4px'; badge.style.fontSize='9px'; badge.textContent='JARVIS V122 \u00b7 '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' \u00b7 12.900 particelle'; }
-      var cmd=$('cmd');
-      if(cmd){ if(cmd.disabled) cmd.disabled=false; if(cmd.readOnly) cmd.readOnly=false; cmd.style.pointerEvents='auto'; }
-      var els=document.querySelectorAll('div,span,small');
-      for(var i=0;i<els.length;i++){
-        var t=els[i].textContent;
-        if(t && t.length<70 && /JARVIS/.test(t) && /V\d+/.test(t) && els[i].children.length===0){
-          var fixed=t.replace(/V(?:8\d|9\d|10\d|11\d)\b/g,'V120');
-          if(fixed!==t) els[i].textContent=fixed;
-        }
-      }
+      if(badge){ badge.style.letterSpacing='0.4px'; badge.style.fontSize='9px';
+        badge.textContent='JARVIS V123 \u00b7 '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' \u00b7 12.900 particelle'; }
     }catch(e){}
   }
   fixUI();
   realSI(fixUI,1000);
-  setTimeout(function(){ out('Cervello Jarvis V120: '+MODULES.length+' moduli attivi in 20 aree. Dimmi \u00abelenco moduli\u00bb o \u00abtest cervello\u00bb.'); },1800);
-  console.log('[JARVIS V120] cervello 200 moduli integrato, anti-freeze attivo, orologio vivo');
+  setTimeout(function(){ out('Jarvis V123 pronto. Cervello: '+MODULES.length+' moduli attivi in 20 aree. Dimmi \u00abelenco moduli\u00bb o \u00abtest cervello\u00bb.'); },1800);
+  console.log('[JARVIS V123] cervello 200 moduli integrato, anti-freeze attivo, orologio vivo');
 })();
 </script>
 
 <script>
-/* ===== JARVIS V122 — leggero sul telefono, solo azioni vere, Groq cervello
+/* ===== JARVIS V123 — leggero sul telefono, solo azioni vere, Groq cervello
    principale (chiave salvata una volta sul dispositivo, mai nel file),
    ponte computer-telefono via terminale. Grafica di Cristian invariata. ===== */
 (function(){
@@ -34298,7 +34300,7 @@ console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa
     'from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer',
     'from urllib.parse import urlparse, parse_qs',
     '',
-    'TOKEN = secrets.token_hex(6).upper()',
+    'TOKEN = secrets.token_hex(16).upper()',
     'PORT = 8765',
     '',
     'PAGE = """<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">',
@@ -34461,7 +34463,7 @@ console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa
     });
   })();
 
-  /* ---------- 5) ONLINE vero + etichette V122 ---------- */
+  /* ---------- 5) ONLINE vero + etichette V123 ---------- */
   function paintNet(){
     var b=$id('net'); if(!b) return;
     b.textContent=navigator.onLine?'ONLINE':'OFFLINE';
@@ -34479,45 +34481,24 @@ console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa
     paintNet();
   })();
   var DECO=/spettacolo|effetto aurora|ologramma|fuochi|house party|veronica|hulkbuster/i;
-  function paintVersion(){
+  /* V123: etichette fissate UNA volta sola, su elementi mirati.
+     Prima la riscrittura girava ogni secondo con TreeWalker su tutto il
+     documento e query su pulsanti/div/span: thread principale bloccato. */
+  (function fixLabelsOnce(){
     try{
-      document.title='JARVIS V122';
+      document.title='JARVIS V123';
+      var h=document.querySelector('.box.hd .t');
+      if(h) h.textContent='J.A.R.V.I.S. V123';
       document.querySelectorAll('button').forEach(function(b){
         var t=b.textContent||'';
         if(DECO.test(t)){ b.remove(); return; }
         if(/MIO CERVELLO|TUO CERVELLO/.test(t)) b.textContent='\uD83E\uDDE0 GROQ';
-        if(/Novita V1\d\d|Novit\u00e0 V1\d\d/.test(t)) b.textContent='\u2726 Novit\u00e0 V122';
+        if(/Novita V1\d\d|Novit\u00e0 V1\d\d/.test(t)) b.textContent='\u2726 Novit\u00e0 V123';
       });
-      try{
-        var tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),tn;
-        while(tn=tw.nextNode()){
-          if(tn.parentElement&&tn.parentElement.closest('#log,script,style')) continue;
-          if(/V1(19|20|21)\b/.test(tn.nodeValue)) tn.nodeValue=tn.nodeValue.replace(/V1(19|20|21)\b/g,'V122');
-        }
-      }catch(e){}
-      document.querySelectorAll('div,span,small,b,strong,p').forEach(function(el){
-        if(el.children.length||el.closest('#log')) return;
-        var t=el.textContent||'';
-        if(t.length>90) return;
-        var f=t.replace(/JARVIS V1(?:[0-9]\d|1\d|2[01])\b/g,'JARVIS V122')
-               .replace(/J\.A\.R\.V\.I\.S\. V1(?:[0-9]\d|1\d|2[01])\b/g,'J.A.R.V.I.S. V122')
-               .replace(/CERVELLO TUO[^\]]*/,'GROQ CERVELLO PRINCIPALE'+(groqKey()?' \u00b7 chiave salvata':' \u00b7 incolla la chiave una volta in Impostazioni'))
-               .replace(/TUO CERVELLO ATTIVO/,'GROQ CERVELLO PRINCIPALE');
-        if(f!==t) el.textContent=f;
-      });
-      var h=document.querySelector('.box.hd .t');
-      if(h) h.textContent='J.A.R.V.I.S. V122';
-      var badge=$id('v109badge');
-      if(badge){
-        var d=new Date(),p=function(x){return (x<10?'0':'')+x};
-        badge.textContent='JARVIS V122 · '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' · '+(PHONE?'telefono leggero':'computer')+' · Groq principale';
-      }
     }catch(e){}
-  }
-  paintVersion();
-  setInterval(paintVersion,1000);
+  })();
 
-  /* ---------- 6) ROUTER V122: azioni locali vere, domande a Groq ---------- */
+  /* ---------- 6) ROUTER V123: azioni locali vere, domande a Groq ---------- */
   var prevRun=(typeof window.run==='function')?window.run:null;
   var ACTION=/^(apri|chiama|manda|invia|scrivi a|timer|sveglia|ricordami|ricorda|nota|salva|scanner|scansiona|dove sono|meteo|che tempo|naviga|portami|play|metti|pausa|volume|alza|abbassa|accendi|spegni|imposta|collega|connetti|testa|controlla|usa|chiudi|ferma|basta|ripeti|briefing|notizie|calcola|quanto fa|risolvi|crea|genera|scarica|segreteria|note|le mie|mostra|elenco|lista|test|autotest|aiuto|cosa sai fare)/;
   var QUESTION=/(\?\s*$|^(chi|cosa|come|perche|quando|dove|quale|quali|spiega|racconta|descrivimi|traduci|riassumi|dimmi|parlami|consigliami|aiutami a capire|scrivi (un|una|il|la)|fammi (un|una|il|la)))/;
@@ -34546,8 +34527,8 @@ console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa
       bridgeOpen(url);
       return true;
     }
-    if(/^(test v122|verifica v122|diagnostica v122)/.test(n)){
-      out('V122 — telefono leggero: '+(PHONE?'attivo':'non necessario (computer)')+
+    if(/^(test v12[23]|verifica v12[23]|diagnostica v12[23])/.test(n)){
+      out('V123 — telefono leggero: '+(PHONE?'attivo':'non necessario (computer)')+
         '\nFPS circa: '+(window.__jarvisFps||'misuro…')+
         '\nGroq principale: '+(groqKey()?'chiave salvata sul dispositivo ✓':'chiave mancante (Impostazioni, una volta sola)')+
         '\nPonte PC: '+(bridgeCfg().url?'impostato: '+bridgeCfg().url:'non impostato (Moduli → Ponte PC)')+
@@ -34572,11 +34553,11 @@ console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa
   };
 
   setTimeout(function(){
-    out('Jarvis V122 pronto, Cristian: '+(PHONE?'modalita telefono leggero attiva, ':'')+
+    out('Jarvis V123 pronto, Cristian: '+(PHONE?'modalita telefono leggero attiva, ':'')+
       'azioni decorative rimosse, Groq cervello principale'+(groqKey()?' con chiave gia salvata su questo dispositivo.':' — incolla la chiave Groq una volta sola in Impostazioni e resta salvata.')+
       ' Per il computer: «collega computer».');
   },1600);
-  console.log('[JARVIS V122] telefono leggero=' + PHONE + ', Groq principale, chiave su dispositivo=' + !!groqKey() + ', ponte terminale pronto');
+  console.log('[JARVIS V123] telefono leggero=' + PHONE + ', Groq principale, chiave su dispositivo=' + !!groqKey() + ', ponte terminale pronto');
 })();
 </script>
 
