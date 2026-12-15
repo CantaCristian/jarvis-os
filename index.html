@@ -151,6 +151,21 @@ body.layout-full .brand h1{font-size:15px}body.layout-full #statusbar{font-size:
 body.layout-full .hud{display:none!important}}
 button.mod{cursor:pointer;text-align:left;font-family:"Share Tech Mono",monospace}
 button.mod:hover{border-color:var(--or);color:#ffd9a0}
+/* Chat compatta: con tanti messaggi il riquadro non deve crescere e
+   mangiarsi lo schermo. Altezza bassa e fissa, si scorre dentro;
+   nome e ora in linea col testo, così ogni messaggio occupa poco. */
+#log,body.layout-essential #log,body.layout-full #log{
+  flex:0 0 clamp(104px,20dvh,196px);min-height:0;max-height:196px;
+  padding:9px 11px;border-radius:13px}
+.msg{margin:0 0 6px;line-height:1.35;font-size:14.5px}
+.msg .who{display:inline;margin:0 7px 0 0;font-size:10px;letter-spacing:.14em}
+.msg.sys{font-size:12.5px}
+.msg .act{margin:5px 6px 0 0;padding:5px 11px;font-size:12.5px;min-height:32px}
+@media(max-width:820px){
+  #log,body.layout-essential #log,body.layout-full #log{
+    flex-basis:clamp(92px,21dvh,168px);max-height:168px;padding:8px 10px}
+  .msg{font-size:14px;margin-bottom:5px}
+}
 @media(prefers-reduced-motion:reduce){.ring{animation:none}.btn.live,#micb.live{animation:none}}
 </style>
 </head>
