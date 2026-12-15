@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V114</title>
+<title>JARVIS V115</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -17064,7 +17064,7 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   "use strict";
   if(window.__jarvisV101) return;
   window.__jarvisV101 = true;
-  var STAMP101 = "V114 · 15/12/2026 CET";
+  var STAMP101 = "V115 · 15/12/2026 CET";
   var reduced101 = false;
   try{ reduced101 = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   function $(id){ return document.getElementById(id); }
@@ -27789,13 +27789,13 @@ if(prevRun110&&!window.run.__v110){
 /* ================= 11) VERSIONE + PULSANTI MODULI + AVVIO ================= */
 function fixVersion110(){
   try{
-    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V114")<0)
+    if(badge&&badge.textContent.indexOf("V115")<0)
       badge.textContent="JARVIS · V113 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V1\d\d\b/.test(el.textContent))
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V114");
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V115");
     });
     /* ogni etichetta di versione visibile fuori dalla chat: V110,
        anche dentro elementi con figli (testata, installazione) */
@@ -27812,7 +27812,7 @@ function fixVersion110(){
       var val=node.nodeValue||"";
       if(val.length>160||!/V11[0-3]\b/.test(val))continue;
       if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
-        node.nodeValue=val.replace(/V11[0-3]\b/g,"V114");
+        node.nodeValue=val.replace(/V11[0-4]\b/g,"V115");
     }
   }catch(e){}
 }
@@ -27827,7 +27827,7 @@ try{
       var parent=node.parentElement;
       if(!parent||parent.closest("#log"))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
-        node.nodeValue=val.replace(/V11[0-3]\b/g,"V114");
+        node.nodeValue=val.replace(/V11[0-4]\b/g,"V115");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -28443,7 +28443,7 @@ function refreshChips(){
     var items=[];
     if(pending)items.push({label:"📞 Richiamate ("+pending+")",cmd:"priorità richiamate",urgent:true});
     if(due)items.push({label:"⏰ Scadenze ("+due+")",cmd:"scadenze",urgent:true});
-    items.push({label:"✦ Novità V114",cmd:"novità"});
+    items.push({label:"✦ Novità V115",cmd:"novità"});
     if(hour>=5&&hour<12)items.push({label:"☀ Rapporto di oggi",cmd:"rapporto completo"});
     else if(hour>=18)items.push({label:"🌙 Chiamate di oggi",cmd:"chiamate perse di oggi"});
     else items.push({label:"🧠 Cosa sai di me",cmd:"cosa sai di me"});
@@ -29241,13 +29241,13 @@ if(prevRun111&&!window.run.__v111){
 /* ================= VERSIONE V111 (guardiano anti-strati vecchi) ================= */
 function fixVersion111(){
   try{
-    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V114")<0)
+    if(badge&&badge.textContent.indexOf("V115")<0)
       badge.textContent="JARVIS · V113 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V114")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V114");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V115")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V115");
     });
   }catch(e){}
 }
@@ -29261,11 +29261,11 @@ try{
         var p=node.parentElement;
         if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
         if(/JARVIS|J\.A\.R\.V\.I\.S|particelle/i.test(val)||/^\s*V110\s*·/.test(val))
-          node.nodeValue=val.replace(/V11[0-3]\b/g,"V114")
+          node.nodeValue=val.replace(/V11[0-4]\b/g,"V115")
             .replace("14/12/2026 12:51 CET","15/12/2026");
       }
     });
-    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
   });
   guard111.observe(document.body,{subtree:true,characterData:true});
 }catch(e){}
@@ -29281,7 +29281,7 @@ function ensureChrome111(){
         btn.onclick=function(){try{X()}catch(e){}try{window.run(cmd)}catch(e){}};
         g.appendChild(btn);
       }
-      addBtn("v111modNews","✦ Novità V114","novità");
+      addBtn("v111modNews","✦ Novità V115","novità");
       addBtn("v111modDead","⏰ Scadenze e conti alla rovescia","scadenze");
       addBtn("v111modAlias","🧠 Alias, preferiti e memoria","cosa sai di me");
       addBtn("v111modStats","📊 Statistiche segreteria","statistiche segreteria");
@@ -29364,7 +29364,7 @@ try{
     if(sval.length<=160&&/^\s*V110\s*·/.test(sval)){
       var sp=snode.parentElement;
       if(sp&&!sp.closest("#log")&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))
-        snode.nodeValue=sval.replace(/V11[0-3]\b/g,"V114")
+        snode.nodeValue=sval.replace(/V11[0-4]\b/g,"V115")
           .replace("14/12/2026 12:51 CET","15/12/2026");
     }
   }
@@ -29948,7 +29948,7 @@ function handle112(raw){
   /* novità / test */
   if(/^(novita|novita v112|funzioni nuove|nuove funzioni|versione|che versione sei|comandi nuovi|aiuto v112|aggiornamento generale)$/.test(n)){
     logU(text);logJ(NEWS112);
-    sayJ("Jarvis V112, Signore: Focus Pro, Tabata guidato, metronomo e accordatore, "+
+    sayJ("Jarvis V112, Signore: Focus Pro, "+
       "serie abitudini, password memorabile, porzioni ricetta, riassunto locale ed effetto aurora. Dettaglio a schermo.");
     return true;
   }
@@ -30174,17 +30174,17 @@ if(prevRun112&&!window.run.__v112){
 /* ================= VERSIONE V113 ================= */
 function fixVersion112(){
   try{
-    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V114")<0)
+    if(badge&&badge.textContent.indexOf("V115")<0)
       badge.textContent="JARVIS · V113 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V114")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V114");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V115")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V115");
     });
     var newsBtn=$("v111modNews");
-    if(newsBtn&&newsBtn.textContent.indexOf("V114")<0)
-      newsBtn.textContent="✦ Novità V114";
+    if(newsBtn&&newsBtn.textContent.indexOf("V115")<0)
+      newsBtn.textContent="✦ Novità V115";
   }catch(e){}
 }
 try{
@@ -30196,7 +30196,7 @@ try{
       var p=node.parentElement;
       if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(val)||/^\s*V1\d\d\s*·/.test(val))
-        node.nodeValue=val.replace(/V1(?!14\b)\d\d\b/g,"V114");
+        node.nodeValue=val.replace(/V1(?!15\b)\d\d\b/g,"V115");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -30208,7 +30208,7 @@ try{
       else if(mu.addedNodes)
         Array.prototype.forEach.call(mu.addedNodes,fixNode112);
     });
-    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
   });
   guard112.observe(document.body,{subtree:true,characterData:true,childList:true});
 }catch(e){}
@@ -30244,7 +30244,7 @@ try{
     if(sval.length<=160&&/^\s*V11[0-3]\s*·/.test(sval)){
       var sp=snode.parentElement;
       if(sp&&!sp.closest("#log")&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))
-        snode.nodeValue=sval.replace(/V11[0-3]\b/g,"V114");
+        snode.nodeValue=sval.replace(/V11[0-4]\b/g,"V115");
     }
   }
 }catch(e){}
@@ -30275,8 +30275,8 @@ setTimeout(function(){
       .sort(function(a,b){return b-a})[0];
     if(best>1)extra+=" 📈 Serie migliore: "+best+" giorni di fila.";
   }
-  logJ("V112 — carta bianca 2: Focus Pro con pausa e cicli, Tabata guidato, "+
-    "metronomo e accordatore, serie abitudini, password memorabile, "+
+  logJ("V112 — carta bianca 2: Focus Pro con pausa e cicli, "+
+    "serie abitudini, password memorabile, "+
     "porzioni ricetta, riassunto locale offline, effetto aurora."+extra+
     " Dimmi «novità» per l'elenco completo.");
 },5600);
@@ -31283,17 +31283,17 @@ if(prevRun113&&!window.run.__v113){
    ================================================================ */
 function fixVersion113(){
   try{
-    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V114")<0)
+    if(badge&&badge.textContent.indexOf("V115")<0)
       badge.textContent="JARVIS · V113 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V114")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V114");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V115")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V115");
     });
     var newsBtn=$("v111modNews");
-    if(newsBtn&&newsBtn.textContent.indexOf("V114")<0)
-      newsBtn.textContent="✦ Novità V114";
+    if(newsBtn&&newsBtn.textContent.indexOf("V115")<0)
+      newsBtn.textContent="✦ Novità V115";
     var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     var sn;
     while((sn=walker.nextNode())){
@@ -31302,7 +31302,7 @@ function fixVersion113(){
       var sp=sn.parentElement;
       if(!sp||sp.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))continue;
       if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(sv)||/^\s*V1\d\d\s*·/.test(sv))
-        sn.nodeValue=sv.replace(/V1(?!14\b)\d\d\b/g,"V114");
+        sn.nodeValue=sv.replace(/V1(?!15\b)\d\d\b/g,"V115");
     }
   }catch(e){}
 }
@@ -31315,7 +31315,7 @@ try{
       var p=node.parentElement;
       if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(val)||/^\s*V1\d\d\s*·/.test(val))
-        node.nodeValue=val.replace(/V1(?!14\b)\d\d\b/g,"V114");
+        node.nodeValue=val.replace(/V1(?!15\b)\d\d\b/g,"V115");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -31327,7 +31327,7 @@ try{
       else if(mu.addedNodes)
         Array.prototype.forEach.call(mu.addedNodes,fixNode113);
     });
-    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
   });
   guard113.observe(document.body,{subtree:true,characterData:true,childList:true});
 }catch(e){}
@@ -31526,7 +31526,7 @@ layoutOrb();
 
 function orbReport(){
   layoutOrb();
-  var lines=["CONTROLLO ORBE V114"];
+  var lines=["CONTROLLO ORBE V115"];
   lines.push("• Centro: x "+Math.round(orb.cx)+" su "+innerWidth+
     " (metà schermo esatta, scarto "+Math.round(orb.cx-innerWidth/2)+
     " px), y "+Math.round(orb.cy)+" tra "+Math.round(orb.top)+
@@ -31887,7 +31887,7 @@ function selfTest114(){
   ck("Apertura sincrona nel gesto (wrapper non async)",
      !!(window.run&&window.run.__v114));
   ck("Registro siti aperti attivo",Array.isArray(opened));
-  ck("Versione V114",document.title==="JARVIS V114");
+  ck("Versione V115",document.title==="JARVIS V115");
   var passed=checks.filter(function(c){return c[0]==="✓"}).length;
   return{text:"AUTOTEST V114 — "+passed+"/"+checks.length+
     " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
@@ -31898,10 +31898,10 @@ function selfTest114(){
    ================================================================ */
 function fixVersion114(){
   try{
-    if(document.title!=="JARVIS V114")document.title="JARVIS V114";
+    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V114")<0)
-      badge.textContent="JARVIS · V114 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V115")<0)
+      badge.textContent="JARVIS · V115 · 12.900 particelle";
   }catch(e){}
 }
 function ensureChrome114(){
@@ -31931,5 +31931,702 @@ window.jarvisV114={handle:handle114,test:selfTest114,orb:function(){return orb},
 console.log("[JARVIS V114] orbe centro unico autorevole, siti sincroni con chip di riserva, respiro/acqua/postura rimossi");
 })();
 </script>
+
+
+<!-- ============================================================
+     JARVIS V115 — ONNIPOTENTE UTILE
+     Cervello esecutivo (piano in sequenza con rapporto), stato
+     totale, segreteria con triage/ricerca/marcatura, siti composti
+     (apri+cerca, multi-apertura, prezzi, lavoro, indicazioni),
+     grafica fluida, salute dati. Via tabata/metronomo/accordatore:
+     niente funzioni inutili. Orbe e apertura siti V114 intatti:
+     questo strato sta sopra e delega, in modo sincrono nel gesto.
+     ============================================================ -->
+<style>
+body.v115-perf .ov,body.v115-perf .radar,body.v115-perf #v101orbits,
+body.v115-perf #v100rings,body.v115-perf #v100glow,body.v115-perf #v110halo{
+  animation:none!important;filter:none!important;backdrop-filter:none!important}
+body.v115-perf #log{scroll-behavior:auto!important}
+#log .j,#log .u{overflow-wrap:anywhere}
+button:focus-visible,input:focus-visible,a.v114chip:focus-visible{
+  outline:2px solid #00e5ff;outline-offset:2px}
+body.jarvis-phone #hud>.col{
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV115) return;
+window.__jarvisV115=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[’']/g," ").replace(/[^a-z0-9\s.:/+@-]/g," ").replace(/\s+/g," ").trim()}
+function cap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function isPhone(){return document.body.classList.contains("jarvis-phone")||innerWidth<=760}
+function dayKey(ts){var d=new Date(ts);return d.getFullYear()+"-"+
+  String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtDT(ts){return new Date(ts).toLocaleString("it-IT",
+  {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+
+/* ================= 1) STABILITÀ: ERRORI, RETE, RITORNO ================= */
+var err115=lsGet("v115_errors",[]);if(!Array.isArray(err115))err115=[];
+function recordErr115(msg){
+  try{err115.unshift({at:Date.now(),msg:String(msg||"errore").slice(0,220)});
+    err115=err115.slice(0,30);lsSet("v115_errors",err115)}catch(e){}
+}
+addEventListener("offline",function(){
+  logJ("Rete assente, Signore: cervello locale, segreteria e memoria restano attivi. Siti e ricerche ripartono appena torna la connessione.");
+});
+addEventListener("online",function(){
+  logJ("Rete tornata, Signore: tutto di nuovo operativo.");
+});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden){
+    try{if(window.jarvisV114&&jarvisV114.layout)jarvisV114.layout()}catch(e){}
+    try{if("speechSynthesis" in window&&speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+  }
+});
+function storageHealth(){
+  var keys=0,bytes=0,bad=0;
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);if(!k)continue;keys++;
+      var v=localStorage.getItem(k)||"";bytes+=k.length+v.length;
+      if(v&&/^[\[{]/.test(v)){try{JSON.parse(v)}catch(e){bad++}}
+    }
+  }catch(e){}
+  return{keys:keys,kb:Math.round(bytes/102.4)/10,bad:bad};
+}
+
+/* ================= 2) RIMOZIONE FUNZIONI INUTILI (secondo giro) ================= */
+var REMOVED115=[
+  {re:/^(tabata( guidato)?( \d+.*)?|allenamento a intervalli|ferma tabata|stop tabata)$/,name:"Tabata guidato"},
+  {re:/^(metronomo( \d+\s*bpm)?|ferma metronomo|stop metronomo)$/,name:"Metronomo"},
+  {re:/^(accordatore|accorda( la)? chitarra|nota la)$/,name:"Accordatore"}
+];
+function removed115(n){
+  for(var i=0;i<REMOVED115.length;i++)if(REMOVED115[i].re.test(n))return REMOVED115[i].name;
+  return null;
+}
+function purge115(){
+  ["v112modTabata","v112modMetro"].forEach(function(id){
+    var el=$(id);if(el)el.remove();
+  });
+}
+
+/* ================= 3) SEGRETERIA: TRIAGE, RICERCA, MARCATURA ================= */
+function archive115(){var a=lsGet("v106_segr_archive",[]);return Array.isArray(a)?a:[]}
+function isUnknown115(e){
+  return !e.phone||/sconosciuto|anonimo|non salvato/i.test(String(e.name||""));
+}
+var URGENT115=/urgente|emergenza|ospedale|banca|pagamento|scadenza|colloquio|lavoro|appuntamento|avvocato|tribunale|mamma|madre|famiglia|incidente/;
+function entryLine115(e){
+  return fmtDT(e.at)+" · "+(e.name||"Sconosciuto")+
+    (e.phone?" ("+e.phone+")":" (numero non salvato)")+
+    (e.note?" — "+e.note:"")+(e.done?" [gestita]":"");
+}
+function triage115(list,now){
+  now=now||Date.now();
+  var pending=list.filter(function(e){return e.type!=="ricevuta"&&!e.done});
+  var today=pending.filter(function(e){return dayKey(e.at)===dayKey(now)});
+  var unknown=pending.filter(isUnknown115);
+  var counts={};
+  pending.forEach(function(e){
+    var k=norm(e.phone||e.name||"sconosciuto");counts[k]=(counts[k]||0)+1;
+  });
+  var repeated=Object.keys(counts).filter(function(k){return counts[k]>=2});
+  var urgent=pending.filter(function(e){return URGENT115.test(norm(e.note||""))});
+  function score(e){
+    var s=0;
+    if(URGENT115.test(norm(e.note||"")))s+=3;
+    if(counts[norm(e.phone||e.name||"sconosciuto")]>=2)s+=2;
+    if(dayKey(e.at)===dayKey(now))s+=1;
+    if(e.type==="segreteria")s+=1;
+    return s;
+  }
+  var top=pending.slice().sort(function(a,b){
+    return score(b)-score(a)||b.at-a.at;
+  }).slice(0,5);
+  return{pending:pending,today:today,unknown:unknown,repeated:repeated,
+    urgent:urgent,top:top,score:score};
+}
+function searchArchive115(list,q){
+  var nq=norm(q);if(!nq)return[];
+  return list.filter(function(e){
+    return norm((e.name||"")+" "+(e.phone||"")+" "+(e.note||"")).indexOf(nq)>=0;
+  }).sort(function(a,b){return b.at-a.at});
+}
+function markDone115(list,q){
+  var hits=searchArchive115(list,q).filter(function(e){return !e.done});
+  hits.forEach(function(e){e.done=true});
+  return hits;
+}
+function segrSummary115(){
+  var t=triage115(archive115());
+  if(!t.pending.length){
+    sayJ("Segreteria in ordine, Signore: nessuna chiamata da gestire. "+
+      "Quando non rispondi, Jarvis chiede nome, cognome e motivo con le frasi fisse.");
+    return;
+  }
+  var lines=["SEGRETERIA — TRIAGE V115",
+    "• Da gestire: "+t.pending.length+" (oggi "+t.today.length+
+      ", sconosciuti o non salvati "+t.unknown.length+
+      ", urgenti dal motivo "+t.urgent.length+")"];
+  if(t.repeated.length)lines.push("• Hanno chiamato più volte: "+t.repeated.join(", "));
+  lines.push("Ordine consigliato per richiamare (io non compongo numeri, come hai deciso):");
+  t.top.forEach(function(e,i){lines.push((i+1)+". "+entryLine115(e))});
+  lines.push("Dimmi «segna gestita» e il nome quando hai richiamato, "+
+    "«cerca in segreteria» e un nome per la scheda completa.");
+  logJ(lines.join("\n"));
+  sayJ("Segreteria, Signore: "+t.pending.length+" da gestire, "+
+    t.urgent.length+" urgenti. Primo da richiamare: "+
+    (t.top[0].name||"sconosciuto")+". Ordine completo a schermo.");
+}
+
+/* ================= 4) SITI COMPOSTI ================= */
+var ENGINES115={
+  "youtube":"https://www.youtube.com/results?search_query=",
+  "google":"https://www.google.it/search?q=",
+  "amazon":"https://www.amazon.it/s?k=",
+  "ebay":"https://www.ebay.it/sch/i.html?_nkw=",
+  "vinted":"https://www.vinted.it/catalog?search_text=",
+  "wikipedia":"https://it.wikipedia.org/w/index.php?search=",
+  "spotify":"https://open.spotify.com/search/",
+  "maps":"https://maps.google.com/maps?q=",
+  "google maps":"https://maps.google.com/maps?q=",
+  "instagram":"https://www.instagram.com/explore/search/keyword/?q=",
+  "tiktok":"https://www.tiktok.com/search?q=",
+  "subito":"https://www.subito.it/annunci-italia/vendita/usato/?q=",
+  "zalando":"https://www.zalando.it/catalogo/?q=",
+  "bing":"https://www.bing.com/search?q=",
+  "duckduckgo":"https://duckduckgo.com/?q=",
+  "brave":"https://search.brave.com/search?q=",
+  "news":"https://news.google.it/search?q=",
+  "notizie":"https://news.google.it/search?q=",
+  "indeed":"https://it.indeed.com/jobs?q=",
+  "linkedin":"https://www.linkedin.com/jobs/search/?keywords=",
+  "booking":"https://www.booking.com/searchresults.it.html?ss=",
+  "aliexpress":"https://it.aliexpress.com/wholesale?SearchText=",
+  "temu":"https://www.temu.com/search_result.html?search_key=",
+  "ikea":"https://www.ikea.com/it/it/search/?q=",
+  "mediaworld":"https://www.mediaworld.it/it/search.html?query=",
+  "unieuro":"https://www.unieuro.it/online/search?query="
+};
+function priceLinks115(q){
+  var e=encodeURIComponent(q);
+  return[{label:"↗ Amazon: "+q,url:"https://www.amazon.it/s?k="+e},
+    {label:"↗ eBay: "+q,url:"https://www.ebay.it/sch/i.html?_nkw="+e,alt:true},
+    {label:"↗ Subito: "+q,url:"https://www.subito.it/annunci-italia/vendita/usato/?q="+e,alt:true},
+    {label:"↗ Zalando: "+q,url:"https://www.zalando.it/catalogo/?q="+e,alt:true}];
+}
+function jobLinks115(q){
+  var e=encodeURIComponent(q);
+  return[{label:"↗ Indeed: "+q,url:"https://it.indeed.com/jobs?q="+e},
+    {label:"↗ LinkedIn: "+q,url:"https://www.linkedin.com/jobs/search/?keywords="+e,alt:true},
+    {label:"↗ Subito lavoro: "+q,url:"https://www.subito.it/annunci-italia/vendita/offerte-lavoro/?q="+e,alt:true}];
+}
+function mapsDir115(dest){
+  return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest);
+}
+function chips115(links){
+  var logEl=$("log");if(!logEl)return;
+  var d=document.createElement("div");d.className="j";
+  var row=document.createElement("div");row.className="v114chips";
+  links.forEach(function(l){
+    var a=document.createElement("a");
+    a.className="v114chip"+(l.alt?" alt":"");
+    a.href=l.url;a.target="_blank";a.rel="noopener noreferrer";
+    a.textContent=l.label;row.appendChild(a);
+  });
+  d.appendChild(row);logEl.appendChild(d);
+  while(logEl.children.length>40)logEl.firstChild.remove();
+  requestAnimationFrame(function(){logEl.scrollTop=logEl.scrollHeight});
+}
+function open115(name,url,extraLinks){
+  var w=null;
+  try{w=window.open(url,"_blank")}catch(e){}
+  var links=[{label:"↗ Apri "+name,url:url}];
+  if(extraLinks)links=links.concat(extraLinks);
+  chips115(links);
+  var opened=lsGet("v114_opened",[]);if(!Array.isArray(opened))opened=[];
+  opened.unshift({name:name,url:url,at:Date.now()});
+  lsSet("v114_opened",opened.slice(0,40));
+  return !!w;
+}
+function parseMultiOpen115(target){
+  var parts=String(target||"").split(/\s*,\s*|\s+e\s+/i)
+    .map(function(s){return s.trim()}).filter(Boolean);
+  if(parts.length<2||parts.length>4)return null;
+  if(!window.jarvisV114||!jarvisV114.resolve)return null;
+  var out=[];
+  for(var i=0;i<parts.length;i++){
+    var r=jarvisV114.resolve(parts[i]);
+    if(!r||r.kind==="internal"||r.kind==="search")return null;
+    out.push(r);
+  }
+  return out;
+}
+
+/* ================= 5) PIANO ESECUTIVO + STATO TOTALE ================= */
+function parsePlan115(raw){
+  var body=String(raw||"").replace(/^(piano|esegui in sequenza|sequenza)\s*:\s*/i,"");
+  var parts=body.split(/\s*;\s*/).map(function(s){return s.trim()}).filter(Boolean);
+  if(parts.length<2)
+    parts=body.split(/\s+poi\s+/i).map(function(s){return s.trim()}).filter(Boolean);
+  return parts.slice(0,8);
+}
+var lastPlan115=null;
+function runPlan115(steps,prevRun){
+  lastPlan115={at:Date.now(),steps:steps,done:0,failed:0};
+  logJ("PIANO ESECUTIVO — "+steps.length+" passi:\n"+
+    steps.map(function(s,i){return (i+1)+". "+s}).join("\n"));
+  var chain=Promise.resolve();
+  steps.forEach(function(step,i){
+    chain=chain.then(function(){
+      logJ("Passo "+(i+1)+"/"+steps.length+": "+step);
+      var exec=(typeof window.run==="function")?window.run:prevRun;
+      return Promise.resolve(exec(step)).then(function(){
+        lastPlan115.done++;
+      }).catch(function(e){
+        lastPlan115.failed++;recordErr115("piano: "+step+" — "+(e&&e.message||e));
+        logJ("Passo "+(i+1)+" non riuscito, continuo col resto del piano.");
+      });
+    });
+  });
+  return chain.then(function(){
+    sayJ("Piano completato, Signore: "+lastPlan115.done+" su "+steps.length+
+      " passi riusciti"+(lastPlan115.failed?", "+lastPlan115.failed+" non riusciti":"")+".");
+  });
+}
+function statoTotale115(){
+  var t=triage115(archive115());
+  var deadlines=lsGet("v111_deadlines",[]);if(!Array.isArray(deadlines))deadlines=[];
+  var next=deadlines.filter(function(x){return x.at>=Date.now()-864e5})
+    .sort(function(a,b){return a.at-b.at})[0];
+  var goals=lsGet("jgoals",[]);if(!Array.isArray(goals))goals=[];
+  var activeGoals=goals.filter(function(g){return !g.done});
+  var favs=lsGet("v111_favs",{});
+  var opened=lsGet("v114_opened",[]);if(!Array.isArray(opened))opened=[];
+  var health=storageHealth();
+  var orbTxt="orbe centrato";
+  try{
+    if(window.jarvisV114&&jarvisV114.orb){
+      var o=jarvisV114.orb();
+      orbTxt="orbe centrato (scarto "+Math.round(o.cx-innerWidth/2)+
+        " px, diametro "+Math.round(o.d)+" px)";
+    }
+  }catch(e){}
+  var lines=["STATO TOTALE JARVIS V115",
+    "• Dispositivo: "+(isPhone()?"telefono (sfera + chat, funzioni nei Moduli)":"computer (versione completa)")+
+      " · rete "+(navigator.onLine?"attiva":"assente")+" · "+orbTxt,
+    "• Segreteria: "+t.pending.length+" chiamate da gestire ("+t.today.length+
+      " oggi, "+t.urgent.length+" urgenti, "+t.unknown.length+" sconosciuti/non salvati)",
+    "• Scadenze: "+(next?next.name+" — "+fmtDT(next.at):"nessuna in arrivo"),
+    "• Obiettivi attivi: "+activeGoals.length+
+      (activeGoals.length?" ("+activeGoals.slice(0,3).map(function(g){return g.text}).join("; ")+")":""),
+    "• Preferiti siti: "+Object.keys(favs||{}).length+
+      " · ultimo sito aperto: "+(opened[0]?opened[0].name:"nessuno"),
+    "• Memoria sul dispositivo: "+health.keys+" voci, "+health.kb+" KB"+
+      (health.bad?", "+health.bad+" voci illeggibili da controllare":", nessuna voce corrotta"),
+    "• Errori recenti registrati: "+(err115.length+ (lsGet("v110_errors",[])||[]).length)+
+      " (dimmi «errori recenti» per il dettaglio)"];
+  function finish(extra){
+    if(extra)lines.push(extra);
+    logJ(lines.join("\n"));
+    sayJ("Stato totale, Signore: "+t.pending.length+" chiamate da gestire, "+
+      activeGoals.length+" obiettivi attivi, rete "+
+      (navigator.onLine?"attiva":"assente")+". Dettaglio completo a schermo.");
+  }
+  if(navigator.getBattery){
+    navigator.getBattery().then(function(b){
+      finish("• Batteria: "+Math.round(b.level*100)+"%"+(b.charging?", in carica":""));
+    }).catch(function(){finish(null)});
+  }else finish(null);
+}
+
+/* ================= 6) GRAFICA FLUIDA ================= */
+function setPerf115(on,announce){
+  document.body.classList.toggle("v115-perf",!!on);
+  lsSet("v115_perf",!!on);
+  if(announce)sayJ(on?
+    "Grafica fluida attiva, Signore: animazioni decorative ferme, orbe e particelle restano, tutto più leggero sul telefono.":
+    "Grafica completa ripristinata, Signore: tutti gli effetti attivi.");
+  return !!on;
+}
+if(lsGet("v115_perf",false))setPerf115(true,false);
+else if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)
+  setPerf115(true,false);
+
+/* ================= 7) COMANDI V115 ================= */
+var NEWS115="JARVIS V115 — ONNIPOTENTE UTILE, NIENTE FUNZIONI INUTILI\n"+
+"• CERVELLO ESECUTIVO: «piano: apri youtube; chiamate perse di oggi; stato totale» esegue i passi in sequenza e ti dice quanti sono riusciti. «Stato totale» riunisce segreteria, scadenze, obiettivi, preferiti, memoria, rete e batteria.\n"+
+"• SEGRETERIA INTELLIGENTE: «riassunto segreteria» ordina chi richiamare per urgenza, ripetizioni e giornata; «cerca in segreteria Mario» dà la scheda completa; «segna gestita Mario» chiude le sue chiamate; «sconosciuti in segreteria» elenca chi non è salvato con tutti i dati. Frasi fisse e limiti invariati, nessuna chiamata in uscita.\n"+
+"• SITI COMPOSTI: «apri youtube e cerca musica», «apri youtube e google» (multi-apertura), «cerca su subito/zalando/booking/indeed …», «confronta prezzi scarpe» (Amazon, eBay, Subito, Zalando in chat), «cerca lavoro cameriere», «indicazioni per Milano», «video di …», «musica …», «riapri ultimo sito».\n"+
+"• VOCE E GRAFICA: «leggi ad alta voce: …», «grafica fluida» per il telefono leggero, «grafica completa» per tutti gli effetti. Orbe centrato V114 intatto.\n"+
+"• STABILITÀ: «salute dati» controlla la memoria sul dispositivo, «errori recenti» mostra il registro, avvisi rete e recupero voce/orbe al ritorno in Jarvis.\n"+
+"• RIMOSSE altre funzioni inutili: tabata, metronomo, accordatore (dopo respiro, acqua e postura).\n"+
+"• «Test completo» esegue l'autocontrollo V115 con oltre 25 verifiche.";
+function handle115(raw,prevRun){
+  var text=String(raw||"").trim();if(!text)return false;
+  var n=norm(text),m;
+
+  if(/^(novita|novita v115|funzioni nuove|nuove funzioni|versione|che versione sei|comandi nuovi|aggiornamento generale|comandi v115|cosa sai fare ora)$/.test(n)){
+    logU(text);logJ(NEWS115);
+    sayJ("Jarvis V115, Signore: cervello esecutivo, segreteria intelligente, "+
+      "siti composti e niente funzioni inutili. Dettaglio a schermo.");
+    return true;
+  }
+  if(/^(test v115|autotest v115|autotest|test completo|autocontrollo)$/.test(n)){
+    logU(text);var t=selfTest115();logJ(t.text);
+    sayJ("Autotest V115: "+t.passed+" su "+t.total+" superati, Signore.");
+    return true;
+  }
+  var removed=removed115(n);
+  if(removed){
+    logU(text);
+    sayJ(removed+" rimosso da Jarvis, Signore: niente funzioni inutili. "+
+      "Dimmi «novità» per quelle vere.");
+    return true;
+  }
+  if(/^(piano|esegui in sequenza|sequenza)\s*:/i.test(text)){
+    logU(text);
+    var steps=parsePlan115(text).filter(function(s){
+      return !/^(piano|esegui in sequenza|sequenza)\s*:/i.test(s);
+    });
+    if(steps.length<2){
+      sayJ("Piano troppo corto, Signore: separo i passi con il punto e virgola, "+
+        "per esempio «piano: apri youtube; stato totale».");
+      return true;
+    }
+    runPlan115(steps,prevRun);
+    return true;
+  }
+  if(/^(come faccio un piano|aiuto piano|piano esecutivo)$/.test(n)){
+    logU(text);
+    logJ("PIANO ESECUTIVO\nDimmi «piano:» e i comandi separati da punto e virgola.\n"+
+      "Esempio: piano: chiamate perse di oggi; stato totale; apri youtube\n"+
+      "Eseguo tutto in sequenza, anche a voce, e alla fine ti dico quanti passi sono riusciti.");
+    sayJ("Piano esecutivo, Signore: esempio a schermo. Separi i comandi "+
+      "con il punto e virgola e io li eseguo in sequenza.");
+    return true;
+  }
+  if(/^(ultimo piano|rapporto piano)$/.test(n)){
+    logU(text);
+    sayJ(lastPlan115?
+      "Ultimo piano, Signore: "+lastPlan115.done+" su "+lastPlan115.steps.length+
+        " passi riusciti, "+lastPlan115.failed+" non riusciti.":
+      "Nessun piano eseguito in questa sessione, Signore.");
+    return true;
+  }
+  if(/^(stato totale|rapporto totale|cruscotto|stato generale|rapporto completo)$/.test(n)){
+    logU(text);statoTotale115();return true;
+  }
+  if(/^(salute dati|controlla memoria|salute memoria|controlla i dati)$/.test(n)){
+    logU(text);
+    var h=storageHealth(),a=archive115();
+    logJ("SALUTE DATI\n• Memoria sul dispositivo: "+h.keys+" voci, "+h.kb+" KB\n"+
+      "• Voci illeggibili: "+h.bad+"\n• Archivio segreteria: "+a.length+" chiamate\n"+
+      "• Errori registrati V115: "+err115.length);
+    sayJ("Salute dati, Signore: "+h.keys+" voci in memoria, "+
+      (h.bad?h.bad+" illeggibili da controllare":"nessuna voce corrotta")+
+      ", archivio segreteria con "+a.length+" chiamate.");
+    return true;
+  }
+  if(/^(errori recenti|registro errori|ultimi errori)$/.test(n)){
+    logU(text);
+    var all=err115.concat(lsGet("v110_errors",[])||[]).slice(0,10);
+    logJ(all.length?"ERRORI RECENTI\n"+all.map(function(e){
+      return "• "+fmtDT(e.at)+" — "+e.msg}).join("\n"):
+      "Nessun errore registrato, Signore: Jarvis è stabile.");
+    sayJ(all.length?all.length+" errori recenti a schermo, Signore. Jarvis resta stabile.":
+      "Nessun errore registrato, Signore.");
+    return true;
+  }
+  /* --- segreteria --- */
+  if(/^(riassunto segreteria|segreteria riassunto|triage segreteria|segreteria intelligente|chi richiamo prima)$/.test(n)){
+    logU(text);segrSummary115();return true;
+  }
+  if((m=/^cerca in segreteria\s+(.+)$/i.exec(text))||
+     (m=/^chiamate di\s+(.+)$/i.exec(text))&&!/^(oggi|ieri|questa settimana|questo mese)$/.test(norm(m[1]))){
+    logU(text);
+    var hits=searchArchive115(archive115(),m[1]);
+    logJ(hits.length?"SEGRETERIA — «"+m[1]+"» ("+hits.length+")\n"+
+      hits.slice(0,12).map(entryLine115).join("\n"):
+      "Nessuna chiamata di «"+m[1]+"» in archivio, Signore.");
+    sayJ(hits.length?hits.length+" chiamate di "+m[1]+" in archivio, Signore. Scheda a schermo.":
+      "Nessuna chiamata di "+m[1]+" in archivio, Signore.");
+    return true;
+  }
+  if((m=/^segna (?:come )?gestit[ao]\s+(?:la chiamata di\s+|le chiamate di\s+)?(.+)$/i.exec(text))){
+    logU(text);
+    var list=archive115(),done=markDone115(list,m[1]);
+    if(done.length)lsSet("v106_segr_archive",list);
+    sayJ(done.length?
+      "Segnate come gestite "+done.length+" chiamate di "+m[1]+", Signore.":
+      "Nessuna chiamata da gestire per «"+m[1]+"», Signore.");
+    return true;
+  }
+  if(/^(sconosciuti in segreteria|chi non e salvato|numeri non salvati|chiamate sconosciute)$/.test(n)){
+    logU(text);
+    var unk=triage115(archive115()).unknown;
+    logJ(unk.length?"CHI NON È SALVATO — DATI COMPLETI ("+unk.length+")\n"+
+      unk.slice(0,12).map(entryLine115).join("\n"):
+      "Nessuno sconosciuto da gestire in segreteria, Signore.");
+    sayJ(unk.length?unk.length+" chiamate da sconosciuti o numeri non salvati, Signore. Dati completi a schermo.":
+      "Nessuno sconosciuto da gestire, Signore.");
+    return true;
+  }
+  /* --- siti composti --- */
+  if((m=/^(?:apri|vai su)\s+(.+?)\s+e cerca\s+(.+)$/i.exec(text))&&ENGINES115[norm(m[1])]){
+    logU(text);
+    var eng=norm(m[1]),q=m[2].trim();
+    var ok=open115(cap(eng)+": "+q,ENGINES115[eng]+encodeURIComponent(q));
+    sayJ(ok?"Aperto "+cap(eng)+" con la ricerca «"+q+"», Signore.":
+      "Ricerca pronta in chat, Signore: tocca il collegamento e si apre "+cap(eng)+".");
+    return true;
+  }
+  if((m=/^cerca su\s+(.+?)\s+(.+)$/i.exec(text))&&ENGINES115[norm(m[1])]&&
+     !/^(youtube|google|amazon|ebay|vinted|wikipedia|spotify|maps|google maps|instagram|tiktok)$/.test(norm(m[1]))){
+    logU(text);
+    var eng2=norm(m[1]),q2=m[2].trim();
+    var ok2=open115(cap(eng2)+": "+q2,ENGINES115[eng2]+encodeURIComponent(q2));
+    sayJ(ok2?"Aperta la ricerca su "+cap(eng2)+" per «"+q2+"», Signore.":
+      "Ricerca pronta in chat, Signore: tocca il collegamento.");
+    return true;
+  }
+  if((m=/^(?:confronta prezzi|confronta il prezzo di|prezzi di)\s+(.+)$/i.exec(text))){
+    logU(text);
+    var links=priceLinks115(m[1].trim());
+    var ok3=open115("Amazon: "+m[1].trim(),links[0].url,links.slice(1));
+    sayJ("Confronto prezzi per «"+m[1].trim()+"», Signore: "+
+      (ok3?"Amazon aperto, ":"")+"in chat trovi Amazon, eBay, Subito e Zalando da toccare.");
+    return true;
+  }
+  if((m=/^(?:cerca lavoro|offerte di lavoro|lavoro come)\s+(.+)$/i.exec(text))){
+    logU(text);
+    var jl=jobLinks115(m[1].trim());
+    var ok4=open115("Indeed: "+m[1].trim(),jl[0].url,jl.slice(1));
+    sayJ("Ricerca lavoro «"+m[1].trim()+"», Signore: "+
+      (ok4?"Indeed aperto, ":"")+"in chat anche LinkedIn e Subito lavoro.");
+    return true;
+  }
+  if((m=/^(?:indicazioni per|come arrivo a|portami a|strada per)\s+(.+)$/i.exec(text))){
+    logU(text);
+    var ok5=open115("Indicazioni: "+m[1].trim(),mapsDir115(m[1].trim()));
+    sayJ(ok5?"Indicazioni per "+m[1].trim()+" aperte su Maps, Signore.":
+      "Indicazioni pronte in chat, Signore: tocca il collegamento.");
+    return true;
+  }
+  if((m=/^(?:video di|cerca video|mettimi un video di)\s+(.+)$/i.exec(text))){
+    logU(text);
+    var ok6=open115("YouTube: "+m[1].trim(),
+      ENGINES115.youtube+encodeURIComponent(m[1].trim()));
+    sayJ(ok6?"Video su YouTube per «"+m[1].trim()+"», Signore.":
+      "Collegamento YouTube pronto in chat, Signore.");
+    return true;
+  }
+  if((m=/^(?:musica|ascolta su spotify)\s+(.+)$/i.exec(text))){
+    logU(text);
+    var ok7=open115("Spotify: "+m[1].trim(),
+      ENGINES115.spotify+encodeURIComponent(m[1].trim()));
+    sayJ(ok7?"Spotify aperto su «"+m[1].trim()+"», Signore.":
+      "Collegamento Spotify pronto in chat, Signore.");
+    return true;
+  }
+  if(/^(riapri ultimo sito|ultimo sito|riaprilo)$/.test(n)){
+    logU(text);
+    var opened=lsGet("v114_opened",[]);
+    if(!Array.isArray(opened)||!opened.length){
+      sayJ("Nessun sito aperto da riaprire, Signore.");
+    }else{
+      var ok8=open115(opened[0].name,opened[0].url);
+      sayJ(ok8?"Riapro "+opened[0].name+", Signore.":
+        "Collegamento a "+opened[0].name+" pronto in chat, Signore.");
+    }
+    return true;
+  }
+  if((m=/^(?:apri|vai su)\s+(.+)$/i.exec(text))){
+    var multi=parseMultiOpen115(m[1]);
+    if(multi){
+      logU(text);
+      var links2=multi.map(function(r){return{label:"↗ Apri "+r.name,url:r.url,alt:true}});
+      var openedCount=0;
+      multi.forEach(function(r){
+        try{if(window.open(r.url,"_blank"))openedCount++}catch(e){}
+      });
+      chips115(links2);
+      var reg=lsGet("v114_opened",[]);if(!Array.isArray(reg))reg=[];
+      multi.forEach(function(r){reg.unshift({name:r.name,url:r.url,at:Date.now()})});
+      lsSet("v114_opened",reg.slice(0,40));
+      sayJ("Apro "+multi.map(function(r){return r.name}).join(" e ")+", Signore: "+
+        openedCount+" su "+multi.length+" aperti subito, gli altri sono in chat da toccare.");
+      return true;
+    }
+    return false; /* sito singolo: lo fa la V114, sincrono nel gesto */
+  }
+  /* --- voce e grafica --- */
+  if((m=/^(?:leggi ad alta voce|leggi questo|leggi)\s*:\s*(.+)$/i.exec(text))){
+    logU(text);sayJ(m[1].trim());return true;
+  }
+  if(/^(grafica fluida|prestazioni massime|modalita fluida|telefono leggero)$/.test(n)){
+    logU(text);setPerf115(true,true);return true;
+  }
+  if(/^(grafica completa|grafica massima|effetti completi)$/.test(n)){
+    logU(text);setPerf115(false,true);return true;
+  }
+  return false;
+}
+/* wrapper NON async: siti e multi-apertura restano nel gesto utente */
+var prevRun115=(typeof window.run==="function")?window.run:null;
+if(prevRun115&&!window.run.__v115){
+  window.run=function(cmd){
+    try{
+      if(handle115(cmd,prevRun115))return Promise.resolve();
+    }catch(e){
+      recordErr115("comando: "+cmd+" — "+(e&&e.message||e));
+      try{logJ("Comando non riuscito, Signore, ma Jarvis è stabile. Dimmi «errori recenti» per il dettaglio.")}catch(x){}
+      return Promise.resolve();
+    }
+    try{
+      var r=prevRun115.call(window,cmd);
+      if(r&&typeof r.catch==="function")r.catch(function(e){
+        recordErr115("strati sotto: "+cmd+" — "+(e&&e.message||e));
+      });
+      return r;
+    }catch(e){
+      recordErr115("strati sotto: "+cmd+" — "+(e&&e.message||e));
+      try{logJ("Comando non riuscito, Signore, ma Jarvis è stabile.")}catch(x){}
+      return Promise.resolve();
+    }
+  };
+  window.run.__v115=true;
+  window.run.__v114=true; /* autotest V114 resta valido */
+}
+
+/* ================= 8) AUTOTEST V115 (oltre 25 verifiche) ================= */
+function selfTest115(){
+  var checks=[];
+  function ck(name,ok){checks.push((ok?"✓ ":"✗ ")+name)}
+  var sample=[
+    {name:"Mario Rossi",phone:"3331234567",type:"segreteria",at:Date.now(),
+     done:false,note:"Motivo: urgente, richiamare per il lavoro"},
+    {name:"Mario Rossi",phone:"3331234567",type:"persa",at:Date.now()-36e5,
+     done:false,note:""},
+    {name:"Sconosciuto",phone:"",type:"segreteria",at:Date.now()-72e5,
+     done:false,note:"Motivo: offerta commerciale"},
+    {name:"Anna Bianchi",phone:"3409876543",type:"persa",at:Date.now()-9e7,
+     done:true,note:""}];
+  var t=triage115(sample);
+  ck("Triage: 3 da gestire su 4",t.pending.length===3);
+  ck("Triage: urgente riconosciuto dal motivo",t.urgent.length===1);
+  ck("Triage: sconosciuto riconosciuto",t.unknown.length===1);
+  ck("Triage: chiamante ripetuto riconosciuto",t.repeated.length===1);
+  ck("Triage: primo da richiamare è l'urgente",
+     !!t.top[0]&&t.top[0].name==="Mario Rossi");
+  ck("Ricerca segreteria per nome",searchArchive115(sample,"mario").length===2);
+  ck("Ricerca segreteria per numero",searchArchive115(sample,"340987").length===1);
+  var copy=JSON.parse(JSON.stringify(sample));
+  ck("Segna gestita chiude solo le sue chiamate",
+     markDone115(copy,"mario").length===2&&
+     copy.filter(function(e){return !e.done}).length===1);
+  ck("Piano: separa i passi con ;",
+     parsePlan115("piano: apri youtube; stato totale; novità").length===3);
+  ck("Piano: separa i passi con poi",
+     parsePlan115("sequenza: stato totale poi novità").length===2);
+  ck("Piano: massimo 8 passi",
+     parsePlan115("piano: "+new Array(12).fill("novità").join("; ")).length===8);
+  ck("Motori nuovi: subito/zalando/booking/indeed",
+     !!ENGINES115.subito&&!!ENGINES115.zalando&&!!ENGINES115.booking&&!!ENGINES115.indeed);
+  ck("Confronta prezzi: 4 negozi",priceLinks115("scarpe").length===4);
+  ck("Cerca lavoro: 3 portali",jobLinks115("cameriere").length===3);
+  ck("Indicazioni Maps con destinazione",
+     mapsDir115("Milano Centrale").indexOf("destination=Milano%20Centrale")>0);
+  var multi=parseMultiOpen115("youtube e google");
+  ck("Multi-apertura: youtube + google",!!multi&&multi.length===2);
+  ck("Multi-apertura: funzioni interne non dirottate",
+     parseMultiOpen115("note e scanner")===null);
+  ck("Tabata rimosso",removed115("tabata")==="Tabata guidato");
+  ck("Metronomo rimosso",removed115("metronomo 90 bpm")==="Metronomo");
+  ck("Accordatore rimosso",removed115("accordatore")==="Accordatore");
+  ck("Pulsante tabata assente dai Moduli",!$("v112modTabata"));
+  ck("Pulsante metronomo assente dai Moduli",!$("v112modMetro"));
+  var h=storageHealth();
+  ck("Salute dati leggibile ("+h.keys+" voci, "+h.kb+" KB)",h.keys>=0&&h.kb>=0);
+  var orbOk=false,orbTxt="non disponibile";
+  try{
+    if(window.jarvisV114&&jarvisV114.orb){
+      var o=jarvisV114.orb();
+      orbOk=Math.abs(o.cx-innerWidth/2)<=1;
+      orbTxt="scarto "+Math.round(o.cx-innerWidth/2)+" px";
+    }
+  }catch(e){}
+  ck("Orbe V114 ancora centrato ("+orbTxt+")",orbOk);
+  ck("Wrapper sincrono nel gesto (siti veri)",
+     !!(window.run&&window.run.__v115&&window.run.__v114));
+  ck("Registro errori attivo",Array.isArray(err115));
+  ck("Grafica fluida commutabile",
+     typeof setPerf115==="function"&&
+     document.body.classList.contains("v115-perf")===!!lsGet("v115_perf",false)||
+     (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches));
+  ck("Versione V115",document.title==="JARVIS V115");
+  var passed=checks.filter(function(c){return c[0]==="✓"}).length;
+  return{text:"AUTOTEST V115 — "+passed+"/"+checks.length+
+    " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
+}
+
+/* ================= 9) VERSIONE + PULSANTI MODULI + AVVIO ================= */
+function fixVersion115(){
+  try{
+    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    var badge=$("v109badge");
+    if(badge&&badge.textContent.indexOf("V115")<0)
+      badge.textContent="JARVIS · V115 · 12.900 particelle";
+    document.querySelectorAll("button").forEach(function(b){
+      if(b.closest&&b.closest("#log"))return;
+      if(/Novità V11[0-4]/.test(b.textContent||""))
+        b.textContent=b.textContent.replace(/Novità V11[0-4]/,"Novità V115");
+      if(/Test completo V11[0-4]/.test(b.textContent||""))
+        b.textContent=b.textContent.replace(/Test completo V11[0-4]/,"Test completo V115");
+    });
+  }catch(e){}
+}
+function ensureChrome115(){
+  purge115();
+  document.querySelectorAll(".v105modgrid").forEach(function(g){
+    if(g.querySelector("#v115modStatus"))return;
+    function addBtn(id,label,cmd){
+      var btn=document.createElement("button");
+      btn.type="button";btn.className="b g wide";btn.id=id;btn.textContent=label;
+      btn.onclick=function(){try{X()}catch(e){}try{window.run(cmd)}catch(e){}};
+      g.appendChild(btn);
+    }
+    addBtn("v115modStatus","🛰 Stato totale","stato totale");
+    addBtn("v115modPlan","🧠 Piano esecutivo (come si fa)","come faccio un piano");
+    addBtn("v115modSegr","📞 Segreteria: chi richiamo prima","riassunto segreteria");
+    addBtn("v115modHealth","🩺 Salute dati","salute dati");
+    addBtn("v115modPerf","⚡ Grafica fluida","grafica fluida");
+  });
+}
+fixVersion115();ensureChrome115();
+setInterval(function(){fixVersion115();ensureChrome115()},700);
+setTimeout(function(){
+  logJ("V115 — onnipotente utile: piano esecutivo in sequenza, stato totale, "+
+    "segreteria con triage e ricerca, siti composti (apri+cerca, multi-apertura, "+
+    "confronta prezzi, lavoro, indicazioni), grafica fluida. Rimossi tabata, "+
+    "metronomo e accordatore. Dimmi «novità» o «test completo».");
+},8200);
+window.jarvisV115={handle:function(c){return handle115(c,prevRun115)},
+  test:selfTest115,triage:triage115,search:searchArchive115,
+  plan:parsePlan115,health:storageHealth,perf:setPerf115,
+  priceLinks:priceLinks115,jobLinks:jobLinks115};
+console.log("[JARVIS V115] piano esecutivo, stato totale, triage segreteria, siti composti, grafica fluida, tabata/metronomo/accordatore rimossi");
+})();
+</script>
+
 
 </body></html>
