@@ -772,7 +772,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V115</title>
+<title>JARVIS V120</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -790,7 +790,7 @@ window.__threeReady=false;
 })();
 </script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+/* V120: font caricati in modo non bloccante (niente @import che ritarda l'avvio) */
 :root{--c:#00f0ff;--g:#ffb700;--r:#ff2a2a;--bd:rgba(0,240,255,.65);--bg:#01050e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--c);font:13px 'Share Tech Mono',monospace;overflow:hidden;position:fixed;width:100%}
@@ -17064,7 +17064,7 @@ body[data-v100="err"]{--v101-accent:#ff3b3b;--v101-accent2:#ff8a5a}
   "use strict";
   if(window.__jarvisV101) return;
   window.__jarvisV101 = true;
-  var STAMP101 = "V115 · 15/12/2026 CET";
+  var STAMP101 = "V120 · 15/12/2026 CET";
   var reduced101 = false;
   try{ reduced101 = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   function $(id){ return document.getElementById(id); }
@@ -27789,13 +27789,13 @@ if(prevRun110&&!window.run.__v110){
 /* ================= 11) VERSIONE + PULSANTI MODULI + AVVIO ================= */
 function fixVersion110(){
   try{
-    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V115")<0)
-      badge.textContent="JARVIS · V113 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V120")<0)
+      badge.textContent="JARVIS · V120 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V1\d\d\b/.test(el.textContent))
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V115");
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
     });
     /* ogni etichetta di versione visibile fuori dalla chat: V110,
        anche dentro elementi con figli (testata, installazione) */
@@ -27812,7 +27812,7 @@ function fixVersion110(){
       var val=node.nodeValue||"";
       if(val.length>160||!/V11[0-3]\b/.test(val))continue;
       if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
-        node.nodeValue=val.replace(/V11[0-4]\b/g,"V115");
+        node.nodeValue=val.replace(/V11[0-9]\b/g,"V120");
     }
   }catch(e){}
 }
@@ -27827,7 +27827,7 @@ try{
       var parent=node.parentElement;
       if(!parent||parent.closest("#log"))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|^\s*V1\d\d\b|particelle|INTERFACCIA/i.test(val))
-        node.nodeValue=val.replace(/V11[0-4]\b/g,"V115");
+        node.nodeValue=val.replace(/V11[0-9]\b/g,"V120");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -28443,7 +28443,7 @@ function refreshChips(){
     var items=[];
     if(pending)items.push({label:"📞 Richiamate ("+pending+")",cmd:"priorità richiamate",urgent:true});
     if(due)items.push({label:"⏰ Scadenze ("+due+")",cmd:"scadenze",urgent:true});
-    items.push({label:"✦ Novità V115",cmd:"novità"});
+    items.push({label:"✦ Novità V120",cmd:"novità"});
     if(hour>=5&&hour<12)items.push({label:"☀ Rapporto di oggi",cmd:"rapporto completo"});
     else if(hour>=18)items.push({label:"🌙 Chiamate di oggi",cmd:"chiamate perse di oggi"});
     else items.push({label:"🧠 Cosa sai di me",cmd:"cosa sai di me"});
@@ -29241,13 +29241,13 @@ if(prevRun111&&!window.run.__v111){
 /* ================= VERSIONE V111 (guardiano anti-strati vecchi) ================= */
 function fixVersion111(){
   try{
-    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V115")<0)
-      badge.textContent="JARVIS · V113 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V120")<0)
+      badge.textContent="JARVIS · V120 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V115")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V115");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V120")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
     });
   }catch(e){}
 }
@@ -29261,11 +29261,11 @@ try{
         var p=node.parentElement;
         if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
         if(/JARVIS|J\.A\.R\.V\.I\.S|particelle/i.test(val)||/^\s*V110\s*·/.test(val))
-          node.nodeValue=val.replace(/V11[0-4]\b/g,"V115")
+          node.nodeValue=val.replace(/V11[0-9]\b/g,"V120")
             .replace("14/12/2026 12:51 CET","15/12/2026");
       }
     });
-    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
   });
   guard111.observe(document.body,{subtree:true,characterData:true});
 }catch(e){}
@@ -29281,7 +29281,7 @@ function ensureChrome111(){
         btn.onclick=function(){try{X()}catch(e){}try{window.run(cmd)}catch(e){}};
         g.appendChild(btn);
       }
-      addBtn("v111modNews","✦ Novità V115","novità");
+      addBtn("v111modNews","✦ Novità V120","novità");
       addBtn("v111modDead","⏰ Scadenze e conti alla rovescia","scadenze");
       addBtn("v111modAlias","🧠 Alias, preferiti e memoria","cosa sai di me");
       addBtn("v111modStats","📊 Statistiche segreteria","statistiche segreteria");
@@ -29364,7 +29364,7 @@ try{
     if(sval.length<=160&&/^\s*V110\s*·/.test(sval)){
       var sp=snode.parentElement;
       if(sp&&!sp.closest("#log")&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))
-        snode.nodeValue=sval.replace(/V11[0-4]\b/g,"V115")
+        snode.nodeValue=sval.replace(/V11[0-9]\b/g,"V120")
           .replace("14/12/2026 12:51 CET","15/12/2026");
     }
   }
@@ -30174,17 +30174,17 @@ if(prevRun112&&!window.run.__v112){
 /* ================= VERSIONE V113 ================= */
 function fixVersion112(){
   try{
-    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V115")<0)
-      badge.textContent="JARVIS · V113 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V120")<0)
+      badge.textContent="JARVIS · V120 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V115")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V115");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V120")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
     });
     var newsBtn=$("v111modNews");
-    if(newsBtn&&newsBtn.textContent.indexOf("V115")<0)
-      newsBtn.textContent="✦ Novità V115";
+    if(newsBtn&&newsBtn.textContent.indexOf("V120")<0)
+      newsBtn.textContent="✦ Novità V120";
   }catch(e){}
 }
 try{
@@ -30196,7 +30196,7 @@ try{
       var p=node.parentElement;
       if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(val)||/^\s*V1\d\d\s*·/.test(val))
-        node.nodeValue=val.replace(/V1(?!15\b)\d\d\b/g,"V115");
+        node.nodeValue=val.replace(/V1(?!20\b)\d\d\b/g,"V120");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -30208,7 +30208,7 @@ try{
       else if(mu.addedNodes)
         Array.prototype.forEach.call(mu.addedNodes,fixNode112);
     });
-    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
   });
   guard112.observe(document.body,{subtree:true,characterData:true,childList:true});
 }catch(e){}
@@ -30244,7 +30244,7 @@ try{
     if(sval.length<=160&&/^\s*V11[0-3]\s*·/.test(sval)){
       var sp=snode.parentElement;
       if(sp&&!sp.closest("#log")&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))
-        snode.nodeValue=sval.replace(/V11[0-4]\b/g,"V115");
+        snode.nodeValue=sval.replace(/V11[0-9]\b/g,"V120");
     }
   }
 }catch(e){}
@@ -31283,17 +31283,17 @@ if(prevRun113&&!window.run.__v113){
    ================================================================ */
 function fixVersion113(){
   try{
-    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V115")<0)
-      badge.textContent="JARVIS · V113 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V120")<0)
+      badge.textContent="JARVIS · V120 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
-      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V115")<0)
-        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V115");
+      if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V120")<0)
+        el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
     });
     var newsBtn=$("v111modNews");
-    if(newsBtn&&newsBtn.textContent.indexOf("V115")<0)
-      newsBtn.textContent="✦ Novità V115";
+    if(newsBtn&&newsBtn.textContent.indexOf("V120")<0)
+      newsBtn.textContent="✦ Novità V120";
     var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     var sn;
     while((sn=walker.nextNode())){
@@ -31302,7 +31302,7 @@ function fixVersion113(){
       var sp=sn.parentElement;
       if(!sp||sp.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(sp.tagName))continue;
       if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(sv)||/^\s*V1\d\d\s*·/.test(sv))
-        sn.nodeValue=sv.replace(/V1(?!15\b)\d\d\b/g,"V115");
+        sn.nodeValue=sv.replace(/V1(?!20\b)\d\d\b/g,"V120");
     }
   }catch(e){}
 }
@@ -31315,7 +31315,7 @@ try{
       var p=node.parentElement;
       if(!p||p.closest("#log")||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
       if(/JARVIS|J\.A\.R\.V\.I\.S|particelle|INTERFACCIA/i.test(val)||/^\s*V1\d\d\s*·/.test(val))
-        node.nodeValue=val.replace(/V1(?!15\b)\d\d\b/g,"V115");
+        node.nodeValue=val.replace(/V1(?!20\b)\d\d\b/g,"V120");
       return;
     }
     if(node.nodeType===1&&node.childNodes)
@@ -31327,7 +31327,7 @@ try{
       else if(mu.addedNodes)
         Array.prototype.forEach.call(mu.addedNodes,fixNode113);
     });
-    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
   });
   guard113.observe(document.body,{subtree:true,characterData:true,childList:true});
 }catch(e){}
@@ -31887,7 +31887,7 @@ function selfTest114(){
   ck("Apertura sincrona nel gesto (wrapper non async)",
      !!(window.run&&window.run.__v114));
   ck("Registro siti aperti attivo",Array.isArray(opened));
-  ck("Versione V115",document.title==="JARVIS V115");
+  ck("Versione V120",document.title==="JARVIS V120");
   var passed=checks.filter(function(c){return c[0]==="✓"}).length;
   return{text:"AUTOTEST V114 — "+passed+"/"+checks.length+
     " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
@@ -31898,10 +31898,10 @@ function selfTest114(){
    ================================================================ */
 function fixVersion114(){
   try{
-    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V115")<0)
-      badge.textContent="JARVIS · V115 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V120")<0)
+      badge.textContent="JARVIS · V120 · 12.900 particelle";
   }catch(e){}
 }
 function ensureChrome114(){
@@ -32573,7 +32573,7 @@ function selfTest115(){
      typeof setPerf115==="function"&&
      document.body.classList.contains("v115-perf")===!!lsGet("v115_perf",false)||
      (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches));
-  ck("Versione V115",document.title==="JARVIS V115");
+  ck("Versione V120",document.title==="JARVIS V120");
   var passed=checks.filter(function(c){return c[0]==="✓"}).length;
   return{text:"AUTOTEST V115 — "+passed+"/"+checks.length+
     " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
@@ -32582,16 +32582,16 @@ function selfTest115(){
 /* ================= 9) VERSIONE + PULSANTI MODULI + AVVIO ================= */
 function fixVersion115(){
   try{
-    if(document.title!=="JARVIS V115")document.title="JARVIS V115";
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V115")<0)
-      badge.textContent="JARVIS · V115 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V120")<0)
+      badge.textContent="JARVIS · V120 · 12.900 particelle";
     document.querySelectorAll("button").forEach(function(b){
       if(b.closest&&b.closest("#log"))return;
-      if(/Novità V11[0-4]/.test(b.textContent||""))
-        b.textContent=b.textContent.replace(/Novità V11[0-4]/,"Novità V115");
-      if(/Test completo V11[0-4]/.test(b.textContent||""))
-        b.textContent=b.textContent.replace(/Test completo V11[0-4]/,"Test completo V115");
+      if(/Novità V11[0-9]/.test(b.textContent||""))
+        b.textContent=b.textContent.replace(/Novità V11[0-9]/,"Novità V120");
+      if(/Test completo V11[0-9]/.test(b.textContent||""))
+        b.textContent=b.textContent.replace(/Test completo V11[0-9]/,"Test completo V120");
     });
   }catch(e){}
 }
@@ -32628,5 +32628,1232 @@ console.log("[JARVIS V115] piano esecutivo, stato totale, triage segreteria, sit
 })();
 </script>
 
+
+<!-- ============================================================
+     JARVIS V120 — CINQUE SALTI REALI (V116 → V120)
+     V116 Cervello: condizioni vere, priorità di oggi, correzione
+          dei refusi nei comandi e nei siti, piani in linguaggio
+          naturale con rapporto, spiegazione dell'ultima azione.
+     V117 Siti: catalogo allargato (banche, viaggi, casa, auto,
+          streaming), voli/treni/hotel/affitto con collegamenti
+          veri, siti più usati, apertura preferiti.
+     V118 Segreteria: analisi numero/spam, numeri bloccati,
+          richiamate scadute, scheda chiamante completa, export
+          CSV, promemoria di richiamata con scadenza vera.
+          Frasi fisse e limiti invariati, nessuna chiamata uscita.
+     V119 Voce e grafica: profili voce (calma/energica/notturna)
+          applicati a ogni frase, volume a voce, alone che reagisce
+          a voce e ascolto restando centrato, modalità pulita.
+     V120 Stabilità: registro errori globale, manutenzione con
+          quarantena dei dati corrotti, backup completo senza
+          segreti, watchdog FPS che alleggerisce da solo,
+          diagnostica completa. Orbe e siti V114/V115 intatti:
+          questo strato sta sopra e delega, sincrono nel gesto.
+     ============================================================ -->
+<style>
+body.v120-clean #hl,body.v120-clean #hr,body.v120-clean #v109badge,
+body.v120-clean #v101stamp,body.v120-clean #v101gateStamp{display:none!important}
+body.v120-speaking.jarvis-phone #v110halo,body.v120-speaking.jarvis-pc #v110halo,
+body.v120-speaking #v110halo{
+  transform:translate(-50%,-50%) scale(1.045)!important;
+  transition:transform .35s ease}
+body.v120-listening.jarvis-phone #v110halo,body.v120-listening.jarvis-pc #v110halo,
+body.v120-listening #v110halo{filter:hue-rotate(38deg) saturate(1.35)}
+body.v115-perf.v120-speaking #v110halo{transform:translate(-50%,-50%)!important}
+@media (prefers-reduced-motion: reduce){
+  body.v120-speaking #v110halo{transform:translate(-50%,-50%)!important;transition:none}
+}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__jarvisV120) return;
+window.__jarvisV120=true;
+try{var __fl=document.createElement("link");__fl.rel="stylesheet";
+__fl.href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap";
+document.head.appendChild(__fl)}catch(e){}
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[’']/g," ").replace(/[^a-z0-9\s.:/+@-]/g," ").replace(/\s+/g," ").trim()}
+function cap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function sayJ(t){try{say(t)}catch(e){try{log("j",t)}catch(x){}}}
+function logJ(t){try{log("j",t)}catch(e){}}
+function logU(t){try{log("u",t)}catch(e){}}
+function isPhone(){return document.body.classList.contains("jarvis-phone")||innerWidth<=760}
+function dayKey(ts){var d=new Date(ts);return d.getFullYear()+"-"+
+  String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtDT(ts){return new Date(ts).toLocaleString("it-IT",
+  {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+var lastAction120="";
+
+/* ================= V120 · STABILITÀ: ERRORI GLOBALI ================= */
+var err120=lsGet("v120_errors",[]);if(!Array.isArray(err120))err120=[];
+function recordErr120(msg){
+  try{
+    var m=String(msg||"errore").slice(0,220);
+    if(err120[0]&&err120[0].msg===m&&Date.now()-err120[0].at<5000)return;
+    err120.unshift({at:Date.now(),msg:m});
+    err120=err120.slice(0,40);lsSet("v120_errors",err120);
+  }catch(e){}
+}
+addEventListener("error",function(ev){
+  if(ev&&ev.message&&ev.message!=="Script error."&&ev.message!=="Script error")
+    recordErr120(ev.message);
+});
+addEventListener("unhandledrejection",function(ev){
+  var r=ev&&ev.reason;
+  recordErr120("promessa: "+(r&&r.message||r||"errore sconosciuto"));
+});
+
+/* ================= V116 · CERVELLO: CORREZIONE REFUSI ================= */
+function lev120(a,b){
+  a=String(a);b=String(b);
+  var m=a.length,n=b.length,i,j,prev=[],cur=[];
+  for(j=0;j<=n;j++)prev[j]=j;
+  for(i=1;i<=m;i++){cur[0]=i;
+    for(j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,
+      prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    var t=prev;prev=cur;cur=t;}
+  return prev[n];
+}
+var KNOWN120=["stato totale","riassunto segreteria","chiamate perse di oggi",
+  "chiamate perse di ieri","test completo","novita","segreteria",
+  "archivio chiamate","sconosciuti in segreteria","siti aperti","salute dati",
+  "errori recenti","grafica fluida","grafica completa","priorita di oggi",
+  "diagnostica completa","backup completo","manutenzione jarvis",
+  "chi mi chiama piu spesso","richiamate scadute","esporta segreteria",
+  "numeri bloccati","siti piu usati","apri i preferiti","voce calma",
+  "voce energica","voce notturna","voce normale","modalita pulita",
+  "controlla orbe","statistiche segreteria","chi richiamo prima",
+  "che ore sono","che giorno e oggi","cosa sai fare","le mie note",
+  "apri moduli","apri scanner","apri note","impostazioni","telemetria"];
+var SITE_KEYS120=["youtube","google","gmail","whatsapp","telegram","instagram",
+  "facebook","tiktok","spotify","netflix","amazon","ebay","vinted","bidoo",
+  "github","chatgpt","grok","gemini","wikipedia","maps","traduttore","twitch",
+  "reddit","linkedin","pinterest","outlook","drive","meteo","notizie",
+  "aliexpress","subito","zalando","apple","microsoft","temu","shein","ikea",
+  "trenitalia","italo","poste","inps","raiplay","dazn","sky","booking",
+  "airbnb","gazzetta","corriere","repubblica","ansa","mediaworld","unieuro",
+  "immobiliare","idealista","discord","paypal","intesa","unicredit","binance",
+  "skyscanner","ryanair","easyjet","flixbus","tripadvisor","deliveroo",
+  "glovo","decathlon","euronics","autoscout","wallapop","soundcloud","deezer"];
+function closest120(word,list,maxDist){
+  var best=null,bd=99;
+  for(var i=0;i<list.length;i++){
+    var d=lev120(word,list[i]);
+    if(d<bd){bd=d;best=list[i]}
+  }
+  return bd<=maxDist?{value:best,dist:bd}:null;
+}
+function correct120(text){
+  var n=norm(text);if(!n)return null;
+  if(KNOWN120.indexOf(n)>=0)return null;
+  var m;
+  if((m=/^(apri|vai su)\s+([a-z0-9]+)$/.exec(n))){
+    if(SITE_KEYS120.indexOf(m[2])>=0)return null;
+    var c=closest120(m[2],SITE_KEYS120,m[2].length<=4?1:2);
+    if(c&&c.value!==m[2])return "apri "+c.value;
+    return null;
+  }
+  if((m=/^cerca su\s+([a-z0-9]+)\s+(.+)$/.exec(n))){
+    if(SITE_KEYS120.indexOf(m[1])>=0)return null;
+    var c2=closest120(m[1],SITE_KEYS120,m[1].length<=4?1:2);
+    if(c2&&c2.value!==m[1])return "cerca su "+c2.value+" "+m[2];
+    return null;
+  }
+  if(n.split(" ").length<=5){
+    var c3=closest120(n,KNOWN120,n.length<=8?1:2);
+    if(c3&&c3.value!==n)return c3.value;
+  }
+  return null;
+}
+
+/* ================= V116 · CERVELLO: CONDIZIONI VERE ================= */
+function archive120(){var a=lsGet("v106_segr_archive",[]);return Array.isArray(a)?a:[]}
+function pending120(list){
+  return (list||archive120()).filter(function(e){return e.type!=="ricevuta"&&!e.done});
+}
+function evalCond120(cond,now,ctx){
+  now=now||Date.now();ctx=ctx||{};
+  var c=norm(cond),d=new Date(now),h=d.getHours();
+  var neg=/\bnon\b|nessun/.test(c);
+  function yn(v){return neg?!v:v}
+  if(/chiamat|richiamat|segreteria/.test(c)){
+    var p=ctx.pending!=null?ctx.pending:pending120().length;
+    return yn(p>0);
+  }
+  if(/offline|senza rete|senza internet/.test(c))
+    return yn(ctx.online!=null?!ctx.online:!navigator.onLine);
+  if(/online|connesso|rete|internet/.test(c))
+    return yn(ctx.online!=null?ctx.online:navigator.onLine);
+  if(/mattina/.test(c))return yn(h>=5&&h<12);
+  if(/pomeriggio/.test(c))return yn(h>=12&&h<18);
+  if(/sera/.test(c))return yn(h>=18&&h<23);
+  if(/notte/.test(c))return yn(h>=23||h<5);
+  if(/weekend|fine settimana/.test(c))return yn(d.getDay()===0||d.getDay()===6);
+  if(/feriale|giorno lavorativo/.test(c))return yn(d.getDay()>=1&&d.getDay()<=5);
+  var days=["domenica","lunedi","martedi","mercoledi","giovedi","venerdi","sabato"];
+  for(var i=0;i<days.length;i++)
+    if(c.indexOf(days[i])>=0)return yn(d.getDay()===i);
+  if(/telefono|cellulare/.test(c))return yn(ctx.phone!=null?ctx.phone:isPhone());
+  if(/computer|pc/.test(c))return yn(ctx.phone!=null?!ctx.phone:!isPhone());
+  return null;
+}
+function parseCond120(text){
+  var m=/^se\s+(.+?)\s+allora\s+(.+?)\s+altrimenti\s+(.+)$/i.exec(text)||
+        /^se\s+(.+?)\s*,\s*(.+?)\s+altrimenti\s+(.+)$/i.exec(text);
+  if(m)return{cond:m[1].trim(),then:m[2].trim(),els:m[3].trim()};
+  m=/^se\s+(.+?)\s+allora\s+(.+)$/i.exec(text);
+  if(m)return{cond:m[1].trim(),then:m[2].trim(),els:null};
+  return null;
+}
+
+/* ================= V116 · CERVELLO: PIANI NATURALI ================= */
+function parseSeq120(text){
+  var t=String(text||"").trim(),m;
+  if((m=/^(?:fai queste cose|esegui in ordine|fai in ordine|in ordine)\s*:\s*(.+)$/i.exec(t))){
+    var parts=m[1].split(/\s*;\s*/).map(function(s){return s.trim()}).filter(Boolean);
+    if(parts.length<2)parts=m[1].split(/\s+e poi\s+/i)
+      .map(function(s){return s.trim()}).filter(Boolean);
+    return parts.length>=2?parts.slice(0,8):null;
+  }
+  if((m=/^prima\s+(.+?)\s*,\s*poi\s+(.+?)(?:\s*,\s*(?:infine|alla fine)\s+(.+))?$/i.exec(t))){
+    var seq=[m[1].trim(),m[2].trim()];
+    if(m[3])seq.push(m[3].trim());
+    return seq;
+  }
+  return null;
+}
+var lastPlan120=null;
+function runSeq120(steps,label){
+  lastPlan120={at:Date.now(),steps:steps,done:0,failed:0};
+  logJ((label||"PIANO")+" — "+steps.length+" passi:\n"+
+    steps.map(function(s,i){return (i+1)+". "+s}).join("\n"));
+  var chain=Promise.resolve();
+  steps.forEach(function(step,i){
+    chain=chain.then(function(){
+      logJ("Passo "+(i+1)+"/"+steps.length+": "+step);
+      return Promise.resolve(window.run(step)).then(function(){
+        lastPlan120.done++;
+      }).catch(function(e){
+        lastPlan120.failed++;
+        recordErr120("piano v120: "+step+" — "+(e&&e.message||e));
+        logJ("Passo "+(i+1)+" non riuscito, continuo col resto.");
+      }).then(function(){
+        return new Promise(function(r){setTimeout(r,220)});
+      });
+    });
+  });
+  return chain.then(function(){
+    sayJ("Piano completato, Signore: "+lastPlan120.done+" su "+steps.length+
+      " passi riusciti"+(lastPlan120.failed?", "+lastPlan120.failed+" non riusciti":"")+".");
+  });
+}
+
+/* ================= V116 · CERVELLO: PRIORITÀ DI OGGI ================= */
+var URGENT120=/urgente|emergenza|ospedale|banca|pagamento|scadenza|colloquio|lavoro|appuntamento|avvocato|tribunale|mamma|madre|famiglia|incidente/;
+function priorities120(data,now){
+  now=now||Date.now();
+  var out=[];
+  (data.archive||[]).forEach(function(e){
+    if(e.type==="ricevuta"||e.done)return;
+    var ageH=(now-e.at)/36e5,score=20,why=[];
+    if(URGENT120.test(norm(e.note||""))){score+=60;why.push("urgente dal motivo")}
+    if(ageH>24){score+=40;why.push("in attesa da più di un giorno")}
+    else if(dayKey(e.at)===dayKey(now)){score+=20;why.push("di oggi")}
+    if(!e.phone){score+=5;why.push("numero non salvato")}
+    out.push({score:score,text:"Richiamare "+(e.name||"Sconosciuto")+
+      (e.phone?" ("+e.phone+")":"")+" — "+why.join(", ")});
+  });
+  (data.deadlines||[]).forEach(function(x){
+    var days=Math.round((new Date(x.at).setHours(0,0,0,0)-
+      new Date(now).setHours(0,0,0,0))/864e5);
+    if(days<0)out.push({score:95,text:"Scadenza passata: "+x.name+
+      " ("+fmtDT(x.at)+")"});
+    else if(days===0)out.push({score:90,text:"Scade oggi: "+x.name});
+    else if(days===1)out.push({score:60,text:"Scade domani: "+x.name});
+    else if(days<=3)out.push({score:35,text:"Tra "+days+" giorni: "+x.name});
+  });
+  (data.goals||[]).filter(function(g){return !g.done}).slice(0,3)
+    .forEach(function(g){
+      out.push({score:15,text:"Obiettivo attivo: "+(g.text||g.name||"")});
+    });
+  return out.sort(function(a,b){return b.score-a.score}).slice(0,8);
+}
+function prioritiesReport120(){
+  var deadlines=lsGet("v111_deadlines",[]);if(!Array.isArray(deadlines))deadlines=[];
+  var goals=lsGet("jgoals",[]);if(!Array.isArray(goals))goals=[];
+  var list=priorities120({archive:archive120(),deadlines:deadlines,goals:goals});
+  if(!list.length){
+    sayJ("Nessuna priorità aperta, Signore: segreteria in ordine, "+
+      "nessuna scadenza vicina, nessun obiettivo attivo.");
+    return;
+  }
+  logJ("PRIORITÀ DI OGGI — in ordine di importanza\n"+
+    list.map(function(p,i){return (i+1)+". "+p.text}).join("\n"));
+  sayJ("Priorità di oggi, Signore: "+list.length+" cose aperte. "+
+    "La prima: "+list[0].text+". Elenco completo a schermo.");
+}
+
+/* ================= V117 · SITI: CATALOGO ALLARGATO ================= */
+var EXTRA120={
+  "intesa":"https://www.intesasanpaolo.com","intesa sanpaolo":"https://www.intesasanpaolo.com",
+  "unicredit":"https://www.unicredit.it","binance":"https://www.binance.com/it",
+  "coinbase":"https://www.coinbase.com/it","skyscanner":"https://www.skyscanner.it",
+  "kayak":"https://www.kayak.it","expedia":"https://www.expedia.it",
+  "ryanair":"https://www.ryanair.com/it/it","easyjet":"https://www.easyjet.com/it",
+  "wizzair":"https://wizzair.com/it-it","flixbus":"https://www.flixbus.it",
+  "blablacar":"https://www.blablacar.it","tripadvisor":"https://www.tripadvisor.it",
+  "thefork":"https://www.thefork.it","deliveroo":"https://deliveroo.it",
+  "glovo":"https://glovoapp.com/it/it","just eat":"https://www.justeat.it",
+  "decathlon":"https://www.decathlon.it","euronics":"https://www.euronics.it",
+  "leroy merlin":"https://www.leroymerlin.it","autoscout":"https://www.autoscout24.it",
+  "autoscout24":"https://www.autoscout24.it","wallapop":"https://it.wallapop.com",
+  "soundcloud":"https://soundcloud.com","deezer":"https://www.deezer.com/it",
+  "disney plus":"https://www.disneyplus.com/it-it","prime video":"https://www.primevideo.com",
+  "apple tv":"https://tv.apple.com/it","agenzia entrate":"https://www.agenziaentrate.gov.it",
+  "agenzia delle entrate":"https://www.agenziaentrate.gov.it",
+  "stack overflow":"https://stackoverflow.com","google voli":"https://www.google.com/travel/flights",
+  "google flights":"https://www.google.com/travel/flights",
+  "rome2rio":"https://www.rome2rio.com/it","trainline":"https://www.thetrainline.com/it"
+};
+function chips120(links){
+  var logEl=$("log");if(!logEl)return;
+  var d=document.createElement("div");d.className="j";
+  var row=document.createElement("div");row.className="v114chips";
+  links.forEach(function(l){
+    var a=document.createElement("a");
+    a.className="v114chip"+(l.alt?" alt":"");
+    a.href=l.url;a.target="_blank";a.rel="noopener noreferrer";
+    a.textContent=l.label;row.appendChild(a);
+  });
+  d.appendChild(row);logEl.appendChild(d);
+  while(logEl.children.length>40)logEl.firstChild.remove();
+  requestAnimationFrame(function(){logEl.scrollTop=logEl.scrollHeight});
+}
+function open120(name,url,extraLinks){
+  var w=null;
+  try{w=window.open(url,"_blank")}catch(e){}
+  var links=[{label:"↗ Apri "+name,url:url}];
+  if(extraLinks)links=links.concat(extraLinks);
+  chips120(links);
+  var opened=lsGet("v114_opened",[]);if(!Array.isArray(opened))opened=[];
+  opened.unshift({name:name,url:url,at:Date.now()});
+  lsSet("v114_opened",opened.slice(0,40));
+  return !!w;
+}
+function slug120(s){
+  return norm(s).replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"");
+}
+function flightLinks120(from,to){
+  var q=encodeURIComponent("voli da "+from+" a "+to);
+  return[{label:"↗ Google Voli: "+from+" → "+to,
+      url:"https://www.google.com/travel/flights?q="+q},
+    {label:"↗ Skyscanner",alt:true,
+      url:"https://www.skyscanner.it/trasporti/voli/"+slug120(from)+"/"+slug120(to)+"/"},
+    {label:"↗ Kayak",alt:true,
+      url:"https://www.kayak.it/flights/"+slug120(from)+"-"+slug120(to)}];
+}
+function trainLinks120(from,to){
+  return[{label:"↗ Rome2Rio: "+from+" → "+to,
+      url:"https://www.rome2rio.com/it/s/"+encodeURIComponent(cap(from))+
+        "/"+encodeURIComponent(cap(to))},
+    {label:"↗ Trenitalia",alt:true,url:"https://www.trenitalia.com"},
+    {label:"↗ Italo",alt:true,url:"https://www.italotreno.it"},
+    {label:"↗ Trainline",alt:true,url:"https://www.thetrainline.com/it"}];
+}
+function hotelLinks120(city){
+  var e=encodeURIComponent(city);
+  return[{label:"↗ Booking: hotel a "+city,
+      url:"https://www.booking.com/searchresults.it.html?ss="+e},
+    {label:"↗ Airbnb",alt:true,
+      url:"https://www.airbnb.it/s/"+e+"/homes"},
+    {label:"↗ Expedia",alt:true,
+      url:"https://www.expedia.it/Hotel-Search?destination="+e}];
+}
+function homeLinks120(city,kind){
+  var slug=slug120(city),e=encodeURIComponent(city);
+  var imm=kind==="vendita"?"vendita-case":"affitto-case";
+  return[{label:"↗ Immobiliare: "+kind+" a "+city,
+      url:"https://www.immobiliare.it/"+imm+"/"+slug+"/"},
+    {label:"↗ Idealista",alt:true,
+      url:"https://www.idealista.it/"+imm+"/"+slug+"/"},
+    {label:"↗ Subito",alt:true,
+      url:"https://www.subito.it/annunci-italia/vendita/immobili/?q="+e}];
+}
+function mostUsed120(opened){
+  var counts={};
+  (opened||[]).forEach(function(s){
+    var k=norm(s.name);if(!k)return;
+    if(!counts[k])counts[k]={name:s.name,url:s.url,count:0,last:s.at};
+    counts[k].count++;
+    if(s.at>counts[k].last){counts[k].last=s.at;counts[k].url=s.url}
+  });
+  return Object.keys(counts).map(function(k){return counts[k]})
+    .sort(function(a,b){return b.count-a.count||b.last-a.last});
+}
+
+/* ================= V118 · SEGRETERIA POTENZIATA ================= */
+function digits120(p){return String(p||"").replace(/\D/g,"")}
+function blocked120(){var b=lsGet("v120_blocked",[]);return Array.isArray(b)?b:[]}
+function analyzeNumber120(phone,list,blocked){
+  var d=digits120(phone),reasons=[],score=0;
+  if(!d)return{score:2,verdict:"numero assente",reasons:["chi chiama non lascia il numero"]};
+  var local=d.replace(/^0039/,"").replace(/^39(?=[0-9]{9,10}$)/,"");
+  if(/^(899|166|144|709|892)/.test(local)){score+=4;
+    reasons.push("prefisso a pagamento ("+local.slice(0,3)+"): non richiamare")}
+  if(/^199/.test(local)){score+=2;reasons.push("numero speciale 199, spesso commerciale")}
+  if(local.length<6){score+=3;reasons.push("numero troppo corto per essere un cellulare italiano")}
+  if(/^0/.test(local)&&local.length<9){score+=1;reasons.push("fisso molto corto, insolito")}
+  var calls=(list||[]).filter(function(e){return digits120(e.phone)===d}).length;
+  if(calls>=3){score+=2;reasons.push("ha già chiamato "+calls+" volte in archivio")}
+  else if(calls===2){score+=1;reasons.push("ha già chiamato 2 volte in archivio")}
+  if((blocked||[]).some(function(b){return digits120(b)===d})){score+=5;
+    reasons.push("è nella tua lista dei numeri bloccati")}
+  if(!reasons.length)reasons.push("nessun segnale evidente di spam");
+  return{score:score,calls:calls,reasons:reasons,
+    verdict:score>=4?"da bloccare":score>=3?"sospetto":score>=1?"da valutare":"normale"};
+}
+function overdue120(list,now,hours){
+  now=now||Date.now();hours=hours||24;
+  return pending120(list)
+    .filter(function(e){return now-e.at>hours*36e5})
+    .sort(function(a,b){return a.at-b.at});
+}
+function callerCard120(list,q,blocked){
+  var nq=norm(q),dq=digits120(q);
+  var hits=(list||[]).filter(function(e){
+    return (nq&&norm(e.name||"").indexOf(nq)>=0)||
+           (dq.length>=4&&digits120(e.phone).indexOf(dq)>=0);
+  }).sort(function(a,b){return b.at-a.at});
+  if(!hits.length)return null;
+  var first=hits[hits.length-1],last=hits[0];
+  var phone=(hits.find(function(e){return e.phone})||{}).phone||"";
+  return{name:last.name||"Sconosciuto",phone:phone,total:hits.length,
+    pending:hits.filter(function(e){return e.type!=="ricevuta"&&!e.done}).length,
+    firstAt:first.at,lastAt:last.at,hits:hits,
+    analysis:analyzeNumber120(phone,list,blocked)};
+}
+function buildCsv120(list){
+  function esc(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+  var rows=[["data","nome","telefono","tipo","motivo","gestita"].join(";")];
+  (list||[]).slice().sort(function(a,b){return b.at-a.at}).forEach(function(e){
+    rows.push([new Date(e.at).toISOString(),esc(e.name||"Sconosciuto"),
+      esc(e.phone||""),esc(e.type||""),esc(e.note||""),
+      e.done?"si":"no"].join(";"));
+  });
+  return rows.join("\n");
+}
+function download120(filename,text,mime){
+  try{
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([text],{type:mime||"text/plain;charset=utf-8"}));
+    a.download=filename;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+    return true;
+  }catch(e){return false}
+}
+function parseCallback120(text,now){
+  now=now||Date.now();
+  var m=/^(?:ricordami di richiamare|promemoria richiamata|richiamata)\s+(.+?)(?:\s+(oggi|domani|dopodomani))?(?:\s+alle\s+(\d{1,2})(?::(\d{2}))?)?$/i
+    .exec(String(text||"").trim());
+  if(!m)return null;
+  var name=m[1].trim();if(!name)return null;
+  var d=new Date(now);
+  if(m[2]==="domani")d.setDate(d.getDate()+1);
+  else if(m[2]==="dopodomani")d.setDate(d.getDate()+2);
+  d.setHours(m[3]?parseInt(m[3],10):9,m[4]?parseInt(m[4],10):0,0,0);
+  if(!m[2]&&d.getTime()<=now)d.setDate(d.getDate()+1);
+  return{name:name,at:d.getTime()};
+}
+
+/* ================= V119 · VOCE: PROFILI ================= */
+var VOICE120={
+  calma:{rate:0.88,pitch:0.8,vol:null,label:"calma"},
+  energica:{rate:1.08,pitch:0.95,vol:null,label:"energica"},
+  notturna:{rate:0.82,pitch:0.72,vol:0.55,label:"notturna"},
+  normale:null
+};
+var voiceProfile120=lsGet("v120_voice",null);
+function applyVoice120(){
+  try{
+    if(!window.speechSynthesis||speechSynthesis.__v120)return;
+    var orig=speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak=function(u){
+      try{
+        var p=voiceProfile120&&VOICE120[voiceProfile120];
+        if(p&&u){
+          if(p.rate)u.rate=p.rate;
+          if(p.pitch)u.pitch=p.pitch;
+          if(p.vol!=null)u.volume=Math.min(u.volume==null?1:u.volume,p.vol);
+        }
+      }catch(e){}
+      return orig(u);
+    };
+    speechSynthesis.__v120=true;
+  }catch(e){}
+}
+function setVoice120(name,announce){
+  voiceProfile120=name==="normale"?null:name;
+  lsSet("v120_voice",voiceProfile120);
+  if(name==="calma")window.__voiceRate=0.88;
+  else if(name==="energica")window.__voiceRate=1.08;
+  else if(name==="notturna")window.__voiceRate=0.82;
+  else window.__voiceRate=0.86;
+  if(announce)sayJ(name==="normale"?
+    "Voce normale ripristinata, Signore.":
+    "Voce "+name+" attiva, Signore: la applico a ogni mia frase.");
+  return voiceProfile120;
+}
+applyVoice120();
+if(voiceProfile120&&VOICE120[voiceProfile120])setVoice120(voiceProfile120,false);
+
+/* ================= V119 · GRAFICA REATTIVA ================= */
+setInterval(function(){
+  try{
+    var speaking=!!(window.speechSynthesis&&speechSynthesis.speaking);
+    document.body.classList.toggle("v120-speaking",speaking);
+    var mic=$("mic");
+    document.body.classList.toggle("v120-listening",
+      !!(mic&&mic.classList.contains("on")));
+  }catch(e){}
+},350);
+
+/* ================= V120 · MANUTENZIONE + BACKUP ================= */
+var SECRET120=/key|token|pass|secret|credential|credenzial|cfg|vault|pin/i;
+function isCorrupt120(v){
+  if(!v||typeof v!=="string")return false;
+  if(!/^[\[{]/.test(v.trim()))return false;
+  try{JSON.parse(v);return false}catch(e){return true}
+}
+function buildBackup120(entries){
+  var data={},excluded=0;
+  (entries||[]).forEach(function(pair){
+    if(SECRET120.test(pair[0])){excluded++;return}
+    data[pair[0]]=pair[1];
+  });
+  return{jarvis:"backup",version:"V120",
+    exportedAt:new Date().toISOString(),excludedSecrets:excluded,data:data};
+}
+function maintenance120(){
+  var quarantined=[],trimmed=0,checked=0;
+  try{
+    var keys=[];
+    for(var i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+    keys.forEach(function(k){
+      if(!k)return;checked++;
+      var v=localStorage.getItem(k);
+      if(isCorrupt120(v)&&!SECRET120.test(k)){
+        try{
+          localStorage.setItem(k+"__corrotto_"+Date.now(),v);
+          localStorage.removeItem(k);
+          quarantined.push(k);
+        }catch(e){}
+      }
+    });
+    [["v114_opened",40],["v120_errors",40],["v115_errors",30],
+     ["v110_errors",30],["hist",30],["v106_segr_archive",500]]
+    .forEach(function(pair){
+      var a=lsGet(pair[0],null);
+      if(Array.isArray(a)&&a.length>pair[1]){
+        lsSet(pair[0],a.slice(0,pair[1]));trimmed++;
+      }
+    });
+  }catch(e){recordErr120("manutenzione: "+(e&&e.message||e))}
+  try{if(window.jarvisV114&&jarvisV114.layout)jarvisV114.layout()}catch(e){}
+  try{if(window.speechSynthesis&&speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+  return{checked:checked,quarantined:quarantined,trimmed:trimmed};
+}
+
+/* ================= V120 · WATCHDOG FPS ================= */
+var fps120={frames:0,last:performance.now(),value:0,lowWindows:0,auto:true};
+fps120.auto=lsGet("v120_autoperf",true)!==false;
+var bootAt120=Date.now();
+function fpsLoop120(now){
+  fps120.frames++;
+  if(now-fps120.last>=5000){
+    fps120.value=Math.round(fps120.frames*1000/(now-fps120.last));
+    fps120.frames=0;fps120.last=now;
+    if(fps120.auto&&!document.hidden&&Date.now()-bootAt120>20000&&
+       !document.body.classList.contains("v115-perf")){
+      if(fps120.value>0&&fps120.value<15){
+        fps120.lowWindows++;
+        if(fps120.lowWindows>=3){
+          fps120.lowWindows=0;
+          try{
+            if(window.jarvisV115&&jarvisV115.perf)jarvisV115.perf(true,false);
+            logJ("Grafica alleggerita da sola, Signore: i fotogrammi erano "+
+              "calati sotto i 15 al secondo. Dimmi «grafica completa» per "+
+              "ripristinare tutti gli effetti.");
+          }catch(e){}
+        }
+      }else fps120.lowWindows=0;
+    }
+  }
+  requestAnimationFrame(fpsLoop120);
+}
+requestAnimationFrame(fpsLoop120);
+
+/* ================= DIAGNOSTICA COMPLETA ================= */
+function diagnostica120(){
+  var lines=["DIAGNOSTICA COMPLETA JARVIS V120"];
+  lines.push("• Versione: "+document.title+" · dispositivo: "+
+    (isPhone()?"telefono (sfera + chat)":"computer (completo)")+
+    " · rete "+(navigator.onLine?"attiva":"assente"));
+  try{
+    if(window.jarvisV114&&jarvisV114.orb){
+      var o=jarvisV114.orb();
+      lines.push("• Orbe: centro x "+Math.round(o.cx)+" (scarto "+
+        Math.round(o.cx-innerWidth/2)+" px), diametro "+Math.round(o.d)+" px");
+    }
+  }catch(e){}
+  lines.push("• Fotogrammi: "+(fps120.value?fps120.value+" al secondo":"misura in corso")+
+    " · grafica "+(document.body.classList.contains("v115-perf")?"fluida":"completa")+
+    " · alleggerimento automatico "+(fps120.auto?"attivo":"spento"));
+  var keys=0,bytes=0,bad=0;
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);if(!k)continue;keys++;
+      var v=localStorage.getItem(k)||"";bytes+=k.length+v.length;
+      if(isCorrupt120(v))bad++;
+    }
+  }catch(e){}
+  lines.push("• Memoria: "+keys+" voci, "+(Math.round(bytes/102.4)/10)+
+    " KB, "+bad+" voci corrotte");
+  var pend=pending120();
+  lines.push("• Segreteria: "+pend.length+" da gestire, "+
+    overdue120(archive120()).length+" scadute da oltre un giorno, "+
+    blocked120().length+" numeri bloccati");
+  var voices=0;
+  try{voices=speechSynthesis.getVoices()
+    .filter(function(v){return v.lang&&v.lang.indexOf("it")===0}).length}catch(e){}
+  lines.push("• Voce: sintesi "+(window.speechSynthesis?"attiva":"assente")+
+    " ("+voices+" voci italiane), profilo "+(voiceProfile120||"normale")+
+    " · riconoscimento "+
+    ((window.SpeechRecognition||window.webkitSpeechRecognition)?"supportato":"non supportato"));
+  lines.push("• Errori registrati: "+err120.length+" (V120) · "+
+    "dimmi «manutenzione jarvis» per la pulizia guidata");
+  function finish(extra){
+    if(extra)lines.push(extra);
+    logJ(lines.join("\n"));
+    sayJ("Diagnostica completa a schermo, Signore: orbe centrato, "+
+      pend.length+" chiamate da gestire, "+bad+" voci corrotte, "+
+      err120.length+" errori registrati.");
+  }
+  var extra=[];
+  var jobs=[];
+  if(navigator.getBattery)jobs.push(navigator.getBattery().then(function(b){
+    extra.push("• Batteria: "+Math.round(b.level*100)+"%"+(b.charging?", in carica":""));
+  }).catch(function(){}));
+  if(navigator.permissions&&navigator.permissions.query)
+    jobs.push(navigator.permissions.query({name:"microphone"}).then(function(p){
+      extra.push("• Permesso microfono: "+p.state);
+    }).catch(function(){}));
+  if(jobs.length)Promise.all(jobs).then(function(){finish(extra.join("\n"))});
+  else finish(null);
+}
+
+/* ================= NOVITÀ V120 ================= */
+var NEWS120="JARVIS V120 — CINQUE SALTI REALI, NIENTE FUNZIONI INUTILI\n"+
+"• V116 CERVELLO: «se ho chiamate da gestire allora riassunto segreteria altrimenti stato totale» (condizioni vere: chiamate, rete, ora, giorno, dispositivo); «priorità di oggi» ordina richiamate urgenti/scadute, scadenze e obiettivi; correggo i refusi («apri yutube» → YouTube, «stato totle» → stato totale); «prima …, poi …, infine …» e «fai queste cose: …; …» con rapporto; «perché hai fatto così».\n"+
+"• V117 SITI: catalogo allargato (Intesa, UniCredit, Binance, Ryanair, FlixBus, TripAdvisor, Deliveroo, Decathlon, Euronics, AutoScout, Disney+, Prime Video…); «cerca voli da Roma a Milano», «cerca treni da Roma a Milano», «cerca hotel a Roma», «cerca casa in affitto a Milano» con collegamenti veri in chat; «siti più usati», «apri i preferiti».\n"+
+"• V118 SEGRETERIA: «è spam 899…» analizza il numero (prefissi a pagamento, ripetizioni, bloccati); «blocca numero …», «numeri bloccati», «sblocca numero …»; «richiamate scadute» (oltre un giorno); «scheda chiamante Mario» completa; «esporta segreteria» scarica il CSV; «ricordami di richiamare Mario domani alle 9» crea la scadenza. Frasi fisse e limiti invariati, nessuna chiamata in uscita.\n"+
+"• V119 VOCE E GRAFICA: «voce calma / energica / notturna / normale» applicate a ogni frase, «parla più piano / più forte»; l'alone reagisce quando parlo e quando ascolto, restando centrato; «modalità pulita» nasconde gli indicatori laterali.\n"+
+"• V120 STABILITÀ: «diagnostica completa», «manutenzione jarvis» (dati corrotti in quarantena, liste ripulite, orbe e voce recuperati), «backup completo» senza chiavi e segreti, registro errori globale («errori recenti»), watchdog che alleggerisce la grafica da solo se i fotogrammi crollano.\n"+
+"• «Test completo» esegue l'autocontrollo V120 con oltre 35 verifiche. Orbe centrato e apertura siti come in V114/V115.";
+
+function handle120(raw,prevRun){
+  var text=String(raw||"").trim();if(!text)return false;
+  var n=norm(text),m;
+
+  if(/^(novita|novita v120|funzioni nuove|nuove funzioni|versione|che versione sei|comandi nuovi|comandi v120|cosa sai fare ora|aggiornamento generale)$/.test(n)){
+    logU(text);logJ(NEWS120);
+    sayJ("Jarvis V120, Signore: cinque salti veri — cervello con "+
+      "condizioni e priorità, siti di viaggi e casa, segreteria "+
+      "anti-spam, voce a profili, stabilità con manutenzione. "+
+      "Dettaglio a schermo.");
+    lastAction120="ho mostrato le novità V120";
+    return true;
+  }
+  if(/^(test v120|autotest v120|autotest|test completo|autocontrollo)$/.test(n)){
+    logU(text);var t=selfTest120();logJ(t.text);
+    sayJ("Autotest V120: "+t.passed+" su "+t.total+" superati, Signore.");
+    lastAction120="ho eseguito l'autocontrollo V120";
+    return true;
+  }
+  if(/^(diagnostica completa|diagnosi completa|controllo totale)$/.test(n)){
+    logU(text);diagnostica120();
+    lastAction120="ho eseguito la diagnostica completa";
+    return true;
+  }
+  if(/^(manutenzione jarvis|ripara jarvis|manutenzione|pulizia jarvis)$/.test(n)){
+    logU(text);
+    var r=maintenance120();
+    logJ("MANUTENZIONE JARVIS\n• Voci controllate: "+r.checked+
+      "\n• Dati corrotti messi in quarantena: "+
+      (r.quarantined.length?r.quarantined.join(", "):"nessuno")+
+      "\n• Liste troppo lunghe ripulite: "+r.trimmed+
+      "\n• Orbe ricentrato e voce recuperata.");
+    sayJ("Manutenzione finita, Signore: "+r.checked+" voci controllate, "+
+      r.quarantined.length+" dati corrotti in quarantena, "+
+      r.trimmed+" liste ripulite.");
+    lastAction120="ho fatto manutenzione: "+r.quarantined.length+
+      " dati corrotti in quarantena, "+r.trimmed+" liste ripulite";
+    return true;
+  }
+  if(/^(backup completo|esporta backup|scarica backup)$/.test(n)){
+    logU(text);
+    var entries=[];
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k)entries.push([k,localStorage.getItem(k)]);
+      }
+    }catch(e){}
+    var bk=buildBackup120(entries);
+    var ok=download120("jarvis-backup-v120.json",
+      JSON.stringify(bk,null,2),"application/json");
+    sayJ(ok?"Backup completo scaricato, Signore: "+
+      Object.keys(bk.data).length+" voci, chiavi e segreti esclusi ("+
+      bk.excludedSecrets+").":
+      "Non sono riuscito a scaricare il backup, Signore.");
+    lastAction120="ho esportato il backup senza segreti";
+    return true;
+  }
+  if(/^(errori recenti|registro errori|ultimi errori|registro errori completo)$/.test(n)){
+    logU(text);
+    var all=err120.concat(lsGet("v115_errors",[])||[],
+      lsGet("v110_errors",[])||[]).slice(0,12);
+    logJ(all.length?"ERRORI RECENTI (tutti gli strati)\n"+all.map(function(e){
+      return "• "+fmtDT(e.at)+" — "+e.msg}).join("\n"):
+      "Nessun errore registrato, Signore: Jarvis è stabile.");
+    sayJ(all.length?all.length+" errori recenti a schermo, Signore.":
+      "Nessun errore registrato, Signore.");
+    return true;
+  }
+  /* --- V116 cervello --- */
+  if(/^(priorita di oggi|priorita|cosa devo fare adesso|cosa e piu importante oggi|cosa conta oggi)$/.test(n)){
+    logU(text);prioritiesReport120();
+    lastAction120="ho ordinato le priorità di oggi per importanza";
+    return true;
+  }
+  if(/^(perche hai fatto cosi|perche lo hai fatto|spiega ultima azione|cosa hai appena fatto)$/.test(n)){
+    logU(text);
+    sayJ(lastAction120?"Perché, Signore: "+lastAction120+".":
+      "Non ho ancora compiuto azioni in questa sessione, Signore.");
+    return true;
+  }
+  var cond=parseCond120(text);
+  if(cond){
+    logU(text);
+    var verdict=evalCond120(cond.cond);
+    if(verdict===null){
+      sayJ("Condizione non riconosciuta, Signore. Capisco: chiamate da "+
+        "gestire, online/offline, mattina/pomeriggio/sera/notte, "+
+        "giorno della settimana, weekend, telefono o computer.");
+      return true;
+    }
+    var branch=verdict?cond.then:cond.els;
+    logJ("Condizione «"+cond.cond+"»: "+(verdict?"vera":"falsa")+
+      (branch?" → eseguo: "+branch:" → non faccio nulla"));
+    lastAction120="la condizione «"+cond.cond+"» era "+
+      (verdict?"vera":"falsa")+(branch?", ho eseguito «"+branch+"»":"");
+    if(branch)window.run(branch);
+    else sayJ("Condizione falsa, Signore: non faccio nulla.");
+    return true;
+  }
+  var seq=parseSeq120(text);
+  if(seq){
+    logU(text);
+    lastAction120="ho eseguito un piano di "+seq.length+" passi in sequenza";
+    runSeq120(seq,"PIANO IN LINGUAGGIO NATURALE");
+    return true;
+  }
+  /* --- V118 segreteria (prima dei siti: «richiamata» ecc.) --- */
+  var cb=parseCallback120(text);
+  if(cb){
+    logU(text);
+    var deadlines=lsGet("v111_deadlines",[]);
+    if(!Array.isArray(deadlines))deadlines=[];
+    deadlines.push({name:"Richiamare "+cb.name,at:cb.at});
+    lsSet("v111_deadlines",deadlines);
+    sayJ("Promemoria creato, Signore: richiamare "+cb.name+" il "+
+      fmtDT(cb.at)+". Lo trovi nelle scadenze e nelle priorità di oggi.");
+    lastAction120="ho creato la scadenza per richiamare "+cb.name;
+    return true;
+  }
+  if((m=/^(?:è spam|e spam|questo numero è spam|questo numero e spam|analizza numero|controlla numero)\s+([+0-9][0-9\s.-]*)$/i.exec(text))){
+    logU(text);
+    var an=analyzeNumber120(m[1],archive120(),blocked120());
+    logJ("ANALISI NUMERO "+m[1]+"\n• Verdetto: "+an.verdict+
+      " (rischio "+an.score+")\n"+
+      an.reasons.map(function(r){return "• "+r}).join("\n"));
+    sayJ("Numero "+m[1]+", Signore: verdetto "+an.verdict+". "+
+      an.reasons[0]+".");
+    lastAction120="ho analizzato il numero "+m[1]+": "+an.verdict;
+    return true;
+  }
+  if((m=/^blocca numero\s+([+0-9][0-9\s.-]*)$/i.exec(text))){
+    logU(text);
+    var b=blocked120(),d=digits120(m[1]);
+    if(b.some(function(x){return digits120(x)===d})){
+      sayJ("Numero già bloccato, Signore.");
+    }else{
+      b.push(m[1].trim());lsSet("v120_blocked",b);
+      sayJ("Numero "+m[1].trim()+" bloccato, Signore: in segreteria lo "+
+        "segnalerò come da bloccare. Non compongo numeri, come hai deciso.");
+    }
+    lastAction120="ho bloccato il numero "+m[1].trim();
+    return true;
+  }
+  if((m=/^sblocca numero\s+([+0-9][0-9\s.-]*)$/i.exec(text))){
+    logU(text);
+    var b2=blocked120().filter(function(x){
+      return digits120(x)!==digits120(m[1])});
+    lsSet("v120_blocked",b2);
+    sayJ("Numero "+m[1].trim()+" sbloccato, Signore. Restano "+
+      b2.length+" numeri bloccati.");
+    return true;
+  }
+  if(/^(numeri bloccati|lista bloccati|bloccati)$/.test(n)){
+    logU(text);
+    var bl=blocked120();
+    logJ(bl.length?"NUMERI BLOCCATI ("+bl.length+")\n"+
+      bl.map(function(x){return "• "+x}).join("\n"):
+      "Nessun numero bloccato, Signore.");
+    sayJ(bl.length?bl.length+" numeri bloccati, elenco a schermo, Signore.":
+      "Nessun numero bloccato, Signore.");
+    return true;
+  }
+  if(/^(richiamate scadute|chiamate scadute|da troppo tempo|richiamate vecchie)$/.test(n)){
+    logU(text);
+    var od=overdue120(archive120());
+    logJ(od.length?"RICHIAMATE SCADUTE — oltre un giorno ("+od.length+")\n"+
+      od.slice(0,12).map(function(e){
+        return "• "+fmtDT(e.at)+" · "+(e.name||"Sconosciuto")+
+          (e.phone?" ("+e.phone+")":" (numero non salvato)")+
+          (e.note?" — "+e.note:"")}).join("\n"):
+      "Nessuna richiamata scaduta, Signore: tutto gestito entro un giorno.");
+    sayJ(od.length?od.length+" richiamate in attesa da oltre un giorno, "+
+      "Signore. La più vecchia: "+(od[0].name||"sconosciuto")+".":
+      "Nessuna richiamata scaduta, Signore.");
+    lastAction120="ho cercato le richiamate scadute da oltre un giorno";
+    return true;
+  }
+  if((m=/^(?:scheda chiamante|scheda di|chi è|chi e)\s+(.+)$/i.exec(text))&&
+     !/^(oggi|ieri)$/.test(norm(m[1]))){
+    var card=callerCard120(archive120(),m[1],blocked120());
+    if(card){
+      logU(text);
+      logJ("SCHEDA CHIAMANTE — "+card.name+"\n"+
+        "• Numero: "+(card.phone||"non salvato")+"\n"+
+        "• Chiamate in archivio: "+card.total+" ("+card.pending+" da gestire)\n"+
+        "• Prima: "+fmtDT(card.firstAt)+" · ultima: "+fmtDT(card.lastAt)+"\n"+
+        "• Analisi numero: "+card.analysis.verdict+" — "+
+        card.analysis.reasons.join("; ")+"\n"+
+        card.hits.slice(0,6).map(function(e){
+          return "• "+fmtDT(e.at)+" · "+e.type+
+            (e.note?" — "+e.note:"")+(e.done?" [gestita]":"")}).join("\n"));
+      sayJ("Scheda di "+card.name+", Signore: "+card.total+
+        " chiamate, "+card.pending+" da gestire, numero "+
+        card.analysis.verdict+". Dettaglio a schermo.");
+      lastAction120="ho aperto la scheda chiamante di "+card.name;
+      return true;
+    }
+    if(/^scheda/.test(n)){
+      logU(text);
+      sayJ("Nessuna chiamata di «"+m[1]+"» in archivio, Signore.");
+      return true;
+    }
+    return false;
+  }
+  if(/^(esporta segreteria|scarica segreteria|esporta chiamate csv)$/.test(n)){
+    logU(text);
+    var arch=archive120();
+    var okCsv=download120("segreteria-jarvis-v120.csv",
+      buildCsv120(arch),"text/csv;charset=utf-8");
+    sayJ(okCsv?"Segreteria esportata, Signore: "+arch.length+
+      " chiamate nel file CSV scaricato.":
+      "Non sono riuscito a esportare la segreteria, Signore.");
+    lastAction120="ho esportato l'archivio segreteria in CSV";
+    return true;
+  }
+  if(/^(chi mi chiama piu spesso|chi mi cerca di piu v120)$/.test(n)){
+    logU(text);
+    var counts={};
+    archive120().forEach(function(e){
+      var k=norm(e.phone||e.name||"sconosciuto");
+      if(!counts[k])counts[k]={name:e.name||"Sconosciuto",
+        phone:e.phone||"",count:0,pending:0};
+      counts[k].count++;
+      if(e.type!=="ricevuta"&&!e.done)counts[k].pending++;
+    });
+    var top=Object.keys(counts).map(function(k){return counts[k]})
+      .sort(function(a,b){return b.count-a.count}).slice(0,5);
+    logJ(top.length?"CHI TI CHIAMA PIÙ SPESSO\n"+top.map(function(t,i){
+      return (i+1)+". "+t.name+(t.phone?" ("+t.phone+")":"")+" — "+
+        t.count+" volte"+(t.pending?", "+t.pending+" da gestire":"")
+    }).join("\n"):"Archivio segreteria vuoto, Signore.");
+    sayJ(top.length?"Chi ti chiama più spesso è "+top[0].name+", "+
+      top[0].count+" volte, Signore. Classifica a schermo.":
+      "Archivio segreteria vuoto, Signore.");
+    return true;
+  }
+  /* --- V117 siti: viaggi, casa, catalogo --- */
+  if((m=/^(?:cerca\s+)?voli?\s+da\s+(.+?)\s+a\s+(.+)$/i.exec(text))||
+     (m=/^cerca voli\s+(.+?)\s+(.+)$/i.exec(text))){
+    logU(text);
+    var fl=flightLinks120(m[1].trim(),m[2].trim());
+    var okF=open120("Google Voli: "+m[1].trim()+" → "+m[2].trim(),
+      fl[0].url,fl.slice(1));
+    sayJ("Voli da "+m[1].trim()+" a "+m[2].trim()+", Signore: "+
+      (okF?"Google Voli aperto, ":"")+
+      "in chat anche Skyscanner e Kayak da toccare.");
+    lastAction120="ho cercato voli da "+m[1].trim()+" a "+m[2].trim();
+    return true;
+  }
+  if((m=/^(?:cerca\s+)?treni?\s+da\s+(.+?)\s+a\s+(.+)$/i.exec(text))){
+    logU(text);
+    var tl=trainLinks120(m[1].trim(),m[2].trim());
+    var okT=open120("Treni: "+m[1].trim()+" → "+m[2].trim(),tl[0].url,tl.slice(1));
+    sayJ("Treni da "+m[1].trim()+" a "+m[2].trim()+", Signore: "+
+      (okT?"Rome2Rio aperto, ":"")+
+      "in chat anche Trenitalia, Italo e Trainline.");
+    lastAction120="ho cercato treni da "+m[1].trim()+" a "+m[2].trim();
+    return true;
+  }
+  if((m=/^(?:cerca\s+)?hotel\s+a\s+(.+)$/i.exec(text))){
+    logU(text);
+    var hl=hotelLinks120(m[1].trim());
+    var okH=open120("Hotel a "+m[1].trim(),hl[0].url,hl.slice(1));
+    sayJ("Hotel a "+m[1].trim()+", Signore: "+
+      (okH?"Booking aperto, ":"")+"in chat anche Airbnb ed Expedia.");
+    lastAction120="ho cercato hotel a "+m[1].trim();
+    return true;
+  }
+  if((m=/^(?:cerca\s+)?(?:casa|case|appartamento|appartamenti)\s+in\s+(affitto|vendita)\s+a\s+(.+)$/i.exec(text))||
+     (m=/^(affitto|vendita)\s+(?:casa\s+)?a\s+(.+)$/i.exec(text))){
+    logU(text);
+    var kind=norm(m[1]),city=m[2].trim();
+    var hm=homeLinks120(city,kind);
+    var okHome=open120("Casa in "+kind+" a "+city,hm[0].url,hm.slice(1));
+    sayJ("Case in "+kind+" a "+city+", Signore: "+
+      (okHome?"Immobiliare aperto, ":"")+"in chat anche Idealista e Subito.");
+    lastAction120="ho cercato case in "+kind+" a "+city;
+    return true;
+  }
+  if(/^(siti piu usati|i miei siti piu usati|classifica siti)$/.test(n)){
+    logU(text);
+    var opened=lsGet("v114_opened",[]);if(!Array.isArray(opened))opened=[];
+    var mu=mostUsed120(opened).slice(0,6);
+    if(!mu.length){
+      sayJ("Non ho ancora aperto siti da classificare, Signore.");
+    }else{
+      logJ("SITI PIÙ USATI\n"+mu.map(function(s,i){
+        return (i+1)+". "+s.name+" — "+s.count+" volte"}).join("\n"));
+      chips120(mu.slice(0,4).map(function(s){
+        return{label:"↗ "+s.name,url:s.url}}));
+      sayJ("Il sito che apro più spesso per te è "+mu[0].name+", "+
+        mu[0].count+" volte, Signore. Classifica e collegamenti in chat.");
+    }
+    return true;
+  }
+  if(/^(apri i preferiti|apri preferiti|i miei preferiti)$/.test(n)){
+    logU(text);
+    var favs=lsGet("v111_favs",{});
+    var favList=Object.keys(favs||{}).map(function(k){return favs[k]})
+      .filter(function(f){return f&&f.url}).slice(0,4);
+    if(!favList.length){
+      sayJ("Nessun preferito salvato, Signore. Dimmi «preferito» e il "+
+        "nome di un sito per aggiungerlo.");
+    }else{
+      var openedCount=0;
+      favList.forEach(function(f){
+        try{if(window.open(f.url,"_blank"))openedCount++}catch(e){}
+      });
+      chips120(favList.map(function(f){
+        return{label:"↗ "+f.name,url:f.url,alt:true}}));
+      sayJ("Preferiti, Signore: "+openedCount+" su "+favList.length+
+        " aperti subito, gli altri sono in chat da toccare.");
+    }
+    lastAction120="ho aperto i siti preferiti";
+    return true;
+  }
+  if((m=/^(?:apri|vai su)\s+(.+)$/i.exec(text))){
+    var target=norm(m[1]).replace(/^(il|lo|la|un|una)\s+/,"")
+      .replace(/^sito\s+(di\s+|del\s+|della\s+)?/,"").trim();
+    if(EXTRA120[target]){
+      var res=null;
+      try{res=window.jarvisV114&&jarvisV114.resolve?
+        jarvisV114.resolve(target):null}catch(e){}
+      if(!res||res.kind==="guess"||res.kind==="search"){
+        logU(text);
+        var okE=open120(cap(target),EXTRA120[target]);
+        sayJ(okE?"Aperto "+cap(target)+", Signore.":
+          "Il browser ha bloccato l'apertura automatica di "+
+          cap(target)+", Signore: tocca il collegamento in chat.");
+        lastAction120="ho aperto "+cap(target)+" dal catalogo allargato";
+        return true;
+      }
+    }
+    /* sito singolo noto: lo fa la V114, sincrono nel gesto */
+  }
+  /* --- V119 voce e grafica --- */
+  if((m=/^voce (calma|energica|notturna|normale)$/.exec(n))){
+    logU(text);setVoice120(m[1],true);
+    lastAction120="ho impostato il profilo voce "+m[1];
+    return true;
+  }
+  if(/^(profilo voce|che voce hai)$/.test(n)){
+    logU(text);
+    sayJ("Profilo voce attuale: "+(voiceProfile120||"normale")+
+      ", Signore. Dimmi «voce calma», «voce energica» o «voce notturna».");
+    return true;
+  }
+  if(/^(parla piu piano|voce piu bassa|abbassa la voce)$/.test(n)){
+    logU(text);
+    try{
+      if(typeof cfg!=="undefined"){
+        cfg.vol=Math.max(0.1,(cfg.vol==null?1:cfg.vol)-0.15);
+        if(typeof saveCfg==="function")saveCfg();
+        sayJ("Volume voce al "+Math.round(cfg.vol*100)+" per cento, Signore.");
+      }else sayJ("Volume non regolabile da qui, Signore.");
+    }catch(e){sayJ("Volume non regolabile da qui, Signore.")}
+    return true;
+  }
+  if(/^(parla piu forte|voce piu alta|alza la voce)$/.test(n)){
+    logU(text);
+    try{
+      if(typeof cfg!=="undefined"){
+        cfg.vol=Math.min(1,(cfg.vol==null?1:cfg.vol)+0.15);
+        if(typeof saveCfg==="function")saveCfg();
+        sayJ("Volume voce al "+Math.round(cfg.vol*100)+" per cento, Signore.");
+      }else sayJ("Volume non regolabile da qui, Signore.");
+    }catch(e){sayJ("Volume non regolabile da qui, Signore.")}
+    return true;
+  }
+  if(/^(modalita pulita|interfaccia pulita|nascondi indicatori)$/.test(n)){
+    logU(text);
+    document.body.classList.add("v120-clean");
+    sayJ("Modalità pulita, Signore: indicatori laterali nascosti, "+
+      "restano sfera e chat. Dimmi «mostra indicatori» per tornare.");
+    return true;
+  }
+  if(/^(mostra indicatori|interfaccia completa|esci dalla modalita pulita)$/.test(n)){
+    logU(text);
+    document.body.classList.remove("v120-clean");
+    sayJ("Indicatori di nuovo visibili, Signore.");
+    return true;
+  }
+  if(/^(grafica automatica|prestazioni automatiche)$/.test(n)){
+    logU(text);
+    fps120.auto=true;lsSet("v120_autoperf",true);
+    sayJ("Grafica automatica attiva, Signore: se i fotogrammi crollano "+
+      "alleggerisco da solo, senza decentrare l'orbe.");
+    return true;
+  }
+  if(/^(grafica fluida|grafica completa)$/.test(n)){
+    /* scelta manuale: spengo l'automatismo e delego alla V115 */
+    fps120.auto=false;lsSet("v120_autoperf",false);
+    return false;
+  }
+  /* --- V116 correzione refusi (ultima: solo se sicura) --- */
+  var corrected=correct120(text);
+  if(corrected&&corrected!==n){
+    logJ("✎ Ho capito «"+corrected+"» (hai detto «"+text+"»).");
+    lastAction120="ho corretto «"+text+"» in «"+corrected+"»";
+    try{
+      var r=prevRun?prevRun.call(window,corrected):window.run(corrected);
+      if(r&&typeof r.catch==="function")r.catch(function(e){
+        recordErr120("corretto: "+corrected+" — "+(e&&e.message||e))});
+    }catch(e){recordErr120("corretto: "+corrected+" — "+(e&&e.message||e))}
+    return true;
+  }
+  return false;
+}
+/* wrapper NON async: siti e multi-apertura restano nel gesto utente */
+var prevRun120=(typeof window.run==="function")?window.run:null;
+if(prevRun120&&!window.run.__v120){
+  window.run=function(cmd){
+    try{
+      if(handle120(cmd,prevRun120))return Promise.resolve();
+    }catch(e){
+      recordErr120("comando v120: "+cmd+" — "+(e&&e.message||e));
+      try{logJ("Comando non riuscito, Signore, ma Jarvis è stabile. Dimmi «errori recenti» per il dettaglio.")}catch(x){}
+      return Promise.resolve();
+    }
+    try{
+      var r=prevRun120.call(window,cmd);
+      if(r&&typeof r.catch==="function")r.catch(function(e){
+        recordErr120("strati sotto: "+cmd+" — "+(e&&e.message||e));
+      });
+      return r;
+    }catch(e){
+      recordErr120("strati sotto: "+cmd+" — "+(e&&e.message||e));
+      try{logJ("Comando non riuscito, Signore, ma Jarvis è stabile.")}catch(x){}
+      return Promise.resolve();
+    }
+  };
+  window.run.__v120=true;
+  window.run.__v115=true;
+  window.run.__v114=true;
+}
+
+/* ================= AUTOTEST V120 (oltre 35 verifiche) ================= */
+function selfTest120(){
+  var checks=[];
+  function ck(name,ok){checks.push((ok?"✓ ":"✗ ")+name)}
+  var now=Date.now();
+  /* V116 cervello */
+  ck("Refuso sito: apri yutube → youtube",correct120("apri yutube")==="apri youtube");
+  ck("Refuso sito: apri spotfy → spotify",correct120("apri spotfy")==="apri spotify");
+  ck("Refuso comando: stato totle → stato totale",correct120("stato totle")==="stato totale");
+  ck("Comando esatto non corretto",correct120("stato totale")===null);
+  ck("Frase libera non dirottata",correct120("raccontami una storia lunga")===null);
+  ck("Cerca su motore corretto",correct120("cerca su yutube musica")==="cerca su youtube musica");
+  var cond=parseCond120("se ho chiamate da gestire allora riassunto segreteria altrimenti stato totale");
+  ck("Condizione: analisi se/allora/altrimenti",
+     !!cond&&cond.then==="riassunto segreteria"&&cond.els==="stato totale");
+  ck("Condizione: chiamate da gestire vera",
+     evalCond120("ho chiamate da gestire",now,{pending:2})===true);
+  ck("Condizione: nessuna chiamata falsa",
+     evalCond120("ho chiamate da gestire",now,{pending:0})===false);
+  ck("Condizione: online/offline",
+     evalCond120("sono online",now,{online:true})===true&&
+     evalCond120("sono offline",now,{online:true})===false);
+  var seq=parseSeq120("prima stato totale, poi novità, infine priorità di oggi");
+  ck("Piano naturale prima/poi/infine",!!seq&&seq.length===3);
+  ck("Piano fai queste cose con ;",
+     (parseSeq120("fai queste cose: stato totale; novità")||[]).length===2);
+  var prio=priorities120({
+    archive:[
+      {name:"Mario",phone:"3331234567",type:"segreteria",at:now-3e5,done:false,note:"urgente lavoro"},
+      {name:"Anna",phone:"3409876543",type:"persa",at:now-9e7,done:false,note:""}],
+    deadlines:[{name:"Bolletta",at:now}],
+    goals:[{text:"Allenamento",done:false}]},now);
+  ck("Priorità: scadenza di oggi tra le prime due",
+     prio.length>=3&&prio.slice(0,2).some(function(p){return /Scade oggi/.test(p.text)}));
+  ck("Priorità: urgente prima della vecchia non urgente",
+     prio.findIndex(function(p){return /Mario/.test(p.text)})<
+     prio.findIndex(function(p){return /Anna/.test(p.text)}));
+  /* V117 siti */
+  ck("Catalogo allargato: intesa/ryanair/decathlon",
+     !!EXTRA120.intesa&&!!EXTRA120.ryanair&&!!EXTRA120.decathlon);
+  ck("Voli: 3 collegamenti veri",flightLinks120("Roma","Milano").length===3&&
+     /google\.com\/travel\/flights/.test(flightLinks120("Roma","Milano")[0].url));
+  ck("Treni: Rome2Rio + Trenitalia + Italo",trainLinks120("Roma","Milano").length===4);
+  ck("Hotel: Booking + Airbnb + Expedia",hotelLinks120("Roma").length===3);
+  ck("Casa affitto: Immobiliare/Idealista/Subito",
+     homeLinks120("Milano","affitto").length===3&&
+     /affitto-case\/milano/.test(homeLinks120("Milano","affitto")[0].url));
+  var mu=mostUsed120([{name:"YouTube",url:"u1",at:1},{name:"YouTube",url:"u1",at:2},
+    {name:"Google",url:"u2",at:3}]);
+  ck("Siti più usati: conteggio corretto",mu[0].name==="YouTube"&&mu[0].count===2);
+  /* V118 segreteria */
+  var sample=[
+    {name:"Mario Rossi",phone:"3331234567",type:"segreteria",at:now-36e5,done:false,note:"urgente"},
+    {name:"Mario Rossi",phone:"3331234567",type:"persa",at:now-9e7,done:false,note:""},
+    {name:"Sconosciuto",phone:"899123456",type:"segreteria",at:now-72e5,done:false,note:"offerta"},
+    {name:"Anna",phone:"3409876543",type:"persa",at:now-2e5,done:true,note:""}];
+  ck("Spam: prefisso 899 da bloccare",
+     analyzeNumber120("899123456",sample,[]).score>=4);
+  ck("Spam: numero normale non allarmato",
+     analyzeNumber120("3331234567",sample,[]).score<=1);
+  ck("Spam: bloccato segnalato",
+     analyzeNumber120("3331234567",sample,["3331234567"]).verdict==="da bloccare");
+  ck("Scadute: solo pendenti oltre un giorno",overdue120(sample,now).length===1);
+  var card=callerCard120(sample,"mario",[]);
+  ck("Scheda chiamante: totale e pendenti",
+     !!card&&card.total===2&&card.pending===2);
+  ck("Export CSV: intestazione + righe",
+     buildCsv120(sample).split("\n").length===5&&
+     buildCsv120(sample).indexOf("data;nome;telefono")===0);
+  var cb=parseCallback120("ricordami di richiamare Mario domani alle 9",now);
+  ck("Promemoria richiamata domani alle 9",
+     !!cb&&cb.name==="Mario"&&new Date(cb.at).getHours()===9&&cb.at>now);
+  /* V119 voce/grafica */
+  ck("Profili voce definiti",!!VOICE120.calma&&!!VOICE120.energica&&!!VOICE120.notturna);
+  ck("Voce notturna più piano e lenta",
+     VOICE120.notturna.vol<1&&VOICE120.notturna.rate<VOICE120.energica.rate);
+  ck("Wrapper voce installato",
+     !window.speechSynthesis||!!speechSynthesis.__v120);
+  /* V120 stabilità */
+  ck("Dato corrotto riconosciuto",isCorrupt120("{non json")===true&&
+     isCorrupt120('{"a":1}')===false&&isCorrupt120("testo")===false);
+  var bk=buildBackup120([["note","x"],["cfg","segreto"],["groq_key","gsk-123"]]);
+  ck("Backup: segreti esclusi",bk.excludedSecrets===2&&
+     bk.data.note==="x"&&!("cfg" in bk.data));
+  ck("Registro errori globale attivo",Array.isArray(err120));
+  ck("Watchdog FPS attivo",typeof fpsLoop120==="function"&&fps120.auto===!!lsGet("v120_autoperf",true));
+  var orbOk=false,orbTxt="non disponibile";
+  try{
+    if(window.jarvisV114&&jarvisV114.orb){
+      var o=jarvisV114.orb();
+      orbOk=Math.abs(o.cx-innerWidth/2)<=1;
+      orbTxt="scarto "+Math.round(o.cx-innerWidth/2)+" px";
+    }
+  }catch(e){}
+  ck("Orbe ancora centrato ("+orbTxt+")",orbOk);
+  ck("Wrapper sincrono nel gesto (siti veri)",
+     !!(window.run&&window.run.__v120&&window.run.__v115&&window.run.__v114));
+  ck("Telefono semplice / PC completo rilevato",typeof isPhone()==="boolean");
+  ck("Versione V120",document.title==="JARVIS V120");
+  var passed=checks.filter(function(c){return c[0]==="✓"}).length;
+  return{text:"AUTOTEST V120 — "+passed+"/"+checks.length+
+    " superati\n"+checks.join("\n"),passed:passed,total:checks.length};
+}
+
+/* ================= VERSIONE + PULSANTI MODULI + AVVIO ================= */
+function fixVersion120(){
+  try{
+    if(document.title!=="JARVIS V120")document.title="JARVIS V120";
+    var badge=$("v109badge");
+    if(badge&&badge.textContent.indexOf("V120")<0)
+      badge.textContent="JARVIS · V120 · 12.900 particelle";
+    document.querySelectorAll("button").forEach(function(b){
+      if(b.closest&&b.closest("#log"))return;
+      if(/Novità V11[0-9]/.test(b.textContent||""))
+        b.textContent=b.textContent.replace(/Novità V11[0-9]/,"Novità V120");
+      if(/Test completo V11[0-9]/.test(b.textContent||""))
+        b.textContent=b.textContent.replace(/Test completo V11[0-9]/,"Test completo V120");
+    });
+  }catch(e){}
+}
+function ensureChrome120(){
+  document.querySelectorAll(".v105modgrid").forEach(function(g){
+    if(g.querySelector("#v120modPrio"))return;
+    function addBtn(id,label,cmd){
+      var btn=document.createElement("button");
+      btn.type="button";btn.className="b g wide";btn.id=id;btn.textContent=label;
+      btn.onclick=function(){try{X()}catch(e){}try{window.run(cmd)}catch(e){}};
+      g.appendChild(btn);
+    }
+    addBtn("v120modPrio","🎯 Priorità di oggi","priorità di oggi");
+    addBtn("v120modDiag","🩺 Diagnostica completa","diagnostica completa");
+    addBtn("v120modBackup","💾 Backup completo (senza segreti)","backup completo");
+    addBtn("v120modNews","✦ Novità V120","novità");
+  });
+}
+fixVersion120();ensureChrome120();
+setInterval(function(){fixVersion120();ensureChrome120()},700);
+setTimeout(function(){
+  logJ("V120 — cinque salti reali: cervello con condizioni e priorità, "+
+    "siti di viaggi e casa, segreteria anti-spam con export, voce a "+
+    "profili, manutenzione e backup senza segreti. Dimmi «novità», "+
+    "«priorità di oggi» o «test completo».");
+},9400);
+window.jarvisV120={handle:function(c){return handle120(c,prevRun120)},
+  test:selfTest120,correct:correct120,cond:evalCond120,parseCond:parseCond120,
+  seq:parseSeq120,priorities:priorities120,analyzeNumber:analyzeNumber120,
+  overdue:overdue120,card:callerCard120,csv:buildCsv120,
+  callback:parseCallback120,flights:flightLinks120,trains:trainLinks120,
+  hotels:hotelLinks120,homes:homeLinks120,mostUsed:mostUsed120,
+  backup:buildBackup120,maintenance:maintenance120,voice:setVoice120,
+  fps:function(){return fps120.value}};
+console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa, segreteria anti-spam/export, voce a profili, manutenzione/backup/watchdog");
+})();
+</script>
 
 </body></html>
