@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JARVIS V201</title>
+<title>JARVIS V202</title>
 <meta name="theme-color" content="#01050e">
-<meta name="description" content="Jarvis V201 — assistente personale di Cristian. Orbe a 12.900 particelle, cervello Groq, voce, moduli PC Alexa Telegram.">
+<meta name="description" content="Jarvis V202 — assistente personale di Cristian. Orbe a 12.900 particelle, cervello Groq, voce, moduli PC Alexa Telegram.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -157,7 +157,7 @@ button.mod:hover{border-color:var(--or);color:#ffd9a0}
 <body>
 <div id="app">
   <header>
-    <div class="brand"><h1>JARVIS</h1><span class="ver">V201</span><span class="when" id="headwhen"></span></div>
+    <div class="brand"><h1>JARVIS</h1><span class="ver">V202</span><span class="when" id="headwhen"></span></div>
     <nav>
       <button class="btn hot" id="listenBtn" type="button"></button>
       <button class="btn" data-open="moduli" type="button"></button>
@@ -184,7 +184,7 @@ button.mod:hover{border-color:var(--or);color:#ffd9a0}
     <input id="cmd" type="text" autocomplete="off" enterkeyhint="send" aria-label="Comando per Jarvis" placeholder="Scrivi o parla: «meteo», «apri YouTube», «ricorda che…»">
     <button id="send" type="submit">INVIA</button>
   </form>
-  <footer><span>JARVIS <b>V201</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
+  <footer><span>JARVIS <b>V202</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
 </div>
 <div class="overlay" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <input type="file" id="filepick" accept="image/*" hidden>
@@ -192,7 +192,7 @@ button.mod:hover{border-color:var(--or);color:#ffd9a0}
 <script>
 "use strict";
 /* =====================================================================
-   JARVIS V201 — motore unico (grafica e identità di Cristian).
+   JARVIS V202 — motore unico (grafica e identità di Cristian).
    Prima: 115 script impilati, 2 MB, telefono congelato.
    Ora: un solo motore leggero, orbe WebGL a 12.900 particelle centrato
    esatto, cervello Groq in streaming con azioni reali, cervello locale,
@@ -557,7 +557,7 @@ const SITES={youtube:"https://www.youtube.com",google:"https://www.google.com",
  poste:"https://www.poste.it",inps:"https://www.inps.it",agenzia:"https://www.agenziaentrate.gov.it",
  "agenzia entrate":"https://www.agenziaentrate.gov.it",quora:"https://it.quora.com",
  justeat:"https://www.justeat.it","just eat":"https://www.justeat.it",glovo:"https://glovoapp.com/it/it/",
- deliveroo:"https://deliveroo.it",trip:"https://www.trip.com/it/",skyscanner:"https://www.skyscanner.it",
+ deliveroo:"https://deliveroo.it",trip:"https://it.trip.com/",skyscanner:"https://www.skyscanner.it",
  autoscout:"https://www.autoscout24.it",immobiliare:"https://www.immobiliare.it",idealista:"https://www.idealista.it",
  indeed:"https://it.indeed.com",infojobs:"https://www.infojobs.it",udemy:"https://www.udemy.com",
  coursera:"https://www.coursera.org",duolingo:"https://it.duolingo.com",treccani:"https://www.treccani.it",
@@ -593,7 +593,7 @@ const SEARCH={
  shein:"https://it.shein.com/pdsearch/{q}/",aliexpress:"https://it.aliexpress.com/wholesale?SearchText={q}",
  ikea:"https://www.ikea.com/it/it/search/?q={q}","leroy merlin":"https://www.leroymerlin.it/search?q={q}",
  decathlon:"https://www.decathlon.it/search?Ntt={q}",mediaworld:"https://www.mediaworld.it/it/search.html?query={q}",
- unieuro:"https://www.unieuro.it/online/?q={q}",spotify:"https://open.spotify.com/search/{q}",
+ unieuro:"https://www.unieuro.it/online/search?q={q}",spotify:"https://open.spotify.com/search/{q}",
  netflix:"https://www.netflix.com/search?q={q}",tiktok:"https://www.tiktok.com/search?q={q}",
  instagram:"https://www.instagram.com/explore/search/keyword/?q={q}",facebook:"https://www.facebook.com/search/top?q={q}",
  reddit:"https://www.reddit.com/search/?q={q}",x:"https://x.com/search?q={q}",twitter:"https://x.com/search?q={q}",
@@ -609,8 +609,8 @@ const SEARCH={
  immobiliare:"https://www.immobiliare.it/vendita-case/?criterio=rilevanza&testo={q}",
  indeed:"https://it.indeed.com/jobs?q={q}",udemy:"https://www.udemy.com/courses/search/?q={q}",
  "play store":"https://play.google.com/store/search?q={q}&c=apps",
- "app store":"https://apps.apple.com/it/search?term={q}",justeat:"https://www.justeat.it/search?q={q}",
- skyscanner:"https://www.skyscanner.it/trasporti/voli/?query={q}",chatgpt:"https://chatgpt.com/?q={q}",
+ "app store":"https://apps.apple.com/it/iphone/search?term={q}",justeat:"https://www.justeat.it/search?q={q}",
+ skyscanner:"https://www.google.com/travel/flights?q={q}",trenitalia:"https://www.google.com/search?q=treni+{q}+site:trenitalia.com",italo:"https://www.google.com/search?q=treni+{q}+site:italotreno.it",ryanair:"https://www.google.com/travel/flights?q=voli+ryanair+{q}",expedia:"https://www.expedia.it/Hotel-Search?destination={q}","google voli":"https://www.google.com/travel/flights?q={q}",voli:"https://www.google.com/travel/flights?q={q}",chatgpt:"https://chatgpt.com/?q={q}",
  perplexity:"https://www.perplexity.ai/search?q={q}",
  steam:"https://store.steampowered.com/search/?term={q}",
  deezer:"https://www.deezer.com/search/{q}",
@@ -757,13 +757,13 @@ async function translate(text,to){
 
 /* ---------- timer e promemoria ---------- */
 let timers=[];
-function saveTimers(){LS.set("jarvis_timers_v201",timers.map(t=>({end:t.end,label:t.label})));}
+function saveTimers(){LS.set("jarvis_timers_v202",timers.map(t=>({end:t.end,label:t.label})));}
 function scheduleTimer(end,label){
   const id=setTimeout(()=>{timers=timers.filter(t=>t.id!==id);saveTimers();
     reply("Timer finito"+(label?": "+label:"")+".");
     try{navigator.vibrate&&navigator.vibrate([220,120,220]);}catch(e){}
     if("Notification"in window&&Notification.permission==="granted")
-      new Notification("Jarvis V201",{body:"Timer finito"+(label?": "+label:"")});
+      new Notification("Jarvis V202",{body:"Timer finito"+(label?": "+label:"")});
   },Math.max(0,end-Date.now()));
   timers.push({id,end,label:label||""});saveTimers();
 }
@@ -782,7 +782,7 @@ function cancelTimers(){
 }
 let expiredTimers=[];
 function restoreTimers(){
-  const saved=LS.get("jarvis_timers_v201",[]);
+  const saved=LS.get("jarvis_timers_v202",[]);
   if(!Array.isArray(saved))return;
   saved.forEach(t=>{if(!t||!t.end)return;
     if(t.end>Date.now()+500)scheduleTimer(t.end,t.label||"");
@@ -839,7 +839,7 @@ async function bridgeCall(path,body){
   return r.json().catch(()=>({ok:true}));
 }
 const BRIDGE_PY=[
-"# JARVIS V201 - Ponte computer/telefono (terminale)",
+"# JARVIS V202 - Ponte computer/telefono (terminale)",
 "# Avvia:  python jarvis_ponte.py   poi apri sul telefono l'indirizzo mostrato.",
 "import json, secrets, socket, subprocess, sys, urllib.parse, webbrowser",
 "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer",
@@ -859,7 +859,7 @@ const BRIDGE_PY=[
 "        self.send_header('Access-Control-Allow-Headers','Content-Type,X-Jarvis-Token')",
 "        self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)",
 "    def do_OPTIONS(self): self.send_json({'ok':True})",
-"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V201','codice_richiesto':True})",
+"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V202','codice_richiesto':True})",
 "    def do_POST(self):",
 "        if FAILS[0]>=10: return self.send_json({'ok':False,'errore':'troppi tentativi: riavvia il ponte'},429)",
 "        if self.headers.get('X-Jarvis-Token','').upper()!=CODE:",
@@ -889,7 +889,7 @@ const BRIDGE_PY=[
 "        except Exception as e: return self.send_json({'ok':False,'errore':str(e)},500)",
 "if __name__=='__main__':",
 "    ip=lan_ip(); port=8765",
-"    print('JARVIS PONTE V201 attivo')",
+"    print('JARVIS PONTE V202 attivo')",
 "    print('Indirizzo per il telefono: http://%s:%d' % (ip,port))",
 "    print('Codice da inserire in Jarvis > Moduli > Ponte PC:', CODE)",
 "    print('Lascia questa finestra aperta. Ctrl+C per fermare.')",
@@ -1111,7 +1111,7 @@ async function copyText(t){
 }
 function downloadICS(title,whenISO){
   const dt=new Date(whenISO),fmt=d=>d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V201//IT","BEGIN:VEVENT",
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V202//IT","BEGIN:VEVENT",
     "UID:"+Date.now()+"@jarvis","DTSTAMP:"+fmt(new Date()),"DTSTART:"+fmt(dt),
     "DTEND:"+fmt(new Date(dt.getTime()+3600000)),"SUMMARY:"+title,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");
@@ -1210,12 +1210,12 @@ async function localBrain(raw){
       [["METEO DI OGGI",()=>handleCommand("meteo")],["NOTE E LISTA",()=>openPanel("note")]]);}
   if(/^(ciao|buongiorno|buonasera|buonanotte|hey|ehi)\b/.test(n)){
     const h=new Date().getHours(),g=h<12?"Buongiorno":h<19?"Buon pomeriggio":"Buonasera";
-    return reply(g+", "+(cfg.name||"Cristian")+". Jarvis V201 pronto: dimmi pure.");}
+    return reply(g+", "+(cfg.name||"Cristian")+". Jarvis V202 pronto: dimmi pure.");}
   if(/^come stai/.test(n))return reply("Sistemi al massimo: orbe a 12.900 particelle, "+fps+" fps, cervello "+
     (cfg.brain==="groq"?(groqKey()?"Groq collegato":"Groq in attesa di chiave"):"locale attivo")+". Tu come stai?");
   if(/^grazie/.test(n))return reply("Sempre al tuo servizio, "+(cfg.name||"Cristian")+".");
   if(/^(chi sei|come ti chiami)/.test(n))
-    return reply("Sono Jarvis V201, il tuo assistente personale. Motore unico leggero, cervello Groq con azioni reali, memoria sul dispositivo e moduli per computer, Alexa e Telegram.");
+    return reply("Sono Jarvis V202, il tuo assistente personale. Motore unico leggero, cervello Groq con azioni reali, memoria sul dispositivo e moduli per computer, Alexa e Telegram.");
   if(/^(aiuto|cosa sai fare|comandi|manuale)/.test(n)){openPanel("aiuto");
     return reply("Ti ho aperto la guida completa: voce, siti e app, meteo, note, timer, scanner, mappa satellitare, ponte computer e tutto il resto.");}
   m=n.match(/^(?:che giorno (?:sara|e)|che data sara) tra (\d+) giorni/);
@@ -1244,7 +1244,7 @@ async function localBrain(raw){
   if(/^(modalita automatica|layout automatico)/.test(n))return setLayout("auto");
   if(/^(stato|come va il sistema|diagnostica rapida)$/.test(n)){
     const mods=moduleRegistry();
-    return reply("Jarvis V201 · "+(PHONE?"telefono":"computer")+" · layout "+
+    return reply("Jarvis V202 · "+(PHONE?"telefono":"computer")+" · layout "+
       (isEssential()?"essenziale":"completo")+" · cervello "+
       (cfg.brain==="groq"?(groqKey()?"Groq collegato ("+cfg.lmodel+")":"Groq senza chiave"):"locale")+
       " · "+mods.filter(x=>x.ok).length+"/"+mods.length+" moduli pronti · orbe "+fps+
@@ -1273,8 +1273,8 @@ async function localBrain(raw){
   if(/^(telemetria|stato sistemi)/.test(n)){openPanel("telemetria");return reply("Telemetria in tempo reale aperta.");}
   if(/^(impostazioni|apri impostazioni)/.test(n)){openPanel("impostazioni");return reply("Impostazioni aperte.");}
   if(/^(test cervello|moduli cervello|cervello|moduli attivi)/.test(n)){openPanel("cervello");return reply("Cervello aperto: tutti i moduli con stato reale.");}
-  if(/^(test|diagnostica|autotest|testa tutto|verifica)\b/.test(n)&&!/^testa o croce/.test(n))return autotest();
   if(/^(controlla|verifica|prova) (tutti )?(i )?siti/.test(n))return checkAllSites();
+  if(/^(test|diagnostica|autotest|testa tutto|verifica)\b/.test(n)&&!/^testa o croce/.test(n))return autotest();
   if(/^(attiva routine alexa|alexa|routine alexa)/.test(n))return runAlexa();
   m=raw.match(/^accedi (?:a|su) (.+)$/i);
   if(m){openPanel("vault",m[1]);return reply("Accessi cifrati aperti: inserisci il PIN e tocca MOSTRA I MIEI ACCESSI per entrare su "+m[1]+".");}
@@ -1338,7 +1338,7 @@ async function localBrain(raw){
       return reply("Batteria al "+Math.round(b.level*100)+"%"+(b.charging?", in carica.":"."));}
     return reply("Questo dispositivo non condivide il livello batteria con i siti (iPhone lo blocca).");}
   if(/^(condividi|invia) (jarvis|questo)/.test(n)){
-    if(navigator.share){navigator.share({title:"Jarvis V201",text:"Il mio Jarvis personale"}).catch(()=>{});
+    if(navigator.share){navigator.share({title:"Jarvis V202",text:"Il mio Jarvis personale"}).catch(()=>{});
       return reply("Pannello di condivisione aperto.");}
     return reply("Condivisione non disponibile in questo browser.");}
   if(/^(controlla la chiave|prova groq|test groq)/.test(n))return testGroq();
@@ -1399,10 +1399,47 @@ async function localBrain(raw){
      ["OVUNQUE",()=>openPanel("ricerca",m[1])]]);
   m=raw.match(/^(?:mappa|mostrami|portami a|indicazioni per|come arrivo a)\s+(.+)$/i);
   if(m)return openMap(m[1]);
+  /* composto: «apri YouTube e cerca gatti» / «apri amazon cerca scarpe» */
+  m=raw.match(/^(?:apri|avvia|lancia|vai su|vai a|portami su)\s+(.+?)\s+(?:e\s+)?cerca\s+(.+)$/i);
+  if(m&&resolveSite(m[1]))return searchOn(m[1],m[2]);
+  /* multi-apertura: «apri youtube e amazon», «apri youtube, spotify e netflix» */
+  m=raw.match(/^(?:apri|avvia|lancia)\s+(.+)$/i);
+  if(m&&/(\s+e\s+|,)/.test(m[1])){
+    const names=m[1].split(/\s*,\s*|\s+e\s+/i).map(s=>s.trim()).filter(Boolean);
+    if(names.length>1&&names.every(x=>resolveSite(x))){
+      names.forEach((x,i)=>setTimeout(()=>openThing(x),i*450));
+      return reply("Apro "+names.join(", ")+". Se il browser blocca le aperture multiple, tocca i pulsanti qui in chat.");
+    }
+  }
+  /* categorie: voli / treni / hotel / lavoro */
+  m=raw.match(/^(?:cerca\s+)?voli\s+(?:per|a|verso)\s+(.+)$/i);
+  if(m)return searchOn("google voli",m[1]);
+  m=raw.match(/^(?:cerca\s+)?treni\s+(?:per|a|verso)\s+(.+)$/i);
+  if(m)return searchOn("trenitalia",m[1]);
+  m=raw.match(/^(?:cerca\s+)?hotel\s+(?:a|in|per)\s+(.+)$/i);
+  if(m)return searchOn("booking",m[1]);
+  m=raw.match(/^(?:cerca\s+)?lavoro\s+(?:come|da|per)?\s*(.+)$/i);
+  if(m&&!/^(su|ovunque)/.test(norm(m[1])))return searchOn("indeed",m[1]);
   m=raw.match(/^(?:apri|avvia|lancia|vai su|vai a|portami su)\s+(.+)$/i);
   if(m)return openThing(m[1]);
-  m=raw.match(/^(?:cerca|ricerca)\s+su\s+(.+?)\s+(.+)$/i);
-  if(m&&resolveSite(m[1])&&norm(m[2])!=="ovunque")return searchOn(m[1],m[2]);
+  m=raw.match(/^cerca nelle note\s+(.+)$/i);
+  if(m){const hits=recallFrom(notes,m[1],6);
+    return reply(hits.length?"Nelle note ho trovato:\n"+hits.map(x=>"• "+x.t).join("\n"):
+      "Nessuna nota su «"+m[1]+"».");}
+  m=raw.match(/^(?:cerca nella memoria|cerca in memoria)(?:\s+(?:di|su|del|della))?\s+(.+)$/i);
+  if(m){const hits=recallMemory(m[1],6);
+    return reply(hits.length?"Su «"+m[1]+"» ricordo:\n"+hits.map(x=>"• "+x.t).join("\n"):
+      "Non ho ricordi su «"+m[1]+"».");}
+  /* «cerca su leroy merlin trapano»: nome sito piu lungo possibile */
+  m=raw.match(/^(?:cerca|ricerca)\s+su\s+(.+)$/i);
+  if(m){
+    const words=m[1].trim().split(/\s+/);
+    for(let k=Math.min(3,words.length-1);k>=1;k--){
+      const cand=words.slice(0,k).join(" ");
+      if(resolveSite(cand)&&norm(words.slice(k).join(" "))!=="ovunque")
+        return searchOn(cand,words.slice(k).join(" "));
+    }
+  }
   m=raw.match(/^(?:cerca|ricerca|controlla|trova)\s+(.+?)\s+(?:ovunque|su tutti i siti|in tutti i siti)$/i);
   if(m){openPanel("ricerca",m[1]);return reply("Ecco «"+m[1]+"» su tutti i siti: tocca dove vuoi cercare.");}
   m=raw.match(/^(?:cerca|ricerca|trova)\s+(.+?)\s+su\s+(.+)$/i);
@@ -1500,11 +1537,11 @@ async function shareScreen(){
   return groqVision(c.toDataURL("image/jpeg",.82),"Descrivi in italiano cosa c'è sullo schermo e segnala errori o cose importanti.");
 }
 function exportBackup(){
-  const data={versione:"V201",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,
+  const data={versione:"V202",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,
     segreteria,impostazioni:Object.assign({},cfg,{lkey:"",tgToken:""})};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-  a.download="jarvis-v201-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  a.download="jarvis-v202-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
 /* ---------- ingresso comandi: sequenze + cervello ---------- */
@@ -1718,7 +1755,7 @@ function panelModuli(focus){
   <label>Token del bot</label><input type="password" id="tg-token" value="${esc(cfg.tgToken)}" placeholder="123456:ABC...">
   <label>Chat id</label><input type="text" id="tg-chat" value="${esc(cfg.tgChat)}" placeholder="es. 123456789">
   <div class="row"><button class="btn" onclick="saveTelegramUI()">SALVA TELEGRAM</button>
-  <button class="btn" onclick="telegramSend('Jarvis V201 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
+  <button class="btn" onclick="telegramSend('Jarvis V202 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
   <h3>Alexa</h3>
   <p>Alexa non accetta comandi diretti dai siti: la strada vera è una <b>routine Alexa</b> collegata a un
   pulsante virtuale (es. Voice Monkey o IFTTT). Crea la routine nell'app Alexa, poi incolla qui il suo
@@ -1748,7 +1785,7 @@ function panelTelemetria(){
   const b=bridgeCfg(),mods=moduleRegistry(),attivi=mods.filter(m=>m.ok).length;
   sheet("TELEMETRIA",`
   <table>
-    <tr><td>VERSIONE</td><td>Jarvis V201 · motore unico</td></tr>
+    <tr><td>VERSIONE</td><td>Jarvis V202 · motore unico</td></tr>
     <tr><td>DISPOSITIVO</td><td>${PHONE?"Telefono":"Computer"} · schermo ${innerWidth}×${innerHeight} · layout ${cfg.layout} (${isEssential()?"essenziale":"completo"})</td></tr>
     <tr><td>ORBE</td><td>12.900 particelle · ${orbOK?"WebGL attivo":"ripiego 2D"} · centro esatto</td></tr>
     <tr><td>FPS</td><td id="tm-fps">${fps||"misuro…"}</td></tr>
@@ -1808,7 +1845,7 @@ function panelImpostazioni(){
   <label class="switch"><input type="checkbox" id="set-wake" ${cfg.wake?"checked":""}> Rispondi solo se dico «Jarvis» (ascolto continuo)</label>
   <label>Il tuo nome</label><input type="text" id="set-name" value="${esc(cfg.name||"Cristian")}">
   <div class="row"><button class="btn" onclick="saveSettingsUI()">SALVA VOCE</button>
-  <button class="btn" onclick="speak('Prova voce: sono Jarvis V201, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
+  <button class="btn" onclick="speak('Prova voce: sono Jarvis V202, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
   <h3>Dati</h3>
   <div class="row">
     <button class="btn" onclick="exportBackup();reply('Backup scaricato, senza chiave Groq.')">SCARICA BACKUP</button>
@@ -1938,7 +1975,7 @@ const MODULE_CMD={
  "Richiamo semantico ricordi":"cosa ricordi","Note":"note","Lista attività":"lista",
  "Backup esportabile":"backup","Segreteria chiamate":"segreteria",
  "Vault accessi cifrato":"accessi","Evento calendario .ics":"crea evento prova domani alle 10",
- "Generatore QR":"qr: Jarvis V201","Apri siti":"apri youtube",
+ "Generatore QR":"qr: Jarvis V202","Apri siti":"apri youtube",
  "Cerca su Google":"cerca jarvis","Controllo di tutti i siti":"controlla tutti i siti",
  "Meteo reale":"meteo","Mappa dentro Jarvis":"mappa Roma","Vista satellitare":"vista satellitare",
  "Timer e promemoria":"timer attivi","Generatore password":"genera password",
@@ -1965,7 +2002,7 @@ function runModule(i){
     return reply("Scrivi cosa cercare su "+site+" e premi INVIA.");}
   const cmd=MODULE_CMD[m.name];
   if(cmd==="__listen")return toggleListen();
-  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V201, pronto ai tuoi ordini.");
+  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V202, pronto ai tuoi ordini.");
   if(cmd==="__layout")return reply("Di' «modalità essenziale», «modalità completa» o «modalità automatica». Ora sei in modalità "+
     (cfg.layout==="auto"?"automatica ("+(isEssential()?"essenziale":"completa")+")":cfg.layout)+".");
   if(cmd)return handleCommand(cmd);
@@ -2078,7 +2115,7 @@ window.vaultOpenUI=async idx=>{const i=(window._vaultItems||[])[idx];if(!i)retur
   if(i.url)openURL(/^https?:/.test(i.url)?i.url:"https://"+i.url,i.name);
   reply("Password di "+i.name+" copiata: incollala nel sito. Utente: "+i.user);};
 function panelAiuto(){
-  sheet("GUIDA JARVIS V201",`
+  sheet("GUIDA JARVIS V202",`
   <h3>Parlare</h3><ul>
     <li>Tocca <b>ASCOLTA</b> in alto e parla: eseguo i comandi e rispondo a voce.</li>
     <li>Comandi in sequenza: «meteo e poi apri YouTube».</li></ul>
@@ -2115,7 +2152,7 @@ async function autotest(){
   status("AUTOTEST IN CORSO…","busy");setMood("think");
   if(!fps)await new Promise(r=>setTimeout(r,700));
   const R=[];const ok=(n,c,d)=>R.push((c?"✓ ":"✗ ")+n+(d?" — "+d:""));
-  ok("Motore unico V201",true,"un solo file leggero");
+  ok("Motore unico V202",true,"un solo file leggero");
   ok("Orbe 12.900 particelle",orbOK,"WebGL, centro esatto");
   ok("FPS orbe",fps>=20,fps+" fps");
   ok("Orologio vivo",/\d{2}:\d{2}:\d{2}/.test($("clock").textContent),$("clock").textContent);
@@ -2164,7 +2201,7 @@ async function autotest(){
   const dedupOk=memory.length===memBefore+1;
   memory=memory.filter(x=>x.t!=="__autotest__");saveMemory();
   ok("Memoria senza doppioni",dedupOk);
-  ok("Timer persistenti",Array.isArray(LS.get("jarvis_timers_v201",[])),
+  ok("Timer persistenti",Array.isArray(LS.get("jarvis_timers_v202",[])),
     timers.length+" attivi · ripristinati all'avvio");
   ok("Stop risposta Groq",typeof stopGroq==="function","di' «stop»");
   ok("Storico comandi",Array.isArray(cmdHistory),"frecce su/giù sul computer");
@@ -2180,7 +2217,7 @@ async function autotest(){
       ok("Groq raggiungibile",r.ok,Math.round(performance.now()-t0)+" ms");
     }catch(e){ok("Groq raggiungibile",false,e.message);}}
   const passed=R.filter(r=>r.startsWith("✓")).length;
-  return reply("Autotest V201: "+passed+" su "+R.length+" controlli superati.\n"+R.join("\n"));
+  return reply("Autotest V202: "+passed+" su "+R.length+" controlli superati.\n"+R.join("\n"));
 }
 
 /* ---------- foto da analizzare ---------- */
@@ -2228,7 +2265,7 @@ function renderHud(){
   $("sb-mod").textContent=attivi+"/"+mods.length;
   $("foot-dev").innerHTML=(isEssential()?"essenziale":"completo")+" · <b>"+mods.length+" moduli · "+attivi+" pronti</b>";
   if(isEssential())return; /* HUD nascosti: niente lavoro inutile sul telefono */
-  $("hud-tl").innerHTML="SISTEMA <b>V201</b><br>DISPOSITIVO <b>"+(PHONE?"TELEFONO":"COMPUTER")+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
+  $("hud-tl").innerHTML="SISTEMA <b>V202</b><br>DISPOSITIVO <b>"+(PHONE?"TELEFONO":"COMPUTER")+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
   $("hud-tr").innerHTML="CERVELLO <b>"+(cfg.brain==="groq"?"GROQ":"LOCALE")+"</b><br>MODELLO <b>"+esc(cfg.lmodel)+"</b><br>MODULI <b>"+mods.length+" · "+attivi+" PRONTI</b>";
   $("hud-bl").innerHTML="PARTICELLE <b>12.900</b><br>RENDER <b>WEBGL</b><br>CENTRO <b>ESATTO</b>";
   $("hud-br").innerHTML="PONTE PC <b>"+(bridgeCfg().url?"COLLEGATO":"—")+"</b><br>TELEGRAM <b>"+(cfg.tgToken?"ATTIVO":"—")+"</b><br>MEMORIA <b>"+memory.length+" FATTI</b>";
@@ -2246,7 +2283,7 @@ if(isEssential()){
   if(!groqKey())addMsg("JARVIS","Per le domande libere e la voce su questo browser serve la chiave Groq, una volta sola:","j",
     [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")]]);
 }else{
-  sayLog(greet+", "+(cfg.name||"Cristian")+". Jarvis V201 pronto: orbe a 12.900 particelle centrato, "+
+  sayLog(greet+", "+(cfg.name||"Cristian")+". Jarvis V202 pronto: orbe a 12.900 particelle centrato, "+
     (groqKey()?"Groq collegato.":"azioni attive; chiave Groq da incollare una volta in Impostazioni.")+
     " Tocca ASCOLTA e parla, o scrivi qui sotto.");
   if(!groqKey())addMsg("JARVIS","Tocca per inserire la chiave:","j",
@@ -2257,7 +2294,7 @@ if(expiredTimers.length)sayLog("Mentre eri via è scaduto "+expiredTimers.length
   expiredTimers.map(t=>t.label||"timer").join(", ")+".");
 booted=true;$("log").scrollTop=0;
 setInterval(renderHud,15000);
-console.log("[JARVIS V201] motore unico, particelle="+PARTICLES+", telefono="+PHONE+", groq="+(!!groqKey()));
+console.log("[JARVIS V202] motore unico, particelle="+PARTICLES+", telefono="+PHONE+", groq="+(!!groqKey()));
 </script>
 </body>
 </html>
