@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head>
 <script>
-/* JARVIS V120 — GOVERNATORE ANTI-FREEZE (grafica e identita' di Cristian invariate).
+/* JARVIS V122 — GOVERNATORE ANTI-FREEZE + TELEFONO LEGGERO (grafica e identita' di Cristian invariate).
    120 versioni impilate registravano decine di loop di particelle, 100+ timer e
    osservatori che saturavano la CPU del telefono: schermo congelato, orologio
    fermo, impossibile scrivere o parlare. Qui il lavoro viene solo razionato:
@@ -13,18 +13,22 @@
   var realSI=window.setInterval, realCI=window.clearInterval;
   var realRAF=window.requestAnimationFrame?window.requestAnimationFrame.bind(window):function(cb){return setTimeout(function(){cb(Date.now())},16)};
   window.__jarvisRealSetInterval=realSI;
+  var PHONE=Math.min(window.innerWidth||9999,(window.screen&&screen.width)||9999)<820;
+  window.__jarvisPhone=PHONE;
   var active=0, ids={};
   window.setInterval=function(fn,delay){
-    delay=+delay||0; if(delay<350) delay=350;
-    if(active>=80 && delay<10000) return 0;
+    delay=+delay||0; var minD=PHONE?900:350; if(delay<minD) delay=minD;
+    if(active>=(PHONE?40:80) && delay<10000) return 0;
     active++; var id=realSI(fn,delay); ids[id]=1; return id;
   };
   window.clearInterval=function(id){
     if(ids[id]){ delete ids[id]; active=Math.max(0,active-1); }
     return realCI(id);
   };
-  var queue=[], seen=(typeof Map!=='undefined')?new Map():null, order=0, scheduled=false, budget=2;
+  var queue=[], seen=(typeof Map!=='undefined')?new Map():null, order=0, scheduled=false, budget=PHONE?1:2, lastPump=0;
   function pump(ts){
+    if(PHONE && ts-lastPump<33){ realRAF(pump); return; } /* telefono: max ~30fps */
+    lastPump=ts;
     scheduled=false;
     var t0=(window.performance&&performance.now)?performance.now():Date.now();
     var prio=[], rest=[], i;
@@ -34,7 +38,7 @@
     var run=prio.concat(now);
     for(i=0;i<run.length;i++){ try{ run[i].cb(ts); }catch(e){} }
     var dt=((window.performance&&performance.now)?performance.now():Date.now())-t0;
-    if(dt>26 && budget>1) budget--; else if(dt<7 && budget<3) budget++;
+    if(dt>26 && budget>1) budget--; else if(dt<7 && budget<(PHONE?1:3)) budget++;
     if(queue.length && !scheduled){ scheduled=true; realRAF(pump); }
   }
   window.requestAnimationFrame=function(cb){
@@ -845,7 +849,7 @@ async function __jarvisSkill(code,text,api){
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JARVIS V120</title>
+<title>JARVIS V122</title>
 <link rel="manifest" href="manifest.webmanifest"/>
 <!-- V100: connessioni anticipate per avvio e risposte piu rapide -->
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
@@ -913,7 +917,7 @@ window.cfg = window.cfg || window.cfg;
 
 <div class="ov scan"></div><div class="ov grid"></div><div class="radar"></div><div id="cv"></div>
 <div id="hud">
- <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V120</div><div id="clk" style="font-size:10px">--:--:--</div></div>
+ <div class="box hd"><div><div class="t" style="font-size:.9rem;color:#7ff">J.A.R.V.I.S. V122</div><div id="clk" style="font-size:10px">--:--:--</div></div>
   <div class="row"><button class="b" onclick="M('mod')">Moduli</button><button class="b" onclick="M('tel')">Telemetria</button><button class="b g" onclick="M('set')">⚙ Impostazioni</button><button class="b g" id="net">ONLINE</button></div></div>
  <div class="mid"><div id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="st" onclick="M('mod')">[ COMANDO PRONTO ]</div></div>
  <div class="col"><div id="log"></div>
@@ -21698,7 +21702,7 @@ function thinkSequence(raw){
 }
 
   /* ---------- memoria del cervello: salvata sul dispositivo ---------- */
-  var BRAIN_KEY="jarvis_cervello2", MODE_KEY="jarvis_brain_choice";
+  var BRAIN_KEY="jarvis_cervello2", MODE_KEY="jarvis_brain_choice_v122";
   function lsGet(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
   function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   (function loadBrain(){
@@ -21744,7 +21748,7 @@ function thinkSequence(raw){
         lastAnswer:brain.context.lastAnswer}})); }catch(e){} });
 
   /* ---------- scelta cervello: tua, salvata ---------- */
-  var mode = lsGet(MODE_KEY,"mine")==="groq" ? "groq" : "mine";
+  var mode = lsGet(MODE_KEY,"groq")==="mine" ? "mine" : "groq"; /* V122: Groq cervello principale */
   function modeLabel(){ return mode==="mine" ? "il tuo cervello" : "Groq"; }
   function refreshIndicator(){
     var chip=$id("v103brainChip");
@@ -26812,7 +26816,7 @@ function ensureChrome109(){
   injectUnknownBox();
   if(!$("v109badge")){
     var b=document.createElement("div");
-    b.id="v109badge";b.textContent="JARVIS · V120 · 12.900 particelle";
+    b.id="v109badge";b.textContent="JARVIS · V122 · 12.900 particelle";
     b.setAttribute("aria-hidden","true");
     document.body.appendChild(b);
   }
@@ -27864,8 +27868,8 @@ function fixVersion110(){
   try{
     if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V120")<0)
-      badge.textContent="JARVIS · V120 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V122")<0)
+      badge.textContent="JARVIS · V122 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V1\d\d\b/.test(el.textContent))
         el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
@@ -29316,8 +29320,8 @@ function fixVersion111(){
   try{
     if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V120")<0)
-      badge.textContent="JARVIS · V120 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V122")<0)
+      badge.textContent="JARVIS · V122 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V120")<0)
         el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
@@ -30249,8 +30253,8 @@ function fixVersion112(){
   try{
     if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V120")<0)
-      badge.textContent="JARVIS · V120 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V122")<0)
+      badge.textContent="JARVIS · V122 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V120")<0)
         el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
@@ -31358,8 +31362,8 @@ function fixVersion113(){
   try{
     if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V120")<0)
-      badge.textContent="JARVIS · V120 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V122")<0)
+      badge.textContent="JARVIS · V122 · 12.900 particelle";
     document.querySelectorAll(".box.hd .t,#gate .t").forEach(function(el){
       if(/V1\d\d\b/.test(el.textContent)&&el.textContent.indexOf("V120")<0)
         el.textContent=el.textContent.replace(/V1\d\d\b/g,"V120");
@@ -31973,8 +31977,8 @@ function fixVersion114(){
   try{
     if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V120")<0)
-      badge.textContent="JARVIS · V120 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V122")<0)
+      badge.textContent="JARVIS · V122 · 12.900 particelle";
   }catch(e){}
 }
 function ensureChrome114(){
@@ -32657,8 +32661,8 @@ function fixVersion115(){
   try{
     if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V120")<0)
-      badge.textContent="JARVIS · V120 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V122")<0)
+      badge.textContent="JARVIS · V122 · 12.900 particelle";
     document.querySelectorAll("button").forEach(function(b){
       if(b.closest&&b.closest("#log"))return;
       if(/Novità V11[0-9]/.test(b.textContent||""))
@@ -33883,8 +33887,8 @@ function fixVersion120(){
   try{
     if(document.title!=="JARVIS V120")document.title="JARVIS V120";
     var badge=$("v109badge");
-    if(badge&&badge.textContent.indexOf("V120")<0)
-      badge.textContent="JARVIS · V120 · 12.900 particelle";
+    if(badge&&badge.textContent.indexOf("V122")<0)
+      badge.textContent="JARVIS · V122 · 12.900 particelle";
     document.querySelectorAll("button").forEach(function(b){
       if(b.closest&&b.closest("#log"))return;
       if(/Novità V11[0-9]/.test(b.textContent||""))
@@ -34082,12 +34086,12 @@ console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa
   function fixUI(){
     try{
       var h=document.querySelector('.box.hd .t');
-      if(h && h.textContent!=='J.A.R.V.I.S. V120') h.textContent='J.A.R.V.I.S. V120';
+      if(h && h.textContent!=='J.A.R.V.I.S. V122') h.textContent='J.A.R.V.I.S. V122';
       var clk=$('clk'), d=new Date();
       if(clk) clk.textContent='SYSTEM TIME: '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
-      if(document.title!=='JARVIS V120') document.title='JARVIS V120';
+      if(document.title!=='JARVIS V122') document.title='JARVIS V122';
       var badge=$('v109badge');
-      if(badge){ badge.style.letterSpacing='0.4px'; badge.style.fontSize='9px'; badge.textContent='JARVIS V120 \u00b7 '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' \u00b7 12.900 particelle'; }
+      if(badge){ badge.style.letterSpacing='0.4px'; badge.style.fontSize='9px'; badge.textContent='JARVIS V122 \u00b7 '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' \u00b7 12.900 particelle'; }
       var cmd=$('cmd');
       if(cmd){ if(cmd.disabled) cmd.disabled=false; if(cmd.readOnly) cmd.readOnly=false; cmd.style.pointerEvents='auto'; }
       var els=document.querySelectorAll('div,span,small');
@@ -34104,6 +34108,475 @@ console.log("[JARVIS V120] cervello condizioni/priorita/refusi, siti viaggi/casa
   realSI(fixUI,1000);
   setTimeout(function(){ out('Cervello Jarvis V120: '+MODULES.length+' moduli attivi in 20 aree. Dimmi \u00abelenco moduli\u00bb o \u00abtest cervello\u00bb.'); },1800);
   console.log('[JARVIS V120] cervello 200 moduli integrato, anti-freeze attivo, orologio vivo');
+})();
+</script>
+
+<script>
+/* ===== JARVIS V122 — leggero sul telefono, solo azioni vere, Groq cervello
+   principale (chiave salvata una volta sul dispositivo, mai nel file),
+   ponte computer-telefono via terminale. Grafica di Cristian invariata. ===== */
+(function(){
+  if(window.__jarvisV122) return; window.__jarvisV122=true;
+  var $id=function(i){return document.getElementById(i)};
+  var PHONE=Math.min(window.innerWidth||9999, (window.screen&&screen.width)||9999)<820;
+  window.__jarvisPhone=PHONE;
+  function out(t){ try{ if(typeof log==='function') log('j',t); }catch(e){} }
+  function speak(t){ try{ if(typeof say==='function') say(t); }catch(e){} }
+  function st(t,err){ try{ if(typeof status==='function') status(t,err); }catch(e){} }
+  function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+
+  /* ---------- 1) TELEFONO LEGGERO: via decorazioni che costano CPU ---------- */
+  var css=document.createElement('style');
+  css.textContent=
+    '#hl,#hr{display:none!important}'+ /* widget CORE LOAD ecc.: numeri finti, rimossi */
+    (PHONE?
+      '.ov,.radar{animation:none!important}'+
+      '.box{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 0 8px rgba(0,240,255,.25)!important}'+
+      '*{text-shadow:none!important}'+
+      '#log{max-height:26vh}'+
+      '.pre{justify-content:flex-end}'
+    :'');
+  document.head.appendChild(css);
+  /* pulsanti-forma decorativi (Reattore/Orbe/Neuroni/DNA/Matrix): rimossi,
+     resta solo ASCOLTO che fa una cosa vera */
+  try{
+    document.querySelectorAll('.pre button').forEach(function(b){
+      if(!/ASCOLTO/.test(b.textContent)) b.remove();
+    });
+    var mod=$id('mod');
+    if(mod) mod.querySelectorAll('p').forEach(function(p){
+      if(/DNA:|specialista|impara a/.test(p.textContent)) p.remove();
+    });
+  }catch(e){}
+  /* renderer: pixel ratio 1 sul telefono, scende da solo se i fps calano */
+  function tuneRenderer(){
+    try{
+      if(typeof ren!=='undefined'&&ren&&ren.setPixelRatio){
+        ren.setPixelRatio(PHONE?1:Math.min(window.devicePixelRatio||1,1.5));
+      }
+    }catch(e){}
+  }
+  tuneRenderer(); setTimeout(tuneRenderer,1500); setTimeout(tuneRenderer,4000);
+  var frames=0,lastCheck=Date.now(),degraded=false;
+  (function fpsWatch(){
+    requestAnimationFrame(fpsWatch); frames++;
+    var now=Date.now();
+    if(now-lastCheck>=3000){
+      var fps=Math.round(frames*1000/(now-lastCheck)); frames=0; lastCheck=now;
+      window.__jarvisFps=fps;
+      if(PHONE&&fps>0&&fps<22&&!degraded){
+        degraded=true;
+        try{ if(typeof ren!=='undefined'&&ren) ren.setPixelRatio(0.75); }catch(e){}
+      }
+    }
+  })();
+
+  /* ---------- 2) GROQ CERVELLO PRINCIPALE, chiave ricordata sul dispositivo ---------- */
+  var KEY_LS='jarvis_groq_key_v122';
+  function storedKey(){ try{ return localStorage.getItem(KEY_LS)||''; }catch(e){ return ''; } }
+  function saveKey(k){
+    k=String(k||'').trim();
+    try{ if(k) localStorage.setItem(KEY_LS,k); else localStorage.removeItem(KEY_LS); }catch(e){}
+    try{
+      if(typeof cfg!=='undefined'&&cfg){ cfg.lkey=k; cfg.lprov='groq'; cfg.brain='l'; }
+      if(typeof saveCfg==='function') saveCfg();
+    }catch(e){}
+    paintKeyState();
+  }
+  function groqKey(){
+    var k='';
+    try{ if(typeof cfg!=='undefined'&&cfg&&cfg.lkey) k=cfg.lkey; }catch(e){}
+    return k||storedKey();
+  }
+  /* ripristino: se la chiave c'e' sul dispositivo, Jarvis la ritrova da solo */
+  (function restoreKey(){
+    var k=storedKey();
+    try{
+      if(typeof cfg!=='undefined'&&cfg){
+        if(!cfg.lkey&&k) cfg.lkey=k;
+        if(cfg.lkey&&!k){ try{localStorage.setItem(KEY_LS,cfg.lkey);}catch(e){} }
+        cfg.lprov='groq'; cfg.brain='l';
+        if(!cfg.lmodel) cfg.lmodel='openai/gpt-oss-120b';
+      }
+      if(typeof saveCfg==='function') saveCfg();
+    }catch(e){}
+  })();
+  function paintKeyState(){
+    var el=$id('v122keystate'); if(!el) return;
+    var k=groqKey();
+    el.textContent=k?'✓ Chiave Groq salvata su questo dispositivo: non devi reinserirla. Cervello principale: Groq.'
+                    :'Nessuna chiave salvata: incollala una volta sola qui sopra e resta ricordata su questo dispositivo.';
+    el.style.color=k?'#39ffb0':'#ffb700';
+    var inp=$id('lky');
+    if(inp&&k&&document.activeElement!==inp){ inp.value=''; inp.placeholder='•••••••• chiave salvata (incolla per sostituirla)'; }
+  }
+  (function keyUI(){
+    var inp=$id('lky'); if(!inp) return;
+    var box=document.createElement('div');
+    box.innerHTML='<div id="v122keystate" style="font-size:.72rem;line-height:1.45"></div>'+
+      '<div class="g2" style="margin-top:6px"><button type="button" class="b g" id="v122savekey">💾 Salva chiave sul dispositivo</button>'+
+      '<button type="button" class="b" id="v122forgetkey">Dimentica chiave</button></div>'+
+      '<small>La chiave resta solo su questo telefono/computer: non e\' scritta nel file di Jarvis e non viene pubblicata.</small>';
+    inp.insertAdjacentElement('afterend',box);
+    var deb=null;
+    inp.addEventListener('input',function(){
+      clearTimeout(deb);
+      deb=setTimeout(function(){ var v=inp.value.trim(); if(v.length>=20) saveKey(v); },600);
+    });
+    $id('v122savekey').onclick=function(){
+      var v=inp.value.trim()||groqKey();
+      if(!v){ speak('Incolla prima la chiave Groq, Cristian.'); return; }
+      saveKey(v); inp.value=''; paintKeyState();
+      speak('Chiave Groq salvata su questo dispositivo. Da ora Groq e il mio cervello principale e non devi reinserirla.');
+      testGroq(true);
+    };
+    $id('v122forgetkey').onclick=function(){
+      saveKey(''); inp.value=''; inp.placeholder='gsk_...'; paintKeyState();
+      speak('Chiave dimenticata da questo dispositivo.');
+    };
+    paintKeyState();
+  })();
+  function testGroq(announce){
+    var k=groqKey();
+    if(!k){ out('Groq: nessuna chiave salvata. Impostazioni → incolla la chiave una volta sola.'); return Promise.resolve(false); }
+    st('VERIFICO GROQ…');
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var to=setTimeout(function(){ if(ctrl) ctrl.abort(); },12000);
+    return fetch('https://api.groq.com/openai/v1/models',{
+      headers:{'Authorization':'Bearer '+k}, signal:ctrl?ctrl.signal:undefined
+    }).then(function(r){
+      clearTimeout(to);
+      if(r.ok){ st('GROQ COLLEGATO ✓'); out('Groq collegato ✓ — cervello principale attivo, chiave ricordata sul dispositivo.');
+        if(announce) speak('Groq collegato, Cristian. Sono pronto.'); return true; }
+      st('CHIAVE GROQ NON VALIDA',1);
+      out('Groq ha rifiutato la chiave (HTTP '+r.status+'). Controllala su console.groq.com e incollala di nuovo in Impostazioni.');
+      if(announce) speak('La chiave Groq non e valida, Cristian. Controllala in Impostazioni.');
+      return false;
+    }).catch(function(e){
+      clearTimeout(to); st('GROQ NON RAGGIUNGIBILE',1);
+      out('Non riesco a raggiungere Groq ('+e.message+'). Controlla la connessione: intanto rispondo col cervello locale.');
+      return false;
+    });
+  }
+  var groqHist=[];
+  function askGroq(question){
+    var k=groqKey(); if(!k) return Promise.reject(new Error('chiave mancante'));
+    var model='openai/gpt-oss-120b';
+    try{ if(typeof cfg!=='undefined'&&cfg&&cfg.lmodel) model=cfg.lmodel; }catch(e){}
+    st('PENSO…');
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var to=setTimeout(function(){ if(ctrl) ctrl.abort(); },30000);
+    var msgs=[{role:'system',content:'Sei J.A.R.V.I.S., assistente personale di Cristian. Rispondi in italiano, diretto e chiaro, senza annunciare quale modulo o modello stai usando. Se una cosa richiede un\'azione sul telefono o sul computer che non puoi eseguire da qui, dillo onestamente e indica il comando Jarvis giusto. Non inventare dati in tempo reale.'}]
+      .concat(groqHist.slice(-6)).concat([{role:'user',content:question}]);
+    return fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},
+      body:JSON.stringify({model:model,messages:msgs,temperature:0.6,max_tokens:900}),
+      signal:ctrl?ctrl.signal:undefined
+    }).then(function(r){
+      clearTimeout(to);
+      return r.json().then(function(j){
+        if(!r.ok) throw new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));
+        var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+        if(!t) throw new Error('risposta vuota');
+        groqHist.push({role:'user',content:question},{role:'assistant',content:t});
+        if(groqHist.length>12) groqHist=groqHist.slice(-12);
+        return t.trim();
+      });
+    }).catch(function(e){ clearTimeout(to); throw e; });
+  }
+
+  /* ---------- 3) PONTE COMPUTER ⇄ TELEFONO (strategia terminale) ---------- */
+  var BR_LS='jarvis_bridge_v122';
+  function bridgeCfg(){ try{ return JSON.parse(localStorage.getItem(BR_LS)||'{}'); }catch(e){ return {}; } }
+  function bridgeSave(v){ try{ localStorage.setItem(BR_LS,JSON.stringify(v)); }catch(e){} }
+  var BRIDGE_PY=[
+    '# JARVIS PONTE PC - avvialo dal terminale del computer:  python jarvis_ponte.py',
+    '# Il terminale mostra un indirizzo e un codice: aprili sul telefono (stessa Wi-Fi).',
+    'import json, secrets, socket, sys, webbrowser',
+    'sys.stdout.reconfigure(line_buffering=True)',
+    'from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer',
+    'from urllib.parse import urlparse, parse_qs',
+    '',
+    'TOKEN = secrets.token_hex(6).upper()',
+    'PORT = 8765',
+    '',
+    'PAGE = """<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">',
+    '<title>Jarvis Ponte PC</title>',
+    '<body style="background:#01050e;color:#7ff;font-family:monospace;padding:20px">',
+    '<h2>JARVIS - PONTE COMPUTER</h2>',
+    '<p>Telefono collegato al computer. Codice: <b id=t></b></p>',
+    '<input id=u placeholder="https://www.youtube.com" style="width:100%;padding:12px;background:#02101f;color:#7ff;border:1px solid #0ff">',
+    '<button onclick="apri()" style="width:100%;padding:14px;margin-top:10px;background:#02101f;color:#ffb700;border:1px solid #ffb700">APRI SUL COMPUTER</button>',
+    '<p id=r></p><script>',
+    'var q=new URLSearchParams(location.search);var tok=q.get("token")||localStorage.getItem("jt")||"";',
+    'if(tok)localStorage.setItem("jt",tok);document.getElementById("t").textContent=tok||"(manca)";',
+    'function apri(){var u=document.getElementById("u").value.trim();if(!u)return;',
+    'fetch("/open?token="+encodeURIComponent(tok)+"&url="+encodeURIComponent(u))',
+    '.then(function(r){return r.json()}).then(function(j){document.getElementById("r").textContent=j.ok?"Aperto sul computer: "+j.url:"Errore: "+j.error})',
+    '.catch(function(e){document.getElementById("r").textContent="Errore: "+e})}',
+    '</scr'+'ipt></body>"""',
+    '',
+    'class H(BaseHTTPRequestHandler):',
+    '    def log_message(self, *a): pass',
+    '    def send_json(self, obj, code=200):',
+    '        body = json.dumps(obj).encode()',
+    '        self.send_response(code)',
+    '        self.send_header("Content-Type", "application/json")',
+    '        self.send_header("Access-Control-Allow-Origin", "*")',
+    '        self.send_header("Access-Control-Allow-Headers", "X-Jarvis-Token, Content-Type")',
+    '        self.end_headers(); self.wfile.write(body)',
+    '    def do_OPTIONS(self): self.send_json({"ok": True})',
+    '    def do_GET(self):',
+    '        p = urlparse(self.path); q = parse_qs(p.query)',
+    '        token = (q.get("token") or [""])[0] or self.headers.get("X-Jarvis-Token", "")',
+    '        if p.path == "/":',
+    '            body = PAGE.encode()',
+    '            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")',
+    '            self.end_headers(); self.wfile.write(body); return',
+    '        if token.upper() != TOKEN:',
+    '            self.send_json({"ok": False, "error": "codice ponte errato"}, 403); return',
+    '        if p.path == "/ping":',
+    '            self.send_json({"ok": True, "pc": socket.gethostname()}); return',
+    '        if p.path == "/open":',
+    '            url = (q.get("url") or [""])[0]',
+    '            if not (url.startswith("http://") or url.startswith("https://")):',
+    '                self.send_json({"ok": False, "error": "solo indirizzi http/https"}, 400); return',
+    '            webbrowser.open(url)',
+    '            print("Telefono -> apro sul computer:", url)',
+    '            self.send_json({"ok": True, "url": url}); return',
+    '        self.send_json({"ok": False, "error": "comando sconosciuto"}, 404)',
+    '',
+    'def lan_ip():',
+    '    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)',
+    '    try:',
+    '        s.connect(("8.8.8.8", 80)); return s.getsockname()[0]',
+    '    except Exception:',
+    '        return "127.0.0.1"',
+    '    finally:',
+    '        s.close()',
+    '',
+    'if __name__ == "__main__":',
+    '    ip = lan_ip()',
+    '    print("=" * 56)',
+    '    print("JARVIS PONTE ATTIVO su questo computer:", socket.gethostname())',
+    '    print("Sul telefono (stessa Wi-Fi) apri questo indirizzo:")',
+    '    print("  http://" + ip + ":" + str(PORT) + "/?token=" + TOKEN)',
+    '    print("Codice ponte (da mettere anche in Jarvis > Moduli > Ponte PC):", TOKEN)',
+    '    print("Lascia questa finestra aperta. Ctrl+C per fermare.")',
+    '    print("=" * 56)',
+    '    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()',
+    ''
+  ].join('\n');
+  function downloadBridge(){
+    var url=URL.createObjectURL(new Blob([BRIDGE_PY],{type:'text/x-python'}));
+    var a=document.createElement('a'); a.href=url; a.download='jarvis_ponte.py';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    out('Ponte scaricato: jarvis_ponte.py\nSul computer: apri il terminale nella cartella del file e scrivi  python jarvis_ponte.py\nIl terminale ti mostra indirizzo e codice: aprili sul telefono (stessa Wi-Fi) e siete collegati.');
+    speak('Ponte scaricato, Cristian. Sul computer avvialo dal terminale: il terminale ti da indirizzo e codice da aprire sul telefono.');
+  }
+  function bridgeFetch(path){
+    var c=bridgeCfg();
+    if(!c.url) return Promise.reject(new Error('indirizzo ponte non impostato'));
+    var base=String(c.url).replace(/\/+$/,'');
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var to=setTimeout(function(){ if(ctrl) ctrl.abort(); },8000);
+    return fetch(base+path,{headers:{'X-Jarvis-Token':c.token||''},signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){ clearTimeout(to); return r.json(); })
+      .catch(function(e){ clearTimeout(to); throw e; });
+  }
+  function bridgeTest(){
+    var c=bridgeCfg();
+    if(!c.url){ out('Ponte PC: prima scarica il ponte, avvialo dal terminale del computer e incolla qui indirizzo e codice che il terminale ti mostra.'); openBridgePanel(); return; }
+    st('TESTO IL PONTE…');
+    bridgeFetch('/ping').then(function(j){
+      if(j&&j.ok){ st('PONTE PC COLLEGATO ✓'); out('Ponte collegato ✓ — computer: '+(j.pc||'PC')+'. Ora puoi dirmi «apri YouTube sul computer».'); speak('Ponte collegato, Cristian. Il computer risponde.'); }
+      else { st('PONTE: CODICE ERRATO',1); out('Il computer risponde ma il codice ponte e errato: ricopialo dal terminale.'); }
+    }).catch(function(e){
+      st('PONTE NON RAGGIUNGIBILE',1);
+      out('Non raggiungo il ponte da questa pagina ('+e.message+').\nControlla: 1) ponte avviato nel terminale e finestra aperta; 2) telefono e computer sulla stessa Wi-Fi; 3) indirizzo copiato giusto.\nSe il browser blocca la chiamata da pagina sicura a indirizzo locale, apri direttamente sul telefono l\'indirizzo che mostra il terminale: da li comandi il computer.');
+    });
+  }
+  function bridgeOpen(url){
+    st('INVIO AL COMPUTER…');
+    return bridgeFetch('/open?url='+encodeURIComponent(url)).then(function(j){
+      if(j&&j.ok){ st('APERTO SUL COMPUTER ✓'); out('Aperto sul computer: '+url); speak('Fatto, Cristian: aperto sul computer.'); return true; }
+      out('Ponte: '+(j&&j.error||'errore')); return false;
+    }).catch(function(e){
+      out('Ponte non raggiungibile ('+e.message+'). Avvia jarvis_ponte.py dal terminale del computer, stessa Wi-Fi, poi «testa ponte». In alternativa apri sul telefono l\'indirizzo mostrato dal terminale.');
+      speak('Ponte non raggiungibile, Cristian. Controlla terminale e Wi-Fi.');
+      return false;
+    });
+  }
+  function openBridgePanel(){
+    try{ if(typeof M==='function') M('mod'); }catch(e){}
+    var p=$id('v122bridge'); if(p) p.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  (function bridgeUI(){
+    var mod=$id('mod'); if(!mod||$id('v122bridge')) return;
+    var c=bridgeCfg();
+    var div=document.createElement('div');
+    div.id='v122bridge';
+    div.style.cssText='margin-top:12px;border-top:1px solid rgba(0,240,255,.35);padding-top:10px;text-align:left';
+    div.innerHTML=
+      '<div style="color:var(--g);font-weight:700">🖥📱 PONTE COMPUTER ⇄ TELEFONO</div>'+
+      '<small style="line-height:1.5;display:block;margin:6px 0">Come nel video, ed e vero: <b>1)</b> scarica il ponte sul computer; <b>2)</b> dal terminale scrivi <b>python jarvis_ponte.py</b>; <b>3)</b> il terminale mostra un indirizzo e un codice; <b>4)</b> aprili sul telefono (stessa Wi-Fi): da li telefono e computer comunicano. Incolla anche qui indirizzo e codice per comandare il PC da Jarvis.</small>'+
+      '<div class="g2"><button type="button" class="b g" id="v122dl">⬇ Scarica ponte (jarvis_ponte.py)</button>'+
+      '<button type="button" class="b" id="v122test">🔌 Testa ponte</button></div>'+
+      '<input type="text" id="v122burl" placeholder="Indirizzo dal terminale, es. http://192.168.1.20:8765" style="margin-top:8px;width:100%">'+
+      '<input type="text" id="v122btok" placeholder="Codice ponte mostrato dal terminale" style="margin-top:6px;width:100%">'+
+      '<button type="button" class="b g" id="v122bsave" style="margin-top:8px;width:100%">💾 Salva ponte su questo dispositivo</button>';
+    mod.appendChild(div);
+    if(c.url) $id('v122burl').value=c.url;
+    if(c.token) $id('v122btok').value=c.token;
+    $id('v122dl').onclick=downloadBridge;
+    $id('v122test').onclick=function(){
+      bridgeSave({url:$id('v122burl').value.trim(),token:$id('v122btok').value.trim().toUpperCase()});
+      bridgeTest();
+    };
+    $id('v122bsave').onclick=function(){
+      bridgeSave({url:$id('v122burl').value.trim(),token:$id('v122btok').value.trim().toUpperCase()});
+      out('Ponte salvato su questo dispositivo. Ora testo la connessione…');
+      bridgeTest();
+    };
+  })();
+
+  /* ---------- 4) MODULI: solo azioni vere ---------- */
+  (function quickActions(){
+    var mod=$id('mod'); if(!mod||$id('v122quick')) return;
+    var div=document.createElement('div');
+    div.id='v122quick'; div.className='g2'; div.style.marginTop='10px';
+    div.innerHTML=
+      '<button type="button" class="b" data-cmd="le mie note">📝 Note</button>'+
+      '<button type="button" class="b" data-cmd="scanner">🔎 Scanner</button>'+
+      '<button type="button" class="b" data-cmd="dove sono">📍 Dove sono</button>'+
+      '<button type="button" class="b" data-cmd="che tempo fa">🌦 Meteo</button>'+
+      '<button type="button" class="b g" data-cmd="controlla chiave groq">🧠 Groq: stato</button>'+
+      '<button type="button" class="b g" data-cmd="testa ponte">🖥 Ponte PC: testa</button>';
+    var anchor=mod.querySelector('.g2');
+    if(anchor&&anchor.nextSibling) mod.insertBefore(div,anchor.nextSibling); else mod.appendChild(div);
+    div.querySelectorAll('button').forEach(function(b){
+      b.onclick=function(){ try{ if(typeof X==='function') X(); }catch(e){} window.run(b.getAttribute('data-cmd')); };
+    });
+  })();
+
+  /* ---------- 5) ONLINE vero + etichette V122 ---------- */
+  function paintNet(){
+    var b=$id('net'); if(!b) return;
+    b.textContent=navigator.onLine?'ONLINE':'OFFLINE';
+    b.title='Tocca per controllare Groq e ponte PC';
+  }
+  window.addEventListener('online',paintNet);
+  window.addEventListener('offline',paintNet);
+  (function netBtn(){
+    var b=$id('net'); if(!b) return;
+    b.onclick=function(){
+      paintNet();
+      out('Rete: '+(navigator.onLine?'online':'offline')+' · Cervello principale: Groq'+(groqKey()?' (chiave salvata)':' (chiave mancante)')+' · Ponte PC: '+(bridgeCfg().url?'impostato':'non impostato')+' · Modalita: '+(PHONE?'telefono leggero':'computer'));
+      if(groqKey()) testGroq(false);
+    };
+    paintNet();
+  })();
+  var DECO=/spettacolo|effetto aurora|ologramma|fuochi|house party|veronica|hulkbuster/i;
+  function paintVersion(){
+    try{
+      document.title='JARVIS V122';
+      document.querySelectorAll('button').forEach(function(b){
+        var t=b.textContent||'';
+        if(DECO.test(t)){ b.remove(); return; }
+        if(/MIO CERVELLO|TUO CERVELLO/.test(t)) b.textContent='\uD83E\uDDE0 GROQ';
+        if(/Novita V1\d\d|Novit\u00e0 V1\d\d/.test(t)) b.textContent='\u2726 Novit\u00e0 V122';
+      });
+      try{
+        var tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),tn;
+        while(tn=tw.nextNode()){
+          if(tn.parentElement&&tn.parentElement.closest('#log,script,style')) continue;
+          if(/V1(19|20|21)\b/.test(tn.nodeValue)) tn.nodeValue=tn.nodeValue.replace(/V1(19|20|21)\b/g,'V122');
+        }
+      }catch(e){}
+      document.querySelectorAll('div,span,small,b,strong,p').forEach(function(el){
+        if(el.children.length||el.closest('#log')) return;
+        var t=el.textContent||'';
+        if(t.length>90) return;
+        var f=t.replace(/JARVIS V1(?:[0-9]\d|1\d|2[01])\b/g,'JARVIS V122')
+               .replace(/J\.A\.R\.V\.I\.S\. V1(?:[0-9]\d|1\d|2[01])\b/g,'J.A.R.V.I.S. V122')
+               .replace(/CERVELLO TUO[^\]]*/,'GROQ CERVELLO PRINCIPALE'+(groqKey()?' \u00b7 chiave salvata':' \u00b7 incolla la chiave una volta in Impostazioni'))
+               .replace(/TUO CERVELLO ATTIVO/,'GROQ CERVELLO PRINCIPALE');
+        if(f!==t) el.textContent=f;
+      });
+      var h=document.querySelector('.box.hd .t');
+      if(h) h.textContent='J.A.R.V.I.S. V122';
+      var badge=$id('v109badge');
+      if(badge){
+        var d=new Date(),p=function(x){return (x<10?'0':'')+x};
+        badge.textContent='JARVIS V122 · '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' · '+(PHONE?'telefono leggero':'computer')+' · Groq principale';
+      }
+    }catch(e){}
+  }
+  paintVersion();
+  setInterval(paintVersion,1000);
+
+  /* ---------- 6) ROUTER V122: azioni locali vere, domande a Groq ---------- */
+  var prevRun=(typeof window.run==='function')?window.run:null;
+  var ACTION=/^(apri|chiama|manda|invia|scrivi a|timer|sveglia|ricordami|ricorda|nota|salva|scanner|scansiona|dove sono|meteo|che tempo|naviga|portami|play|metti|pausa|volume|alza|abbassa|accendi|spegni|imposta|collega|connetti|testa|controlla|usa|chiudi|ferma|basta|ripeti|briefing|notizie|calcola|quanto fa|risolvi|crea|genera|scarica|segreteria|note|le mie|mostra|elenco|lista|test|autotest|aiuto|cosa sai fare)/;
+  var QUESTION=/(\?\s*$|^(chi|cosa|come|perche|quando|dove|quale|quali|spiega|racconta|descrivimi|traduci|riassumi|dimmi|parlami|consigliami|aiutami a capire|scrivi (un|una|il|la)|fammi (un|una|il|la)))/;
+  window.run=function(cmd){
+    var raw=String(cmd||'').trim(), n=norm(raw);
+    if(!raw) return true;
+    if(/^(usa groq|groq cervello principale|cervello principale groq|usa groku)/.test(n)){
+      try{ if(typeof cfg!=='undefined'&&cfg){cfg.brain='l';cfg.lprov='groq';} if(typeof saveCfg==='function')saveCfg(); }catch(e){}
+      if(groqKey()){ speak('Groq e il mio cervello principale, Cristian, con la chiave gia salvata su questo dispositivo.'); testGroq(false); }
+      else { speak('Groq impostato come cervello principale. Manca solo la chiave: incollala una volta in Impostazioni e resta salvata.'); try{ if(typeof M==='function') M('set'); }catch(e){} }
+      return true;
+    }
+    if(/(controlla|verifica|testa).*(chiave|groq)|stato groq/.test(n)){ testGroq(true); return true; }
+    if(/^(collega computer|collega il computer|guida ponte|come collego|ponte pc|ponte computer)/.test(n)){
+      openBridgePanel();
+      out('Collegamento computer-telefono (strategia terminale):\n1) In Moduli scarica jarvis_ponte.py sul computer.\n2) Terminale del computer: python jarvis_ponte.py\n3) Il terminale mostra indirizzo e codice.\n4) Apri quell\'indirizzo sul telefono (stessa Wi-Fi) oppure incolla indirizzo e codice qui in Moduli → Ponte PC.\nDa quel momento telefono e computer comunicano: prova «apri YouTube sul computer».');
+      speak('Ti ho aperto il ponte in Moduli, Cristian: scarica, avvia dal terminale, e il terminale ti da indirizzo e codice per il telefono.');
+      return true;
+    }
+    if(/^(testa ponte|stato ponte|prova ponte)/.test(n)){ bridgeTest(); return true; }
+    var mPC=n.match(/^apri (.+?) sul (computer|pc)$/);
+    if(mPC){
+      var q=mPC[1].replace(/\s+/g,'');
+      var known={youtube:'https://www.youtube.com',google:'https://www.google.com',spotify:'https://open.spotify.com',whatsapp:'https://web.whatsapp.com',gmail:'https://mail.google.com',netflix:'https://www.netflix.com',twitch:'https://www.twitch.tv'};
+      var url=known[q]||('https://www.google.com/search?q='+encodeURIComponent(mPC[1]));
+      bridgeOpen(url);
+      return true;
+    }
+    if(/^(test v122|verifica v122|diagnostica v122)/.test(n)){
+      out('V122 — telefono leggero: '+(PHONE?'attivo':'non necessario (computer)')+
+        '\nFPS circa: '+(window.__jarvisFps||'misuro…')+
+        '\nGroq principale: '+(groqKey()?'chiave salvata sul dispositivo ✓':'chiave mancante (Impostazioni, una volta sola)')+
+        '\nPonte PC: '+(bridgeCfg().url?'impostato: '+bridgeCfg().url:'non impostato (Moduli → Ponte PC)')+
+        '\nAzioni decorative: rimosse (forme Reattore/DNA/Matrix e widget finti)');
+      if(groqKey()) testGroq(false);
+      return true;
+    }
+    /* domande vere -> Groq (cervello principale), azioni -> motore locale */
+    if(groqKey()&&!ACTION.test(n)&&QUESTION.test(n)){
+      try{ if(typeof log==='function') log('u',raw); }catch(e){}
+      askGroq(raw).then(function(t){
+        out(t); st('COMANDO PRONTO');
+        if(t.length<=320) speak(t);
+      }).catch(function(e){
+        out('Groq non ha risposto ('+e.message+'): provo col cervello locale.');
+        if(prevRun) prevRun(raw);
+      });
+      return true;
+    }
+    if(prevRun) return prevRun.apply(this,arguments);
+    return true;
+  };
+
+  setTimeout(function(){
+    out('Jarvis V122 pronto, Cristian: '+(PHONE?'modalita telefono leggero attiva, ':'')+
+      'azioni decorative rimosse, Groq cervello principale'+(groqKey()?' con chiave gia salvata su questo dispositivo.':' — incolla la chiave Groq una volta sola in Impostazioni e resta salvata.')+
+      ' Per il computer: «collega computer».');
+  },1600);
+  console.log('[JARVIS V122] telefono leggero=' + PHONE + ', Groq principale, chiave su dispositivo=' + !!groqKey() + ', ponte terminale pronto');
 })();
 </script>
 
