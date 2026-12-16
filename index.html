@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JARVIS V204</title>
+<title>JARVIS V205</title>
 <meta name="theme-color" content="#01050e">
-<meta name="description" content="Jarvis V204 — assistente personale di Cristian. Orbe a 12.900 particelle, cervello Groq, voce, moduli PC Alexa Telegram.">
+<meta name="description" content="Jarvis V205 — assistente personale di Cristian. Orbe a 12.900 particelle, cervello Groq, voce, moduli PC Alexa Telegram.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,8 +129,8 @@ td:first-child{color:var(--dim);font-family:"Share Tech Mono",monospace;font-siz
 header{flex-wrap:nowrap}nav{margin-left:auto;width:auto}
 #orbwrap{width:min(34dvh,92vw)}#log{flex:1 1 auto;min-height:110px}
 .modlist{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}}
-/* Modalità scelta da Cristian: essenziale o completa, su qualsiasi schermo.
-   Automatica = telefono essenziale, computer completo. */
+/* Dispositivo scelto da Cristian (Telefono o PC), su qualsiasi schermo.
+   Nessun riconoscimento automatico: decide lui, resta salvato. */
 body.layout-essential .hud,body.layout-essential #statusbar,body.layout-essential #chips,
 body.layout-essential footer{display:none!important}
 body.layout-essential #listenBtn,body.layout-essential [data-open="telemetria"],
@@ -167,7 +167,7 @@ button.mod:hover{border-color:var(--or);color:#ffd9a0}
   .msg{font-size:14px;margin-bottom:5px}
 }
 @media(prefers-reduced-motion:reduce){.ring{animation:none}.btn.live,#micb.live{animation:none}}
-/* V204 — tutto a 10: stati visivi veri, contrasto, tocchi sicuri */
+/* V205 — tutto a 10: stati visivi veri, contrasto, tocchi sicuri */
 body{touch-action:manipulation}
 :root{--dim:#93c7da}
 #level{width:46%;height:4px;margin:7px auto 0;border-radius:99px;background:rgba(34,211,238,.16);overflow:hidden;opacity:0;transition:opacity .25s}
@@ -190,13 +190,43 @@ body[data-mood="talk"] #core .name{text-shadow:0 0 30px rgba(245,158,11,.95)}
 .diag td:first-child{white-space:normal}
 .score b{white-space:nowrap;text-align:right}
 @media(max-width:640px){.score .row2{grid-template-columns:88px 1fr 52px}}
+/* V205 — la scelta Telefono/PC è di Cristian: pulsanti sempre in alto,
+   schermata di scelta al primo avvio, zero riconoscimento automatico */
+.devswitch{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:rgba(6,34,54,.72);flex:none}
+.devswitch button{appearance:none;border:none;background:transparent;color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.1em;font-size:12px;padding:9px 13px;cursor:pointer;min-height:40px}
+.devswitch button.on{background:linear-gradient(90deg,var(--or),var(--or2));color:#1a0e00}
+.devswitch button:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
+body.layout-essential .brand h1{font-size:16px;letter-spacing:.24em}
+body.layout-essential nav{gap:6px}
+body.layout-essential nav .btn{padding:9px 12px;font-size:12.5px}
+@media(max-width:430px){body.layout-essential .brand{gap:6px}
+body.layout-essential .brand h1{font-size:13.5px;letter-spacing:.18em}
+body.layout-essential .brand .ver{font-size:10.5px;padding:2px 7px}
+.devswitch button{font-size:11px;padding:8px 9px;letter-spacing:.05em}
+body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:.06em}}
+#devpick{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;background:rgba(0,3,9,.78)}
+#devpick.open{display:grid}
+.devsheet{width:min(640px,100%);background:var(--panel2);border:1px solid var(--line2);border-radius:22px;padding:24px 22px;box-shadow:0 0 70px rgba(245,158,11,.25);text-align:center}
+.devsheet h2{font-family:Orbitron,sans-serif;letter-spacing:.26em;font-size:18px;color:#eaf9ff}
+.devsheet p{margin:12px 0 18px;font-size:16px;line-height:1.5;color:#c4e9f5}
+.devgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.devcard{appearance:none;border:1px solid var(--line);background:rgba(4,24,42,.8);border-radius:18px;padding:22px 14px;cursor:pointer;color:var(--tx);font-family:Rajdhani,sans-serif}
+.devcard b{display:block;font-family:Orbitron,sans-serif;letter-spacing:.3em;font-size:19px;color:#ffd9a0;margin-bottom:8px}
+.devcard span{font-size:14.5px;line-height:1.45;color:var(--dim);font-weight:600}
+.devcard:hover,.devcard:focus-visible{border-color:var(--or);outline:none}
+.devlater{margin-top:16px;background:none;border:none;color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:600;font-size:14.5px;cursor:pointer;text-decoration:underline;min-height:40px}
+@media(max-width:520px){.devgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand"><h1>JARVIS</h1><span class="ver">V204</span><span class="when" id="headwhen"></span></div>
+    <div class="brand"><h1>JARVIS</h1><span class="ver">V205</span><span class="when" id="headwhen"></span></div>
     <nav>
+      <div class="devswitch" role="group" aria-label="Dispositivo: lo scegli tu, Telefono o PC">
+        <button type="button" id="devTel" aria-pressed="false" title="Modalità Telefono: essenziale e leggera">TELEFONO</button>
+        <button type="button" id="devPc" aria-pressed="false" title="Modalità PC: completa, tutti i pannelli">PC</button>
+      </div>
       <button class="btn hot" id="listenBtn" type="button"></button>
       <button class="btn" data-open="moduli" type="button"></button>
       <button class="btn" data-open="telemetria" type="button"></button>
@@ -222,15 +252,30 @@ body[data-mood="talk"] #core .name{text-shadow:0 0 30px rgba(245,158,11,.95)}
     <input id="cmd" type="text" autocomplete="off" enterkeyhint="send" aria-label="Comando per Jarvis" placeholder="Scrivi o parla: «meteo», «apri YouTube», «ricorda che…»">
     <button id="send" type="submit">INVIA</button>
   </form>
-  <footer><span>JARVIS <b>V204</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
+  <footer><span>JARVIS <b>V205</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
 </div>
 <div class="overlay" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="devpick" role="dialog" aria-modal="true" aria-labelledby="devpick-t">
+  <div class="devsheet">
+    <h2 id="devpick-t">DOVE SONO, CRISTIAN?</h2>
+    <p>Decidi tu: <b>niente riconoscimento automatico</b>. La scelta resta salvata su questo
+    dispositivo e puoi cambiarla quando vuoi dai pulsanti <b>TELEFONO / PC</b> in alto,
+    oppure dicendo «modalità PC» o «modalità telefono».</p>
+    <div class="devgrid">
+      <button type="button" class="devcard" id="pickTel"><b>TELEFONO</b>
+        <span>Essenziale e leggero: orbe, chat e Moduli. Le app del telefono si aprono a voce.</span></button>
+      <button type="button" class="devcard" id="pickPc"><b>PC</b>
+        <span>Completo: telemetria, impostazioni, comandi rapidi e tutti i pannelli.</span></button>
+    </div>
+    <button type="button" class="devlater" id="pickLater">Decido dopo — intanto resto leggero</button>
+  </div>
+</div>
 <input type="file" id="filepick" accept="image/*" hidden>
 <input type="file" id="backuppick" accept="application/json,.json" hidden>
 <script>
 "use strict";
 /* =====================================================================
-   JARVIS V204 — motore unico (grafica e identità di Cristian).
+   JARVIS V205 — motore unico (grafica e identità di Cristian).
    Prima: 115 script impilati, 2 MB, telefono congelato.
    Ora: un solo motore leggero, orbe WebGL a 12.900 particelle centrato
    esatto, cervello Groq in streaming con azioni reali, cervello locale,
@@ -241,7 +286,8 @@ const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
   raw(k){try{return localStorage.getItem(k)||""}catch(e){return""}}};
-const PHONE=Math.min(innerWidth||9999,(screen&&screen.width)||9999)<820;
+/* Niente riconoscimento automatico del dispositivo: Telefono o PC lo
+   sceglie Cristian (pulsanti in alto, voce o Impostazioni) e resta salvato. */
 const REDUCED=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/\s+/g," ").trim();
@@ -260,8 +306,15 @@ $("micb").innerHTML=ICON.mic;
 
 /* ---------- configurazione (compatibile con V123: cfg.lkey) ---------- */
 let cfg=Object.assign({lkey:"",lmodel:"openai/gpt-oss-120b",voice:true,rate:1,brain:"groq",
-  wake:false,tgToken:"",tgChat:"",name:"Cristian",layout:"auto"},LS.get("cfg",{}));
-if(!["auto","essenziale","completa"].includes(cfg.layout))cfg.layout="auto";
+  wake:false,tgToken:"",tgChat:"",name:"Cristian",device:""},LS.get("cfg",{}));
+/* migrazione dalla vecchia modalità: essenziale→Telefono, completa→PC,
+   automatica→nessuna scelta (gliela chiedo, non la indovino) */
+function normalizeDevice(){
+  if(cfg.device!=="telefono"&&cfg.device!=="pc")
+    cfg.device=cfg.layout==="completa"?"pc":cfg.layout==="essenziale"?"telefono":"";
+  delete cfg.layout;
+}
+normalizeDevice();
 if(!cfg.lkey)cfg.lkey=LS.raw("jarvis_groq_key")||"";
 const savedChoice=LS.raw("jarvis_brain_choice_v122");
 if(savedChoice==="locale"||savedChoice==="local")cfg.brain="locale";
@@ -272,25 +325,40 @@ function refreshBrainTag(){
   $("sb-brain").textContent=cfg.brain==="groq"?(groqKey()?"GROQ":"GROQ · CHIAVE MANCANTE"):"LOCALE";
   $("foot-key").innerHTML=groqKey()?"chiave Groq <b>sul dispositivo</b>":"chiave Groq <b>da inserire</b> in Impostazioni";
 }
-/* Layout: automatica (telefono essenziale, PC completo) oppure forzata da Cristian */
-function isEssential(){return cfg.layout==="essenziale"||
-  (cfg.layout==="auto"&&Math.min(innerWidth||9999,(screen&&screen.width)||9999)<820);}
+/* Dispositivo: lo sceglie Cristian. Finché non sceglie resto leggero
+   (essenziale), ma non indovino niente dalla grandezza dello schermo. */
+function isPhone(){return cfg.device!=="pc";}
+function isEssential(){return cfg.device!=="pc";}
+function deviceName(){return cfg.device==="pc"?"PC":
+  cfg.device==="telefono"?"Telefono":"non ancora scelto (resto leggero)";}
 function applyLayout(){
   document.body.classList.toggle("layout-essential",isEssential());
   document.body.classList.toggle("layout-full",!isEssential());
+  document.body.dataset.device=cfg.device||"da-scegliere";
+  $("devTel").classList.toggle("on",cfg.device==="telefono");
+  $("devPc").classList.toggle("on",cfg.device==="pc");
+  $("devTel").setAttribute("aria-pressed",cfg.device==="telefono");
+  $("devPc").setAttribute("aria-pressed",cfg.device==="pc");
   $("cmd").placeholder=isEssential()?"Scrivi o tocca il microfono…":
     "Scrivi o parla: «meteo», «apri YouTube», «ricorda che…»";
 }
-function setLayout(mode){
-  cfg.layout=["essenziale","completa"].includes(mode)?mode:"auto";saveCfg();applyLayout();
+function showDevPick(){$("devpick").classList.add("open");}
+function hideDevPick(){$("devpick").classList.remove("open");}
+function setDevice(d){
+  cfg.device=d==="pc"?"pc":"telefono";delete cfg.layout;
+  saveCfg();applyLayout();hideDevPick();
   if(typeof renderHud==="function")renderHud();
-  return reply(cfg.layout==="essenziale"?"Modalità essenziale: solo orbe, chat e Moduli.":
-    cfg.layout==="completa"?"Modalità completa: tutti i pannelli visibili, come sul computer.":
-    "Modalità automatica: telefono essenziale, computer completo.");
+  return reply(cfg.device==="pc"?
+    "Modalità PC, scelta da te: tutti i pannelli visibili. Per tornare leggero tocca TELEFONO in alto o di' «modalità telefono».":
+    "Modalità Telefono, scelta da te: essenziale e leggera, solo orbe, chat e Moduli. Per il completo tocca PC in alto o di' «modalità PC».");
 }
-let layoutResizeT=null;
-addEventListener("resize",()=>{clearTimeout(layoutResizeT);
-  layoutResizeT=setTimeout(applyLayout,180);});
+window.setDevice=setDevice;
+$("devTel").onclick=()=>setDevice("telefono");
+$("devPc").onclick=()=>setDevice("pc");
+$("pickTel").onclick=()=>setDevice("telefono");
+$("pickPc").onclick=()=>setDevice("pc");
+$("pickLater").onclick=()=>{hideDevPick();
+  reply("Va bene, resto leggero. Scegli quando vuoi dai pulsanti TELEFONO / PC in alto.");};
 applyLayout();
 
 /* ---------- stato e chat ---------- */
@@ -434,8 +502,8 @@ const PARTICLES=12900;
 let fps=0,orbOK=false;
 (function orb(){
   const cv=$("orb"),gl=cv.getContext("webgl",{alpha:true,antialias:false,powerPreference:"low-power"});
-  let qScale=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)?.6:(PHONE?.85:1); /* qualità adattiva: risoluzione giù se il telefono fatica, particelle sempre 12.900 */
-  function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,PHONE?1:1.25)*qScale;
+  let qScale=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)?.6:(isPhone()?.85:1); /* qualità adattiva: risoluzione giù se il telefono fatica, particelle sempre 12.900 */
+  function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,isPhone()?1:1.25)*qScale;
     cv.width=Math.max(2,Math.round(r.width*dpr));cv.height=cv.width;
     if(gl)gl.viewport(0,0,cv.width,cv.height);}
   addEventListener("resize",resize);
@@ -509,7 +577,7 @@ let fps=0,orbOK=false;
       $("sb-fps").textContent=fps;
       /* adattamento potenza: risoluzione, mai il numero di particelle */
       if(late>good&&qScale>.45){qScale=Math.max(.45,qScale-.2);resize();}
-      else if(late===0&&good>20&&qScale<(PHONE?.85:1)){qScale=Math.min(PHONE?.85:1,qScale+.1);resize();}
+      else if(late===0&&good>20&&qScale<(isPhone()?.85:1)){qScale=Math.min(isPhone()?.85:1,qScale+.1);resize();}
       late=0;good=0;}
   })(t0);
 })();
@@ -831,7 +899,7 @@ function openURL(url,label){
 function openThing(name){
   const n=norm(name).replace(/^(il|la|lo|le|gli|l) /,"");
   const site=resolveSite(name);
-  if(PHONE&&APPS[n]){goDeep(APPS[n]);
+  if(isPhone()&&APPS[n]){goDeep(APPS[n]);
     setTimeout(()=>{if(!document.hidden&&site)openURL(site.url,name);},1400);
     return reply("Apro "+name+" sul telefono.");}
   if(site){openURL(site.url,name);return reply("Apro "+name+".");}
@@ -930,7 +998,7 @@ function scheduleTimer(end,label){
     reply("Timer finito"+(label?": "+label:"")+".");
     try{navigator.vibrate&&navigator.vibrate([220,120,220]);}catch(e){}
     if("Notification"in window&&Notification.permission==="granted")
-      new Notification("Jarvis V204",{body:"Timer finito"+(label?": "+label:"")});
+      new Notification("Jarvis V205",{body:"Timer finito"+(label?": "+label:"")});
   },Math.max(0,end-Date.now()));
   timers.push({id,end,label:label||""});saveTimers();
 }
@@ -1016,7 +1084,7 @@ async function bridgeCall(path,body){
   return j;
 }
 const BRIDGE_PY=[
-"# JARVIS V204 - Ponte computer/telefono (terminale)",
+"# JARVIS V205 - Ponte computer/telefono (terminale)",
 "# Avvia:  python jarvis_ponte.py   poi apri sul telefono l'indirizzo mostrato.",
 "import json, os, platform, secrets, socket, subprocess, sys, urllib.parse, webbrowser",
 "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer",
@@ -1037,7 +1105,7 @@ const BRIDGE_PY=[
 "        self.send_header('Access-Control-Allow-Private-Network','true')",
 "        self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)",
 "    def do_OPTIONS(self): self.send_json({'ok':True})",
-"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V204','codice_richiesto':True})",
+"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V205','codice_richiesto':True})",
 "    def do_POST(self):",
 "        if FAILS[0]>=10: return self.send_json({'ok':False,'errore':'troppi tentativi: riavvia il ponte'},429)",
 "        if self.headers.get('X-Jarvis-Token','').upper()!=CODE:",
@@ -1077,7 +1145,7 @@ const BRIDGE_PY=[
 "        except Exception as e: return self.send_json({'ok':False,'errore':str(e)},500)",
 "if __name__=='__main__':",
 "    ip=lan_ip(); port=8765",
-"    print('JARVIS PONTE V204 attivo', flush=True)",
+"    print('JARVIS PONTE V205 attivo', flush=True)",
 "    print('Indirizzo per il telefono: http://%s:%d' % (ip,port), flush=True)",
 "    print('Codice da inserire in Jarvis > Moduli > Ponte PC:', CODE, flush=True)",
 "    print('Lascia questa finestra aperta. Ctrl+C per fermare.', flush=True)",
@@ -1136,8 +1204,8 @@ function systemPrompt(query){
   return "Sei J.A.R.V.I.S., assistente personale di "+(cfg.name||"Cristian")+". Rispondi in italiano, diretto, competente, caldo, mai servile. "+
   "Non annunciare mai moduli o specialisti: rispondi e basta. Frasi chiare, niente markdown pesante. "+
   "Se non sai una cosa, dillo e proponi come verificarla: mai inventare fatti, prezzi o orari. "+
-  "Data e ora: "+new Date().toLocaleString("it-IT")+". Dispositivo: "+(PHONE?"telefono":"computer")+
-  ", layout "+(isEssential()?"essenziale":"completo")+".\n"+
+  "Data e ora: "+new Date().toLocaleString("it-IT")+". Dispositivo scelto da Cristian: "+
+  deviceName()+" ("+(isEssential()?"essenziale":"completo")+").\n"+
   (mem?"Memoria su Cristian (pertinente prima):\n"+mem+"\n":"")+
   (nt?"Note:\n"+nt+"\n":"")+(open?"Attività aperte:\n"+open+"\n":"")+
   (habitsTop?"Comandi frequenti: "+habitsTop+"\n":"")+
@@ -1327,7 +1395,7 @@ async function copyText(t){
 }
 function downloadICS(title,whenISO){
   const dt=new Date(whenISO),fmt=d=>d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V204//IT","BEGIN:VEVENT",
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V205//IT","BEGIN:VEVENT",
     "UID:"+Date.now()+"@jarvis","DTSTAMP:"+fmt(new Date()),"DTSTART:"+fmt(dt),
     "DTEND:"+fmt(new Date(dt.getTime()+3600000)),"SUMMARY:"+title,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");
@@ -1426,12 +1494,12 @@ async function localBrain(raw){
       [["METEO DI OGGI",()=>handleCommand("meteo")],["NOTE E LISTA",()=>openPanel("note")]]);}
   if(/^(ciao|buongiorno|buonasera|buonanotte|hey|ehi)\b/.test(n)){
     const h=new Date().getHours(),g=h<12?"Buongiorno":h<19?"Buon pomeriggio":"Buonasera";
-    return reply(g+", "+(cfg.name||"Cristian")+". Jarvis V204 pronto: dimmi pure.");}
+    return reply(g+", "+(cfg.name||"Cristian")+". Jarvis V205 pronto: dimmi pure.");}
   if(/^come stai/.test(n))return reply("Sistemi al massimo: orbe a 12.900 particelle, "+fps+" fps, cervello "+
     (cfg.brain==="groq"?(groqKey()?"Groq collegato":"Groq in attesa di chiave"):"locale attivo")+". Tu come stai?");
   if(/^grazie/.test(n))return reply("Sempre al tuo servizio, "+(cfg.name||"Cristian")+".");
   if(/^(chi sei|come ti chiami)/.test(n))
-    return reply("Sono Jarvis V204, il tuo assistente personale. Motore unico leggero, cervello Groq con azioni reali, memoria sul dispositivo e moduli per computer, Alexa e Telegram.");
+    return reply("Sono Jarvis V205, il tuo assistente personale. Motore unico leggero, cervello Groq con azioni reali, memoria sul dispositivo e moduli per computer, Alexa e Telegram.");
   if(/^(aiuto|cosa sai fare|comandi|manuale)/.test(n)){openPanel("aiuto");
     return reply("Ti ho aperto la guida completa: voce, siti e app, meteo, note, timer, scanner, mappa satellitare, ponte computer e tutto il resto.");}
   m=n.match(/^(?:che giorno (?:sara|e)|che data sara) tra (\d+) giorni/);
@@ -1453,15 +1521,19 @@ async function localBrain(raw){
     return reply("Cervello locale attivo: azioni e risposte immediate, senza rete.");}
   if(/^cambia cervello/.test(n)){cfg.brain=cfg.brain==="groq"?"locale":"groq";saveCfg();
     return reply("Cervello ora: "+(cfg.brain==="groq"?"Groq":"locale")+".");}
-  if(/^(modalita essenziale|telefono semplice|layout essenziale|schermo semplice)/.test(n))
-    return setLayout("essenziale");
-  if(/^(modalita completa|pc completo|layout completo|schermo completo|modalita pc)/.test(n))
-    return setLayout("completa");
-  if(/^(modalita automatica|layout automatico)/.test(n))return setLayout("auto");
+  if(/^(modalita telefono|sono sul telefono|telefono semplice|modalita essenziale|schermo semplice)/.test(n))
+    return setDevice("telefono");
+  if(/^(modalita pc|sono sul pc|sono sul computer|modalita completa|pc completo|schermo completo)/.test(n))
+    return setDevice("pc");
+  if(/^(modalita automatica|layout automatico|scegli tu il dispositivo)/.test(n)){showDevPick();
+    return reply("Niente automatico, Cristian: lo scegli tu. Telefono o PC?");}
+  if(/^(che dispositivo|che modalita|sono su telefono o pc|telefono o pc)/.test(n))
+    return reply("Dispositivo scelto da te: "+deviceName()+
+      ". Cambia dai pulsanti TELEFONO / PC in alto, o di' «modalità PC» / «modalità telefono».");
   if(/^(stato|come va il sistema|diagnostica rapida)$/.test(n)){
     const mods=moduleRegistry();
-    return reply("Jarvis V204 · "+(PHONE?"telefono":"computer")+" · layout "+
-      (isEssential()?"essenziale":"completo")+" · cervello "+
+    return reply("Jarvis V205 · dispositivo "+deviceName()+" ("+
+      (isEssential()?"essenziale":"completo")+") · cervello "+
       (cfg.brain==="groq"?(groqKey()?"Groq collegato ("+cfg.lmodel+")":"Groq senza chiave"):"locale")+
       " · "+mods.filter(x=>x.ok).length+"/"+mods.length+" moduli pronti · orbe "+fps+
       " fps · memoria "+memory.length+" fatti, "+notes.length+" note · rete "+
@@ -1559,7 +1631,7 @@ async function localBrain(raw){
       return reply("Batteria al "+Math.round(b.level*100)+"%"+(b.charging?", in carica.":"."));}
     return reply("Questo dispositivo non condivide il livello batteria con i siti (iPhone lo blocca).");}
   if(/^(condividi|invia) (jarvis|questo)/.test(n)){
-    if(navigator.share){navigator.share({title:"Jarvis V204",text:"Il mio Jarvis personale"}).catch(()=>{});
+    if(navigator.share){navigator.share({title:"Jarvis V205",text:"Il mio Jarvis personale"}).catch(()=>{});
       return reply("Pannello di condivisione aperto.");}
     return reply("Condivisione non disponibile in questo browser.");}
   if(/^(controlla la chiave|prova groq|test groq)/.test(n))return testGroq();
@@ -1764,11 +1836,11 @@ async function shareScreen(){
   return groqVision(c.toDataURL("image/jpeg",.82),"Descrivi in italiano cosa c'è sullo schermo e segnala errori o cose importanti.");
 }
 function exportBackup(){
-  const data={versione:"V204",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,
+  const data={versione:"V205",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,
     segreteria,impostazioni:Object.assign({},cfg,{lkey:"",tgToken:""})};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-  a.download="jarvis-v202-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  a.download="jarvis-v205-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
 /* ---------- ingresso comandi: sequenze + cervello ---------- */
@@ -1856,7 +1928,7 @@ function moduleRegistry(){
      ["Chiave solo sul dispositivo",true],["Preferenze salvate",true],
      ["Evento calendario .ics",true],["Generatore QR",on],["Timer persistenti",true],
      ["Import backup",true],["Memoria senza doppioni",true]]],
-   ["Azioni",[["Apri siti",on],["Apri app del telefono",PHONE],["Cerca su Google",on],
+   ["Azioni",[["Apri siti",on],["Apri app del telefono",isPhone()],["Cerca su Google",on],
      ["Cerca dentro ogni sito",on],["Controllo di tutti i siti",on],["Meteo reale",on],
      ["Mappa dentro Jarvis",on],["Vista satellitare",on],["Timer e promemoria",true],
      ["Chiamata telefonica",true],["Messaggio WhatsApp pronto",true],["Email pronta",true],
@@ -1868,8 +1940,8 @@ function moduleRegistry(){
    ["Dispositivi",[["Ponte PC dal terminale",!!bridgeCfg().url],["Apri sul computer",!!bridgeCfg().url],
      ["Cerca sul computer",!!bridgeCfg().url],["Media sul computer",!!bridgeCfg().url],
      ["Blocco computer",!!bridgeCfg().url],["Telegram Bot",!!(cfg.tgToken&&cfg.tgChat)],
-     ["Routine Alexa",!!cfg.alexaUrl],["Rilevamento telefono/PC",true],
-     ["Telefono essenziale · PC completo",true],["Layout forzabile a voce",true],
+     ["Routine Alexa",!!cfg.alexaUrl],["Scelta Telefono/PC tua, niente automatico",true],
+     ["Telefono leggero · PC completo",true],["Dispositivo a voce («modalità PC»)",true],
      ["Download ponte PC",true],["Programmi Windows dal telefono",!!bridgeCfg().url],
      ["Orbe WebGL 12.900 particelle",orbOK],["Telemetria live",true],
      ["Info computer dal ponte",!!bridgeCfg().url],["Cartelle PC dal telefono",!!bridgeCfg().url],
@@ -1976,13 +2048,12 @@ function panelModuli(focus){
         <button class="btn" onclick="openPanel('voto')">PAGELLA</button>
         <button class="btn" onclick="closePanel();voiceMicTest()">PROVA VOCE E MIC</button>
       </div></div>
-    <div class="card"><div class="t">Schermata</div>
-      <div class="d">Ora: <b>${cfg.layout==="auto"?"automatica ("+(isEssential()?"essenziale":"completa")+")":cfg.layout}</b>.
-      Telefono semplice, computer completo — o forzala tu.</div>
+    <div class="card"><div class="t">Dispositivo — lo scegli tu</div>
+      <div class="d">Ora: <b>${deviceName()}</b>. Niente riconoscimento automatico:
+      Telefono leggero o PC completo, decidi tu e resta salvato.</div>
       <div class="row">
-        <button class="btn" onclick="closePanel();setLayout('essenziale')">ESSENZIALE</button>
-        <button class="btn" onclick="closePanel();setLayout('completa')">COMPLETA PC</button>
-        <button class="btn" onclick="closePanel();setLayout('auto')">AUTOMATICA</button>
+        <button class="btn" onclick="closePanel();setDevice('telefono')">TELEFONO</button>
+        <button class="btn" onclick="closePanel();setDevice('pc')">PC</button>
       </div></div>
   </div>
   <h3>PC — ponte dal terminale</h3>
@@ -2007,7 +2078,7 @@ function panelModuli(focus){
   <label>Token del bot</label><input type="password" id="tg-token" value="${esc(cfg.tgToken)}" placeholder="123456:ABC...">
   <label>Chat id</label><input type="text" id="tg-chat" value="${esc(cfg.tgChat)}" placeholder="es. 123456789">
   <div class="row"><button class="btn" onclick="saveTelegramUI()">SALVA TELEGRAM</button>
-  <button class="btn" onclick="telegramSend('Jarvis V204 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
+  <button class="btn" onclick="telegramSend('Jarvis V205 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
   <h3>Alexa</h3>
   <p>Alexa non accetta comandi diretti dai siti: la strada vera è una <b>routine Alexa</b> collegata a un
   pulsante virtuale (es. Voice Monkey o IFTTT). Crea la routine nell'app Alexa, poi incolla qui il suo
@@ -2030,15 +2101,15 @@ window.saveTelegramUI=()=>{cfg.tgToken=$("tg-token").value.trim();cfg.tgChat=$("
   saveCfg();reply("Telegram salvato su questo dispositivo.");};
 window.saveAlexaUI=()=>{cfg.alexaUrl=$("alx-url").value.trim();saveCfg();reply("Routine Alexa salvata.");};
 window.runAlexa=async()=>{if(!cfg.alexaUrl)return reply("Prima incolla l'indirizzo della routine Alexa in Moduli.");
-  try{await fetch(cfg.alexaUrl,{mode:"no-cors"});reply("Routine Alexa attivata.");}
-  catch(e){reply("Routine Alexa non riuscita: "+e.message);}};
+  try{await fetch(cfg.alexaUrl,{mode:"no-cors"});return reply("Routine Alexa attivata.");}
+  catch(e){return reply("Routine Alexa non riuscita: "+e.message);}};
 
 function panelTelemetria(){
   const b=bridgeCfg(),mods=moduleRegistry(),attivi=mods.filter(m=>m.ok).length;
   sheet("TELEMETRIA",`
   <table>
-    <tr><td>VERSIONE</td><td>Jarvis V204 · motore unico</td></tr>
-    <tr><td>DISPOSITIVO</td><td>${PHONE?"Telefono":"Computer"} · schermo ${innerWidth}×${innerHeight} · layout ${cfg.layout} (${isEssential()?"essenziale":"completo"})</td></tr>
+    <tr><td>VERSIONE</td><td>Jarvis V205 · motore unico</td></tr>
+    <tr><td>DISPOSITIVO</td><td>${deviceName()} (scelto da te, niente automatico) · schermo ${innerWidth}×${innerHeight} · ${isEssential()?"essenziale":"completo"}</td></tr>
     <tr><td>ORBE</td><td>12.900 particelle · ${orbOK?"WebGL attivo":"ripiego 2D"} · centro esatto</td></tr>
     <tr><td>FPS</td><td id="tm-fps">${fps||"misuro…"}</td></tr>
     <tr><td>CERVELLO</td><td>${cfg.brain==="groq"?"Groq ("+esc(cfg.lmodel)+")":"Locale"} · chiave ${groqKey()?"presente sul dispositivo":"mancante"}</td></tr>
@@ -2082,14 +2153,14 @@ function panelImpostazioni(){
   </select>
   <div class="row"><button class="btn hot" onclick="saveSettingsUI()">SALVA</button>
   <button class="btn" onclick="saveSettingsUI();testGroq().catch(e=>reply(e.message))">SALVA E PROVA CHIAVE</button></div>
-  <h3>Schermata</h3>
-  <label>Modalità layout</label>
-  <select id="set-layout">
-    <option value="auto"${cfg.layout==="auto"?" selected":""}>Automatica — telefono essenziale, computer completo</option>
-    <option value="essenziale"${cfg.layout==="essenziale"?" selected":""}>Essenziale — solo orbe, chat e Moduli</option>
-    <option value="completa"${cfg.layout==="completa"?" selected":""}>Completa — tutti i pannelli, come sul PC</option>
+  <h3>Dispositivo</h3>
+  <label>Telefono o PC — lo scegli tu, niente automatico</label>
+  <select id="set-device">
+    ${cfg.device?"":'<option value="" selected>Non ancora scelto (resto leggero)</option>'}
+    <option value="telefono"${cfg.device==="telefono"?" selected":""}>Telefono — essenziale e leggero: orbe, chat e Moduli</option>
+    <option value="pc"${cfg.device==="pc"?" selected":""}>PC — completo: tutti i pannelli</option>
   </select>
-  <div class="row"><button class="btn" onclick="saveSettingsUI()">SALVA LAYOUT</button></div>
+  <div class="row"><button class="btn" onclick="saveSettingsUI()">SALVA DISPOSITIVO</button></div>
   <h3>Voce e ascolto</h3>
   <p>${SR?"Questo browser ha il riconoscimento vocale: tocca ASCOLTA o il microfono e parla.":
     "Questo browser non ha il riconoscimento vocale: Jarvis registra e trascrive con Groq Whisper. Tocca il microfono e parla: si ferma da solo quando hai finito."}</p>
@@ -2099,7 +2170,7 @@ function panelImpostazioni(){
   <label class="switch"><input type="checkbox" id="set-wake" ${cfg.wake?"checked":""}> Rispondi solo se dico «Jarvis» (ascolto continuo)</label>
   <label>Il tuo nome</label><input type="text" id="set-name" value="${esc(cfg.name||"Cristian")}">
   <div class="row"><button class="btn" onclick="saveSettingsUI()">SALVA VOCE</button>
-  <button class="btn" onclick="speak('Prova voce: sono Jarvis V204, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
+  <button class="btn" onclick="speak('Prova voce: sono Jarvis V205, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
   <h3>Dati</h3>
   <div class="row">
     <button class="btn" onclick="exportBackup();reply('Backup scaricato, senza chiave Groq.')">SCARICA BACKUP</button>
@@ -2110,11 +2181,12 @@ function panelImpostazioni(){
 }
 window.saveSettingsUI=()=>{
   cfg.lkey=$("set-key").value.trim();cfg.lmodel=$("set-model").value;cfg.brain=$("set-brain").value;
-  if($("set-layout"))cfg.layout=$("set-layout").value;
+  if($("set-device")&&$("set-device").value)cfg.device=$("set-device").value;
+  normalizeDevice();
   cfg.voice=$("set-voice").checked;cfg.rate=parseFloat($("set-rate").value);
   cfg.wake=$("set-wake").checked;cfg.name=$("set-name").value.trim()||"Cristian";
-  saveCfg();applyLayout();renderHud();
-  reply("Impostazioni salvate su questo dispositivo.");};
+  saveCfg();applyLayout();if(cfg.device)hideDevPick();renderHud();
+  reply("Impostazioni salvate su questo dispositivo. Dispositivo: "+deviceName()+".");};
 function panelNote(){
   sheet("NOTE E LISTA",`
   <label>Nuova nota</label>
@@ -2229,13 +2301,14 @@ const MODULE_CMD={
  "Richiamo semantico ricordi":"cosa ricordi","Note":"note","Lista attività":"lista",
  "Backup esportabile":"backup","Segreteria chiamate":"segreteria",
  "Vault accessi cifrato":"accessi","Evento calendario .ics":"crea evento prova domani alle 10",
- "Generatore QR":"qr: Jarvis V204","Apri siti":"apri youtube",
+ "Generatore QR":"qr: Jarvis V205","Apri siti":"apri youtube",
  "Cerca su Google":"cerca jarvis","Controllo di tutti i siti":"controlla tutti i siti",
  "Meteo reale":"meteo","Mappa dentro Jarvis":"mappa Roma","Vista satellitare":"vista satellitare",
  "Timer e promemoria":"timer attivi","Generatore password":"genera password",
  "Moneta, dado, numeri":"testa o croce","Schermo intero":"schermo intero",
- "Ponte PC dal terminale":"collega computer","Telefono essenziale · PC completo":"__layout",
- "Layout forzabile a voce":"__layout","Download ponte PC":"collega computer",
+ "Ponte PC dal terminale":"collega computer","Telefono leggero · PC completo":"__layout",
+ "Dispositivo a voce («modalità PC»)":"__layout",
+ "Scelta Telefono/PC tua, niente automatico":"__layout","Download ponte PC":"collega computer",
  "Telemetria live":"telemetria","Groq principale":"prova groq",
  "Cervello locale senza rete":"usa il mio cervello","Autotest completo":"autotest",
  "Diagnostica FPS":"stato","Riepilogo su richiesta":"riepilogo",
@@ -2256,9 +2329,10 @@ function runModule(i){
     return reply("Scrivi cosa cercare su "+site+" e premi INVIA.");}
   const cmd=MODULE_CMD[m.name];
   if(cmd==="__listen")return toggleListen();
-  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V204, pronto ai tuoi ordini.");
-  if(cmd==="__layout")return reply("Di' «modalità essenziale», «modalità completa» o «modalità automatica». Ora sei in modalità "+
-    (cfg.layout==="auto"?"automatica ("+(isEssential()?"essenziale":"completa")+")":cfg.layout)+".");
+  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V205, pronto ai tuoi ordini.");
+  if(cmd==="__layout"){showDevPick();
+    return reply("Il dispositivo lo scegli tu, niente automatico. Ora: "+deviceName()+
+      ". Tocca TELEFONO o PC, oppure di' «modalità telefono» / «modalità PC».");}
   if(cmd)return handleCommand(cmd);
   return reply("Modulo «"+m.name+"»: "+(m.ok?"pronto":"non ancora attivo su questo dispositivo")+
     ". Di' «aiuto» per i comandi collegati.");
@@ -2369,15 +2443,16 @@ window.vaultOpenUI=async idx=>{const i=(window._vaultItems||[])[idx];if(!i)retur
   if(i.url)openURL(/^https?:/.test(i.url)?i.url:"https://"+i.url,i.name);
   reply("Password di "+i.name+" copiata: incollala nel sito. Utente: "+i.user);};
 function panelAiuto(){
-  sheet("GUIDA JARVIS V204",`
+  sheet("GUIDA JARVIS V205",`
   <h3>Parlare</h3><ul>
     <li>Tocca <b>ASCOLTA</b> in alto e parla: eseguo i comandi e rispondo a voce.</li>
     <li>Comandi in sequenza: «meteo e poi apri YouTube».</li></ul>
   <h3>Azioni immediate</h3><ul>
     <li>«Apri WhatsApp / YouTube / Spotify / Vinted…» (${Object.keys(SITES).length} siti noti)</li>
     <li>«Cerca scarpe su Zalando» · «Cerca … ovunque» (tutti i siti) · «Controlla tutti i siti»</li>
-    <li>Sul telefono vedi solo orbe, chat e Moduli; sul computer la modalità completa.
-    Puoi forzarla: «modalità essenziale», «modalità completa», «modalità automatica».</li>
+    <li>Telefono o PC lo scegli tu, niente riconoscimento automatico: pulsanti
+    TELEFONO / PC in alto, oppure «modalità telefono» / «modalità PC». Telefono = essenziale
+    e leggero (orbe, chat, Moduli); PC = completo, tutti i pannelli. La scelta resta salvata.</li>
     <li>«Cosa ricordi del colore» · «Cerca nelle note latte» · «Dimentica il colore» ·
     «Crea evento dentista domani alle 15» · «Bussola» · «Stato»</li>
     <li>«Meteo» · «Meteo domani a Roma» · «Meteo weekend» · «Dove sono» · «Vista satellitare»</li>
@@ -2432,7 +2507,7 @@ function panelVoto(){
   const rows=scoreRows();
   const avg=rows.reduce((a,r)=>a+r[1],0)/rows.length;
   const fmt=v=>v.toFixed(1).replace(".",",").replace(",0","");
-  sheet("PAGELLA JARVIS V204",`
+  sheet("PAGELLA JARVIS V205",`
   <p>Voti <b>misurati adesso su questo dispositivo</b>, non promessi.
   Media attuale: <b style="font-size:19px;color:var(--or)">${fmt(avg)} su 10</b>${avg>=9.95?" — tutto a 10.":". Le voci sotto il 10 salgono da sole appena colleghi ciò che manca: i pulsanti qui sotto ti portano dritto lì."}</p>
   <div class="score">
@@ -2462,7 +2537,7 @@ async function panelDiagnostica(){
   const row=(k,v,cls)=>{const tr=document.createElement("tr");
     tr.innerHTML="<td>"+esc(k)+'</td><td class="'+(cls||"")+'">'+esc(v)+"</td>";tab.appendChild(tr);return tr;};
   const mods=moduleRegistryCached();
-  row("Versione","Jarvis V204 · "+(PHONE?"telefono":"computer")+" · layout "+(isEssential()?"essenziale":"completo"),"on");
+  row("Versione","Jarvis V205 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
   row("Orbe","12.900 particelle · "+(orbOK?"WebGL":"2D")+" · "+(fps||"—")+" fps",orbOK?"on":"warn");
   row("Moduli",mods.filter(m=>m.ok).length+" pronti su "+mods.length,"on");
   row("Rete",navigator.onLine?("online"+(navigator.connection&&navigator.connection.effectiveType?" · "+navigator.connection.effectiveType:"")):"offline",
@@ -2516,8 +2591,8 @@ async function voiceMicTest(){
   closePanel();
   if(!("speechSynthesis"in window))
     return reply("Questo browser non ha la sintesi vocale: la voce in uscita non è disponibile qui.");
-  speak("Prova voce: sono Jarvis V204 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
-  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V204 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
+  speak("Prova voce: sono Jarvis V205 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
+  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V205 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
   setTimeout(()=>{if(!listening&&!(mediaRec&&mediaRec.state==="recording"))toggleListen();},wait);
   return "Prova voce avviata: subito dopo si apre il microfono.";
 }
@@ -2527,7 +2602,7 @@ async function autotest(){
   status("AUTOTEST IN CORSO…","busy");setMood("think");
   if(!fps)await new Promise(r=>setTimeout(r,700));
   const R=[];const ok=(n,c,d)=>R.push((c?"✓ ":"✗ ")+n+(d?" — "+d:""));
-  ok("Motore unico V204",true,"un solo file leggero");
+  ok("Motore unico V205",true,"un solo file leggero");
   ok("Orbe 12.900 particelle",orbOK,"WebGL, centro esatto");
   ok("FPS orbe",fps>=20,fps+" fps");
   ok("Orologio vivo",/\d{2}:\d{2}:\d{2}/.test($("clock").textContent),$("clock").textContent);
@@ -2556,8 +2631,10 @@ async function autotest(){
     return u&&/^https:\/\//.test(u)&&u.includes("prova");});
   ok("Ricerca dentro i siti",searchOk,Object.keys(SEARCH).length+" ricerche collegate");
   ok("Generatore password",genPassword(16).length===16);
-  ok("Layout "+(isEssential()?"essenziale":"completo"),true,
-    "modalità "+cfg.layout+(isEssential()?" · orbe, chat e Moduli":" · tutti i pannelli visibili"));
+  ok("Dispositivo scelto da Cristian",cfg.device==="telefono"||cfg.device==="pc",
+    deviceName()+(isEssential()?" · orbe, chat e Moduli":" · tutti i pannelli visibili"));
+  ok("Niente riconoscimento automatico",!!$("devTel")&&!!$("devPc")&&!!$("devpick"),
+    "pulsanti TELEFONO / PC in alto, scelta salvata");
   ok("Nomi siti parlati",["you tube","whats app","tik tok","google maps","disney plus","steam"]
     .every(n=>!!resolveSite(n)),"you tube, whats app, tik tok…");
   ok("Nessun sito a caso",resolveSite("a")===null&&resolveSite("xyzabc")===null,
@@ -2599,7 +2676,7 @@ async function autotest(){
       ok("Groq raggiungibile",r.ok,Math.round(performance.now()-t0)+" ms");
     }catch(e){ok("Groq raggiungibile",false,e.message);}}
   const passed=R.filter(r=>r.startsWith("✓")).length;
-  return reply("Autotest V204: "+passed+" su "+R.length+" controlli superati.\n"+R.join("\n"));
+  return reply("Autotest V205: "+passed+" su "+R.length+" controlli superati.\n"+R.join("\n"));
 }
 
 /* ---------- foto da analizzare ---------- */
@@ -2625,7 +2702,8 @@ $("backuppick").addEventListener("change",async e=>{
     if(Array.isArray(data.segreteria)){segreteria=data.segreteria;
       LS.set("jarvis_segreteria_v200",segreteria);}
     if(data.impostazioni){const keep={lkey:cfg.lkey,tgToken:cfg.tgToken};
-      cfg=Object.assign({},cfg,data.impostazioni,keep);saveCfg();applyLayout();}
+      cfg=Object.assign({},cfg,data.impostazioni,keep);normalizeDevice();
+      saveCfg();applyLayout();if(cfg.device)hideDevPick();}
     renderChips();renderHud();
     reply("Backup ripristinato: "+notes.length+" note, "+memory.length+" ricordi, "+
       todos.length+" attività. Chiave Groq invariata.");
@@ -2646,9 +2724,9 @@ function renderHud(){
   if(document.hidden)return;
   const mods=moduleRegistryCached(),attivi=mods.filter(m=>m.ok).length;
   $("sb-mod").textContent=attivi+"/"+mods.length;
-  $("foot-dev").innerHTML=(isEssential()?"essenziale":"completo")+" · <b>"+mods.length+" moduli · "+attivi+" pronti</b>";
+  $("foot-dev").innerHTML=deviceName()+" · <b>"+mods.length+" moduli · "+attivi+" pronti</b>";
   if(isEssential())return; /* HUD nascosti: niente lavoro inutile sul telefono */
-  $("hud-tl").innerHTML="SISTEMA <b>V204</b><br>DISPOSITIVO <b>"+(PHONE?"TELEFONO":"COMPUTER")+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
+  $("hud-tl").innerHTML="SISTEMA <b>V205</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
   $("hud-tr").innerHTML="CERVELLO <b>"+(cfg.brain==="groq"?"GROQ":"LOCALE")+"</b><br>MODELLO <b>"+esc(cfg.lmodel)+"</b><br>MODULI <b>"+mods.length+" · "+attivi+" PRONTI</b>";
   $("hud-bl").innerHTML="PARTICELLE <b>12.900</b><br>RENDER <b>WEBGL</b><br>CENTRO <b>ESATTO</b>";
   $("hud-br").innerHTML="PONTE PC <b>"+(bridgeCfg().url?"COLLEGATO":"—")+"</b><br>TELEGRAM <b>"+(cfg.tgToken?"ATTIVO":"—")+"</b><br>MEMORIA <b>"+memory.length+" FATTI</b>";
@@ -2677,7 +2755,7 @@ if(isEssential()){
   if(!groqKey())addMsg("JARVIS","Per le domande libere e la voce su questo browser serve la chiave Groq, una volta sola:","j",
     [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")]]);
 }else{
-  sayLog(greet+", "+(cfg.name||"Cristian")+". Jarvis V204 pronto: orbe a 12.900 particelle centrato, "+
+  sayLog(greet+", "+(cfg.name||"Cristian")+". Jarvis V205 pronto: orbe a 12.900 particelle centrato, "+
     (groqKey()?"Groq collegato.":"azioni attive; chiave Groq da incollare una volta in Impostazioni.")+
     " Tocca ASCOLTA e parla, o scrivi qui sotto.");
   if(!groqKey())addMsg("JARVIS","Tocca per inserire la chiave:","j",
@@ -2687,8 +2765,9 @@ if(expiredTimers.length)sayLog("Mentre eri via è scaduto "+expiredTimers.length
   (expiredTimers.length===1?" timer":" timer")+": "+
   expiredTimers.map(t=>t.label||"timer").join(", ")+".");
 booted=true;$("log").scrollTop=0;
+if(!cfg.device)showDevPick(); /* prima volta: sceglie Cristian, non indovino io */
 setInterval(renderHud,15000);
-console.log("[JARVIS V204] motore unico, particelle="+PARTICLES+", telefono="+PHONE+", groq="+(!!groqKey()));
+console.log("[JARVIS V205] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
 </script>
 </body>
 </html>
