@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JARVIS V205</title>
+<title>JARVIS V206</title>
 <meta name="theme-color" content="#01050e">
-<meta name="description" content="Jarvis V205 — assistente personale di Cristian. Orbe a 12.900 particelle, cervello Groq, voce, moduli PC Alexa Telegram.">
+<meta name="description" content="Jarvis V206 — assistente personale di Cristian. Orbe a 12.900 particelle, cervello Groq, voce, moduli PC Alexa Telegram.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,6 +77,7 @@ header{flex-wrap:nowrap}nav{margin-left:auto;width:auto}
 .msg.u{color:#ffe3b3}.msg.u .who{color:var(--or)}
 .msg.j{color:var(--tx)}.msg.j .who{color:var(--cy)}
 .msg.sys{color:var(--dim);font-size:14px}.msg.sys .who{color:var(--teal)}
+.msg.done{color:var(--dim);font-size:14.5px}.msg.done .who{color:var(--teal)}
 .msg .act{display:inline-flex;margin:6px 8px 0 0;border:1px solid var(--line2);color:#ffd9a0;background:rgba(90,52,4,.5);border-radius:999px;padding:7px 14px;font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.08em;cursor:pointer;font-size:13.5px;min-height:38px}
 .msg .act:hover{border-color:var(--or)}
 #composer{display:flex;gap:9px;align-items:stretch}
@@ -167,7 +168,7 @@ button.mod:hover{border-color:var(--or);color:#ffd9a0}
   .msg{font-size:14px;margin-bottom:5px}
 }
 @media(prefers-reduced-motion:reduce){.ring{animation:none}.btn.live,#micb.live{animation:none}}
-/* V205 — tutto a 10: stati visivi veri, contrasto, tocchi sicuri */
+/* V206 — tutto a 10: stati visivi veri, contrasto, tocchi sicuri */
 body{touch-action:manipulation}
 :root{--dim:#93c7da}
 #level{width:46%;height:4px;margin:7px auto 0;border-radius:99px;background:rgba(34,211,238,.16);overflow:hidden;opacity:0;transition:opacity .25s}
@@ -190,7 +191,7 @@ body[data-mood="talk"] #core .name{text-shadow:0 0 30px rgba(245,158,11,.95)}
 .diag td:first-child{white-space:normal}
 .score b{white-space:nowrap;text-align:right}
 @media(max-width:640px){.score .row2{grid-template-columns:88px 1fr 52px}}
-/* V205 — la scelta Telefono/PC è di Cristian: pulsanti sempre in alto,
+/* V206 — la scelta Telefono/PC è di Cristian: pulsanti sempre in alto,
    schermata di scelta al primo avvio, zero riconoscimento automatico */
 .devswitch{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:rgba(6,34,54,.72);flex:none}
 .devswitch button{appearance:none;border:none;background:transparent;color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.1em;font-size:12px;padding:9px 13px;cursor:pointer;min-height:40px}
@@ -221,7 +222,7 @@ body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:
 <body>
 <div id="app">
   <header>
-    <div class="brand"><h1>JARVIS</h1><span class="ver">V205</span><span class="when" id="headwhen"></span></div>
+    <div class="brand"><h1>JARVIS</h1><span class="ver">V206</span><span class="when" id="headwhen"></span></div>
     <nav>
       <div class="devswitch" role="group" aria-label="Dispositivo: lo scegli tu, Telefono o PC">
         <button type="button" id="devTel" aria-pressed="false" title="Modalità Telefono: essenziale e leggera">TELEFONO</button>
@@ -252,7 +253,7 @@ body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:
     <input id="cmd" type="text" autocomplete="off" enterkeyhint="send" aria-label="Comando per Jarvis" placeholder="Scrivi o parla: «meteo», «apri YouTube», «ricorda che…»">
     <button id="send" type="submit">INVIA</button>
   </form>
-  <footer><span>JARVIS <b>V205</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
+  <footer><span>JARVIS <b>V206</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
 </div>
 <div class="overlay" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="devpick" role="dialog" aria-modal="true" aria-labelledby="devpick-t">
@@ -275,11 +276,13 @@ body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:
 <script>
 "use strict";
 /* =====================================================================
-   JARVIS V205 — motore unico (grafica e identità di Cristian).
+   JARVIS V206 — motore unico (grafica e identità di Cristian).
    Prima: 115 script impilati, 2 MB, telefono congelato.
    Ora: un solo motore leggero, orbe WebGL a 12.900 particelle centrato
    esatto, cervello Groq in streaming con azioni reali, cervello locale,
    voce, moduli PC / Alexa / Telegram, scanner, note, segreteria, vault.
+   V206: azioni istantanee senza chiacchiere, contatti sul dispositivo
+   («chiama mamma» chiama e basta), azioni nuove imparate e ricordate.
    Chiave e dati restano sul dispositivo (stesse chiavi di V123).
    ===================================================================== */
 const $=id=>document.getElementById(id);
@@ -348,9 +351,7 @@ function setDevice(d){
   cfg.device=d==="pc"?"pc":"telefono";delete cfg.layout;
   saveCfg();applyLayout();hideDevPick();
   if(typeof renderHud==="function")renderHud();
-  return reply(cfg.device==="pc"?
-    "Modalità PC, scelta da te: tutti i pannelli visibili. Per tornare leggero tocca TELEFONO in alto o di' «modalità telefono».":
-    "Modalità Telefono, scelta da te: essenziale e leggera, solo orbe, chat e Moduli. Per il completo tocca PC in alto o di' «modalità PC».");
+  return act(cfg.device==="pc"?"Modalità PC":"Modalità Telefono");
 }
 window.setDevice=setDevice;
 $("devTel").onclick=()=>setDevice("telefono");
@@ -358,7 +359,7 @@ $("devPc").onclick=()=>setDevice("pc");
 $("pickTel").onclick=()=>setDevice("telefono");
 $("pickPc").onclick=()=>setDevice("pc");
 $("pickLater").onclick=()=>{hideDevPick();
-  reply("Va bene, resto leggero. Scegli quando vuoi dai pulsanti TELEFONO / PC in alto.");};
+  act("Resto leggero · scegli Telefono o PC quando vuoi");};
 applyLayout();
 
 /* ---------- stato e chat ---------- */
@@ -441,6 +442,9 @@ function makeStreamVoice(){
   const clean=s=>String(s||"").replace(/\[\[[A-Z_]+:[^\]]*$/,"")
     .replace(/\[\[[A-Z_]+:[^\]]+\]\]/g,"").replace(/[*_#>`]/g,"");
   function emit(sent){
+    /* frase di pura gestione («certo, apro…», «sto cercando…»): mai a voce */
+    if(spoken===0&&sent.length<70&&
+       /^(certo|ok|va bene|subito|perfetto|ecco)[,.! ]+(sto |ora |ti |lo |la )?(apro|aprire|cerco|cercare|chiamo|chiamare|provvedo|faccio|fatto)|^sto (aprendo|cercando|chiamando)|^ora (apro|cerco|chiamo)/i.test(sent))return;
     if(spoken+sent.length>CAP){capped=true;return;}
     spoken+=sent.length;speakChunk(sent,gen);
   }
@@ -472,18 +476,31 @@ function makeStreamVoice(){
   }
   function flush(finalText){
     if(gen!==voiceGen||!cfg.voice)return;
-    const src=last||clean(finalText||"");
+    /* il testo finale ripulito vince: se era solo gestione, silenzio */
+    const src=finalText!=null?clean(finalText):last;
     const rest=src.slice(consumed).trim();
     if(rest&&!capped){
       const room=CAP-spoken;
       if(room>20)emit(rest.length>room?
         rest.slice(0,rest.lastIndexOf(" ",room)>0?rest.lastIndexOf(" ",room):room):rest);
-    }else if(!spoken&&!rest)speakChunk("Fatto.",gen);
+    }/* azione pura: niente «Fatto» a voce, l'azione parla da sola */
   }
   return{feed,flush};
 }
 function reply(text,actions){sayLog(text);if(actions)addMsg("JARVIS","Tocca per eseguire:","j",actions);
   speak(text);status("COMANDO PRONTO");if(mood!=="listen")setMood("idle");return text}
+/* AZIONE ISTANTANEA: esegue e basta. Niente voce, niente frasi di
+   gestione («sto aprendo…», «certo, provvedo»): solo un ✓ in chat.
+   La voce resta per le risposte vere: meteo, ora, domande. */
+let groqActing=0;
+function act(label,actions){
+  if(groqActing&&!actions)return "✓ "+label; /* durante Groq il ✓ va nella sua bolla */
+  if(!groqActing)stopSpeak();
+  addMsg("JARVIS","✓ "+label,"j done",actions);
+  buzz(12);status("COMANDO PRONTO");
+  if(mood!=="listen"&&!window._speaking)setMood("idle");
+  return "✓ "+label;
+}
 
 /* ---------- orologio vivo ---------- */
 let clockMinute="";
@@ -721,6 +738,63 @@ notes=notes.map(n=>typeof n==="string"?{t:n,at:Date.now()}:n).filter(n=>n&&n.t);
 let todos=LS.get("jtodo",[]);if(!Array.isArray(todos))todos=[];
 let memory=LS.get("jarvis_memoria_v200",[]);if(!Array.isArray(memory))memory=[];
 let segreteria=LS.get("jarvis_segreteria_v200",[]);if(!Array.isArray(segreteria))segreteria=[];
+/* CONTATTI sul dispositivo: «chiama mamma» chiama e basta.
+   I numeri li dice Cristian una volta e restano solo qui, mai nel file. */
+let contacts=LS.get("jarvis_contatti_v206",{});
+if(!contacts||typeof contacts!=="object"||Array.isArray(contacts))contacts={};
+const saveContacts=()=>LS.set("jarvis_contatti_v206",contacts);
+let pendingName="",pendingAction="",pendingText="";
+function cleanNumber(s){return String(s||"").replace(/[^\d+]/g,"").replace(/(?!^)\+/g,"");}
+function contactKey(name){return norm(name).replace(/^(il|la|lo|le|gli|l|mio|mia) /,"").trim();}
+function findContact(name){const k=contactKey(name);if(!k)return null;
+  if(contacts[k])return contacts[k];
+  const alias={madre:"mamma",mamma:"madre",padre:"papa",papa:"padre"};
+  if(alias[k]&&contacts[alias[k]])return contacts[alias[k]];
+  const hit=Object.keys(contacts).find(c=>c.length>2&&(c.startsWith(k)||k.startsWith(c)));
+  return hit?contacts[hit]:null;}
+function saveContact(name,number){const c={name:String(name).trim(),number:cleanNumber(number)};
+  contacts[contactKey(name)]=c;saveContacts();return c;}
+function callContact(c){goDeep("tel:"+c.number);return act("Chiamo "+c.name);}
+function askNumber(name,action,text){pendingName=String(name).trim();
+  pendingAction=action||"call";pendingText=text||"";
+  return reply("Numero di "+pendingName+"? Dimmelo una volta: lo salvo qui e dalla prossima faccio subito, senza chiedere.");}
+/* AZIONI IMPARATE: Jarvis non resta statico. Ciò che Cristian gli
+   insegna, o che scopre da solo (Groq o composizione), resta qui:
+   la prossima volta lo esegue istantaneo, senza rete e senza parole. */
+let skills=LS.get("jarvis_azioni_imparate_v206",[]);if(!Array.isArray(skills))skills=[];
+const saveSkills=()=>LS.set("jarvis_azioni_imparate_v206",skills.slice(-80));
+function skillKeys(s){return keyWords(s).filter(w=>w.length>2);}
+function learnSkill(trigger,plan,source){
+  const t=norm(trigger);
+  if(!t||!plan||(!plan.cmd&&!(plan.tags&&plan.tags.length)))return null;
+  let sk=skills.find(s=>s.trigger===t);
+  if(sk)Object.assign(sk,plan,{source:source||sk.source,at:Date.now()});
+  else{sk=Object.assign({trigger:t,keys:skillKeys(trigger),uses:0,at:Date.now(),
+    source:source||"groq"},plan);skills.push(sk);}
+  skills=skills.slice(-80);saveSkills();return sk;}
+function matchSkill(raw,exactOnly){
+  const t=norm(raw);if(!t)return null;
+  const exact=skills.find(s=>s.trigger===t);if(exact)return exact;
+  if(exactOnly)return null;
+  const keys=new Set(skillKeys(raw));if(keys.size<2)return null;
+  let best=null,bestScore=0;
+  for(const s of skills){if(!s.keys||s.keys.length<2)continue;
+    const inter=s.keys.filter(k=>keys.has(k)).length;
+    const union=new Set([...s.keys,...keys]).size;
+    const score=inter/union;
+    if(score>bestScore){bestScore=score;best=s;}}
+  return bestScore>=0.7?best:null;}
+let skillDepth=0;
+async function runSkill(sk){
+  sk.uses=(sk.uses||0)+1;sk.at=Date.now();saveSkills();
+  if(sk.tags&&sk.tags.length){const labels=[];
+    for(const [kind,arg] of sk.tags){
+      try{const l=await executeTag(kind,arg);if(l)labels.push(l);}
+      catch(e){sysLog("Azione imparata non riuscita: "+e.message);}}
+    return act(labels.join(" · ").replace(/✓ /g,"")||"Fatto");}
+  if(sk.cmd&&skillDepth<2){skillDepth++;
+    try{return await handleOne(sk.cmd);}finally{skillDepth--;}}
+  return null;}
 let habits=LS.get("jarvis_abitudini_v200",{});
 let convo=LS.get("jarvis_convo_v200",[]);if(!Array.isArray(convo))convo=[];
 const saveNotes=()=>{LS.set("jnotes52",notes);LS.set("jarvis84_note",notes)};
@@ -880,11 +954,11 @@ function searchURL(site,query){
 }
 function searchOn(site,query){
   const url=searchURL(site,query);
-  if(url){openURL(url,site);return reply("Cerco «"+query+"» su "+site+".");}
+  if(url){openURL(url,site);return act("Cerco «"+query+"» su "+site);}
   const s=resolveSite(site);
-  if(s){openURL(s.url,site);return reply(site+" non ha una ricerca diretta collegata: ti apro il sito, cerca «"+query+"» lì dentro.");}
+  if(s){openURL(s.url,site);return act(site+" aperto · cerca «"+query+"» lì dentro");}
   openURL("https://www.google.com/search?q="+encodeURIComponent(query+" site:"+norm(site).replace(/\s+/g,"")+".it"),"Google");
-  return reply("Cerco «"+query+"» dentro "+site+" tramite Google.");
+  return act("Cerco «"+query+"» in "+site);
 }
 const APPS={whatsapp:"whatsapp://",telegram:"tg://",spotify:"spotify://",instagram:"instagram://",
  youtube:"youtube://",facebook:"fb://",tiktok:"snssdk1233://",maps:"maps://",mappe:"maps://",
@@ -892,7 +966,7 @@ const APPS={whatsapp:"whatsapp://",telegram:"tg://",spotify:"spotify://",instagr
 function goDeep(url){const a=document.createElement("a");a.href=url;document.body.appendChild(a);a.click();a.remove();}
 function openURL(url,label){
   const w=window.open(url,"_blank","noopener");
-  if(!w){reply("Il browser ha bloccato l'apertura automatica. Tocca qui per aprire "+(label||"il sito")+".",
+  if(!w){addMsg("JARVIS","→ Tocca per aprire "+(label||"il sito"),"j done",
     [["APRI "+(label||"SITO").toUpperCase(),()=>window.open(url,"_blank","noopener")]]);return false;}
   return true;
 }
@@ -901,13 +975,12 @@ function openThing(name){
   const site=resolveSite(name);
   if(isPhone()&&APPS[n]){goDeep(APPS[n]);
     setTimeout(()=>{if(!document.hidden&&site)openURL(site.url,name);},1400);
-    return reply("Apro "+name+" sul telefono.");}
-  if(site){openURL(site.url,name);return reply("Apro "+name+".");}
-  if(/\.[a-z]{2,}/.test(n)){openURL("https://"+n.replace(/^https?:\/\//,""),name);return reply("Apro "+name+".");}
-  return reply("Non ho «"+name+"» tra i "+Object.keys(SITES).length+" siti noti. Prova una di queste:",
-    [["CERCA SU GOOGLE",()=>openURL("https://www.google.com/search?q="+encodeURIComponent(name),"Google")],
-     ["APRI WWW."+n.replace(/\s+/g,"").toUpperCase()+".IT",()=>openURL("https://www."+n.replace(/\s+/g,"")+".it",name)],
-     ["APRI WWW."+n.replace(/\s+/g,"").toUpperCase()+".COM",()=>openURL("https://www."+n.replace(/\s+/g,"")+".com",name)]]);
+    return act(name);}
+  if(site){openURL(site.url,name);return act(name);}
+  if(/\.[a-z]{2,}/.test(n)){openURL("https://"+n.replace(/^https?:\/\//,""),name);return act(name);}
+  /* nome sconosciuto: niente domande, cerco subito su Google */
+  openURL("https://www.google.com/search?q="+encodeURIComponent(name),"Google");
+  return act("Cerco «"+name+"» su Google");
 }
 /* controllo vero di tutti i siti: favicon con timeout, conteggio onesto */
 async function checkAllSites(){
@@ -998,7 +1071,7 @@ function scheduleTimer(end,label){
     reply("Timer finito"+(label?": "+label:"")+".");
     try{navigator.vibrate&&navigator.vibrate([220,120,220]);}catch(e){}
     if("Notification"in window&&Notification.permission==="granted")
-      new Notification("Jarvis V205",{body:"Timer finito"+(label?": "+label:"")});
+      new Notification("Jarvis V206",{body:"Timer finito"+(label?": "+label:"")});
   },Math.max(0,end-Date.now()));
   timers.push({id,end,label:label||""});saveTimers();
 }
@@ -1007,13 +1080,13 @@ function setTimer(min,label){
   scheduleTimer(end,label); /* salvato: sopravvive a chiusura e ricarica */
   if("Notification"in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
   const when=new Date(end).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
-  return reply("Timer impostato: "+(min<1?Math.round(min*60)+" secondi":min+" minuti")+
-    (label?" per "+label:"")+". Scade alle "+when+".");
+  return act("Timer "+(min<1?Math.round(min*60)+" secondi":min+" minuti")+
+    (label?" · "+label:"")+" · scade "+when);
 }
 function cancelTimers(){
-  if(!timers.length)return reply("Nessun timer attivo da annullare.");
+  if(!timers.length)return act("Nessun timer attivo");
   timers.forEach(t=>clearTimeout(t.id));const n=timers.length;timers=[];saveTimers();
-  return reply("Annullati "+n+(n===1?" timer.":" timer."));
+  return act(n+(n===1?" timer annullato":" timer annullati"));
 }
 let expiredTimers=[];
 function restoreTimers(){
@@ -1084,7 +1157,7 @@ async function bridgeCall(path,body){
   return j;
 }
 const BRIDGE_PY=[
-"# JARVIS V205 - Ponte computer/telefono (terminale)",
+"# JARVIS V206 - Ponte computer/telefono (terminale)",
 "# Avvia:  python jarvis_ponte.py   poi apri sul telefono l'indirizzo mostrato.",
 "import json, os, platform, secrets, socket, subprocess, sys, urllib.parse, webbrowser",
 "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer",
@@ -1105,7 +1178,7 @@ const BRIDGE_PY=[
 "        self.send_header('Access-Control-Allow-Private-Network','true')",
 "        self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)",
 "    def do_OPTIONS(self): self.send_json({'ok':True})",
-"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V205','codice_richiesto':True})",
+"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V206','codice_richiesto':True})",
 "    def do_POST(self):",
 "        if FAILS[0]>=10: return self.send_json({'ok':False,'errore':'troppi tentativi: riavvia il ponte'},429)",
 "        if self.headers.get('X-Jarvis-Token','').upper()!=CODE:",
@@ -1145,7 +1218,7 @@ const BRIDGE_PY=[
 "        except Exception as e: return self.send_json({'ok':False,'errore':str(e)},500)",
 "if __name__=='__main__':",
 "    ip=lan_ip(); port=8765",
-"    print('JARVIS PONTE V205 attivo', flush=True)",
+"    print('JARVIS PONTE V206 attivo', flush=True)",
 "    print('Indirizzo per il telefono: http://%s:%d' % (ip,port), flush=True)",
 "    print('Codice da inserire in Jarvis > Moduli > Ponte PC:', CODE, flush=True)",
 "    print('Lascia questa finestra aperta. Ctrl+C per fermare.', flush=True)",
@@ -1163,7 +1236,7 @@ async function telegramSend(text){
     {method:"POST",headers:{"Content-Type":"application/json"},
      body:JSON.stringify({chat_id:cfg.tgChat,text})});
   const j=await r.json();if(!j.ok)throw new Error("Telegram: "+(j.description||r.status));
-  return reply("Messaggio inviato su Telegram.");
+  return act("Telegram inviato");
 }
 
 /* ---------- vault accessi (AES-GCM, PIN solo sul dispositivo) ---------- */
@@ -1209,12 +1282,19 @@ function systemPrompt(query){
   (mem?"Memoria su Cristian (pertinente prima):\n"+mem+"\n":"")+
   (nt?"Note:\n"+nt+"\n":"")+(open?"Attività aperte:\n"+open+"\n":"")+
   (habitsTop?"Comandi frequenti: "+habitsTop+"\n":"")+
-  "Puoi eseguire azioni reali aggiungendo in fondo alla risposta uno o più tag, che verranno eseguiti e non mostrati:\n"+
-  "[[APRI:https://sito]] apre un sito · [[SITO:nome]] apre un sito noto (YouTube, Amazon, Vinted, Spotify…) · "+
-  "[[CERCA:query]] cerca su Google · [[CERCA_SU:sito|query]] cerca dentro un sito preciso · "+
-  "[[NOTA:testo]] salva una nota · [[RICORDA:fatto]] memorizza · [[TIMER:minuti|etichetta]] timer · [[METEO:luogo]] meteo · "+
-  "[[CHIAMA:numero]] chiama · [[MAPPA:luogo]] mappa · [[TELEGRAM:testo]] invia su Telegram · [[TODO:testo]] aggiunge un\u2019attività · [[PC_CERCA:query]] cerca sul computer · "+
-  "[[PC_APRI:https://sito]] apre sul computer collegato. Usali solo quando Cristian chiede un'azione.";
+  (Object.keys(contacts).length?"Contatti salvati, chiamabili con [[CHIAMA:nome]]: "+
+    Object.values(contacts).map(c=>c.name).join(", ")+".\n":"")+
+  "REGOLA AZIONI, la più importante: se Cristian chiede un'azione (aprire, cercare, chiamare, inviare, salvare, timer, prenotare, comprare…), rispondi SOLO con i tag, zero parole. "+
+  "Mai «certo», «sto aprendo», «ora apro», «provvedo», «ecco fatto»: l'azione parte da sola, istantanea, e basta. "+
+  "Parla solo per rispondere a domande o dare informazioni: diretto, senza preamboli e senza frasi di gestione o organizzazione. "+
+  "Non dire mai che non puoi fare una cosa: se non è diretta, scopri il passo reale più vicino e fallo con i tag (cerca, apri il sito giusto), al massimo mezza frase. "+
+  "Le azioni che esegui le imparo: la prossima volta le faccio da solo, subito.\n"+
+  "Tag azione (eseguiti e non mostrati): "+
+  "[[APRI:https://sito]] · [[SITO:nome]] sito noto (YouTube, Amazon, Vinted, Spotify…) · "+
+  "[[CERCA:query]] Google · [[CERCA_SU:sito|query]] dentro un sito · "+
+  "[[NOTA:testo]] · [[RICORDA:fatto]] · [[TIMER:minuti|etichetta]] · [[METEO:luogo]] · "+
+  "[[CHIAMA:nome]] chiama un contatto salvato (es. [[CHIAMA:mamma]]) · [[CHIAMA:numero]] · [[MAPPA:luogo]] · "+
+  "[[TELEGRAM:testo]] · [[TODO:testo]] · [[PC_CERCA:query]] · [[PC_APRI:https://sito]] sul computer collegato.";
 }
 let groqAbort=null,groqStopped=false;
 function stopGroq(){groqStopped=true;if(groqAbort)try{groqAbort.abort()}catch(e){}}
@@ -1278,36 +1358,38 @@ async function groqStream(userText,onToken){
   }
   throw lastErr||new Error("Groq non raggiungibile");
 }
-async function runActionTags(text){
-  const seen=new Set();
-  const tags=[...text.matchAll(/\[\[(APRI|SITO|CERCA_SU|CERCA|NOTA|RICORDA|TIMER|METEO|CHIAMA|MAPPA|TELEGRAM|PC_APRI|PC_CERCA|TODO):([^\]]+)\]\]/g)]
-    .filter(t=>{const k=t[1]+":"+t[2].trim().toLowerCase();
-      if(seen.has(k))return false;seen.add(k);return true;})
-    .slice(0,4); /* niente doppioni, niente valanghe di azioni */
-  const clean=text.replace(/\[\[[A-Z_]+:[^\]]+\]\]/g,"").replace(/\n{3,}/g,"\n\n").trim();
-  for(const t of tags){const kind=t[1],arg=t[2].trim();
-    try{
-      if(kind==="APRI"){
-        if(/^(javascript|data|file):/i.test(arg))throw new Error("indirizzo non consentito");
-        const known=resolveSite(arg);
-        if(!/^https?:\/\//i.test(arg)&&known)openThing(arg);
-        else openURL(/^https?:\/\//i.test(arg)?arg:"https://"+arg,arg);}
-      else if(kind==="SITO")openThing(arg);
-      else if(kind==="CERCA_SU"){const p=arg.split("|");searchOn(p[0],p.slice(1).join("|"));}
-      else if(kind==="CERCA")openURL("https://www.google.com/search?q="+encodeURIComponent(arg),"Google");
-      else if(kind==="NOTA"){notes.push({t:arg,at:Date.now()});saveNotes();sysLog("Nota salvata: "+arg);}
-      else if(kind==="RICORDA"){rememberFact(arg);sysLog("Memorizzato: "+arg);}
-      else if(kind==="TIMER"){const p=arg.split("|");setTimer(parseFloat(p[0])||5,p[1]||"");}
-      else if(kind==="METEO")await weather(arg);
-      else if(kind==="CHIAMA")goDeep("tel:"+arg.replace(/[^+\d]/g,""));
-      else if(kind==="MAPPA")openMap(arg);
-      else if(kind==="TELEGRAM")await telegramSend(arg);
-      else if(kind==="PC_APRI"){await bridgeCall("/ponte",{azione:"apri",url:arg});sysLog("Aperto sul computer: "+arg);}
-      else if(kind==="PC_CERCA"){await bridgeCall("/ponte",{azione:"cerca",q:arg});sysLog("Cerco sul computer: "+arg);}
-      else if(kind==="TODO"){todos.push({t:arg,done:false,at:Date.now()});saveTodos();sysLog("Attività aggiunta: "+arg);}
-    }catch(e){sysLog("Azione "+kind+" non riuscita: "+e.message);}
-  }
-  return clean;
+/* Tag azione eseguiti APPENA arrivano nello stream, non a risposta
+   finita: se Groq decide di aprire/chiamare/cercare, parte subito. */
+const TAG_RE=/\[\[(APRI|SITO|CERCA_SU|CERCA|NOTA|RICORDA|TIMER|METEO|CHIAMA|MAPPA|TELEGRAM|PC_APRI|PC_CERCA|TODO):([^\]]+)\]\]/g;
+async function executeTag(kind,arg){
+  groqActing++;
+  try{
+    if(kind==="APRI"){
+      if(/^(javascript|data|file):/i.test(arg))throw new Error("indirizzo non consentito");
+      const known=resolveSite(arg);
+      if(!/^https?:\/\//i.test(arg)&&known)return openThing(arg);
+      openURL(/^https?:\/\//i.test(arg)?arg:"https://"+arg,arg);return act(arg);}
+    if(kind==="SITO")return openThing(arg);
+    if(kind==="CERCA_SU"){const p=arg.split("|");return searchOn(p[0],p.slice(1).join("|"));}
+    if(kind==="CERCA"){openURL("https://www.google.com/search?q="+encodeURIComponent(arg),"Google");
+      return act("Cerco «"+arg+"»");}
+    if(kind==="NOTA"){notes.push({t:arg,at:Date.now()});saveNotes();return act("Nota salvata: "+arg);}
+    if(kind==="RICORDA"){rememberFact(arg);return act("Memorizzato: "+arg);}
+    if(kind==="TIMER"){const p=arg.split("|");return setTimer(parseFloat(p[0])||5,p[1]||"");}
+    if(kind==="METEO"){await weather(arg);return "";}
+    if(kind==="CHIAMA"){
+      if(/^[+\d][\d\s]*$/.test(arg)&&cleanNumber(arg).replace(/\D/g,"").length>=6){
+        goDeep("tel:"+cleanNumber(arg));return act("Chiamo "+arg);}
+      const c=findContact(arg);
+      if(c)return callContact(c);
+      askNumber(arg,"call");return "";}
+    if(kind==="MAPPA")return openMap(arg);
+    if(kind==="TELEGRAM")return await telegramSend(arg);
+    if(kind==="PC_APRI"){await bridgeCall("/ponte",{azione:"apri",url:arg});return act("Aperto sul computer: "+arg);}
+    if(kind==="PC_CERCA"){await bridgeCall("/ponte",{azione:"cerca",q:arg});return act("Cerco sul computer: "+arg);}
+    if(kind==="TODO"){todos.push({t:arg,done:false,at:Date.now()});saveTodos();return act("Aggiunto alla lista: "+arg);}
+    return "";
+  }finally{groqActing--;}
 }
 async function askGroq(text){
   status("PENSO…","busy");setMood("think");
@@ -1315,21 +1397,43 @@ async function askGroq(text){
   const bodyNode=bubble.querySelector(".msgtext");
   let shown="",lastPaint=0;
   const sv=makeStreamVoice(); /* parla frase per frase mentre scrive */
+  const doneTags=new Set(),labels=[],pending=[],firedTags=[];
+  const fireTags=partial=>{
+    for(const t of String(partial).matchAll(TAG_RE)){
+      const kind=t[1],arg=t[2].trim(),k=kind+":"+arg.toLowerCase();
+      if(doneTags.has(k)||firedTags.length>=4)continue;
+      doneTags.add(k);firedTags.push([kind,arg]);
+      pending.push(executeTag(kind,arg)
+        .then(l=>{if(l)labels.push(l);})
+        .catch(e=>sysLog("Azione "+kind+" non riuscita: "+e.message)));
+    }};
   const full=await groqStream(text,partial=>{
+    fireTags(partial); /* l'azione parte mentre Groq sta ancora scrivendo */
     sv.feed(partial);
     const now=performance.now();
     if(now-lastPaint<90)return; /* ridisegno al massimo ~11 volte al secondo */
     lastPaint=now;
-    const c=partial.replace(/\[\[[A-Z_]+:[^\]]*$/,"").replace(/\[\[[A-Z_]+:[^\]]+\]\]/g,"");
-    if(c!==shown){shown=c;bodyNode.textContent=c||"…";$("log").scrollTop=$("log").scrollHeight;}
+    const c=partial.replace(/\[\[[A-Z_]+:[^\]]*$/,"").replace(/\[\[[A-Z_]+:[^\]]+\]\]/g,"").trim();
+    const show=c||labels.join(" · ");
+    if(show&&show!==shown){shown=show;bodyNode.textContent=show;$("log").scrollTop=$("log").scrollHeight;}
   });
-  const clean=await runActionTags(full);
-  bodyNode.textContent=clean||"Fatto.";
-  convo.push({role:"user",content:text},{role:"assistant",content:clean});
+  fireTags(full);
+  await Promise.all(pending);
+  let clean=full.replace(/\[\[[A-Z_]+:[^\]]+\]\]/g,"").replace(/\n{3,}/g,"\n\n").trim();
+  /* se Groq ha aggiunto una frase di gestione prima dell'azione, via:
+     resta l'azione e basta */
+  if(firedTags.length&&clean.length<90&&
+     /^(certo|ok|va bene|subito|perfetto|ecco|sto |ora |provvedo|fatto)/i.test(clean))clean="";
+  bodyNode.textContent=clean||labels.join(" · ")||"✓";
+  /* IMPARA: la prossima volta questa richiesta la eseguo da solo,
+     istantanea e senza rete */
+  if(firedTags.length&&!/^(perche|come mai|cosa|che cos|chi e|quando|dove|quanto)/.test(norm(text)))
+    learnSkill(text,{tags:firedTags},"groq");
+  convo.push({role:"user",content:text},{role:"assistant",content:clean||labels.join(" · ")});
   convo=convo.slice(-30);LS.set("jarvis_convo_v200",convo);
   sv.flush(clean);status("COMANDO PRONTO");
   if(mood!=="listen"&&!window._speaking&&!voiceQueue)setMood("idle");
-  return clean;
+  return clean||labels.join(" · ");
 }
 async function groqVision(dataUrl,question){
   if(!groqKey())throw new Error("serve la chiave Groq in Impostazioni");
@@ -1356,7 +1460,7 @@ async function testGroq(){
 
 /* ---------- mappa e posizione ---------- */
 function openMap(place){
-  openPanel("mappa",place);return reply("Ti mostro la mappa di "+place+" dentro Jarvis.");
+  openPanel("mappa",place);return act("Mappa · "+place);
 }
 async function whereAmI(satellite){
   status("CERCO LA POSIZIONE…","busy");
@@ -1381,8 +1485,8 @@ async function currency(amount,from,to){
 let wakeLock=null;
 async function keepAwake(on){
   if(on){if(!("wakeLock"in navigator))return reply("Questo browser non consente di tenere lo schermo acceso da un sito.");
-    wakeLock=await navigator.wakeLock.request("screen");return reply("Schermo tenuto acceso finché Jarvis è aperto.");}
-  if(wakeLock){await wakeLock.release();wakeLock=null;}return reply("Schermo libero di spegnersi.");
+    wakeLock=await navigator.wakeLock.request("screen");return act("Schermo sempre acceso");}
+  if(wakeLock){await wakeLock.release();wakeLock=null;}return act("Schermo libero");
 }
 function genPassword(len){
   const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
@@ -1390,12 +1494,12 @@ function genPassword(len){
   return [...arr].map(x=>chars[x%chars.length]).join("");
 }
 async function copyText(t){
-  try{await navigator.clipboard.writeText(t);return reply("Copiato: "+t);}
+  try{await navigator.clipboard.writeText(t);return act("Copiato");}
   catch(e){return reply("Non riesco a copiare da qui. Testo: "+t);}
 }
 function downloadICS(title,whenISO){
   const dt=new Date(whenISO),fmt=d=>d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V205//IT","BEGIN:VEVENT",
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V206//IT","BEGIN:VEVENT",
     "UID:"+Date.now()+"@jarvis","DTSTAMP:"+fmt(new Date()),"DTSTART:"+fmt(dt),
     "DTEND:"+fmt(new Date(dt.getTime()+3600000)),"SUMMARY:"+title,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");
@@ -1474,7 +1578,7 @@ async function localBrain(raw){
   let m;
   /* chiave incollata in chat */
   if(/^gsk_[A-Za-z0-9]{20,}$/.test(raw.trim())){cfg.lkey=raw.trim();cfg.brain="groq";saveCfg();
-    return reply("Chiave Groq salvata su questo dispositivo. Cervello Groq attivo.");}
+    return act("Chiave Groq salvata · cervello Groq attivo");}
   if(/^(silenzio|basta|fermati|zitto|stop|ferma risposta|annulla risposta)$/.test(n)){
     stopGroq();stopSpeak();
     sayLog("Va bene, mi fermo.");status("COMANDO PRONTO");return "Va bene, mi fermo.";}
@@ -1482,6 +1586,73 @@ async function localBrain(raw){
     if(window._lastCmd)return handleOne(window._lastCmd);
     return reply("Non ho ancora un comando da ripetere.");}
   if(/^ripeti/.test(n))return reply(lastReply||"Non ho ancora detto niente.");
+  /* AZIONE INSEGNATA da Cristian: vince su tutto, istantanea */
+  const taught=matchSkill(raw,true);
+  if(taught&&taught.source==="insegnata")return runSkill(taught);
+  /* IMPARA: «impara: quando dico X fai Y» / «quando dico X apri Y» */
+  m=raw.match(/^(?:impara|insegnati)[: ]+(?:quando dico\s+)?[«"]?(.+?)[»"]?\s+(fai|esegui|devi|allora|apri|cerca|chiama|manda|metti)\s+(.+)$/i)||
+    raw.match(/^quando dico\s+[«"]?(.+?)[»"]?\s+(fai|esegui|devi|allora|apri|cerca|chiama|manda|metti)\s+(.+)$/i);
+  if(m){const verb=m[2].toLowerCase();
+    const cmd=/^(fai|esegui|devi|allora)$/.test(verb)?m[3].trim():verb+" "+m[3].trim();
+    learnSkill(m[1],{cmd},"insegnata");
+    return act("Imparato: «"+m[1].trim()+"» → "+cmd);}
+  /* «impara a fare X»: scopro come si fa, lo faccio e lo ricordo */
+  m=raw.match(/^impara a (?:fare )?(.+)$/i);
+  if(m){const plan=composePlan(m[1])||composePlan(raw);
+    if(plan){learnSkill(raw,{tags:plan.tags},"scoperta");
+      return runSkill(matchSkill(raw,true));}
+    return null; /* lo scopre Groq, poi lo imparo dai suoi tag */}
+  if(/^(cosa hai imparato|azioni imparate|cosa sai fare di nuovo)$/.test(n)){
+    return reply(skills.length?"Azioni imparate ("+skills.length+"):\n"+
+      skills.slice(-15).map(sk=>"• «"+sk.trigger+"» → "+
+        (sk.cmd||sk.tags.map(t=>t[0]+" "+t[1]).join(", "))+
+        (sk.uses?" · usata "+sk.uses+"×":"")).join("\n")+
+      "\nInsegnami con: «impara: quando dico X fai Y».":
+      "Ancora nessuna azione imparata. Insegnami con «impara: quando dico X fai Y», oppure chiedimi qualcosa di nuovo: lo scopro, lo faccio e lo ricordo.");}
+  m=raw.match(/^(?:dimentica|elimina|cancella) (?:l )?azione[: ]+(.+)$/i);
+  if(m){const before=skills.length,t=norm(m[1]);
+    skills=skills.filter(sk=>sk.trigger!==t&&!sk.trigger.includes(t));saveSkills();
+    return act(before>skills.length?"Azione dimenticata: "+m[1]
+      :"Nessuna azione imparata «"+m[1]+"»");}
+  /* CONTATTI: «chiama mamma» chiama e basta, senza spiegazioni */
+  m=raw.match(/^(?:il )?numero di (.+?)(?: e| è|:|=) ?([+\d][\d\s]{5,})$/i);
+  if(m){const c=saveContact(m[1],m[2]);return act("Contatto salvato: "+c.name+" "+c.number);}
+  m=raw.match(/^(?:salva contatto|contatto)[: ]+(.+?)[ :]+([+\d][\d\s]{5,})$/i);
+  if(m){const c=saveContact(m[1],m[2]);return act("Contatto salvato: "+c.name+" "+c.number);}
+  m=raw.match(/^(?:chiama|telefona a|telefona) (.+?) (?:al|allo|a) ([+\d][\d\s]{5,})$/i);
+  if(m)return callContact(saveContact(m[1],m[2]));
+  m=raw.match(/^(?:chiama|telefona a|telefona) ([+\d][\d\s]{5,})$/i);
+  if(m){goDeep("tel:"+cleanNumber(m[1]));return act("Chiamo "+m[1].trim());}
+  m=raw.match(/^(?:chiama|telefona a|telefona) (.+)$/i);
+  if(m){const c=findContact(m[1]);
+    if(c)return callContact(c);
+    return askNumber(m[1],"call");}
+  if(n==="chiama"||n==="telefona")return reply("Chi chiamo? Dimmi il nome o il numero.");
+  if(/^(contatti|i miei contatti|rubrica|apri contatti)$/.test(n)){
+    const list=Object.values(contacts);
+    return reply(list.length?"Contatti salvati qui:\n"+
+      list.map(c=>"• "+c.name+" — "+c.number).join("\n"):
+      "Nessun contatto salvato. Dimmi «il numero di mamma è …» e poi «chiama mamma» chiama subito.");}
+  m=raw.match(/^(?:cancella|elimina) contatto (.+)$/i);
+  if(m){const c=findContact(m[1]);if(!c)return reply("Nessun contatto «"+m[1]+"».");
+    Object.keys(contacts).forEach(k=>{if(contacts[k]===c)delete contacts[k];});
+    saveContacts();return act("Contatto cancellato: "+c.name);}
+  m=raw.match(/^(?:che numero ha|numero di) (.+?)\??$/i);
+  if(m){const c=findContact(m[1]);
+    return reply(c?c.name+": "+c.number:
+      "Non ho il numero di "+m[1]+". Dimmi «il numero di "+m[1]+" è …».");}
+  m=raw.match(/^whatsapp a (.+?)[: ]+(.+)$/i);
+  if(m&&!/[+\d]/.test(m[1])){const c=findContact(m[1]);
+    if(c){openURL("https://wa.me/"+c.number.replace(/[^\d]/g,"")+
+        "?text="+encodeURIComponent(m[2]),"WhatsApp");
+      return act("WhatsApp a "+c.name);}
+    return askNumber(m[1],"whatsapp",m[2]);}
+  m=raw.match(/^(?:messaggio|sms) a (.+?)[: ]+(.+)$/i);
+  if(m){const c=/[+\d]/.test(m[1])?{name:m[1].trim(),number:cleanNumber(m[1])}
+      :findContact(m[1]);
+    if(c){goDeep("sms:"+c.number+"?&body="+encodeURIComponent(m[2]));
+      return act("Messaggio a "+c.name);}
+    return askNumber(m[1],"sms",m[2]);}
   if(/^(riepilogo|riassunto|come va oggi|cosa ho oggi)$/.test(n)){
     const open=todos.filter(t=>!t.done),mods=moduleRegistry();
     return reply("Riepilogo di "+new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+
@@ -1494,14 +1665,14 @@ async function localBrain(raw){
       [["METEO DI OGGI",()=>handleCommand("meteo")],["NOTE E LISTA",()=>openPanel("note")]]);}
   if(/^(ciao|buongiorno|buonasera|buonanotte|hey|ehi)\b/.test(n)){
     const h=new Date().getHours(),g=h<12?"Buongiorno":h<19?"Buon pomeriggio":"Buonasera";
-    return reply(g+", "+(cfg.name||"Cristian")+". Jarvis V205 pronto: dimmi pure.");}
+    return reply(g+", "+(cfg.name||"Cristian")+". Jarvis V206 pronto: dimmi pure.");}
   if(/^come stai/.test(n))return reply("Sistemi al massimo: orbe a 12.900 particelle, "+fps+" fps, cervello "+
     (cfg.brain==="groq"?(groqKey()?"Groq collegato":"Groq in attesa di chiave"):"locale attivo")+". Tu come stai?");
   if(/^grazie/.test(n))return reply("Sempre al tuo servizio, "+(cfg.name||"Cristian")+".");
   if(/^(chi sei|come ti chiami)/.test(n))
-    return reply("Sono Jarvis V205, il tuo assistente personale. Motore unico leggero, cervello Groq con azioni reali, memoria sul dispositivo e moduli per computer, Alexa e Telegram.");
-  if(/^(aiuto|cosa sai fare|comandi|manuale)/.test(n)){openPanel("aiuto");
-    return reply("Ti ho aperto la guida completa: voce, siti e app, meteo, note, timer, scanner, mappa satellitare, ponte computer e tutto il resto.");}
+    return reply("Sono Jarvis V206, il tuo assistente personale. Motore unico leggero, cervello Groq con azioni reali, memoria sul dispositivo e moduli per computer, Alexa e Telegram.");
+  if(/^(aiuto|apri aiuto|guida|cosa sai fare|comandi|manuale)/.test(n)){openPanel("aiuto");
+    return act("Guida");}
   m=n.match(/^(?:che giorno (?:sara|e)|che data sara) tra (\d+) giorni/);
   if(m){const d=new Date();d.setDate(d.getDate()+parseInt(m[1]));
     return reply("Tra "+m[1]+" giorni sarà "+d.toLocaleDateString("it-IT",
@@ -1516,23 +1687,24 @@ async function localBrain(raw){
   if(/^(che ore|ora|orario)\b/.test(n))return reply("Sono le "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".");
   if(/^(che giorno|data|oggi)/.test(n))return reply("Oggi è "+new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".");
   if(/^(usa groq|passa a groq|cervello groq)/.test(n)){cfg.brain="groq";saveCfg();
-    return reply(groqKey()?"Cervello Groq attivo.":"Groq selezionato: manca solo la chiave in Impostazioni.");}
+    return groqKey()?act("Cervello Groq")
+      :reply("Groq selezionato: manca solo la chiave in Impostazioni.");}
   if(/^(usa il mio cervello|usa cervello locale|cervello locale|passa al locale)/.test(n)){cfg.brain="locale";saveCfg();
-    return reply("Cervello locale attivo: azioni e risposte immediate, senza rete.");}
+    return act("Cervello locale");}
   if(/^cambia cervello/.test(n)){cfg.brain=cfg.brain==="groq"?"locale":"groq";saveCfg();
-    return reply("Cervello ora: "+(cfg.brain==="groq"?"Groq":"locale")+".");}
+    return act("Cervello "+(cfg.brain==="groq"?"Groq":"locale"));}
   if(/^(modalita telefono|sono sul telefono|telefono semplice|modalita essenziale|schermo semplice)/.test(n))
     return setDevice("telefono");
   if(/^(modalita pc|sono sul pc|sono sul computer|modalita completa|pc completo|schermo completo)/.test(n))
     return setDevice("pc");
   if(/^(modalita automatica|layout automatico|scegli tu il dispositivo)/.test(n)){showDevPick();
-    return reply("Niente automatico, Cristian: lo scegli tu. Telefono o PC?");}
+    return act("Scegli tu: Telefono o PC");}
   if(/^(che dispositivo|che modalita|sono su telefono o pc|telefono o pc)/.test(n))
     return reply("Dispositivo scelto da te: "+deviceName()+
       ". Cambia dai pulsanti TELEFONO / PC in alto, o di' «modalità PC» / «modalità telefono».");
   if(/^(stato|come va il sistema|diagnostica rapida)$/.test(n)){
     const mods=moduleRegistry();
-    return reply("Jarvis V205 · dispositivo "+deviceName()+" ("+
+    return reply("Jarvis V206 · dispositivo "+deviceName()+" ("+
       (isEssential()?"essenziale":"completo")+") · cervello "+
       (cfg.brain==="groq"?(groqKey()?"Groq collegato ("+cfg.lmodel+")":"Groq senza chiave"):"locale")+
       " · "+mods.filter(x=>x.ok).length+"/"+mods.length+" moduli pronti · orbe "+fps+
@@ -1545,37 +1717,37 @@ async function localBrain(raw){
   if(/^(bussola|verso dove guardo|direzione)/.test(n))return compass();
   m=raw.match(/^(?:crea|aggiungi|metti)?\s*(?:un\s+)?evento[: ]+(.+)$/i);
   if(m){const ev=parseEvent(raw);downloadICS(ev.title,ev.when.toISOString());
-    return reply("Evento «"+ev.title+"» pronto per il "+ev.when.toLocaleString("it-IT",
+    return act("Evento «"+ev.title+"» · "+ev.when.toLocaleString("it-IT",
       {weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+
-      ": ho scaricato il file calendario, aprilo per aggiungerlo.");}
+      " · file calendario scaricato");}
   /* apprendimento esplicito: solo ciò che Cristian dichiara */
   m=raw.match(/^mi chiamo\s+([A-Za-zÀ-ÿ' ]{2,30})$/i);
-  if(m){cfg.name=m[1].trim();saveCfg();return reply("Piacere, "+cfg.name+". Nome aggiornato.");}
+  if(m){cfg.name=m[1].trim();saveCfg();return act("Nome: "+cfg.name);}
   m=raw.match(/^(?:abito|vivo) a\s+(.+)$/i);
-  if(m){rememberFact("Abita a "+m[1].trim());return reply("Memorizzato: abiti a "+m[1].trim()+".");}
+  if(m){rememberFact("Abita a "+m[1].trim());return act("Memorizzato: abiti a "+m[1].trim());}
   m=raw.match(/^(?:il mio compleanno e|il mio compleanno è|sono nato il)\s+(.+)$/i);
-  if(m){rememberFact("Compleanno: "+m[1].trim());return reply("Memorizzato il compleanno: "+m[1].trim()+".");}
+  if(m){rememberFact("Compleanno: "+m[1].trim());return act("Memorizzato il compleanno: "+m[1].trim());}
   m=raw.match(/^preferisco\s+(.+)$/i);
-  if(m){rememberFact("Preferisce "+m[1].trim());return reply("Memorizzato: preferisci "+m[1].trim()+".");}
-  if(/^(moduli|apri moduli)/.test(n)){openPanel("moduli");return reply("Moduli aperti: computer, Alexa, Telegram.");}
-  if(/^(telemetria|stato sistemi)/.test(n)){openPanel("telemetria");return reply("Telemetria in tempo reale aperta.");}
-  if(/^(impostazioni|apri impostazioni)/.test(n)){openPanel("impostazioni");return reply("Impostazioni aperte.");}
-  if(/^(test cervello|moduli cervello|cervello|moduli attivi)/.test(n)){openPanel("cervello");return reply("Cervello aperto: tutti i moduli con stato reale.");}
+  if(m){rememberFact("Preferisce "+m[1].trim());return act("Memorizzato: preferisci "+m[1].trim());}
+  if(/^(moduli|apri moduli)/.test(n)){openPanel("moduli");return act("Moduli");}
+  if(/^(telemetria|apri telemetria|stato sistemi)/.test(n)){openPanel("telemetria");return act("Telemetria");}
+  if(/^(impostazioni|apri impostazioni)/.test(n)){openPanel("impostazioni");return act("Impostazioni");}
+  if(/^(test cervello|moduli cervello|cervello|apri cervello|moduli attivi)/.test(n)){openPanel("cervello");return act("Cervello");}
   if(/^(controlla|verifica|prova) (tutti )?(i )?siti/.test(n))return checkAllSites();
   if(/^(voto|pagella|che voto|dai un voto|voto jarvis)/.test(n)){openPanel("voto");
-    return reply("Ecco la pagella dal vivo: ogni voto è misurato adesso, su questo dispositivo.");}
+    return act("Pagella dal vivo");}
   if(/^(diagnostica completa|diagnostica live|controlla tutto|prova tutto)/.test(n)){openPanel("diagnostica");
-    return reply("Diagnostica dal vivo aperta: Groq, microfono, voce, ponte, batteria e rete, misurati adesso.");}
+    return act("Diagnostica dal vivo");}
   if(/^(prova voce e microfono|test voce|prova microfono|test microfono)/.test(n))return voiceMicTest();
   if(/^(test|diagnostica|autotest|testa tutto|verifica)\b/.test(n)&&!/^testa o croce/.test(n))return autotest();
   if(/^(attiva routine alexa|alexa|routine alexa)/.test(n))return runAlexa();
   m=raw.match(/^accedi (?:a|su) (.+)$/i);
-  if(m){openPanel("vault",m[1]);return reply("Accessi cifrati aperti: inserisci il PIN e tocca MOSTRA I MIEI ACCESSI per entrare su "+m[1]+".");}
-  if(/^(accessi|vault|password salvate)/.test(n)){openPanel("vault");return reply("Accessi cifrati aperti.");}
+  if(m){openPanel("vault",m[1]);return reply("PIN e tocca MOSTRA I MIEI ACCESSI per entrare su "+m[1]+".");}
+  if(/^(accessi|apri accessi|vault|password salvate)/.test(n)){openPanel("vault");return act("Accessi cifrati");}
   if(/^(schermo intero|fullscreen)/.test(n)){
-    if(document.fullscreenElement){document.exitFullscreen();return reply("Uscito dallo schermo intero.");}
+    if(document.fullscreenElement){document.exitFullscreen();return act("Schermo normale");}
     if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});
-      return reply("Schermo intero attivo.");}
+      return act("Schermo intero");}
     return reply("Su iPhone Safari lo schermo intero non è concesso ai siti: aggiungi Jarvis alla schermata Home per vederlo a tutto schermo.");}
   if(/^(tieni (lo )?schermo acceso|non spegnere lo schermo)/.test(n))return keepAwake(true);
   if(/^(schermo libero|spegni pure lo schermo)/.test(n))return keepAwake(false);
@@ -1586,7 +1758,7 @@ async function localBrain(raw){
   if(m){const a=parseInt(m[1])||1,b=parseInt(m[2])||100;
     return reply("Numero casuale tra "+a+" e "+b+": "+(a+Math.floor(Math.random()*(b-a+1)))+".");}
   if(/^(genera|crea) (una )?password/.test(n)){const p=genPassword(16);
-    return reply("Password generata: "+p,[["COPIA PASSWORD",()=>copyText(p)]]);}
+    return act("Password: "+p,[["COPIA PASSWORD",()=>copyText(p)]]);}
   m=n.match(/^quanto e il (\d+(?:[.,]\d+)?)% di (\d+(?:[.,]\d+)?)/);
   if(m){const p=parseFloat(m[1].replace(",",".")),v=parseFloat(m[2].replace(",","."));
     return reply("Il "+p+"% di "+v+" è "+(Math.round(v*p)/100)+".");}
@@ -1616,27 +1788,27 @@ async function localBrain(raw){
   m=n.match(/^(\d+(?:[.,]\d+)?) (euro|dollari|sterline) in (euro|dollari|sterline)$/);
   if(m)return currency(parseFloat(m[1].replace(",",".")),m[2],m[3]);
   m=raw.match(/^qr[: ]+(.+)$/i);
-  if(m){openPanel("qr",m[1]);return reply("Codice QR creato per: "+m[1]);}
+  if(m){openPanel("qr",m[1]);return act("QR · "+m[1]);}
   m=raw.match(/^scorciatoia[: ]+(.+)$/i);
   if(m){goDeep("shortcuts://run-shortcut?name="+encodeURIComponent(m[1]));
-    return reply("Avvio la scorciatoia iOS «"+m[1]+"».");}
+    return act("Scorciatoia «"+m[1]+"»");}
   m=raw.match(/^whatsapp (?:a )?([+\d][\d\s]*)[: ]+(.+)$/i);
   if(m){openURL("https://wa.me/"+m[1].replace(/[^\d]/g,"")+"?text="+encodeURIComponent(m[2]),"WhatsApp");
-    return reply("Apro WhatsApp con il messaggio pronto: tocca invia lì dentro.");}
+    return act("WhatsApp pronto");}
   m=raw.match(/^email a (\S+@\S+)[: ]+(.+)$/i);
   if(m){goDeep("mailto:"+m[1]+"?subject="+encodeURIComponent("Da Jarvis")+"&body="+encodeURIComponent(m[2]));
-    return reply("Email pronta per "+m[1]+": controllala e inviala.");}
+    return act("Email a "+m[1]);}
   if(/^(batteria|livello batteria)/.test(n)){
     if(navigator.getBattery){const b=await navigator.getBattery();
       return reply("Batteria al "+Math.round(b.level*100)+"%"+(b.charging?", in carica.":"."));}
     return reply("Questo dispositivo non condivide il livello batteria con i siti (iPhone lo blocca).");}
   if(/^(condividi|invia) (jarvis|questo)/.test(n)){
-    if(navigator.share){navigator.share({title:"Jarvis V205",text:"Il mio Jarvis personale"}).catch(()=>{});
-      return reply("Pannello di condivisione aperto.");}
+    if(navigator.share){navigator.share({title:"Jarvis V206",text:"Il mio Jarvis personale"}).catch(()=>{});
+      return act("Condivisione");}
     return reply("Condivisione non disponibile in questo browser.");}
   if(/^(controlla la chiave|prova groq|test groq)/.test(n))return testGroq();
   if(/^(collega computer|collega il computer|ponte pc|ponte computer|guida ponte)/.test(n)){openPanel("moduli","pc");
-    return reply("Ponte computer-telefono: scarica jarvis_ponte.py sul PC, avvialo dal terminale con python jarvis_ponte.py, poi incolla qui indirizzo e codice mostrati dal terminale.");}
+    return act("Ponte computer · guida in Moduli");}
   if(/^(stato ponte|testa ponte|prova ponte)/.test(n)){
     const j=await bridgeCall("/ponte",{azione:"ping"});
     return reply("Ponte attivo: computer «"+(j.pc||"collegato")+"» raggiungibile.");}
@@ -1644,22 +1816,22 @@ async function localBrain(raw){
   if(m){
     if(["blocco note","calcolatrice","esplora file","paint"].includes(m[1])){
       await bridgeCall("/ponte",{azione:"programma",nome:m[1]});
-      return reply("Aperto "+m[1]+" sul computer.");}
+      return act(m[1]+" sul computer");}
     const s=resolveSite(m[1]),url=s?s.url:("https://www.google.com/search?q="+encodeURIComponent(m[1]));
-    await bridgeCall("/ponte",{azione:"apri",url});return reply("Aperto "+m[1]+" sul computer.");}
+    await bridgeCall("/ponte",{azione:"apri",url});return act(m[1]+" sul computer");}
   m=raw.match(/^cerca (.+?) sul computer$/i);
-  if(m){await bridgeCall("/ponte",{azione:"cerca",q:m[1]});return reply("Cerco «"+m[1]+"» sul computer.");}
+  if(m){await bridgeCall("/ponte",{azione:"cerca",q:m[1]});return act("Cerco «"+m[1]+"» sul computer");}
   m=n.match(/^(volume su|volume giu|alza il volume|abbassa il volume|muto|pausa|play|brano successivo|brano precedente)( sul (computer|pc))?$/);
   if(m){const map={"volume su":"volume_su","alza il volume":"volume_su","volume giu":"volume_giu","abbassa il volume":"volume_giu",
       "muto":"muto","pausa":"play","play":"play","brano successivo":"avanti","brano precedente":"indietro"};
-    await bridgeCall("/ponte",{azione:"media",tasto:map[m[1]]});return reply("Fatto sul computer: "+m[1]+".");}
-  if(/^blocca (il )?(computer|pc)/.test(n)){await bridgeCall("/ponte",{azione:"blocca"});return reply("Computer bloccato.");}
+    await bridgeCall("/ponte",{azione:"media",tasto:map[m[1]]});return act(m[1]+" sul computer");}
+  if(/^blocca (il )?(computer|pc)/.test(n)){await bridgeCall("/ponte",{azione:"blocca"});return act("Computer bloccato");}
   if(/^(info computer|stato computer|che computer e collegato)/.test(n)){
     const j=await bridgeCall("/ponte",{azione:"info"});
     return reply("Computer «"+(j.pc||"PC")+"» · "+(j.sistema||"")+" · Python "+(j.python||"")+".");}
   m=n.match(/^apri (?:la cartella )?(documenti|download|desktop|immagini|musica|video) sul (computer|pc)$/);
   if(m){await bridgeCall("/ponte",{azione:"cartella",nome:m[1]});
-    return reply("Cartella "+m[1]+" aperta sul computer.");}
+    return act("Cartella "+m[1]+" sul computer");}
   m=raw.match(/^(?:manda|invia)(?: un messaggio)? (?:su )?telegram[: ]+(.+)$/i);
   if(m)return telegramSend(m[1]);
   m=n.match(/^(?:meteo|previsioni|che tempo fa|che meteo fa|che tempo fara|che tempo ci sara)(?: a| di| per)?\s*(.*)$/);
@@ -1676,26 +1848,23 @@ async function localBrain(raw){
   m=raw.match(/^(?:indicazioni|come arrivo|come vado) da (.+?) a (.+)$/i);
   if(m){openURL("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(m[1])+
       "&destination="+encodeURIComponent(m[2]),"Google Maps");
-    return reply("Indicazioni da "+m[1]+" a "+m[2]+" aperte in Google Maps.");}
+    return act("Indicazioni "+m[1]+" → "+m[2]);}
   m=raw.match(/^(?:naviga verso|portami verso)\s+(.+)$/i);
   if(m){openURL("https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(m[1]),"Google Maps");
-    return reply("Navigazione verso "+m[1]+" aperta.");}
+    return act("Navigazione verso "+m[1]);}
   m=raw.match(/^(?:video|filmato) (?:di|su)\s+(.+)$/i);
   if(m)return searchOn("youtube",m[1]);
   m=raw.match(/^(?:musica|canzone|canzoni) (?:di|su)\s+(.+)$/i);
   if(m)return searchOn("spotify",m[1]);
   m=raw.match(/^ricetta (?:di|per|del|della)?\s*(.+)$/i);
   if(m){openURL("https://www.google.com/search?q="+encodeURIComponent("ricetta "+m[1]),"Google");
-    return reply("Cerco la ricetta di "+m[1]+".");}
+    return act("Ricetta "+m[1]);}
   m=raw.match(/^voli (?:per|a)\s+(.+)$/i);
   if(m)return searchOn("skyscanner",m[1]);
   m=raw.match(/^hotel (?:a|in)\s+(.+)$/i);
   if(m)return searchOn("booking",m[1]);
   m=raw.match(/^prezzo (?:di|del|della)?\s*(.+)$/i);
-  if(m)return reply("Prezzo di "+m[1]+": dove controllo?",
-    [["AMAZON",()=>searchOn("amazon",m[1])],["EBAY",()=>searchOn("ebay",m[1])],
-     ["GOOGLE SHOPPING",()=>openURL("https://www.google.com/search?tbm=shop&q="+encodeURIComponent(m[1]),"Google Shopping")],
-     ["OVUNQUE",()=>openPanel("ricerca",m[1])]]);
+  if(m){openPanel("ricerca",m[1]);return act("Prezzi «"+m[1]+"» su tutti i siti");}
   m=raw.match(/^(?:mappa|mostrami|portami a|indicazioni per|come arrivo a)\s+(.+)$/i);
   if(m)return openMap(m[1]);
   /* composto: «apri YouTube e cerca gatti» / «apri amazon cerca scarpe» */
@@ -1706,8 +1875,8 @@ async function localBrain(raw){
   if(m&&/(\s+e\s+|,)/.test(m[1])){
     const names=m[1].split(/\s*,\s*|\s+e\s+/i).map(s=>s.trim()).filter(Boolean);
     if(names.length>1&&names.every(x=>resolveSite(x))){
-      names.forEach((x,i)=>setTimeout(()=>openThing(x),i*450));
-      return reply("Apro "+names.join(", ")+". Se il browser blocca le aperture multiple, tocca i pulsanti qui in chat.");
+      names.forEach((x,i)=>setTimeout(()=>openThing(x),i*350));
+      return act(names.join(", "));
     }
   }
   /* categorie: voli / treni / hotel / lavoro */
@@ -1740,37 +1909,38 @@ async function localBrain(raw){
     }
   }
   m=raw.match(/^(?:cerca|ricerca|controlla|trova)\s+(.+?)\s+(?:ovunque|su tutti i siti|in tutti i siti)$/i);
-  if(m){openPanel("ricerca",m[1]);return reply("Ecco «"+m[1]+"» su tutti i siti: tocca dove vuoi cercare.");}
+  if(m){openPanel("ricerca",m[1]);return act("«"+m[1]+"» su tutti i siti");}
   m=raw.match(/^(?:cerca|ricerca|trova)\s+(.+?)\s+su\s+(.+)$/i);
   if(m)return searchOn(m[2],m[1]);
   m=raw.match(/^(?:cerca|ricerca)\s+(.+)$/i);
   if(m){openURL("https://www.google.com/search?q="+encodeURIComponent(m[1]),"Google");
-    return reply("Cerco «"+m[1]+"» su Google. Di' «cerca "+m[1]+" ovunque» per tutti i siti.");}
-  m=raw.match(/^(?:chiama|telefona a?)\s*([+\d][\d\s]*)$/i);
-  if(m){goDeep("tel:"+m[1].replace(/\s/g,""));return reply("Chiamo "+m[1]+".");}
-  if(/^chiama\b/.test(n))return reply("Dimmi il numero, ad esempio «chiama 333 1234567». La chiamata parte dal tuo telefono: io non posso parlare al posto tuo sulla tua SIM. Per le chiamate perse c'è la Segreteria Jarvis in Moduli.");
+    return act("Cerco «"+m[1]+"»");}
+
   m=raw.match(/^cancella (?:la )?nota[: ]+(.+)$/i);
   if(m){const hits=recallFrom(notes,m[1],5);
     if(!hits.length)return reply("Nessuna nota su «"+m[1]+"» da cancellare.");
     const drop=new Set(hits.map(x=>x.t));notes=notes.filter(x=>!drop.has(x.t));saveNotes();
-    return reply("Cancellate "+hits.length+(hits.length===1?" nota: ":" note: ")+
-      hits.map(x=>x.t).join("; "));}
+    return act("Nota cancellata: "+hits.map(x=>x.t).join("; "));}
   m=raw.match(/^(?:fatto|segna fatto|completata?)[: ]+(.+)$/i);
   if(m){const hits=recallFrom(todos.filter(t=>!t.done),m[1],5);
     if(!hits.length)return reply("Nessuna attività aperta su «"+m[1]+"».");
     hits.forEach(h=>{const t=todos.find(x=>x.t===h.t&&!x.done);if(t)t.done=true;});saveTodos();
-    return reply("Segnato fatto: "+hits.map(x=>x.t).join("; "));}
+    return act("Fatto: "+hits.map(x=>x.t).join("; "));}
   m=raw.match(/^(?:nota|prendi nota|annota)[: ]+(.+)$/i);
-  if(m){notes.push({t:m[1],at:Date.now()});saveNotes();return reply("Nota salvata: "+m[1]);}
-  if(/^(note|leggi le note|mostra le note|le mie note)\b/.test(n)){openPanel("note");
-    return reply(notes.length?"Hai "+notes.length+" note. Te le mostro.":"Non hai ancora note. Dimmi «nota: …» e la salvo.");}
+  if(m){notes.push({t:m[1],at:Date.now()});saveNotes();return act("Nota salvata: "+m[1]);}
+  if(/^(leggi le note|leggimi le note)\b/.test(n))
+    return reply(notes.length?"Le tue note:\n"+notes.map(x=>"• "+x.t).join("\n"):"Non hai ancora note.");
+  if(/^(note|apri note|mostra le note|le mie note)\b/.test(n)){openPanel("note");
+    return act("Note · "+notes.length);}
   m=raw.match(/^(?:aggiungi alla lista|lista)[: ]+(.+)$/i);
-  if(m){todos.push({t:m[1],done:false,at:Date.now()});saveTodos();return reply("Aggiunto alla lista: "+m[1]);}
-  if(/^(lista|cosa devo fare|le mie attivita)\b/.test(n)){openPanel("note");
+  if(m){todos.push({t:m[1],done:false,at:Date.now()});saveTodos();return act("Aggiunto alla lista: "+m[1]);}
+  if(/^(cosa devo fare|le mie attivita)\b/.test(n)){
     const open=todos.filter(t=>!t.done);
     return reply(open.length?"Da fare: "+open.map(t=>t.t).join("; ")+".":"Lista vuota: tutto fatto.");}
+  if(/^(lista|apri lista)\b/.test(n)){openPanel("note");
+    return act("Lista · "+todos.filter(t=>!t.done).length+" da fare");}
   m=raw.match(/^ricorda(?: che)?[: ]+(.+)$/i);
-  if(m){rememberFact(m[1]);return reply("Memorizzato: "+m[1]);}
+  if(m){rememberFact(m[1]);return act("Memorizzato: "+m[1]);}
   m=raw.match(/^(?:cosa ricordi|che cosa ricordi|ricordi qualcosa|cerca nella memoria|cerca in memoria)(?:\s+(?:di|su|del|della|dei|delle|riguardo a))?\s+(.+?)\??$/i);
   if(m&&!/^(cosa ricordi|che cosa ricordi)\??$/i.test(raw.trim())){
     const hits=recallMemory(m[1],6);
@@ -1782,11 +1952,11 @@ async function localBrain(raw){
       "Nessuna nota su «"+m[1]+"».");}
   if(/^(cosa ricordi|la tua memoria|memoria)/.test(n))
     return reply(memory.length?"Ricordo:\n"+memory.slice(-15).map(x=>"• "+x.t).join("\n"):"Memoria ancora vuota. Dimmi «ricorda che…» e lo tengo a mente.");
-  if(/^(dimentica tutto|cancella la memoria)/.test(n)){memory=[];saveMemory();return reply("Memoria cancellata.");}
+  if(/^(dimentica tutto|cancella la memoria)/.test(n)){memory=[];saveMemory();return act("Memoria cancellata");}
   m=raw.match(/^dimentica\s+(.+)$/i);
   if(m){const gone=forgetMatching(m[1]);
-    return reply(gone?"Dimenticato: ho cancellato "+gone+(gone===1?" ricordo":" ricordi")+" su «"+m[1]+"».":
-      "Non avevo ricordi su «"+m[1]+"», niente da dimenticare.");}
+    return act(gone?"Dimenticato: "+gone+(gone===1?" ricordo":" ricordi")+" su «"+m[1]+"»"
+      :"Nessun ricordo su «"+m[1]+"»");}
   if(/^(annulla|cancella|ferma) (il |i )?timer/.test(n))return cancelTimers();
   if(/^(timer attivi|promemoria attivi)/.test(n))
     return reply(timers.length?timers.map(t=>"• "+(t.label||"timer")+" alle "+
@@ -1807,20 +1977,31 @@ async function localBrain(raw){
   if(m)return translate(m[1],m[2]);
   m=raw.match(/^(?:chi e|chi è|che cos e|che cos è|cos e|cos è|parlami di|spiegami|capitale (?:di|della|del)|dove si trova|quando e nato|quando è nato|quanto e alto|quanto è alto)\s+(.+?)\??$/i);
   if(m&&cfg.brain!=="groq")return wiki(raw.replace(/\?$/,""));
-  if(/^(scanner|scansiona|leggi il codice|qr)/.test(n)){openPanel("scanner");return reply("Scanner aperto: inquadra un QR o un codice a barre.");}
-  if(/^(segreteria|chiamate perse)/.test(n)){openPanel("segreteria");
-    return reply("Segreteria Jarvis aperta: frasi fisse per chi chiama e registro delle chiamate perse.");}
+  if(/^(scanner|apri scanner|scansiona|leggi il codice|qr)/.test(n)){openPanel("scanner");return act("Scanner");}
+  if(/^(segreteria|apri segreteria|chiamate perse)/.test(n)){openPanel("segreteria");
+    return act("Segreteria");}
   if(/^(analizza foto|analizza immagine|cosa vedi nella foto)/.test(n)){$("filepick").click();
-    return reply("Scegli la foto: la analizzo con la visione Groq.");}
+    return act("Scegli la foto");}
   if(/^(guarda lo schermo|cosa sto vedendo|condividi schermo)/.test(n))return shareScreen();
   if(/^(pulisci|svuota) (la )?chat/.test(n)){$("log").innerHTML="";convo=[];LS.set("jarvis_convo_v200",[]);
-    return reply("Chat pulita.");}
+    return act("Chat pulita");}
   if(/^(importa backup|ripristina backup)/.test(n)){$("backuppick").click();
-    return reply("Scegli il file di backup Jarvis da ripristinare.");}
-  if(/^(backup|esporta dati)/.test(n)){exportBackup();return reply("Backup scaricato: note, memoria, lista e impostazioni senza chiave.");}
+    return act("Scegli il backup");}
+  if(/^(backup|esporta dati)/.test(n)){exportBackup();return act("Backup scaricato");}
   if(/^(notizie|news|ultime notizie)/.test(n)){openURL("https://news.google.com","Notizie");
-    return reply("Apro le ultime notizie su Google News.");}
-  return null; /* nessuna azione locale: passa al cervello */
+    return act("Notizie");}
+  /* nome di un sito/app detto da solo: lo apro e basta */
+  if(!/\?/.test(raw)&&n.split(" ").length<=3&&(resolveSite(n)||APPS[n]))
+    return openThing(raw.trim());
+  /* azione già imparata (insegnata, da Groq o scoperta da me):
+     istantanea, senza rete */
+  const learned=matchSkill(raw);
+  if(learned)return runSkill(learned);
+  /* azione nuova ma chiara (prenota, compra, ordina…): la compongo
+     da solo, la faccio e la imparo, senza aspettare Groq */
+  const plan=composePlan(raw);
+  if(plan&&plan.strong)return composeAction(raw);
+  return null; /* passa al cervello: scopre, fa e impara */
 }
 async function shareScreen(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)
@@ -1836,30 +2017,109 @@ async function shareScreen(){
   return groqVision(c.toDataURL("image/jpeg",.82),"Descrivi in italiano cosa c'è sullo schermo e segnala errori o cose importanti.");
 }
 function exportBackup(){
-  const data={versione:"V205",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,
+  const data={versione:"V206",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,
     segreteria,impostazioni:Object.assign({},cfg,{lkey:"",tgToken:""})};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-  a.download="jarvis-v205-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  a.download="jarvis-v206-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
-/* ---------- ingresso comandi: sequenze + cervello ---------- */
+/* ---------- composizione: azioni mai viste, scoperte da solo ----------
+   Se Cristian chiede qualcosa che non ho mai fatto, non dico «non
+   posso»: scompongo il verbo, trovo il passo reale (sito giusto,
+   ricerca giusta), lo faccio e lo imparo per la prossima volta. */
+function composePlan(raw){
+  let m;
+  const google=(q,strong)=>({tags:[["CERCA",q]],label:"Cerco «"+q+"»",strong:!!strong});
+  if(m=raw.match(/^(?:prenota|riserva)(?: un| una| il| la)?\s+(.+)$/i)){
+    const what=m[1].trim();
+    if(/volo|aereo/i.test(what))return{tags:[["CERCA_SU","skyscanner|"+what]],label:"Voli · "+what,strong:true};
+    if(/hotel|albergo|stanza|camera/i.test(what))return{tags:[["CERCA_SU","booking|"+what]],label:"Hotel · "+what,strong:true};
+    if(/treno/i.test(what))return{tags:[["CERCA_SU","trenitalia|"+what]],label:"Treni · "+what,strong:true};
+    return google("prenota "+what,true);}
+  if(m=raw.match(/^(?:compra|acquista|ordina)(?: un| una| il| la| dei| delle)?\s+(.+)$/i)){
+    const what=m[1].trim();
+    if(/pizza|cibo|mangiare|sushi|hamburger|kebab|panino/i.test(what))
+      return{tags:[["CERCA_SU","justeat|"+what]],label:"Ordino · "+what,strong:true};
+    return{tags:[["CERCA_SU","amazon|"+what]],label:"Compro · "+what,strong:true};}
+  if(m=raw.match(/^scarica(?: un| una| il| la)?\s+(.+)$/i))return google("scarica "+m[1].trim(),true);
+  if(m=raw.match(/^(?:guarda|vedi|metti su|fai partire)(?: un| una| il| la)?\s+(.+)$/i)){
+    const what=m[1].trim();
+    if(/note|lista|contatti|impostazioni|moduli|schermo|telefonata|chiamata/i.test(what))return null;
+    if(/musica|canzone|album|playlist/i.test(what))
+      return{tags:[["CERCA_SU","spotify|"+what]],label:"Musica · "+what,strong:true};
+    return{tags:[["CERCA_SU","youtube|"+what]],label:"Video · "+what,strong:true};}
+  if(m=raw.match(/^(?:ascolta|suona)(?: un| una| il| la)?\s+(.+)$/i))
+    return{tags:[["CERCA_SU","spotify|"+m[1].trim()]],label:"Musica · "+m[1].trim(),strong:true};
+  if(m=raw.match(/^(?:trova|trovami)(?: un| una| il| la)?\s+(.+)$/i))return google(m[1].trim(),true);
+  if(m=raw.match(/^(?:controlla|verifica)\s+(.+)$/i))return google(m[1].trim(),true);
+  /* verbi deboli: solo se Groq non c'è, altrimenti ci pensa lui */
+  if(m=raw.match(/^(?:prepara|organizza|sistema|risolvi|aiutami a|come faccio a|come si fa a?|fammi|fai)\s+(.+)$/i))
+    return google("come fare "+m[1].trim(),false);
+  return null;
+}
+async function composeAction(raw){
+  const plan=composePlan(raw);if(!plan)return null;
+  learnSkill(raw,{tags:plan.tags},"scoperta"); /* scoperta una volta, imparata per sempre */
+  const labels=[];
+  for(const [kind,arg] of plan.tags){
+    try{const l=await executeTag(kind,arg);if(l)labels.push(l);}
+    catch(e){sysLog("Non riuscito: "+e.message);}}
+  return act(labels.join(" · ").replace(/✓ /g,"")||plan.label);
+}
+
+/* ---------- ingresso comandi: ordini diretti senza coda ---------- */
 let busy=false;
 const cmdQueue=[];let cmdRunning=false;
 let cmdHistory=[],histIdx=0;
+/* ordine diretto = azione o comando locale: si esegue istantaneo,
+   anche mentre Groq sta ancora pensando o parlando */
+function isInstantCmd(raw){
+  const n=norm(raw);
+  if(/^(apri|avvia|lancia|vai su|vai a|portami|cerca|ricerca|chiama|telefona|contatti|rubrica|il numero di|numero di|salva contatto|contatto|che numero|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|scorciatoia|naviga|indicazioni|mappa|mostrami|moduli|telemetria|impostazioni|cervello|scanner|segreteria|prezzo|video|musica|canzone|ricetta|voli|treni|hotel|lavoro|meteo|che tempo|dove sono|vista satellitare|satellite|che ore|ora|che giorno|data|oggi|stato|riepilogo|riassunto|batteria|volume|alza|abbassa|muto|pausa|play|brano|blocca|annulla|cancella|dimentica|fatto|segna|usa|passa|cambia cervello|modalita|schermo|tieni|condividi|backup|notizie|news|voto|pagella|diagnostica|autotest|test|prova|controlla|verifica|accedi|accessi|vault|alexa|attiva routine|collega|info computer|qr|genera|crea|calcola|quanto|traduci|bussola|pulisci|svuota|importa|esporta|aiuto|guida|comandi|manuale|impara|quando dico|cosa hai imparato|azioni imparate|prenota|riserva|compra|acquista|ordina|scarica|guarda|ascolta|suona|trova|rifai|ripeti|grazie|ciao|buongiorno|buonasera|buonanotte)\b/.test(n))return true;
+  return !!(resolveSite(n)||APPS[n]||matchSkill(raw,true));
+}
 async function handleCommand(rawIn){
   const raw=String(rawIn||"").trim();if(!raw)return;
-  const shown=/^gsk_[A-Za-z0-9]{20,}$/.test(raw)?"Chiave Groq incollata (nascosta)":raw;
+  const shown=/^gsk_/.test(raw)?"Chiave Groq incollata (nascosta)":raw;
   addMsg((cfg.name||"CRISTIAN").toUpperCase(),shown,"u");
   learnHabit(raw);
   if(!/^gsk_/.test(raw)){cmdHistory.push(raw);cmdHistory=cmdHistory.slice(-50);histIdx=cmdHistory.length;}
-  /* «silenzio» non aspetta in coda: ferma subito voce e risposta,
-     anche mentre Jarvis sta ancora parlando o pensando */
+  /* «silenzio» non aspetta in coda: ferma subito voce e risposta */
   if(/^(silenzio|basta|fermati|zitto|stop|ferma risposta|annulla risposta)$/.test(norm(raw))){
-    cmdQueue.length=0;stopGroq();stopSpeak();
+    cmdQueue.length=0;pendingName="";window._silentStop=true;
+    setTimeout(()=>window._silentStop=false,4000);
+    stopGroq();stopSpeak();
     sayLog("Va bene, mi fermo.");status("COMANDO PRONTO");
     setMood(listening?"listen":"idle");return;}
+  /* risposta al «numero di X?»: salvo e faccio subito l'azione chiesta */
+  if(pendingName){
+    const num=raw.replace(/[^\d+]/g,"");
+    if(/^\+?\d{6,}$/.test(num)){
+      const c=saveContact(pendingName,num),action=pendingAction,text=pendingText;
+      pendingName="";pendingAction="";pendingText="";
+      if(action==="whatsapp"){
+        openURL("https://wa.me/"+c.number.replace(/[^\d]/g,"")+
+          "?text="+encodeURIComponent(text),"WhatsApp");
+        lastReply=act("WhatsApp a "+c.name);}
+      else if(action==="sms"){goDeep("sms:"+c.number+"?&body="+encodeURIComponent(text));
+        lastReply=act("Messaggio a "+c.name);}
+      else lastReply=callContact(c);
+      return;}
+    if(/^(annulla|lascia stare|niente)$/.test(norm(raw))){
+      pendingName="";pendingAction="";pendingText="";
+      lastReply=act("Annullato");return;}
+    pendingName="";pendingAction="";pendingText=""; /* non era un numero: comando normale */
+  }
   const parts=raw.split(/\s+e poi\s+|\s*;\s*/i).filter(Boolean);
+  /* ORDINE DIRETTO mentre sto pensando o parlando: non aspetta in
+     coda. Fermo il resto ed eseguo istantaneo. */
+  if(cmdRunning&&parts.length&&parts.every(isInstantCmd)){
+    cmdQueue.length=0;window._silentStop=true;
+    setTimeout(()=>window._silentStop=false,4000);
+    stopGroq();stopSpeak();
+    for(const p of parts)await handleOne(p);
+    return;}
   cmdQueue.push(...parts);
   if(cmdRunning)return;cmdRunning=true;
   try{while(cmdQueue.length)await handleOne(cmdQueue.shift());}
@@ -1870,20 +2130,30 @@ async function handleOne(raw){
   if(!/^(rifai|ripeti ultimo comando)/i.test(norm(raw)))window._lastCmd=raw;
   try{
     const local=await localBrain(raw);
-    if(local!=null){lastReply=local;return;}
-    if(cfg.brain==="groq"){
-      if(!groqKey()){lastReply=reply("Per rispondere a tutto mi serve la chiave Groq: incollala una volta sola in Impostazioni e resta salvata su questo dispositivo. Intanto funzionano già azioni, meteo, note, timer e scanner.",
-        [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")]]);return;}
-      try{lastReply=await askGroq(raw);return;}
-      catch(e){if(e.stopped){lastReply=reply("Risposta fermata.");return;}
-        sysLog("Groq non ha risposto ("+e.message+"). Provo col cervello locale.");}
+    if(local!=null){lastReply=local;return lastReply;}
+    if(cfg.brain==="groq"&&groqKey()){
+      try{lastReply=await askGroq(raw);return lastReply;}
+      catch(e){
+        if(e.stopped){
+          if(window._silentStop){window._silentStop=false;return lastReply;}
+          lastReply=reply("Risposta fermata.");return lastReply;}
+        sysLog("Groq non ha risposto ("+e.message+"). Ci provo da solo.");}
     }
+    /* niente Groq, o Groq caduto: non dico «non posso». Compongo
+       l'azione da solo, la faccio e la imparo. */
+    const composed=await composeAction(raw);
+    if(composed!=null){lastReply=composed;return lastReply;}
     const m=norm(raw).match(/^(?:chi e|che cos e|cos e|parlami di|spiegami|capitale (?:di|della|del)|dove si trova|quando e nato|quanto e alto)\s+(.+?)\??$/);
-    if(m){lastReply=await wiki(raw.replace(/\?$/,""));return;}
-    lastReply=reply("Col cervello locale non ho una risposta pronta per questo. Attiva Groq in Impostazioni per le domande libere, oppure dimmi «aiuto» per vedere tutto ciò che so fare subito.");
+    if(m){lastReply=await wiki(raw.replace(/\?$/,""));return lastReply;}
+    if(cfg.brain==="groq"&&!groqKey()){
+      lastReply=reply("Per le domande libere mi serve la chiave Groq in Impostazioni, una volta sola. Le azioni intanto le faccio già tutte, e puoi insegnarmene di nuove: «impara: quando dico X fai Y».",
+        [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")]]);return lastReply;}
+    lastReply=reply("Questa non la so ancora fare da solo, ma posso impararla: dimmi «impara: quando dico "+
+      raw.slice(0,40)+" fai …» e dalla prossima la eseguo istantanea.");
+    return lastReply;
   }catch(e){
     status("ERRORE","err");setMood("idle");
-    lastReply=reply("Non è riuscito: "+e.message);
+    lastReply=reply("Non è riuscito: "+e.message);return lastReply;
   }finally{busy=false;if(mood==="think")setMood(listening?"listen":"idle");}
 }
 $("composer").addEventListener("submit",e=>{e.preventDefault();
@@ -1936,7 +2206,12 @@ function moduleRegistry(){
      ["Generatore password",!!(crypto&&crypto.getRandomValues)],["Moneta, dado, numeri",true],
      ["Copia negli appunti",!!navigator.clipboard],["Schermo intero",!!document.fullscreenEnabled],
      ["Meteo domani e weekend",on],["Annulla timer",true],
-     ["Note e attività a voce",true],["Riepilogo su richiesta",true]]],
+     ["Note e attività a voce",true],["Riepilogo su richiesta",true],
+     ["Azioni istantanee senza chiacchiere",true],
+     ["Chiama contatti salvati (chiama mamma)",true],
+     ["Contatti solo sul dispositivo",true],
+     ["Azioni nuove imparate e ricordate",true],
+     ["Composizione azioni mai viste",true]]],
    ["Dispositivi",[["Ponte PC dal terminale",!!bridgeCfg().url],["Apri sul computer",!!bridgeCfg().url],
      ["Cerca sul computer",!!bridgeCfg().url],["Media sul computer",!!bridgeCfg().url],
      ["Blocco computer",!!bridgeCfg().url],["Telegram Bot",!!(cfg.tgToken&&cfg.tgChat)],
@@ -1957,6 +2232,8 @@ function moduleRegistry(){
      ["Movimento ridotto rispettato",true],["Retry Groq automatico",true],
      ["Timeout stream anti-blocco",true],["Contesto a budget veloce",true],
      ["Diagnostica dal vivo",true],["Pagella dal vivo",true],
+     ["Azioni Groq eseguite mentre scrive",!!groqKey()],
+     ["Impara da Groq e poi fa da solo",true],
      ["Risparmio batteria orbe",true],["Errori globali senza freeze",true],
      ["Stato rete in tempo reale",true]]]];
   const out=[];
@@ -2078,7 +2355,7 @@ function panelModuli(focus){
   <label>Token del bot</label><input type="password" id="tg-token" value="${esc(cfg.tgToken)}" placeholder="123456:ABC...">
   <label>Chat id</label><input type="text" id="tg-chat" value="${esc(cfg.tgChat)}" placeholder="es. 123456789">
   <div class="row"><button class="btn" onclick="saveTelegramUI()">SALVA TELEGRAM</button>
-  <button class="btn" onclick="telegramSend('Jarvis V205 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
+  <button class="btn" onclick="telegramSend('Jarvis V206 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
   <h3>Alexa</h3>
   <p>Alexa non accetta comandi diretti dai siti: la strada vera è una <b>routine Alexa</b> collegata a un
   pulsante virtuale (es. Voice Monkey o IFTTT). Crea la routine nell'app Alexa, poi incolla qui il suo
@@ -2099,16 +2376,16 @@ window.testBridgeUI=async()=>{saveBridge($("br-url").value.trim(),$("br-code").v
     reply("Ponte non raggiungibile: "+e.message+". Controlla che jarvis_ponte.py sia avviato sul computer e che telefono e PC siano sulla stessa Wi-Fi.");}};
 window.saveTelegramUI=()=>{cfg.tgToken=$("tg-token").value.trim();cfg.tgChat=$("tg-chat").value.trim();
   saveCfg();reply("Telegram salvato su questo dispositivo.");};
-window.saveAlexaUI=()=>{cfg.alexaUrl=$("alx-url").value.trim();saveCfg();reply("Routine Alexa salvata.");};
+window.saveAlexaUI=()=>{cfg.alexaUrl=$("alx-url").value.trim();saveCfg();act("Routine Alexa salvata");};
 window.runAlexa=async()=>{if(!cfg.alexaUrl)return reply("Prima incolla l'indirizzo della routine Alexa in Moduli.");
-  try{await fetch(cfg.alexaUrl,{mode:"no-cors"});return reply("Routine Alexa attivata.");}
+  try{await fetch(cfg.alexaUrl,{mode:"no-cors"});return act("Routine Alexa");}
   catch(e){return reply("Routine Alexa non riuscita: "+e.message);}};
 
 function panelTelemetria(){
   const b=bridgeCfg(),mods=moduleRegistry(),attivi=mods.filter(m=>m.ok).length;
   sheet("TELEMETRIA",`
   <table>
-    <tr><td>VERSIONE</td><td>Jarvis V205 · motore unico</td></tr>
+    <tr><td>VERSIONE</td><td>Jarvis V206 · motore unico</td></tr>
     <tr><td>DISPOSITIVO</td><td>${deviceName()} (scelto da te, niente automatico) · schermo ${innerWidth}×${innerHeight} · ${isEssential()?"essenziale":"completo"}</td></tr>
     <tr><td>ORBE</td><td>12.900 particelle · ${orbOK?"WebGL attivo":"ripiego 2D"} · centro esatto</td></tr>
     <tr><td>FPS</td><td id="tm-fps">${fps||"misuro…"}</td></tr>
@@ -2170,7 +2447,7 @@ function panelImpostazioni(){
   <label class="switch"><input type="checkbox" id="set-wake" ${cfg.wake?"checked":""}> Rispondi solo se dico «Jarvis» (ascolto continuo)</label>
   <label>Il tuo nome</label><input type="text" id="set-name" value="${esc(cfg.name||"Cristian")}">
   <div class="row"><button class="btn" onclick="saveSettingsUI()">SALVA VOCE</button>
-  <button class="btn" onclick="speak('Prova voce: sono Jarvis V205, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
+  <button class="btn" onclick="speak('Prova voce: sono Jarvis V206, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
   <h3>Dati</h3>
   <div class="row">
     <button class="btn" onclick="exportBackup();reply('Backup scaricato, senza chiave Groq.')">SCARICA BACKUP</button>
@@ -2301,7 +2578,7 @@ const MODULE_CMD={
  "Richiamo semantico ricordi":"cosa ricordi","Note":"note","Lista attività":"lista",
  "Backup esportabile":"backup","Segreteria chiamate":"segreteria",
  "Vault accessi cifrato":"accessi","Evento calendario .ics":"crea evento prova domani alle 10",
- "Generatore QR":"qr: Jarvis V205","Apri siti":"apri youtube",
+ "Generatore QR":"qr: Jarvis V206","Apri siti":"apri youtube",
  "Cerca su Google":"cerca jarvis","Controllo di tutti i siti":"controlla tutti i siti",
  "Meteo reale":"meteo","Mappa dentro Jarvis":"mappa Roma","Vista satellitare":"vista satellitare",
  "Timer e promemoria":"timer attivi","Generatore password":"genera password",
@@ -2329,7 +2606,7 @@ function runModule(i){
     return reply("Scrivi cosa cercare su "+site+" e premi INVIA.");}
   const cmd=MODULE_CMD[m.name];
   if(cmd==="__listen")return toggleListen();
-  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V205, pronto ai tuoi ordini.");
+  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V206, pronto ai tuoi ordini.");
   if(cmd==="__layout"){showDevPick();
     return reply("Il dispositivo lo scegli tu, niente automatico. Ora: "+deviceName()+
       ". Tocca TELEFONO o PC, oppure di' «modalità telefono» / «modalità PC».");}
@@ -2443,12 +2720,15 @@ window.vaultOpenUI=async idx=>{const i=(window._vaultItems||[])[idx];if(!i)retur
   if(i.url)openURL(/^https?:/.test(i.url)?i.url:"https://"+i.url,i.name);
   reply("Password di "+i.name+" copiata: incollala nel sito. Utente: "+i.user);};
 function panelAiuto(){
-  sheet("GUIDA JARVIS V205",`
+  sheet("GUIDA JARVIS V206",`
   <h3>Parlare</h3><ul>
     <li>Tocca <b>ASCOLTA</b> in alto e parla: eseguo i comandi e rispondo a voce.</li>
     <li>Comandi in sequenza: «meteo e poi apri YouTube».</li></ul>
   <h3>Azioni immediate</h3><ul>
     <li>«Apri WhatsApp / YouTube / Spotify / Vinted…» (${Object.keys(SITES).length} siti noti)</li>
+    <li>Azioni istantanee, senza frasi di contorno: apro, chiamo, cerco e basta. Anche solo il nome: «YouTube», «Posta».</li>
+    <li>«Chiama mamma» chiama subito: la prima volta dimmi il numero («il numero di mamma è …»), resta solo su questo telefono. «Contatti» · «WhatsApp a mamma: …» · «Messaggio a mamma: …»</li>
+    <li>Imparo azioni nuove: «Impara: quando dico X fai Y» · «Cosa hai imparato» · «Dimentica azione X». Se mi chiedi qualcosa che non so fare, lo scopro, lo faccio e lo ricordo: la prossima volta è istantaneo.</li>
     <li>«Cerca scarpe su Zalando» · «Cerca … ovunque» (tutti i siti) · «Controlla tutti i siti»</li>
     <li>Telefono o PC lo scegli tu, niente riconoscimento automatico: pulsanti
     TELEFONO / PC in alto, oppure «modalità telefono» / «modalità PC». Telefono = essenziale
@@ -2464,7 +2744,7 @@ function panelAiuto(){
     <li>«Calcola 128 per 46» · «Aggiungi IVA a 100» · «Togli IVA da 122» · «10 litri in galloni»</li>
     <li>«Quanti giorni mancano a Natale» · «Che giorno sarà tra 10 giorni»</li>
     <li>«Cancella nota latte» · «Fatto: comprare il latte» · «Stop» ferma la risposta</li>
-    <li>«Traduci buongiorno in inglese» · «Chiama 333…» · «Scanner» · «Analizza foto»</li></ul>
+    <li>«Traduci buongiorno in inglese» · «Chiama mamma» · «Prenota un volo per Roma» · «Scanner» · «Analizza foto»</li></ul>
   <h3>Cervello</h3><ul>
     <li>«Usa Groq» / «Usa il mio cervello» / «Cambia cervello» · «Test cervello» · «Autotest»</li>
     <li>«Voto» pagella dal vivo · «Diagnostica completa» misure reali · «Prova voce e microfono»</li>
@@ -2507,7 +2787,7 @@ function panelVoto(){
   const rows=scoreRows();
   const avg=rows.reduce((a,r)=>a+r[1],0)/rows.length;
   const fmt=v=>v.toFixed(1).replace(".",",").replace(",0","");
-  sheet("PAGELLA JARVIS V205",`
+  sheet("PAGELLA JARVIS V206",`
   <p>Voti <b>misurati adesso su questo dispositivo</b>, non promessi.
   Media attuale: <b style="font-size:19px;color:var(--or)">${fmt(avg)} su 10</b>${avg>=9.95?" — tutto a 10.":". Le voci sotto il 10 salgono da sole appena colleghi ciò che manca: i pulsanti qui sotto ti portano dritto lì."}</p>
   <div class="score">
@@ -2537,7 +2817,7 @@ async function panelDiagnostica(){
   const row=(k,v,cls)=>{const tr=document.createElement("tr");
     tr.innerHTML="<td>"+esc(k)+'</td><td class="'+(cls||"")+'">'+esc(v)+"</td>";tab.appendChild(tr);return tr;};
   const mods=moduleRegistryCached();
-  row("Versione","Jarvis V205 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
+  row("Versione","Jarvis V206 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
   row("Orbe","12.900 particelle · "+(orbOK?"WebGL":"2D")+" · "+(fps||"—")+" fps",orbOK?"on":"warn");
   row("Moduli",mods.filter(m=>m.ok).length+" pronti su "+mods.length,"on");
   row("Rete",navigator.onLine?("online"+(navigator.connection&&navigator.connection.effectiveType?" · "+navigator.connection.effectiveType:"")):"offline",
@@ -2591,8 +2871,8 @@ async function voiceMicTest(){
   closePanel();
   if(!("speechSynthesis"in window))
     return reply("Questo browser non ha la sintesi vocale: la voce in uscita non è disponibile qui.");
-  speak("Prova voce: sono Jarvis V205 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
-  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V205 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
+  speak("Prova voce: sono Jarvis V206 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
+  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V206 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
   setTimeout(()=>{if(!listening&&!(mediaRec&&mediaRec.state==="recording"))toggleListen();},wait);
   return "Prova voce avviata: subito dopo si apre il microfono.";
 }
@@ -2602,7 +2882,7 @@ async function autotest(){
   status("AUTOTEST IN CORSO…","busy");setMood("think");
   if(!fps)await new Promise(r=>setTimeout(r,700));
   const R=[];const ok=(n,c,d)=>R.push((c?"✓ ":"✗ ")+n+(d?" — "+d:""));
-  ok("Motore unico V205",true,"un solo file leggero");
+  ok("Motore unico V206",true,"un solo file leggero");
   ok("Orbe 12.900 particelle",orbOK,"WebGL, centro esatto");
   ok("FPS orbe",fps>=20,fps+" fps");
   ok("Orologio vivo",/\d{2}:\d{2}:\d{2}/.test($("clock").textContent),$("clock").textContent);
@@ -2675,8 +2955,25 @@ async function autotest(){
       const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{"Authorization":"Bearer "+groqKey()}});
       ok("Groq raggiungibile",r.ok,Math.round(performance.now()-t0)+" ms");
     }catch(e){ok("Groq raggiungibile",false,e.message);}}
+  ok("Azioni istantanee",isInstantCmd("chiama mamma")&&isInstantCmd("apri youtube")&&
+    isInstantCmd("youtube")&&!isInstantCmd("perche il cielo e blu"),
+    "ordini diretti saltano la coda, niente chiacchiere");
+  const cTest=saveContact("__prova__","3330000000");
+  const cOk=!!findContact("__prova__")&&findContact("__prova__").number==="3330000000";
+  delete contacts["__prova__"];saveContacts();
+  ok("Contatti chiama-nome",cOk,Object.keys(contacts).length+" contatti salvati qui");
+  learnSkill("modalita prova xyz",{cmd:"nota: prova"},"insegnata");
+  const skOk=!!matchSkill("modalita prova xyz",true);
+  skills=skills.filter(sk=>sk.trigger!=="modalita prova xyz");saveSkills();
+  ok("Azioni imparate",skOk,skills.length+" azioni ricordate");
+  const planTest=composePlan("prenota un volo per Roma");
+  ok("Scopre azioni nuove",!!planTest&&planTest.tags[0][0]==="CERCA_SU",
+    "prenota/compra/ordina composti da solo");
+  ok("Tag Groq in streaming",typeof executeTag==="function"&&
+    ("[[SITO:youtube]]".match(TAG_RE)||[]).length===1,
+    "azione eseguita appena il tag arriva");
   const passed=R.filter(r=>r.startsWith("✓")).length;
-  return reply("Autotest V205: "+passed+" su "+R.length+" controlli superati.\n"+R.join("\n"));
+  return reply("Autotest V206: "+passed+" su "+R.length+" controlli superati.\n"+R.join("\n"));
 }
 
 /* ---------- foto da analizzare ---------- */
@@ -2712,9 +3009,9 @@ $("backuppick").addEventListener("change",async e=>{
 
 /* ---------- chip rapidi (imparano dalle abitudini) ---------- */
 function renderChips(){
-  const base=["Meteo","Riepilogo","Apri YouTube","Note","Dove sono","Voto","Diagnostica completa","Aiuto"];
+  const base=["Meteo","Chiama mamma","Apri YouTube","Note","Dove sono","Riepilogo","Voto","Diagnostica completa","Aiuto"];
   const fav=Object.entries(habits).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>k);
-  const list=[...new Set(fav.concat(base))].slice(0,8);
+  const list=[...new Set(fav.concat(base))].slice(0,9);
   $("chips").innerHTML=list.map(c=>'<button class="chip" type="button">'+esc(c)+"</button>").join("");
   $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>handleCommand(b.textContent));
 }
@@ -2726,7 +3023,7 @@ function renderHud(){
   $("sb-mod").textContent=attivi+"/"+mods.length;
   $("foot-dev").innerHTML=deviceName()+" · <b>"+mods.length+" moduli · "+attivi+" pronti</b>";
   if(isEssential())return; /* HUD nascosti: niente lavoro inutile sul telefono */
-  $("hud-tl").innerHTML="SISTEMA <b>V205</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
+  $("hud-tl").innerHTML="SISTEMA <b>V206</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
   $("hud-tr").innerHTML="CERVELLO <b>"+(cfg.brain==="groq"?"GROQ":"LOCALE")+"</b><br>MODELLO <b>"+esc(cfg.lmodel)+"</b><br>MODULI <b>"+mods.length+" · "+attivi+" PRONTI</b>";
   $("hud-bl").innerHTML="PARTICELLE <b>12.900</b><br>RENDER <b>WEBGL</b><br>CENTRO <b>ESATTO</b>";
   $("hud-br").innerHTML="PONTE PC <b>"+(bridgeCfg().url?"COLLEGATO":"—")+"</b><br>TELEGRAM <b>"+(cfg.tgToken?"ATTIVO":"—")+"</b><br>MEMORIA <b>"+memory.length+" FATTI</b>";
@@ -2755,7 +3052,7 @@ if(isEssential()){
   if(!groqKey())addMsg("JARVIS","Per le domande libere e la voce su questo browser serve la chiave Groq, una volta sola:","j",
     [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")]]);
 }else{
-  sayLog(greet+", "+(cfg.name||"Cristian")+". Jarvis V205 pronto: orbe a 12.900 particelle centrato, "+
+  sayLog(greet+", "+(cfg.name||"Cristian")+". Jarvis V206 pronto: orbe a 12.900 particelle centrato, "+
     (groqKey()?"Groq collegato.":"azioni attive; chiave Groq da incollare una volta in Impostazioni.")+
     " Tocca ASCOLTA e parla, o scrivi qui sotto.");
   if(!groqKey())addMsg("JARVIS","Tocca per inserire la chiave:","j",
@@ -2767,7 +3064,7 @@ if(expiredTimers.length)sayLog("Mentre eri via è scaduto "+expiredTimers.length
 booted=true;$("log").scrollTop=0;
 if(!cfg.device)showDevPick(); /* prima volta: sceglie Cristian, non indovino io */
 setInterval(renderHud,15000);
-console.log("[JARVIS V205] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
+console.log("[JARVIS V206] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
 </script>
 </body>
 </html>
