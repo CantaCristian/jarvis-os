@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JARVIS V233</title>
+<title>JARVIS V235</title>
 <meta name="theme-color" content="#01050e">
-<meta name="description" content="Jarvis V233, assistente personale di Cristian. Automiglioramento con esperimenti: ipotesi dal punto più debole, base fotografata, verdetto misurato, previsione di crescita dai dati veri, velocità di apprendimento, classifica miglioramenti per punti guadagnabili, salute dell'apprendimento. Scrittura 22: avviso pioggia, variazione lavoro, consegna lavoro, rinnovo preventivo, richiamo garanzia. Professionista 21: attesa materiali, amministrazione, pubblicità, minimo fatturabile, formazione. Telegram, doppio cervello Jarvis + Groq, casa spaziale, orbe a 12.900 particelle.">
+<meta name="description" content="Jarvis V235, assistente personale di Cristian. Codice vivo: Jarvis legge il proprio codice in esecuzione (funzioni, salute, doppioni, errori veri), cerca dentro il codice e si adatta a Cristian dai dati veri con patch reversibili verificate dall'esame di regressione e rollback: scorciatoie personalizzate, alias, voce, interfaccia, focus. Automiglioramento autonomo, scrittura 24, professionista 23. Telegram, doppio cervello Jarvis + Groq, casa spaziale, orbe a 12.900 particelle.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -349,12 +349,16 @@ td:first-child{font-size:13.5px;color:#a8d4e6}
 .wr-diff ins{background:rgba(34,197,94,.26);color:#bbf7d0;text-decoration:none;border-radius:4px;padding:0 2px}
 .money-in{color:#4ade80;font-weight:700}.money-out{color:#f87171;font-weight:700}
 .due-soon{color:#fbbf24;font-weight:700}.due-late{color:#f87171;font-weight:700}
+/* V235 — patch interfaccia: testo più grande se Cristian fatica a leggere */
+body.adapt-big .msg{font-size:17.5px;line-height:1.5}
+body.adapt-big #cmd{font-size:19px}
+body.adapt-big .chip{font-size:16.5px;padding:11px 19px;min-height:48px}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand"><h1>JARVIS</h1><span class="ver">V233</span><span class="when" id="headwhen"></span></div>
+    <div class="brand"><h1>JARVIS</h1><span class="ver">V235</span><span class="when" id="headwhen"></span></div>
     <nav>
       <div class="devswitch" role="group" aria-label="Dispositivo: lo scegli tu, Telefono o PC">
         <button type="button" id="devTel" aria-pressed="false" title="Modalità Telefono: essenziale e leggera">TELEFONO</button>
@@ -385,7 +389,7 @@ td:first-child{font-size:13.5px;color:#a8d4e6}
     <input id="cmd" type="text" autocomplete="off" enterkeyhint="send" aria-label="Comando per Jarvis" placeholder="Scrivi o parla: «meteo», «apri YouTube», «ricorda che…»">
     <button id="send" type="submit">INVIA</button>
   </form>
-  <footer><span>JARVIS <b>V233</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
+  <footer><span>JARVIS <b>V235</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
 </div>
 <div class="overlay" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="devpick" role="dialog" aria-modal="true" aria-labelledby="devpick-t">
@@ -520,6 +524,15 @@ $("pickPc").onclick=()=>setDevice("pc");
 $("pickLater").onclick=()=>{hideDevPick();
   act("Resto leggero · scegli Telefono o PC quando vuoi");};
 applyLayout();
+/* V235: stato adattamento inizializzato subito, prima di chip e avvio */
+let adapt=LS.get("jarvis_adattamento_v235",null);
+if(!adapt||typeof adapt!=="object"||Array.isArray(adapt))adapt={};
+adapt.patches=Array.isArray(adapt.patches)?adapt.patches:[];
+adapt.shortcuts=Array.isArray(adapt.shortcuts)?adapt.shortcuts:[];
+adapt.errors=Array.isArray(adapt.errors)?adapt.errors:[];
+adapt.hours=adapt.hours&&typeof adapt.hours==="object"?adapt.hours:{};
+adapt.cats=adapt.cats&&typeof adapt.cats==="object"?adapt.cats:{};
+const saveAdapt=()=>LS.set("jarvis_adattamento_v235",adapt);
 
 /* ---------- stato e chat ---------- */
 let mood="idle",amp=.12,ampTarget=.12,listening=false,booted=false;
@@ -1644,7 +1657,7 @@ function scheduleTimer(end,label){
     reply("Timer finito"+(label?": "+label:"")+".");
     try{navigator.vibrate&&navigator.vibrate([220,120,220]);}catch(e){}
     if("Notification"in window&&Notification.permission==="granted")
-      new Notification("Jarvis V233",{body:"Timer finito"+(label?": "+label:"")});
+      new Notification("Jarvis V235",{body:"Timer finito"+(label?": "+label:"")});
   },Math.max(0,end-Date.now()));
   timers.push({id,end,label:label||""});saveTimers();
 }
@@ -1864,7 +1877,7 @@ function systemPrompt(query){
   deviceName()+" ("+(isEssential()?"essenziale":"completo")+").\n"+
   (mem?"Memoria su Cristian (pertinente prima):\n"+mem+"\n":"")+
   (nt?"Note:\n"+nt+"\n":"")+(open?"Attività aperte:\n"+open+"\n":"")+
-  (habitsTop?"Comandi frequenti: "+habitsTop+"\n":"")+correctionsContext()+casaContext()+
+  (habitsTop?"Comandi frequenti: "+habitsTop+"\n":"")+correctionsContext()+(typeof prefsContext==="function"?prefsContext():"")+(typeof adaptContext==="function"?adaptContext():"")+casaContext()+
   (Object.keys(contacts).length?"Contatti salvati, chiamabili con [[CHIAMA:nome]]: "+
     Object.values(contacts).map(c=>c.name).join(", ")+".\n":"")+
   "REGOLA AZIONI, la più importante: se Cristian chiede un'azione (aprire, cercare, chiamare, inviare, salvare, timer, prenotare, comprare…), rispondi SOLO con i tag, zero parole. "+
@@ -2416,7 +2429,7 @@ async function localBrain(raw){
       "Quando vuoi.","Fatto volentieri. Altro?"]));}
   if(/^(chi sei|come ti chiami)/.test(n)){
     if(groqLive)return null;
-    return reply("Sono Jarvis V233, il tuo assistente personale: doppio cervello Jarvis + Groq che si accorda prima di rispondere, azioni istantanee, memoria sul dispositivo, casa, moduli per computer, Alexa e Telegram.");}
+    return reply("Sono Jarvis V235, il tuo assistente personale: leggo il mio stesso codice, mi adatto a te dai tuoi dati veri, doppio cervello Jarvis + Groq che si accorda prima di rispondere, azioni istantanee, memoria sul dispositivo, casa, moduli per computer, Alexa e Telegram.");}
   if(/^(aiuto|apri aiuto|guida|cosa sai fare|comandi|manuale)/.test(n)){openPanel("aiuto");
     return act("Guida");}
   m=n.match(/^(?:che giorno (?:sara|e)|che data sara) tra (\d+) giorni/);
@@ -2466,7 +2479,7 @@ async function localBrain(raw){
       ". Cambia dai pulsanti TELEFONO / PC in alto, o di' «modalità PC» / «modalità telefono».");
   if(/^(stato|come va il sistema|diagnostica rapida)$/.test(n)){
     const mods=moduleRegistry();
-    return reply("Jarvis V233 · dispositivo "+deviceName()+" ("+
+    return reply("Jarvis V235 · dispositivo "+deviceName()+" ("+
       (isEssential()?"essenziale":"completo")+") · cervello "+
       (brainLive()?brainLabel()+" collegato":cfg.brain==="locale"?"emergenza offline":brainLabel()+" senza chiave")+
       " · "+mods.filter(x=>x.ok).length+"/"+mods.length+" moduli pronti · orbe "+fps+
@@ -2567,7 +2580,7 @@ async function localBrain(raw){
       return reply("Batteria al "+Math.round(b.level*100)+"%"+(b.charging?", in carica.":"."));}
     return reply("Questo dispositivo non condivide il livello batteria con i siti (iPhone lo blocca).");}
   if(/^(condividi|invia) (jarvis|questo)/.test(n)){
-    if(navigator.share){navigator.share({title:"Jarvis V233",text:"Il mio Jarvis personale"}).catch(()=>{});
+    if(navigator.share){navigator.share({title:"Jarvis V235",text:"Il mio Jarvis personale"}).catch(()=>{});
       return act("Condivisione");}
     return reply("Condivisione non disponibile in questo browser.");}
   if(/^(controlla la chiave|prova groq|test groq)/.test(n))return testGroq();
@@ -2786,14 +2799,14 @@ async function shareScreen(){
   return groqVision(c.toDataURL("image/jpeg",.82),"Descrivi in italiano cosa c'è sullo schermo e segnala errori o cose importanti.");
 }
 function exportBackup(){
-  const data={versione:"V233",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,casa,
-    segreteria,scrittura:writingDrafts,diario:actionJournal,azioni:skills,correzioni:corrections,autotest:autotestHistory,crescita:growthHistory,
+  const data={versione:"V235",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,casa,
+    segreteria,scrittura:writingDrafts,diario:actionJournal,azioni:skills,correzioni:corrections,autotest:autotestHistory,crescita:growthHistory,esiti:outcomes,autolog:autoLog,esami:examHistory,preferenze:prefsOverride,adattamento:adapt,
     cassa:proLedger,scadenze:proDeadlines,preventivi:proQuotes,clienti:proClients,
     fatture:proInvoices,ore:proHours,dizionario:wrDict,
     impostazioni:Object.assign({},cfg,{lkey:"",tgToken:""})};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-  a.download="jarvis-v215-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  a.download="jarvis-v234-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
 /* ---------- composizione: azioni mai viste, scoperte da solo ----------
@@ -2848,7 +2861,7 @@ let cmdHistory=[],histIdx=0;
    anche mentre Groq sta ancora pensando o parlando */
 function isInstantCmd(raw){
   const n=norm(raw);
-  if(/^(apri|avvia|lancia|vai su|vai a|portami|cerca|ricerca|chiama|telefona|contatti|rubrica|il numero di|numero di|salva contatto|contatto|che numero|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|scorciatoia|naviga|indicazioni|mappa|mostrami|moduli|telemetria|impostazioni|cervello|scanner|segreteria|prezzo|video|musica|canzone|ricetta|voli|treni|hotel|lavoro|meteo|che tempo|dove sono|vista satellitare|satellite|che ore|ora|che giorno|data|oggi|stato|riepilogo|riassunto|batteria|volume|alza|abbassa|muto|pausa|play|brano|blocca|annulla|cancella|dimentica|fatto|segna|usa|passa|cambia cervello|doppio cervello|due cervelli|come avete deciso|delibera|modalita|schermo|tieni|condividi|backup|notizie|news|voto|pagella|diagnostica|autotest|autodiagnosi|autodiagnostica|fai partire|sistema tutto|test|prova|controlla|verifica|accedi|accessi|vault|alexa|attiva routine|collega|ponte|info computer|qr|genera|crea|calcola|quanto|traduci|bussola|pulisci|svuota|importa|esporta|aiuto|guida|comandi|manuale|impara|quando dico|cosa hai imparato|azioni imparate|prenota|riserva|compra|acquista|ordina|scarica|guarda|ascolta|suona|trova|rifai|ripeti|grazie|ciao|buongiorno|buonasera|buonanotte|casa|stanze|collegati|connettiti|accendi|spegni|sono in|sono a casa|in che stanza|dispositivi|descrivi la casa|scrittura|correggi|riscrivi|scena|percorso|profilo|diario|registro|novita|tutte le conferme|professionista|piano giornata|priorita|focus|preventivo|verbale|modello|lettera|candidatura|reclamo|disdetta|sollecito|riassumi|punti chiave|persuasivo|analizza scrittura|ascolta telegram|ferma telegram|stato telegram|esco di casa|annulla ultima|entrata|uscita|incasso|spesa|bilancio|cassa|scadenza|scadenze|cliente|clienti|annuncio|titoli|rata|mutuo|ricarico|pareggio|semplifica|interesse composto|fattura|fatture|report|obiettivo|settimana|acconto|saldo|dizionario|impara parola|oggetto email|post social|profilo cv|testo tecnico|sollecita|analizza testo|revisiona|accorcia|titoli per|cerca nelle bozze|statistiche scrittura|cruscotto|pipeline|piano incassi|scheda cliente|ritenuta|rivalsa|forfettario|tariffa per|correggi tutto|sistema testo|controllo invio|prima di inviare|punti chiave veri|estrai punti|struttura testo|organizza testo|pulisci dettatura|dettatura pulita|sinonimi|email completa|registro testo|che tono ha|riepilogo ufficio|ufficio in una botta|stato ufficio|solleciti|prepara solleciti|prepara richiami|richiama preventivi|preventivi da richiamare|utile vero|quanto mi resta|previsione cassa|classifica clienti|migliori clienti|fattura ore|ore non fatturate|scadenze fiscali|esporta ufficio|backup ufficio|azioni dal testo|verbale intelligente|estrai azioni|tre lunghezze|coerenza testo|controlla coerenza|frasi corte|rendi leggibile|risposte pronte|come rispondo|agenda settimana|agenda 7 giorni|prossimi 7 giorni|clienti a rischio|rischio clienti|chi non paga|chiusura mese|chiudi il mese|controllo dati|dati mancanti|prezzo giusto|negozia|trattativa|obiezioni|follow up|followup|richiamo gentile|recensione pronta|chiedi recensione|preventivo scritto|in lettere|numero in lettere|margine lavoro|punto pareggio|pareggio costi|sconto conviene|acconto giusto|calendario incassi|incassi prossimi|contratto semplice|accordo scritto|fine lavori|rapporto lavoro|verbale fine lavori|presentazione|presentami|rispondi reclamo|gestione reclamo|ricorda appuntamento|conferma appuntamento|capacita lavoro|posso accettare|interessi ritardo|interessi di mora|riserva tasse|accantona tasse|concentrazione clienti|dipendenza clienti|pagamento anticipato|sconto pagamento immediato|contratto|appuntamento|pitch|preventivo tre opzioni|tre opzioni|avviso ritardo|comunica ritardo|aumento prezzi|lettera aumento|ringraziamento cliente|grazie cliente|condizioni lavoro|condizioni preventivo|costo trasferta|trasferta|noleggio o acquisto|conviene comprare|piano rate|rateizza|giorni fermi|costo fermo|preventivi vecchi|preventivi fermi|eta preventivi|sopralluogo|extra lavoro|variante lavoro|certificato garanzia|garanzia lavoro|difendi prezzo|prezzo alto|scusa errore|scuse cliente|materiali mq|calcola materiali|tariffa giornata|valore cliente|riserva garanzia|accantona garanzia|inizio lavori|chiusura preventivo|chiudi preventivo|referenza|chiedi referenza|passaparola|riattiva cliente|cliente dormiente|preventivo scaduto|riattiva preventivo|prezzo al mq|preventivo a mq|ammortamento|fondo insoluti|rischio insoluti|capacita annua|quanto posso fatturare|rapporto giornata|avanzamento lavori|rapporto serale|scelta materiali|scelta finiture|collaboratore|chiama aiutante|invio fattura|manda fattura|ricevuta acconto|ricevuta|costo aiutante|tasso chiusura|chiusura preventivi|fondo emergenza|cassa sicurezza|impatto aumento|aumento conviene|dopo sopralluogo|rinvio appuntamento|sposta appuntamento|confronto preventivo|preventivo concorrente|avviso ferie|chiusura ferie|prepara casa|capitale bloccato|soldi bloccati|recupero credito|preventivo imprevisti|cuscinetto imprevisti|vuoti agenda|utilizzo agenda|piano rientro|piano di rientro|ritardo materiali|materiali in ritardo|avviso vicini|avviso condominio|amministratore condominio|lettera amministratore|offerta stagionale|promo stagionale|stagionalita|subappalto|costo preventivi|tempo preventivi|costo mezzo|costo furgone|costo chilometro|avviso meteo|lavoro rimandato pioggia|accesso cantiere|consenso foto|ordine fornitore|rifiuta lavoro|no elegante|costo smaltimento|smaltimento macerie|polizza lavoro|costo polizza|costo acquisizione|acquisizione clienti|ricarico urgenza|lavoro weekend|prezzo urgenza|richiesta sal|stato avanzamento|manutenzione annuale|proposta manutenzione|avviso danno|danno accidentale|collaudo finale|aggiornamento materiali|calcolo sal|sal lavoro|ricavo manutenzione|contratti manutenzione|costo rifacimento|rifacimento lavoro|aumento materiali|conferma colore|scelta definitiva|programma lavori|cronoprogramma|sospensione lavori|pausa cantiere|documenti detrazione|passa lavoro|passaggio collega|costo cambio colore|durata cantiere|penale ritardo|detrazione|commissione collega|automiglioramento|come stai migliorando|hai sbagliato|correggiti|correzioni|regole imparate|bravo|giusto cosi|sbagliato|non era questo|riattiva azione|allenati|allenamento|autoallenamento|punteggio crescita|quanto sei cresciuto|errori ricorrenti|conflitti regole|conferma preventivo|accettazione preventivo|richiesta documenti|documenti mancanti|ripresa lavori|blocco prezzo|prezzo bloccato|ringrazia vicini|grazie vicini|clienti che ritornano|ritorno clienti|rischio pioggia|costo carburante|carburante|costo incassi lenti|incassi lenti|obiettivi crescita|i tuoi obiettivi|obiettivi jarvis|piano miglioramento|piano crescita|prossimo passo|storico allenamenti|diario allenamenti|andamento crescita|trend crescita|salva apprendimento|punto di ripristino|ripristina apprendimento|avviso domani|inizio domani|richiesta acconto|chiedi acconto|consegna chiavi|restituzione chiavi|sollecito firma|firma preventivo|auguri cliente|costo attesa firma|attesa firma|valore recensioni|costo sopralluoghi|sopralluoghi gratis|costo magazzino|magazzino materiali|valore acconto|revisione settimana|revisione settimanale|settimana jarvis|pagella azioni|azioni pagella|prossima mossa|mossa migliore|cosa faccio ora|serie crescita|giorni di fila|revisione completa|ciclo completo|conferma sopralluogo|sopralluogo confermato|preventivo pronto|preventivo da inviare|richiesta saldo|saldo finale|chiedi saldo|controllo post lavoro|post lavoro|scuse ritardo|ritardo risposta|valore passaparola|passaparola valore|costo attesa pagamento|attesa pagamento|prezzo minimo giornata|giornata minima|costo sconto|sconto concesso|clienti dormienti|valore dormienti|esperimento miglioramento|esperimento|verifica esperimento|storico esperimenti|previsione crescita|classifica miglioramenti|salute apprendimento|velocita apprendimento|avviso pioggia|variazione lavoro|consegna lavoro|rinnovo preventivo|richiamo garanzia|costo attesa materiali|attesa materiali|costo amministrazione|rendimento pubblicita|minimo fatturabile|costo formazione)\b/.test(n))return true;
+  if(/^(apri|avvia|lancia|vai su|vai a|portami|cerca|ricerca|chiama|telefona|contatti|rubrica|il numero di|numero di|salva contatto|contatto|che numero|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|scorciatoia|naviga|indicazioni|mappa|mostrami|moduli|telemetria|impostazioni|cervello|scanner|segreteria|prezzo|video|musica|canzone|ricetta|voli|treni|hotel|lavoro|meteo|che tempo|dove sono|vista satellitare|satellite|che ore|ora|che giorno|data|oggi|stato|riepilogo|riassunto|batteria|volume|alza|abbassa|muto|pausa|play|brano|blocca|annulla|cancella|dimentica|fatto|segna|usa|passa|cambia cervello|doppio cervello|due cervelli|come avete deciso|delibera|modalita|schermo|tieni|condividi|backup|notizie|news|voto|pagella|diagnostica|autotest|autodiagnosi|autodiagnostica|fai partire|sistema tutto|test|prova|controlla|verifica|accedi|accessi|vault|alexa|attiva routine|collega|ponte|info computer|qr|genera|crea|calcola|quanto|traduci|bussola|pulisci|svuota|importa|esporta|aiuto|guida|comandi|manuale|impara|quando dico|cosa hai imparato|azioni imparate|prenota|riserva|compra|acquista|ordina|scarica|guarda|ascolta|suona|trova|rifai|ripeti|grazie|ciao|buongiorno|buonasera|buonanotte|casa|stanze|collegati|connettiti|accendi|spegni|sono in|sono a casa|in che stanza|dispositivi|descrivi la casa|scrittura|correggi|riscrivi|scena|percorso|profilo|diario|registro|novita|tutte le conferme|professionista|piano giornata|priorita|focus|preventivo|verbale|modello|lettera|candidatura|reclamo|disdetta|sollecito|riassumi|punti chiave|persuasivo|analizza scrittura|ascolta telegram|ferma telegram|stato telegram|esco di casa|annulla ultima|entrata|uscita|incasso|spesa|bilancio|cassa|scadenza|scadenze|cliente|clienti|annuncio|titoli|rata|mutuo|ricarico|pareggio|semplifica|interesse composto|fattura|fatture|report|obiettivo|settimana|acconto|saldo|dizionario|impara parola|oggetto email|post social|profilo cv|testo tecnico|sollecita|analizza testo|revisiona|accorcia|titoli per|cerca nelle bozze|statistiche scrittura|cruscotto|pipeline|piano incassi|scheda cliente|ritenuta|rivalsa|forfettario|tariffa per|correggi tutto|sistema testo|controllo invio|prima di inviare|punti chiave veri|estrai punti|struttura testo|organizza testo|pulisci dettatura|dettatura pulita|sinonimi|email completa|registro testo|che tono ha|riepilogo ufficio|ufficio in una botta|stato ufficio|solleciti|prepara solleciti|prepara richiami|richiama preventivi|preventivi da richiamare|utile vero|quanto mi resta|previsione cassa|classifica clienti|migliori clienti|fattura ore|ore non fatturate|scadenze fiscali|esporta ufficio|backup ufficio|azioni dal testo|verbale intelligente|estrai azioni|tre lunghezze|coerenza testo|controlla coerenza|frasi corte|rendi leggibile|risposte pronte|come rispondo|agenda settimana|agenda 7 giorni|prossimi 7 giorni|clienti a rischio|rischio clienti|chi non paga|chiusura mese|chiudi il mese|controllo dati|dati mancanti|prezzo giusto|negozia|trattativa|obiezioni|follow up|followup|richiamo gentile|recensione pronta|chiedi recensione|preventivo scritto|in lettere|numero in lettere|margine lavoro|punto pareggio|pareggio costi|sconto conviene|acconto giusto|calendario incassi|incassi prossimi|contratto semplice|accordo scritto|fine lavori|rapporto lavoro|verbale fine lavori|presentazione|presentami|rispondi reclamo|gestione reclamo|ricorda appuntamento|conferma appuntamento|capacita lavoro|posso accettare|interessi ritardo|interessi di mora|riserva tasse|accantona tasse|concentrazione clienti|dipendenza clienti|pagamento anticipato|sconto pagamento immediato|contratto|appuntamento|pitch|preventivo tre opzioni|tre opzioni|avviso ritardo|comunica ritardo|aumento prezzi|lettera aumento|ringraziamento cliente|grazie cliente|condizioni lavoro|condizioni preventivo|costo trasferta|trasferta|noleggio o acquisto|conviene comprare|piano rate|rateizza|giorni fermi|costo fermo|preventivi vecchi|preventivi fermi|eta preventivi|sopralluogo|extra lavoro|variante lavoro|certificato garanzia|garanzia lavoro|difendi prezzo|prezzo alto|scusa errore|scuse cliente|materiali mq|calcola materiali|tariffa giornata|valore cliente|riserva garanzia|accantona garanzia|inizio lavori|chiusura preventivo|chiudi preventivo|referenza|chiedi referenza|passaparola|riattiva cliente|cliente dormiente|preventivo scaduto|riattiva preventivo|prezzo al mq|preventivo a mq|ammortamento|fondo insoluti|rischio insoluti|capacita annua|quanto posso fatturare|rapporto giornata|avanzamento lavori|rapporto serale|scelta materiali|scelta finiture|collaboratore|chiama aiutante|invio fattura|manda fattura|ricevuta acconto|ricevuta|costo aiutante|tasso chiusura|chiusura preventivi|fondo emergenza|cassa sicurezza|impatto aumento|aumento conviene|dopo sopralluogo|rinvio appuntamento|sposta appuntamento|confronto preventivo|preventivo concorrente|avviso ferie|chiusura ferie|prepara casa|capitale bloccato|soldi bloccati|recupero credito|preventivo imprevisti|cuscinetto imprevisti|vuoti agenda|utilizzo agenda|piano rientro|piano di rientro|ritardo materiali|materiali in ritardo|avviso vicini|avviso condominio|amministratore condominio|lettera amministratore|offerta stagionale|promo stagionale|stagionalita|subappalto|costo preventivi|tempo preventivi|costo mezzo|costo furgone|costo chilometro|avviso meteo|lavoro rimandato pioggia|accesso cantiere|consenso foto|ordine fornitore|rifiuta lavoro|no elegante|costo smaltimento|smaltimento macerie|polizza lavoro|costo polizza|costo acquisizione|acquisizione clienti|ricarico urgenza|lavoro weekend|prezzo urgenza|richiesta sal|stato avanzamento|manutenzione annuale|proposta manutenzione|avviso danno|danno accidentale|collaudo finale|aggiornamento materiali|calcolo sal|sal lavoro|ricavo manutenzione|contratti manutenzione|costo rifacimento|rifacimento lavoro|aumento materiali|conferma colore|scelta definitiva|programma lavori|cronoprogramma|sospensione lavori|pausa cantiere|documenti detrazione|passa lavoro|passaggio collega|costo cambio colore|durata cantiere|penale ritardo|detrazione|commissione collega|automiglioramento|come stai migliorando|hai sbagliato|correggiti|correzioni|regole imparate|bravo|giusto cosi|sbagliato|non era questo|riattiva azione|allenati|allenamento|autoallenamento|punteggio crescita|quanto sei cresciuto|errori ricorrenti|conflitti regole|conferma preventivo|accettazione preventivo|richiesta documenti|documenti mancanti|ripresa lavori|blocco prezzo|prezzo bloccato|ringrazia vicini|grazie vicini|clienti che ritornano|ritorno clienti|rischio pioggia|costo carburante|carburante|costo incassi lenti|incassi lenti|obiettivi crescita|i tuoi obiettivi|obiettivi jarvis|piano miglioramento|piano crescita|prossimo passo|storico allenamenti|diario allenamenti|andamento crescita|trend crescita|salva apprendimento|punto di ripristino|ripristina apprendimento|avviso domani|inizio domani|richiesta acconto|chiedi acconto|consegna chiavi|restituzione chiavi|sollecito firma|firma preventivo|auguri cliente|costo attesa firma|attesa firma|valore recensioni|costo sopralluoghi|sopralluoghi gratis|costo magazzino|magazzino materiali|valore acconto|revisione settimana|revisione settimanale|settimana jarvis|pagella azioni|azioni pagella|prossima mossa|mossa migliore|cosa faccio ora|serie crescita|giorni di fila|revisione completa|ciclo completo|conferma sopralluogo|sopralluogo confermato|preventivo pronto|preventivo da inviare|richiesta saldo|saldo finale|chiedi saldo|controllo post lavoro|post lavoro|scuse ritardo|ritardo risposta|valore passaparola|passaparola valore|costo attesa pagamento|attesa pagamento|prezzo minimo giornata|giornata minima|costo sconto|sconto concesso|clienti dormienti|valore dormienti|esperimento miglioramento|esperimento|verifica esperimento|storico esperimenti|previsione crescita|classifica miglioramenti|salute apprendimento|velocita apprendimento|avviso pioggia|variazione lavoro|consegna lavoro|rinnovo preventivo|richiamo garanzia|costo attesa materiali|attesa materiali|costo amministrazione|rendimento pubblicita|minimo fatturabile|costo formazione|ciclo autonomo|migliorati da solo|automiglioramento autonomo|esame|esame regressione|testa te stesso|regressione|autonomia|quanto sei autonomo|cosa hai cambiato da solo|diario automiglioramento|annulla automiglioramento|preferenze imparate|rispondi corto|rispondi dettagliato|rispondi normale|ciclo automatico|conferma pagamento|foto sopralluogo|richiesta foto sopralluogo|proposta pacchetto|scadenza garanzia|recensione negativa|risposta recensione negativa|costo straordinari|riserva materiali|costo attrezzi|valore ora libera|costo attesa cliente|autodiagnosi piena|diagnosi piena|controllati tutto|adattati a me|adattati|codice vivo|leggi il tuo codice|mappa codice|salute codice|errori codice|cerca nel codice|mostra funzione|chi chiama|cosa hai capito di me|profilo cristian|patch|diario patch|annulla adattamento|livello adattamento|esporta rapporto codice|scorciatoie mie|prima e dopo|materiale arrivato|ritocco gratuito|consegna documenti|preventivo 24 ore|preventivo in 24 ore|margine ora|prezzo giornata|credito fornitore|valore agenda|sconto quantita)\b/.test(n))return true;
   return !!(resolveSite(n)||APPS[n]||matchSkill(raw,true));
 }
 async function handleCommand(rawIn){
@@ -3147,6 +3160,13 @@ function moduleRegistry(){
      ["Impara dai cervelli e poi fa da solo",true],
      ["Risparmio batteria orbe",true],["Errori globali senza freeze",true],
      ["Stato rete in tempo reale",true],["Risposte non prestabilite (doppio cervello)",brainLive()],
+     ["Codice vivo: leggo il mio codice e mi adatto a Cristian",true],
+     ["Patch reversibili verificate dall'esame, con rollback",true],
+     ["Profilo Cristian dai dati veri (abitudini, orari, focus)",true],
+     ["Automiglioramento autonomo: ciclo chiuso con rollback",true],
+     ["Registro esiti e ripetizioni capite da solo",true],
+     ["Esame di regressione personale a secco",true],
+     ["Preferenze apprese obbedite dai due cervelli",true],
      ["Automiglioramento: revisione settimanale dai dati veri",true],
      ["Pagella azioni imparate e prossima mossa migliore",true],
      ["Serie di giorni di crescita e revisione completa",true],
@@ -3198,8 +3218,8 @@ function openPanel(name,arg){
   if(name==="qr")return panelQR(arg);
   if(name==="voto")return panelVoto();
   if(name==="diagnostica")return panelDiagnostica();
-  if(name==="scrittura"){panelScrittura(arg);injectScrittura216();injectScrittura217();injectScrittura218();injectScrittura219();injectScrittura220();injectScrittura221();injectScrittura222();injectScrittura223();injectScrittura224();injectScrittura225();injectScrittura226();injectScrittura227();injectScrittura228();injectScrittura229();injectScrittura230();injectScrittura231();injectScrittura232();injectScrittura233();return;}
-  if(name==="professionista"){panelProfessionista();injectProfessionista216();injectProfessionista217();injectProfessionista218();injectProfessionista219();injectProfessionista220();injectProfessionista221();injectProfessionista222();injectProfessionista223();injectProfessionista224();injectProfessionista225();injectProfessionista226();injectProfessionista227();injectProfessionista228();injectProfessionista229();injectProfessionista230();injectProfessionista231();injectProfessionista232();injectProfessionista233();return;}
+  if(name==="scrittura"){panelScrittura(arg);injectScrittura216();injectScrittura217();injectScrittura218();injectScrittura219();injectScrittura220();injectScrittura221();injectScrittura222();injectScrittura223();injectScrittura224();injectScrittura225();injectScrittura226();injectScrittura227();injectScrittura228();injectScrittura229();injectScrittura230();injectScrittura231();injectScrittura232();injectScrittura233();injectScrittura234();injectScrittura235();return;}
+  if(name==="professionista"){panelProfessionista();injectProfessionista216();injectProfessionista217();injectProfessionista218();injectProfessionista219();injectProfessionista220();injectProfessionista221();injectProfessionista222();injectProfessionista223();injectProfessionista224();injectProfessionista225();injectProfessionista226();injectProfessionista227();injectProfessionista228();injectProfessionista229();injectProfessionista230();injectProfessionista231();injectProfessionista232();injectProfessionista233();injectProfessionista234();injectProfessionista235();return;}
 }
 function panelRicerca(q){
   const query=String(q||"");
@@ -3242,6 +3262,9 @@ function panelModuli(focus){
         <button class="btn" onclick="closePanel();checkAllSites()">CONTROLLA SITI</button>
         <button class="btn" onclick="openPanel('aiuto')">GUIDA</button>
         <button class="btn" onclick="closePanel();handleCommand('riepilogo')">RIEPILOGO</button>
+        <button class="btn hot" onclick="closePanel();handleCommand('autodiagnosi piena')">AUTODIAGNOSI PIENA</button>
+        <button class="btn hot" onclick="closePanel();handleCommand('adattati a me')">ADATTATI A ME</button>
+        <button class="btn hot" onclick="closePanel();handleCommand('leggi il tuo codice')">IL MIO CODICE</button>
         <button class="btn" onclick="openPanel('diagnostica')">DIAGNOSTICA</button>
         <button class="btn" onclick="openPanel('voto')">PAGELLA</button>
         <button class="btn" onclick="closePanel();voiceMicTest()">PROVA VOCE E MIC</button>
@@ -3278,7 +3301,7 @@ function panelModuli(focus){
   <label>Token del bot</label><input type="password" id="tg-token" value="${esc(cfg.tgToken)}" placeholder="123456:ABC...">
   <label>Chat id</label><input type="text" id="tg-chat" value="${esc(cfg.tgChat)}" placeholder="es. 123456789">
   <div class="row"><button class="btn" onclick="saveTelegramUI()">SALVA TELEGRAM</button>
-  <button class="btn" onclick="telegramSend('Jarvis V233 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button>
+  <button class="btn" onclick="telegramSend('Jarvis V235 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button>
   <button class="btn hot" onclick="saveTelegramUI();startTelegramListen(true)">ASCOLTA TELEGRAM</button>
   <button class="btn" onclick="stopTelegramListen(true)">FERMA ASCOLTO</button></div>
   <p class="s" style="font-family:'Share Tech Mono',monospace;font-size:12px;margin-top:8px">
@@ -3387,7 +3410,7 @@ function panelTelemetria(){
   const b=bridgeCfg(),mods=moduleRegistry(),attivi=mods.filter(m=>m.ok).length;
   sheet("TELEMETRIA",`
   <table>
-    <tr><td>VERSIONE</td><td>Jarvis V233 · motore unico</td></tr>
+    <tr><td>VERSIONE</td><td>Jarvis V235 · motore unico</td></tr>
     <tr><td>DISPOSITIVO</td><td>${deviceName()} (scelto da te, niente automatico) · schermo ${innerWidth}×${innerHeight} · ${isEssential()?"essenziale":"completo"}</td></tr>
     <tr><td>ORBE</td><td>12.900 particelle · ${orbOK?"WebGL attivo":"ripiego 2D"} · centro esatto</td></tr>
     <tr><td>FPS</td><td id="tm-fps">${fps||"misuro…"}</td></tr>
@@ -3465,7 +3488,7 @@ function panelImpostazioni(){
   <label class="switch"><input type="checkbox" id="set-wake" ${cfg.wake?"checked":""}> Rispondi solo se dico «Jarvis» (ascolto continuo)</label>
   <label>Il tuo nome</label><input type="text" id="set-name" value="${esc(cfg.name||"Cristian")}">
   <div class="row"><button class="btn" onclick="saveSettingsUI()">SALVA VOCE</button>
-  <button class="btn" onclick="speak('Prova voce: sono Jarvis V233, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
+  <button class="btn" onclick="speak('Prova voce: sono Jarvis V235, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
   <h3>Dati</h3>
   <div class="row">
     <button class="btn" onclick="exportBackup();reply('Backup scaricato, senza chiave Groq.')">SCARICA BACKUP</button>
@@ -3603,7 +3626,7 @@ const MODULE_CMD={
  "Richiamo semantico ricordi":"cosa ricordi","Note":"note","Lista attività":"lista",
  "Backup esportabile":"backup","Segreteria chiamate":"segreteria",
  "Vault accessi cifrato":"accessi","Evento calendario .ics":"crea evento prova domani alle 10",
- "Generatore QR":"qr: Jarvis V233","Apri siti":"apri youtube",
+ "Generatore QR":"qr: Jarvis V235","Apri siti":"apri youtube",
  "Cerca su Google":"cerca jarvis","Controllo di tutti i siti":"controlla tutti i siti",
  "Meteo reale":"meteo","Mappa dentro Jarvis":"mappa Roma","Vista satellitare":"vista satellitare",
  "Timer e promemoria":"timer attivi","Generatore password":"genera password",
@@ -3641,7 +3664,7 @@ function runModule(i){
   const cmd=MODULE_CMD[m.name];
   if(cmd==="__listen")return toggleListen();
   if(cmd==="__fixall")return fixAll();
-  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V233, pronto ai tuoi ordini.");
+  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V235, pronto ai tuoi ordini.");
   if(cmd==="__layout"){showDevPick();
     return reply("Il dispositivo lo scegli tu, niente automatico. Ora: "+deviceName()+
       ". Tocca TELEFONO o PC, oppure di' «modalità telefono» / «modalità PC».");}
@@ -3760,7 +3783,7 @@ window.vaultOpenUI=async idx=>{const i=(window._vaultItems||[])[idx];if(!i)retur
   if(i.url)openURL(/^https?:/.test(i.url)?i.url:"https://"+i.url,i.name);
   reply("Password di "+i.name+" copiata: incollala nel sito. Utente: "+i.user);};
 function panelAiuto(){
-  sheet("GUIDA JARVIS V233",`
+  sheet("GUIDA JARVIS V235",`
   <h3>Parlare</h3><ul>
     <li>Tocca <b>ASCOLTA</b> in alto e parla: eseguo i comandi e rispondo a voce.</li>
     <li>Comandi in sequenza: «meteo e poi apri YouTube».</li></ul>
@@ -3845,6 +3868,12 @@ function panelAiuto(){
     <li><b>V227 ufficio</b> «Costo smaltimento kg 800 costo kg 0,25 viaggi 2 costo viaggio 40 ore 2 tariffa 30» quanto mettere in preventivo per le macerie · «Polizza lavoro premio 900 lavori 60 franchigia 500 probabilita 2» costo vero per lavoro · «Costo acquisizione spesa 300 contatti 40 chiusi 8 ticket 900 margine 35» quanto ti costa un cliente nuovo · «Ricarico urgenza ore 6 tariffa 30 ricarico 50 trasferta 40» prezzo giusto per weekend e urgenze.</li>
     <li><b>V228</b> «Richiesta SAL: Mario; ristrutturazione bagno; 60; 2700; 7 giorni» stato avanzamento con importo e scadenza scritti · «Manutenzione annuale: Mario; tinteggiatura e ritocchi; 240; 2» proposta ricorrente che riempie i mesi vuoti · «Avviso danno: Mario; graffio sul parquet; levigatura a mie spese; entro venerdì» trasparenza immediata, rimedio a carico tuo · «Collaudo finale: Mario; tinteggiatura salone; sabato alle 10» giro insieme prima del saldo · «Aggiornamento materiali: Mario; tinteggiatura; 12; 180» aumento spiegato con numeri, non a sorpresa.</li>
     <li><b>V228 ufficio</b> «Calcolo SAL totale 10000 avanzamento 60 incassato 3000 ritenuta 5» quanto chiedere adesso, ritenuta compresa · «Ricavo manutenzione clienti 20 canone 240 visite 2 ore 1 tariffa 30 costi 400» ricavo ricorrente e margine vero · «Costo rifacimento ore 4 tariffa 30 materiali 80 viaggi 1 costo viaggio 40 probabilita 10 lavori 50» quanto accantonare per le richiamate · «Aumento materiali materiali 2000 aumento 12 assorbi 25 prezzo 6000» quanto assorbi tu e quanto ribalti, con clausola pronta.</li>
+    <li><b>V235 codice vivo</b> «Adattati a me» leggo i tuoi dati veri (abitudini, orari, ripetizioni, lentezze) e il mio stesso codice, poi mi cucio addosso a te con patch reversibili: scorciatoie tue nei chip, alias per i comandi che falliscono, voce più lenta se ripeti, testo più grande sul telefono, deliberazione alleggerita se rispondo lento, focus sulla categoria che usi di più — verificate dall'esame, rollback da solo se peggioro · «Leggi il tuo codice» mappa vera: funzioni, salute, doppioni, mai chiamate · «Cerca nel codice: parola» · «Mostra funzione nome» · «Chi chiama nome» · «Errori codice» diario degli errori veri catturati · «Cosa hai capito di me» il tuo profilo dai dati · «Patch» diario · «Annulla adattamento» · «Livello adattamento» · «Autodiagnosi piena» controllo tutto (codice, esame, esiti, moduli, errori), ti dico cosa va e cosa non va, mi riparo da solo col ciclo autonomo e l'adattamento, e ti lascio solo ciò che serve te.</li>
+    <li><b>V235</b> «Prima e dopo: Mario; tinteggiatura» consenso foto e post pronto · «Materiale arrivato: Mario; la pittura; domani» · «Ritocco gratuito: Mario; tinteggiatura; tra un mese» · «Consegna documenti: Mario; tinteggiatura» · «Preventivo 24 ore: Mario; tinteggiatura» vinci sulla velocità.</li>
+    <li><b>V235 ufficio</b> «Margine ora prezzo 900 costi 350 ore 14» il numero che decide se un lavoro conviene · «Prezzo giornata fissi 6000 stipendio 30000 utile 6000 giornate 180» · «Credito fornitore importo 2000 sconto 3 giorni 30» · «Valore agenda giornate 20 occupazione 70 giornata 220» · «Sconto quantita quantita 20 prezzo 45 sconto 10».</li>
+    <li><b>V234 automiglioramento autonomo</b> «Ciclo autonomo» osservo gli esiti veri, mi esamino, intervengo da solo (spengo azioni inaffidabili, collego alias dai comandi che falliscono, risolvo conflitti facendo vincere la regola più recente) e mi riesamino: se peggioro faccio rollback da solo · «Esame» regressione a secco su tutto quello che ho imparato · «Autonomia» punteggio dagli esiti veri, ripetizioni incluse · «Cosa hai cambiato da solo» diario interventi con «Annulla automiglioramento» · «Preferenze imparate» come vuoi che risponda, imparato dalle correzioni («Rispondi corto» diretto) · il ciclo parte da solo una volta al giorno all'apertura, «Ciclo automatico off» per spegnerlo.</li>
+    <li><b>V234</b> «Conferma pagamento: Mario; 900; tinteggiatura; bonifico» · «Foto sopralluogo: Mario; tinteggiatura» preventivo da foto · «Proposta pacchetto: Mario; salone e cucina; 3000; 2600» risparmio in euro · «Scadenza garanzia: Mario; tinteggiatura; a fine mese» · «Recensione negativa: Mario; ritardo; torno gratis» risposta pubblica.</li>
+    <li><b>V234 ufficio</b> «Costo straordinari ore 10 tariffa 30 maggiorazione 25» · «Riserva materiali fatturato 6000 materiali 30» · «Costo attrezzi valore 4000 anni 5 manutenzione 200 giornate 180» · «Valore ora libera ore 5 tariffa 30 settimane 48» · «Costo attesa cliente attese 8 minuti 30 tariffa 30».</li>
     <li><b>V233 automiglioramento con esperimenti</b> «Esperimento miglioramento» ipotesi dal mio punto più debole con base fotografata (crescita, affidabilità, errori, conflitti) · «Verifica esperimento» rimisuro tutto e do il verdetto vero: migliorato, invariato o peggiorato · «Storico esperimenti» percentuale di esperimenti riusciti · «Previsione crescita» dove arrivo tra 7 e 30 giorni, calcolato sui dati veri · «Classifica miglioramenti» dove guadagno più punti con meno fatica · «Salute apprendimento» punteggio e difetti da sistemare · «Velocità apprendimento» quanto imparo settimana su settimana.</li>
     <li><b>V233</b> «Avviso pioggia: Mario; tinteggiatura facciata; domani; giovedì» spostamento professionale prima della pioggia · «Variazione lavoro: Mario; rasatura extra; 350; mezza giornata» extra approvato per iscritto prima di iniziare · «Consegna lavoro: Mario; tinteggiatura; 2 anni» chiusura con garanzia scritta · «Rinnovo preventivo: Mario; tinteggiatura; 2400; 7 giorni» seconda occasione con scadenza vera · «Richiamo garanzia: Mario; tinteggiatura; 6 mesi» controllo gratuito che porta passaparola.</li>
     <li><b>V233 ufficio</b> «Costo attesa materiali giorni 3 giornata 220 penale 50» quanto costa stare fermo · «Costo amministrazione ore 5 tariffa 30 settimane 48» le ore d'ufficio in euro all'anno · «Rendimento pubblicita spesa 300 clienti 4 ticket 900 margine 35» utile vero per euro speso · «Minimo fatturabile ore 2 tariffa 30 materiali 20 margine 35» sotto questo prezzo il lavoretto ti costa · «Costo formazione costo 500 giornate 2 giornata 220 aumento 5 fatturato 60000» in quanti mesi si ripaga il corso.</li>
@@ -3909,7 +3938,7 @@ function panelVoto(){
   const rows=scoreRows();
   const avg=rows.reduce((a,r)=>a+r[1],0)/rows.length;
   const fmt=v=>v.toFixed(1).replace(".",",").replace(",0","");
-  sheet("PAGELLA JARVIS V233",`
+  sheet("PAGELLA JARVIS V235",`
   <p>Voti <b>misurati adesso su questo dispositivo</b>, non promessi.
   Media attuale: <b style="font-size:19px;color:var(--or)">${fmt(avg)} su 10</b>${avg>=9.95?" — tutto a 10.":". Le voci sotto il 10 salgono da sole appena colleghi ciò che manca: i pulsanti qui sotto ti portano dritto lì."}</p>
   <div class="score">
@@ -3940,7 +3969,7 @@ async function panelDiagnostica(){
   const row=(k,v,cls)=>{const tr=document.createElement("tr");
     tr.innerHTML="<td>"+esc(k)+'</td><td class="'+(cls||"")+'">'+esc(v)+"</td>";tab.appendChild(tr);return tr;};
   const mods=moduleRegistryCached();
-  row("Versione","Jarvis V233 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
+  row("Versione","Jarvis V235 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
   row("Orbe","12.900 particelle · "+(orbOK?"WebGL":"2D")+" · "+(fps||"—")+" fps",orbOK?"on":"warn");
   row("Moduli",mods.filter(m=>m.ok).length+" pronti su "+mods.length,"on");
   row("Rete",navigator.onLine?("online"+(navigator.connection&&navigator.connection.effectiveType?" · "+navigator.connection.effectiveType:"")):"offline",
@@ -4009,8 +4038,8 @@ async function voiceMicTest(){
   closePanel();
   if(!("speechSynthesis"in window))
     return reply("Questo browser non ha la sintesi vocale: la voce in uscita non è disponibile qui.");
-  speak("Prova voce: sono Jarvis V233 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
-  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V233 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
+  speak("Prova voce: sono Jarvis V235 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
+  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V235 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
   setTimeout(()=>{if(!listening&&!(mediaRec&&mediaRec.state==="recording"))toggleListen();},wait);
   return "Prova voce avviata: subito dopo si apre il microfono.";
 }
@@ -4056,7 +4085,7 @@ async function autotest(){
   const R=[];
   const ok=(n,c,d)=>R.push({s:c?"ok":"ko",n,d});
   const fix=(n,d,label,fn)=>R.push({s:"fix",n,d,fixLabel:label,fixFn:fn});
-  ok("Motore unico V233",true,"un solo file leggero, grafica tua");
+  ok("Motore unico V235",true,"un solo file leggero, grafica tua");
   ok("Orbe 12.900 particelle",orbOK,orbOK?"WebGL, centro esatto":"ripiego 2D attivo");
   const fpsTarget=isEssential()?30:60;
   if(fps>=fpsTarget*.7)ok("FPS orbe",true,fps+" fps (obiettivo "+fpsTarget+" in modalità "+(isEssential()?"Telefono":"PC")+")");
@@ -4820,12 +4849,116 @@ async function autotest(){
     isInstantCmd("costo formazione costo 500 giornate 2 giornata 220 aumento 5 fatturato 60000")&&
     splitCommands("variazione lavoro: Mario; rasatura extra; 350; mezza giornata").length===1,
     "esperimenti, scrittura 22 e professionista 21 saltano la coda");
+  ok("Codice vivo V235",(()=>{const c=codeScan(),h=codeHealth(c),
+      p=cristianProfile(),a=adaptLevel();
+      return c.functions>100&&c.lines>1000&&c.latest==="V235"&&
+        h.score>=0&&h.score<=100&&Array.isArray(c.dead)&&
+        Array.isArray(c.duplicates)&&
+        /IL MIO CODICE/.test(codeMapText())&&
+        /COSA HO CAPITO DI TE/.test(profileText())&&
+        /LIVELLO DI ADATTAMENTO/.test(adaptLevelText())&&
+        a.score>=0&&a.score<=100&&
+        a.parts.dati+a.parts.patch+a.parts.codice===a.score&&
+        typeof adaptContext()==="string"&&
+        adaptCategory("preventivo per Mario")==="lavoro"&&
+        adaptCategory("chiama mamma")==="comunicazione";})(),
+    "leggo il mio codice, profilo Cristian dai dati, patch reversibili con rollback");
+  ok("Scrittura 24 V235",(()=>{const a=wrBeforeAfter("Mario Rossi; tinteggiatura salone"),
+      b=wrQuote24h("Mario Rossi; tinteggiatura");
+      return /PRIMA E DOPO/.test(a)&&/24 ore/.test(b)&&
+        /MATERIALE ARRIVATO/.test(wrMaterialArrived("Mario Rossi; la pittura; domani"))&&
+        /RITOCCO GRATUITO/.test(wrFreeTouchUp("Mario Rossi; tinteggiatura; tra un mese"))&&
+        /CONSEGNA DOCUMENTI/.test(wrDocumentsDelivery("Mario Rossi; tinteggiatura"));})(),
+    "prima/dopo, materiale arrivato, ritocco gratuito, documenti, preventivo 24h");
+  ok("Professionista 23 V235",(()=>{const mo=proHourMarginCalc({prezzo:900,costi:350,ore:14}),
+      pg=proDayPriceCalc({fissi:6000,stipendio:30000,utile:6000,giornate:180,ore:8}),
+      cf=proSupplierCreditCalc({importo:2000,sconto:3,giorni:30}),
+      va=proFullAgendaCalc({giornate:20,occupazione:70,giornata:220}),
+      sq=proBulkDiscountCalc({quantita:20,prezzo:45,sconto:10});
+      return mo.utile===550&&Math.abs(mo.ora-39.29)<0.01&&
+        pg.anno===42000&&pg.giornata===233&&
+        cf.costo===60&&cf.anno===720&&
+        va.piene===14&&va.valore===3080&&va.vuote===6&&
+        sq.lordo===900&&sq.netto===810&&sq.unitario===40.5;})(),
+    "margine per ora, prezzo giornata, credito fornitore, valore agenda, sconto quantità");
+  ok("Comandi V235 istantanei",isInstantCmd("adattati a me")&&
+    isInstantCmd("leggi il tuo codice")&&isInstantCmd("salute codice")&&
+    isInstantCmd("cerca nel codice: telegram")&&
+    isInstantCmd("mostra funzione codeScan")&&
+    isInstantCmd("chi chiama codeScan")&&
+    isInstantCmd("cosa hai capito di me")&&isInstantCmd("patch")&&
+    isInstantCmd("annulla adattamento")&&isInstantCmd("livello adattamento")&&
+    isInstantCmd("errori codice")&&
+    isInstantCmd("prima e dopo: Mario; tinteggiatura")&&
+    isInstantCmd("materiale arrivato: Mario; la pittura; domani")&&
+    isInstantCmd("ritocco gratuito: Mario; tinteggiatura; tra un mese")&&
+    isInstantCmd("consegna documenti: Mario; tinteggiatura")&&
+    isInstantCmd("preventivo 24 ore: Mario; tinteggiatura")&&
+    isInstantCmd("margine ora prezzo 900 costi 350 ore 14")&&
+    isInstantCmd("prezzo giornata fissi 6000 stipendio 30000 utile 6000 giornate 180")&&
+    isInstantCmd("credito fornitore importo 2000 sconto 3 giorni 30")&&
+    isInstantCmd("valore agenda giornate 20 occupazione 70 giornata 220")&&
+    isInstantCmd("sconto quantita quantita 20 prezzo 45 sconto 10")&&
+    splitCommands("prima e dopo: Mario; tinteggiatura salone").length===1,
+    "codice vivo, scrittura 24 e professionista 23 saltano la coda");
+  ok("Autodiagnosi piena V235",typeof fullDiagnosisText==="function"&&
+    Array.isArray(fullDiagnosisNeeds())&&
+    isInstantCmd("autodiagnosi piena")&&isInstantCmd("controllati tutto"),
+    "controllo totale, verdetto chiaro, riparazione da solo col proprio codice");
+  ok("Automiglioramento autonomo V234",(()=>{const a=autonomyStats(),
+      ex=regressionExam(false),st=outcomeStats();
+      return a.score>=0&&a.score<=100&&
+        a.parts.esiti+a.parts.esame+a.parts.interventi+a.parts.dati===a.score&&
+        ex.tot>=1&&ex.pct>=0&&ex.pct<=100&&Array.isArray(ex.failures)&&
+        typeof st.tot==="number"&&Array.isArray(outcomes)&&Array.isArray(autoLog)&&
+        /AUTONOMIA JARVIS/.test(autonomyText())&&
+        /ESAME DI REGRESSIONE/.test(examText())&&
+        /PREFERENZE APPRESE/.test(prefsText())&&
+        typeof prefsContext()==="string"&&
+        cmdSimilarity("apri youtube","apri youtube adesso")>0.4;})(),
+    "registro esiti, esame regressione, interventi reversibili, preferenze apprese");
+  ok("Scrittura 23 V234",(()=>{const a=wrPaymentConfirm("Mario Rossi; 900; tinteggiatura; bonifico"),
+      b=wrBundleOffer("Mario Rossi; salone e cucina; 3000; 2600");
+      return /CONFERMA PAGAMENTO/.test(a)&&/900/.test(a)&&
+        /PROPOSTA PACCHETTO/.test(b)&&/400/.test(b)&&
+        /FOTO SOPRALLUOGO/.test(wrPhotoSurvey("Mario Rossi; tinteggiatura salone"))&&
+        /SCADENZA GARANZIA/.test(wrWarrantyExpiry("Mario Rossi; tinteggiatura; a fine mese"))&&
+        /RECENSIONE NEGATIVA/.test(wrBadReviewReply("Mario Rossi; ritardo; torno gratis"));})(),
+    "conferma pagamento, foto sopralluogo, pacchetto, scadenza garanzia, recensione negativa");
+  ok("Professionista 22 V234",(()=>{const st=proOvertimeCalc({ore:10,tariffa:30,maggiorazione:25}),
+      rm=proMaterialsReserveCalc({fatturato:6000,materiali:30}),
+      at=proToolsCalc({valore:4000,anni:5,manutenzione:200,giornate:180}),
+      ol=proFreeHourCalc({ore:5,tariffa:30,settimane:48}),
+      ac=proClientWaitCalc({attese:8,minuti:30,tariffa:30});
+      return st.costo===375&&st.extra===75&&rm.mese===1800&&rm.anno===21600&&
+        at.anno===1000&&Math.abs(at.giornata-5.56)<0.01&&ol.anno===7200&&
+        ac.oreMese===4&&ac.costoMese===120&&ac.costoAnno===1440;})(),
+    "straordinari, riserva materiali, attrezzi, ora libera, attesa cliente");
+  ok("Comandi V234 istantanei",isInstantCmd("ciclo autonomo")&&
+    isInstantCmd("migliorati da solo")&&isInstantCmd("esame")&&
+    isInstantCmd("testa te stesso")&&isInstantCmd("autonomia")&&
+    isInstantCmd("cosa hai cambiato da solo")&&
+    isInstantCmd("annulla automiglioramento")&&
+    isInstantCmd("preferenze imparate")&&isInstantCmd("rispondi corto")&&
+    isInstantCmd("ciclo automatico off")&&
+    isInstantCmd("conferma pagamento: Mario; 900; tinteggiatura; bonifico")&&
+    isInstantCmd("foto sopralluogo: Mario; tinteggiatura salone")&&
+    isInstantCmd("proposta pacchetto: Mario; salone e cucina; 3000; 2600")&&
+    isInstantCmd("scadenza garanzia: Mario; tinteggiatura; a fine mese")&&
+    isInstantCmd("recensione negativa: Mario; ritardo; torno gratis")&&
+    isInstantCmd("costo straordinari ore 10 tariffa 30 maggiorazione 25")&&
+    isInstantCmd("riserva materiali fatturato 6000 materiali 30")&&
+    isInstantCmd("costo attrezzi valore 4000 anni 5 manutenzione 200 giornate 180")&&
+    isInstantCmd("valore ora libera ore 5 tariffa 30 settimane 48")&&
+    isInstantCmd("costo attesa cliente attese 8 minuti 30 tariffa 30")&&
+    splitCommands("proposta pacchetto: Mario; salone e cucina; 3000; 2600").length===1,
+    "ciclo autonomo, scrittura 23 e professionista 22 saltano la coda");
   recordAutotest(R.filter(r=>r.s==="ok").length,R.length);
   const okN=R.filter(r=>r.s==="ok").length,
         fixN=R.filter(r=>r.s==="fix").length,
         koN=R.filter(r=>r.s==="ko").length;
   const bad=R.filter(r=>r.s!=="ok"),good=R.filter(r=>r.s==="ok");
-  const lines=["Autodiagnosi V233: "+okN+" su "+R.length+" già a posto"+
+  const lines=["Autodiagnosi V235: "+okN+" su "+R.length+" già a posto"+
     (fixN?", "+fixN+" da avviare":"")+(koN?", "+koN+" guasti veri":", zero guasti")+"."];
   if(bad.length){
     lines.push("","DA FAR PARTIRE — non sono guasti, manca un collegamento o un permesso. Pulsanti sotto, o di' «fai partire tutto»:");
@@ -4878,6 +5011,10 @@ $("backuppick").addEventListener("change",async e=>{
     if(Array.isArray(data.crescita)){growthHistory=data.crescita.slice(-60);LS.set("jarvis_crescita_v230",growthHistory);}
     if(Array.isArray(data.correzioni)){corrections=data.correzioni.slice(-60);saveCorrections();}
     if(Array.isArray(data.autotest)){autotestHistory=data.autotest.slice(-30);LS.set("jarvis_autotest_v229",autotestHistory);}
+    if(Array.isArray(data.esiti)){outcomes=data.esiti.slice(-200);saveOutcomes();}
+    if(Array.isArray(data.autolog)){autoLog=data.autolog.slice(-60);saveAutoLog();}
+    if(Array.isArray(data.esami)){examHistory=data.esami.slice(-30);LS.set("jarvis_esami_v234",examHistory);}
+    if(data.preferenze&&typeof data.preferenze==="object"){prefsOverride=data.preferenze;LS.set("jarvis_preferenze_v234",prefsOverride);}
     if(data.impostazioni){const keep={lkey:cfg.lkey,tgToken:cfg.tgToken};
       cfg=Object.assign({},cfg,data.impostazioni,keep);normalizeDevice();
       saveCfg();applyLayout();if(cfg.device)hideDevPick();}
@@ -4892,7 +5029,8 @@ function renderChips(){
   const base=["Professionista","Scrittura","Casa","Meteo","Chiama mamma","Apri YouTube","Note","Autodiagnosi","Riepilogo","Dove sono"];
   const fav=Object.entries(habits).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>k);
   const learned=skills.slice(-3).map(sk=>sk.trigger);
-  const list=[...new Set(fav.concat(learned).concat(base))].slice(0,9);
+  const mine=(typeof adapt!=="undefined"&&adapt&&adapt.shortcuts)?adapt.shortcuts:[];
+  const list=[...new Set(mine.concat(fav).concat(learned).concat(base))].slice(0,9);
   $("chips").innerHTML=list.map(c=>'<button class="chip" type="button">'+esc(c)+"</button>").join("");
   $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>handleCommand(b.textContent));
 }
@@ -4904,7 +5042,7 @@ function renderHud(){
   $("sb-mod").textContent=attivi+"/"+mods.length;
   $("foot-dev").innerHTML=deviceName()+" · <b>"+mods.length+" moduli · "+attivi+" pronti</b>";
   if(isEssential())return; /* HUD nascosti: niente lavoro inutile sul telefono */
-  $("hud-tl").innerHTML="SISTEMA <b>V233</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
+  $("hud-tl").innerHTML="SISTEMA <b>V235</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
   $("hud-tr").innerHTML="CERVELLO <b>"+(cfg.brain==="doppio"?"JARVIS + GROQ":cfg.brain==="groq"?"GROQ":"OFFLINE")+"</b><br>MODELLI <b>"+esc(cfg.lmodel)+" + "+esc(cfg.lmodel2||"llama-3.3-70b-versatile")+"</b><br>MODULI <b>"+mods.length+" · "+attivi+" PRONTI</b>";
   $("hud-bl").innerHTML="PARTICELLE <b>12.900</b><br>RENDER <b>WEBGL</b><br>CENTRO <b>ESATTO</b>";
   $("hud-br").innerHTML="PONTE PC <b>"+(bridgeCfg().url?"COLLEGATO":"—")+"</b><br>TELEGRAM <b>"+((cfg.tgToken&&cfg.tgChat)?"COLLEGATO":"—")+"</b><br>MEMORIA <b>"+memory.length+" FATTI</b>";
@@ -4969,8 +5107,13 @@ async function handleOne(raw){
   if(handleDepth>0)return handleOneCore(raw);
   handleDepth++;
   const before=snapshotState();
+  const _t0=Date.now();
   try{
     const result=await handleOneCore(raw);
+    if(typeof recordOutcome==="function")
+      try{recordOutcome(raw,result,"",Date.now()-_t0);}catch(_){}
+    if(typeof recordAdaptSignal==="function")
+      try{recordAdaptSignal(raw,result,Date.now()-_t0);}catch(_){}
     const changed=JSON.stringify(before)!==JSON.stringify(snapshotState());
     if(changed&&!/^annulla ultima/i.test(norm(raw))){
       undoStack.push({cmd:raw,before,at:Date.now()});
@@ -4980,6 +5123,8 @@ async function handleOne(raw){
     return result;
   }catch(e){
     journalAdd(raw,"",e.message);
+    if(typeof recordOutcome==="function")
+      try{recordOutcome(raw,"",e.message,Date.now()-_t0);}catch(_){}
     throw e;
   }finally{handleDepth--;}
 }
@@ -5015,7 +5160,7 @@ function splitCommands(raw){
   for(const part of parts){
     /* «e» separa solo se a destra c'è un altro comando vero e a
        sinistra non stiamo dettando una nota/ricordo/messaggio */
-    if(/^(nota|prendi nota|annota|ricorda|aggiungi alla lista|manda|invia|whatsapp a|messaggio a|correggi|riscrivi|email professionale|messaggio senza|azioni dal testo|verbale intelligente|estrai azioni|tre lunghezze|coerenza testo|controlla coerenza|frasi corte|rendi leggibile|risposte pronte|come rispondo|prezzo giusto)/i.test(part)){
+    if(/^(nota|prendi nota|annota|ricorda|aggiungi alla lista|manda|invia|whatsapp a|messaggio a|correggi|riscrivi|email professionale|messaggio senza|azioni dal testo|verbale intelligente|estrai azioni|tre lunghezze|coerenza testo|controlla coerenza|frasi corte|rendi leggibile|risposte pronte|come rispondo|prezzo giusto|conferma pagamento|foto sopralluogo|richiesta foto sopralluogo|proposta pacchetto|scadenza garanzia|recensione negativa|risposta recensione negativa)/i.test(part)){
       out.push(part);continue;}
     const segs=part.split(/\s+e\s+/i);
     if(segs.length>1&&segs.slice(1).every(x=>CMD_VERB.test(norm(x)))&&
@@ -5705,7 +5850,7 @@ async function runScene(name){
 /* ---------- conferme in una botta + profilo + ricerca totale ---------- */
 function allConfirmations(){
   const mods=moduleRegistryCached();
-  const lines=["Tutte le conferme in una botta · Jarvis V233",
+  const lines=["Tutte le conferme in una botta · Jarvis V235",
     "• Dispositivo: "+deviceName()+(cfg.device?" (scelto da te)":" (da scegliere: Telefono o PC)"),
     "• Cervello: "+brainLabel()+(groqKey()?" · chiave sul dispositivo":" · chiave Groq mancante"),
     "• Moduli pronti: "+mods.filter(m=>m.ok).length+" su "+mods.length,
@@ -5741,7 +5886,9 @@ function allConfirmations(){
       "il primo cliente pesa il "+proConcentration().topShare+"% ("+
       proConcentration().list[0].name+"), rischio "+proConcentration().level
       :"ancora nessun dato fatture/preventivi"),
-    "• Aggiornamento V233: automiglioramento con esperimenti (ipotesi dal punto più debole, base fotografata, verdetto misurato, previsione crescita dai dati veri, velocità apprendimento, classifica miglioramenti per punti, salute apprendimento) · scrittura 22 (avviso pioggia, variazione lavoro, consegna lavoro, rinnovo preventivo, richiamo garanzia) · professionista 21 (attesa materiali, amministrazione, pubblicità, minimo fatturabile, formazione)",
+    "• Aggiornamento V235: codice vivo — leggo il mio stesso codice (funzioni, salute, doppioni, errori veri catturati), cerco dentro il codice e mi adatto a Cristian dai dati veri con patch reversibili verificate dall'esame e rollback (scorciatoie, alias, voce, interfaccia, focus) · scrittura 24 (prima/dopo, materiale arrivato, ritocco gratuito, consegna documenti, preventivo 24h) · professionista 23 (margine per ora, prezzo giornata, credito fornitore, valore agenda, sconto quantità)",
+    "• Adattamento: livello "+adaptLevel().score+"/100 · patch attive "+adapt.patches.filter(x=>x.kept).length+" · scorciatoie "+(adapt.shortcuts.length?adapt.shortcuts.join(", "):"nessuna ancora")+" · salute codice "+codeHealth().score+"/100 · errori codice catturati "+adapt.errors.length,
+    "• Autonomia: "+autonomyStats().score+"/100 ("+autonomyStats().livello+") · esiti registrati "+outcomes.length+" · esame "+(examHistory.length?examHistory[examHistory.length-1].ok+"/"+examHistory[examHistory.length-1].tot:"mai fatto")+" · interventi da solo "+autoLog.filter(x=>x.kept).length+" tenuti · ciclo automatico "+(cfg.autoCycle===false?"spento":"acceso"),
     "• Automiglioramento: crescita "+growthScore().score+"/100 · "+skills.length+" azioni imparate ("+skills.filter(x=>x.disabled).length+" disattivate perché sbagliavano) · "+corrections.length+" correzioni-regola attive ("+correctionConflicts().length+" conflitti) · autodiagnosi registrate "+autotestHistory.length+(autotestHistory.length?" (ultima "+autotestHistory[autotestHistory.length-1].ok+"/"+autotestHistory[autotestHistory.length-1].tot+")":"")+" · errori ricorrenti "+errorPatterns().length+" · obiettivi "+growthGoals().filter(x=>x.done).length+"/"+growthGoals().length+" · allenamenti registrati "+trainHistory.length,
     "• Rete: "+(navigator.onLine?"online":"offline")+" · Orbe: 12.900 particelle, "+
       (fps||"—")+" fps"];
@@ -7070,7 +7217,7 @@ if(isEssential()){
   if(!groqKey())addMsg("JARVIS","Per le domande libere e la voce su questo browser serve la chiave Groq, una volta sola:","j",
     [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")]]);
 }else{
-  sayLog(greet+", "+(cfg.name||"Cristian")+". "+bootCtx+"Jarvis V233 pronto: orbe a 12.900 particelle centrato, "+
+  sayLog(greet+", "+(cfg.name||"Cristian")+". "+bootCtx+"Jarvis V235 pronto: leggo il mio codice e mi adatto a te, orbe a 12.900 particelle centrato, "+
     (groqKey()?"doppio cervello Jarvis + Groq collegato.":"azioni attive; chiave da incollare una volta in Impostazioni per il doppio cervello.")+
     " Tocca ASCOLTA e parla, o scrivi qui sotto.");
   if(!groqKey())addMsg("JARVIS","Tocca per inserire la chiave:","j",
@@ -7956,7 +8103,7 @@ function proOfficeSummary(){
   const unbilled=proUnbilledHours();
   const net=proNetCalc(led.inn,led.out);
   const due7=deadlinesOpen().filter(d=>daysLeft(d.due)<=7);
-  return "UFFICIO IN UNA BOTTA — Jarvis V233\n"+
+  return "UFFICIO IN UNA BOTTA — Jarvis V235\n"+
     "• Cassa "+led.label+": entrate "+eur(led.inn)+", uscite "+eur(led.out)+
     ", bilancio "+eur(led.balance)+" · netto stimato "+eur(net.net)+"\n"+
     "• Da incassare: "+eur(cash.total)+" ("+cash.open.length+" fatture, "+
@@ -7974,7 +8121,7 @@ function proOfficeSummary(){
     "• Clienti in rubrica: "+proClients.length+" · bozze scrittura: "+writingDrafts.length;
 }
 function proExportOffice(){
-  const data={versione:"V233",esportato:new Date().toISOString(),
+  const data={versione:"V235",esportato:new Date().toISOString(),
     cassa:proLedger,fatture:proInvoices,preventivi:proQuotes,
     clienti:proClients,ore:proHours,scadenze:proDeadlines};
   const a=document.createElement("a");
@@ -9657,6 +9804,1319 @@ function proYearCapacityText(o){
     "Lavorare più ore è l'ultima, non la prima.";
 }
 
+
+
+/* ================================================================
+   V235 — CODICE VIVO: Jarvis interagisce col proprio codice e si
+   adatta a Cristian. Non è una vetrina: legge il suo stesso script
+   in esecuzione (funzioni, dimensioni, doppioni, funzioni mai
+   chiamate, errori veri catturati), cerca dentro il codice, mostra
+   le funzioni e chi le chiama. E si adatta a Cristian dai suoi
+   dati veri: abitudini, orari, categorie, ripetizioni, lentezze,
+   correzioni. Le adattazioni sono patch vere e reversibili:
+   scorciatoie personalizzate nei chip, alias per i comandi che
+   falliscono, voce più lenta se ripeti, testo più grande sul
+   telefono se fatichi, deliberazione alleggerita se rispondo
+   lento, focus sulla categoria che usi di più (i due cervelli lo
+   sanno). Ogni patch è registrata, annullabile, e verificata con
+   l'esame di regressione: se peggioro, rollback da solo.
+   Scrittura 24 + Professionista 23. Locale, istantaneo, leggero.
+   ================================================================ */
+/* stato adapt già inizializzato all'avvio (niente TDZ): qui lo uso */
+/* catturo i miei errori veri: diventano materiale di automiglioramento */
+addEventListener("error",e=>{try{
+  adapt.errors.push({at:Date.now(),msg:String(e.message||"imprevisto").slice(0,160)});
+  adapt.errors=adapt.errors.slice(-30);saveAdapt();}catch(_){}});
+addEventListener("unhandledrejection",e=>{try{
+  adapt.errors.push({at:Date.now(),
+    msg:String((e.reason&&e.reason.message)||e.reason||"operazione").slice(0,160)});
+  adapt.errors=adapt.errors.slice(-30);saveAdapt();}catch(_){}});
+/* ---------- leggo il mio codice ---------- */
+let _codeCache=null;
+function ownCodeText(){
+  if(_codeCache)return _codeCache;
+  let src="";
+  try{src=[...document.scripts].map(s=>s.textContent||"").join("\n");}catch(e){}
+  _codeCache=src;return src;}
+function codeScan(){
+  const src=ownCodeText();
+  const lines=src.split("\n");
+  const fnRe=/(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g;
+  const fns=[];let m;
+  while((m=fnRe.exec(src))!==null)fns.push({name:m[1],at:m.index});
+  fns.forEach((f,i)=>{f.size=(i+1<fns.length?fns[i+1].at:src.length)-f.at;
+    f.line=src.slice(0,f.at).split("\n").length;});
+  const byName={};fns.forEach(f=>{byName[f.name]=(byName[f.name]||0)+1;});
+  const duplicates=Object.entries(byName).filter(([,v])=>v>1).map(([k])=>k);
+  const countRefs=name=>{
+    const re=new RegExp("\\b"+name.replace(/\$/g,"\\$")+"\\b","g");
+    return (src.match(re)||[]).length;};
+  const dead=fns.filter(f=>f.name.length>3&&countRefs(f.name)<=1)
+    .map(f=>f.name);
+  const versions=[...new Set((src.match(/V2\d\d/g)||[]))].sort();
+  return{chars:src.length,kb:Math.round(src.length/1024),lines:lines.length,
+    functions:fns.length,
+    biggest:fns.slice().sort((a,b)=>b.size-a.size).slice(0,5),
+    duplicates,dead,
+    versions,latest:versions[versions.length-1]||"V235",
+    routers:(src.match(/if\(\/\^/g)||[]).length,
+    lsKeys:new Set(src.match(/jarvis_[a-z_0-9]+/g)||[]).size,
+    listeners:(src.match(/addEventListener/g)||[]).length,
+    panels:(src.match(/function inject/g)||[]).length,
+    tryCatch:(src.match(/catch\s*\(/g)||[]).length,
+    todos:(src.match(/TODO|FIXME/g)||[]).length};}
+function codeHealth(c){
+  c=c||codeScan();
+  let score=100;const notes=[];
+  const recentErr=adapt.errors.filter(e=>Date.now()-e.at<7*86400000).length;
+  if(recentErr){score-=Math.min(30,recentErr*6);
+    notes.push(recentErr+" errori veri negli ultimi 7 giorni"); }
+  if(c.duplicates.length){score-=c.duplicates.length*8;
+    notes.push("funzioni doppie: "+c.duplicates.join(", "));}
+  if(c.dead.length>12){score-=Math.min(15,Math.round((c.dead.length-12)/2));
+    notes.push(c.dead.length+" funzioni mai chiamate (peso morto da valutare)");}
+  if(c.todos){score-=c.todos*3;notes.push(c.todos+" TODO/FIXME aperti");}
+  if(c.kb>900){score-=8;notes.push("codice grande ("+c.kb+" KB): sul telefono resto leggero solo se non aggiungo strati");}
+  return{score:Math.max(0,score),notes,recentErr};}
+function codeMapText(){
+  const c=codeScan(),h=codeHealth(c);
+  const lines=["IL MIO CODICE, LETTO DA ME — Jarvis "+c.latest,
+    "• "+c.lines.toLocaleString("it-IT")+" righe · "+c.kb+" KB · "+
+      c.functions+" funzioni · "+c.routers+" rami di comando a voce/testo · "+
+      c.panels+" sezioni pannello iniettate · "+c.listeners+" ascoltatori di eventi · "+
+      c.tryCatch+" reti di sicurezza (catch)",
+    "• Versioni nel codice: "+c.versions.slice(-6).join(" → ")+
+      " · chiavi dati sul dispositivo: "+c.lsKeys,
+    "• Funzioni più grandi: "+c.biggest.map(f=>f.name+" ("+
+      Math.round(f.size/1024)+" KB, riga "+f.line+")").join(" · "),
+    "• Salute del codice: "+h.score+"/100"+
+      (h.notes.length?" — "+h.notes.join(" · "):" — nessun difetto rilevato da me"),
+    "• Funzioni doppie: "+(c.duplicates.length?c.duplicates.join(", "):"nessuna")+
+      " · mai chiamate: "+c.dead.length+
+      (c.dead.length?" ("+c.dead.slice(0,6).join(", ")+(c.dead.length>6?"…":"")+")":""),
+    "• Errori veri catturati: "+adapt.errors.length+
+      (adapt.errors.length?" — ultimo: «"+adapt.errors[adapt.errors.length-1].msg+"»":
+       " — «errori codice» per il diario"),
+    "Interagisci col mio codice: «cerca nel codice: parola» · «mostra funzione nome» · «chi chiama nome» · «salute codice» · «esporta rapporto codice». E «adattati a me» per farmi cucire addosso a te."];
+  return lines.join("\n");}
+function codeSearchText(q){
+  const src=ownCodeText(),lines=src.split("\n"),needle=norm(q);
+  if(!needle)return "Dimmi cosa cercare: «cerca nel codice: telegram».";
+  const hits=[];
+  lines.forEach((l,i)=>{if(norm(l).includes(needle)&&hits.length<12)
+    hits.push("riga "+(i+1)+": "+l.trim().slice(0,130));});
+  if(!hits.length)return "Nel mio codice «"+q+"» non compare. Prova un'altra parola: «cerca nel codice: ciclo».";
+  return "NEL MIO CODICE — «"+q+"» ("+hits.length+" risultati mostrati)\n"+
+    hits.join("\n");}
+function codeFunctionText(name){
+  const src=ownCodeText(),clean=String(name||"").trim();
+  const re=new RegExp("(?:async\\s+)?function\\s+"+
+    clean.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*\\(");
+  const m=src.match(re);
+  if(!m)return "Funzione «"+clean+"» non trovata nel mio codice. «Leggi il tuo codice» per la mappa, «cerca nel codice: "+clean+"» per cercarla ovunque.";
+  const at=m.index,line=src.slice(0,at).split("\n").length;
+  const refs=(src.match(new RegExp("\\b"+clean.replace(/\$/g,"\\$")+"\\b","g"))||[]).length;
+  return "FUNZIONE "+clean+" — riga "+line+" · citata "+refs+" volte nel codice\n"+
+    src.slice(at,at+900).trim()+(src.length>at+900?"\n…":"");}
+function codeCallersText(name){
+  const src=ownCodeText(),lines=src.split("\n"),clean=String(name||"").trim();
+  const re=new RegExp("\\b"+clean.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b");
+  const hits=[];
+  lines.forEach((l,i)=>{if(re.test(l)&&hits.length<12)
+    hits.push("riga "+(i+1)+": "+l.trim().slice(0,130));});
+  if(!hits.length)return "«"+clean+"» non è citato nel mio codice.";
+  return "CHI CITA «"+clean+"» NEL MIO CODICE ("+hits.length+" righe mostrate)\n"+
+    hits.join("\n");}
+function codeErrorsText(){
+  if(!adapt.errors.length)
+    return "DIARIO ERRORI DEL CODICE — vuoto\nNessun errore vero catturato da quando mi osservo (V235). Se qualcosa si rompe, lo registro qui e «adattati a me» ne tiene conto.";
+  const lines=["DIARIO ERRORI DEL CODICE — "+adapt.errors.length+" catturati"];
+  adapt.errors.slice(-10).reverse().forEach(e=>lines.push("• "+
+    new Date(e.at).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",
+      hour:"2-digit",minute:"2-digit"})+" "+e.msg));
+  lines.push("«Adattati a me» usa anche questi per sistemarmi · «salute codice» per il punteggio.");
+  return lines.join("\n");}
+function exportCodeReport(){
+  const text=codeMapText()+"\n\n"+codeErrorsText()+"\n\n"+patchesText();
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+  a.download="jarvis-rapporto-codice.txt";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  return act("Rapporto codice esportato · jarvis-rapporto-codice.txt");}
+/* ---------- capisco Cristian dai dati veri ---------- */
+const ADAPT_CATS=[["lavoro","Lavoro e ufficio",/preventiv|fattur|cliente|lavoro|professionista|cassa|scadenz|incass|sollecit|contratt|verbale|tariffa|prezzo/],
+  ["scrittura","Scrittura",/scriv|corregg|riscriv|email|messaggio|testo|lettera|reclamo|recension/],
+  ["casa","Casa",/casa|stanza|salone|cucina|cameretta|tv|alexa|collegati|scena/],
+  ["comunicazione","Comunicazione",/chiama|whatsapp|telegram|telefona|sms|contatt/],
+  ["ricerca","Ricerca e siti",/apri|cerca|youtube|google|sito|video|musica|meteo|notizie/],
+  ["memoria","Memoria e note",/ricorda|nota|lista|promemoria|timer|sveglia|diario/],
+  ["jarvis","Jarvis stesso",/automiglioramento|ciclo|esame|autonomia|allenati|diagnosi|voto|codice|adattati/]];
+function adaptCategory(cmd){
+  const n=norm(cmd);
+  for(const [k,,re] of ADAPT_CATS)if(re.test(n))return k;
+  return "altro";}
+function recordAdaptSignal(raw,result,ms){
+  try{
+    const h=new Date().getHours();
+    adapt.hours[h]=(adapt.hours[h]||0)+1;
+    const cat=adaptCategory(raw);
+    adapt.cats[cat]=(adapt.cats[cat]||0)+1;
+    adapt.signals=(adapt.signals||0)+1;
+    adapt.cmdChars=(adapt.cmdChars||0)+String(raw||"").length;
+    saveAdapt();}catch(e){}}
+function cristianProfile(){
+  const topHabits=Object.entries(habits).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const cats={...adapt.cats};
+  Object.entries(habits).forEach(([k,v])=>{
+    const c=adaptCategory(k);cats[c]=(cats[c]||0)+v;});
+  const catList=Object.entries(cats).filter(([k])=>k!=="altro")
+    .sort((a,b)=>b[1]-a[1]);
+  const catTot=catList.reduce((a,[,v])=>a+v,0)||1;
+  const hours={...adapt.hours};
+  try{outcomes.forEach(o=>{const h=new Date(o.at).getHours();
+    hours[h]=(hours[h]||0)+1;});}catch(e){}
+  const topHours=Object.entries(hours).sort((a,b)=>b[1]-a[1]).slice(0,3)
+    .map(([h,v])=>({h:+h,v}));
+  let st=null,slow=[],failed=[];
+  try{st=outcomeStats();
+    const byCmd={};
+    outcomes.forEach(o=>{const k=o.cmd.split(" ").slice(0,3).join(" ");
+      byCmd[k]=byCmd[k]||{n:0,ms:0,bad:0};byCmd[k].n++;
+      if(typeof o.ms==="number")byCmd[k].ms+=o.ms;
+      if(o.esito!=="ok")byCmd[k].bad++;});
+    slow=Object.entries(byCmd).filter(([,v])=>v.n>=2&&v.ms/v.n>4000)
+      .map(([k,v])=>({cmd:k,avg:Math.round(v.ms/v.n),n:v.n}))
+      .sort((a,b)=>b.avg-a.avg).slice(0,4);
+    failed=Object.entries(byCmd).filter(([,v])=>v.bad>=2)
+      .map(([k,v])=>({cmd:k,bad:v.bad,n:v.n}))
+      .sort((a,b)=>b.bad-a.bad).slice(0,4);}catch(e){}
+  let prefs={};try{prefs=learnedPrefs();}catch(e){}
+  const avgCmd=adapt.signals?Math.round((adapt.cmdChars||0)/adapt.signals):null;
+  return{topHabits,catList,catTot,topHours,st,slow,failed,prefs,avgCmd,
+    focus:catList.length&&catList[0][1]/catTot>=0.35?catList[0][0]:null,
+    dataPoints:(adapt.signals||0)+Object.values(habits).reduce((a,v)=>a+v,0)+
+      (st?st.tot:0)};}
+function profileText(){
+  const p=cristianProfile();
+  const catName=k=>(ADAPT_CATS.find(c=>c[0]===k)||[k,k])[1];
+  const lines=["COSA HO CAPITO DI TE, "+(cfg.name||"Cristian").toUpperCase()+
+    " — dai tuoi dati veri, non da un modulo",
+    "• Dispositivo: "+deviceName()+" · cervello: "+brainLabel()+
+      " · azioni che mi hai insegnato o ho scoperto: "+skills.length+
+      " · fatti in memoria: "+memory.length+" · contatti: "+
+      Object.keys(contacts).length];
+  lines.push("• Comandi che usi di più: "+(p.topHabits.length?
+    p.topHabits.map(([k,v])=>"«"+k+"» ×"+v).join(" · "):
+    "ancora pochi dati — usami e li imparo"));
+  lines.push("• Dove mi usi: "+(p.catList.length?
+    p.catList.slice(0,4).map(([k,v])=>catName(k)+" "+
+      Math.round(v/p.catTot*100)+"%").join(" · "):"da scoprire")+
+    (p.focus?" — focus: "+catName(p.focus):""));
+  lines.push("• Quando mi usi: "+(p.topHours.length?
+    p.topHours.map(x=>x.h+":00 ("+x.v+")").join(" · "):"da scoprire"));
+  if(p.st&&p.st.tot)lines.push("• Come vado con te: "+p.st.ok+"/"+p.st.tot+
+    " comandi riusciti"+(p.st.okPct!=null?" ("+p.st.okPct+"%)":"")+
+    " · "+p.st.ripetuto+" volte hai ripetuto (= ho sbagliato io)"+
+    (p.st.avgMs!=null?" · risposta media "+
+      String(Math.round(p.st.avgMs/100)/10).replace(".",",")+" s":""));
+  if(p.failed.length)lines.push("• Dove ti faccio perdere tempo: "+
+    p.failed.map(f=>"«"+f.cmd+"» ("+f.bad+" fallimenti)").join(" · "));
+  if(p.slow.length)lines.push("• Dove sono lento: "+
+    p.slow.map(s=>"«"+s.cmd+"» ~"+String(Math.round(s.avg/100)/10).replace(".",",")+" s").join(" · "));
+  const prefKeys=Object.keys(p.prefs);
+  lines.push("• Come vuoi che risponda: "+(prefKeys.length?
+    prefKeys.map(k=>k+" "+p.prefs[k].v).join(" · "):
+    "nessuna preferenza ancora — «rispondi corto» o correggimi")+
+    (p.avgCmd?" · i tuoi comandi sono in media "+p.avgCmd+" caratteri":""));
+  lines.push("• Adattamenti attivi su di te: "+
+    adapt.patches.filter(x=>x.kept).length+" patch · scorciatoie: "+
+    (adapt.shortcuts.length?adapt.shortcuts.join(" · "):"nessuna ancora")+
+    " — «adattati a me» per cucirmi addosso adesso, «patch» per il diario.");
+  return lines.join("\n");}
+/* ---------- patch: mi modifico per Cristian, reversibile ---------- */
+function patchActive(tipo,valore){
+  return adapt.patches.some(x=>x.kept&&x.tipo===tipo&&
+    String(x.valore)===String(valore));}
+function addPatch(tipo,desc,valore,undo){
+  const entry={at:Date.now(),tipo,desc,valore,undo:undo||{},kept:true};
+  adapt.patches.push(entry);adapt.patches=adapt.patches.slice(-60);
+  saveAdapt();return entry;}
+function proposeAdaptations(p){
+  p=p||cristianProfile();
+  const props=[];
+  const shortcuts=p.topHabits.filter(([,v])=>v>=3).map(([k])=>k).slice(0,4);
+  if(shortcuts.length&&shortcuts.join("|")!==adapt.shortcuts.join("|"))
+    props.push({tipo:"scorciatoie",valore:shortcuts.join("|"),
+      desc:"scorciatoie tue in primo piano: "+shortcuts.join(" · "),
+      apply(){const old=[...adapt.shortcuts];
+        adapt.shortcuts=shortcuts;saveAdapt();return{old};}});
+  if(p.focus&&adapt.focus!==p.focus){
+    const catName=(ADAPT_CATS.find(c=>c[0]===p.focus)||[])[1]||p.focus;
+    props.push({tipo:"focus",valore:p.focus,
+      desc:"focus su "+catName+": i due cervelli lo sanno e le scorciatoie lo seguono",
+      apply(){const old=adapt.focus||"";adapt.focus=p.focus;saveAdapt();
+        return{old};}});}
+  if(p.st&&p.st.ripetuto>=3&&(cfg.rate||1)>0.92)
+    props.push({tipo:"voce",valore:"0.92",
+      desc:"voce più lenta (hai ripetuto "+p.st.ripetuto+" volte: ti parlo troppo in fretta)",
+      apply(){const old=cfg.rate||1;cfg.rate=0.92;saveCfg();return{old};}});
+  if(isEssential()&&p.st&&(p.st.errore+p.st.ripetuto)>=4&&!adapt.bigText)
+    props.push({tipo:"interfaccia",valore:"testo-grande",
+      desc:"testo più grande sul telefono ("+(p.st.errore+p.st.ripetuto)+
+        " intoppi recenti: leggere deve costare zero)",
+      apply(){adapt.bigText=true;saveAdapt();return{};}});
+  if(cfg.dualAlways&&p.st&&p.st.avgMs&&p.st.avgMs>7000)
+    props.push({tipo:"cervello",valore:"deliberazione-leggera",
+      desc:"deliberazione alleggerita: rispondo in media "+
+        String(Math.round(p.st.avgMs/100)/10).replace(".",",")+
+        " s, troppo per le domande brevi (i due cervelli restano per quelle vere)",
+      apply(){cfg.dualAlways=false;saveCfg();return{old:true};}});
+  if(p.topHabits.length&&p.topHabits[0][1]>=3){
+    const ph="Prova: «"+p.topHabits[0][0]+"» — o scrivi/parla come sempre…";
+    if(adapt.placeholder!==ph)
+      props.push({tipo:"invito",valore:ph,
+        desc:"invito personalizzato sul tuo comando più usato «"+
+          p.topHabits[0][0]+"»",
+        apply(){const old=adapt.placeholder||"";adapt.placeholder=ph;
+          saveAdapt();return{old};}});}
+  /* alias dai comandi che falliscono, collegati ad azioni vere */
+  try{p.failed.forEach(f=>{
+    if(props.length>=8||matchSkill(f.cmd,true))return;
+    let best=null,bestSim=0;
+    skills.filter(s=>!s.disabled&&(s.cmd||(s.tags&&s.tags.length)))
+      .forEach(s=>{const sim=cmdSimilarity(f.cmd,s.trigger);
+        if(sim>bestSim){bestSim=sim;best=s;}});
+    if(best&&bestSim>=0.5)
+      props.push({tipo:"alias",valore:f.cmd,
+        desc:"collegato «"+f.cmd+"» (fallito "+f.bad+" volte) all'azione «"+
+          best.trigger+"»",
+        apply(){learnSkill(f.cmd,{cmd:best.cmd,tags:best.tags},"autonomo");
+          return{trigger:f.cmd};}});});}catch(e){}
+  return props.filter(x=>!patchActive(x.tipo,x.valore));}
+function applyAdaptUI(){
+  try{
+    document.body.classList.toggle("adapt-big",!!adapt.bigText);
+    if(adapt.placeholder&&document.activeElement!==$("cmd"))
+      $("cmd").placeholder=adapt.placeholder;
+    if(typeof renderChips==="function")renderChips();
+  }catch(e){}}
+function adaptToCristian(){
+  const p=cristianProfile();
+  let examBefore=null;
+  try{examBefore=regressionExam(false);}catch(e){}
+  const props=proposeAdaptations(p);
+  const applied=props.map(pr=>{
+    const undo=pr.apply();
+    return addPatch(pr.tipo,pr.desc,pr.valore,undo);});
+  let rollback=false,examAfter=null;
+  try{examAfter=regressionExam(false);
+    if(examBefore&&examAfter.pct<examBefore.pct&&applied.length){
+      applied.slice().reverse().forEach(e=>undoPatch(e));
+      rollback=true;examAfter=regressionExam(false);}
+    regressionExam(true);}catch(e){}
+  adapt.adaptedAt=Date.now();saveAdapt();applyAdaptUI();
+  const c=codeScan(),h=codeHealth(c);
+  const lines=["ADATTAMENTO A CRISTIAN — mi cucio addosso a te, dai dati veri",
+    "• Ti ho letto: "+p.dataPoints+" segnali (abitudini, esiti, orari)"+
+      (p.focus?" · focus: "+((ADAPT_CATS.find(x=>x[0]===p.focus)||[])[1]||p.focus):"")+
+      (p.topHabits.length?" · comando più tuo: «"+p.topHabits[0][0]+"» ×"+p.topHabits[0][1]:""),
+    "• Ho letto il mio codice: "+c.functions+" funzioni, salute "+h.score+
+      "/100"+(h.notes.length?" ("+h.notes[0]+")":"")];
+  if(applied.length&&!rollback){
+    lines.push("• Patch applicate adesso ("+applied.length+", tutte annullabili):");
+    applied.forEach(e=>lines.push("  – "+e.desc));
+  }else if(rollback){
+    lines.push("• Patch provate: "+applied.length+", ma l'esame di regressione è peggiorato ("+
+      examBefore.pct+"% → più basso): rollback da solo, torno come prima. Non tengo modifiche che peggiorano.");
+  }else lines.push("• Patch nuove: nessuna necessaria — sono già cucito su di te con i dati che ho. Usami, correggimi, e la prossima volta mi adatto ancora.");
+  if(examAfter)lines.push("• Esame dopo l'adattamento: "+examAfter.ok+"/"+
+    examAfter.tot+" ("+examAfter.pct+"%)"+
+    (examBefore&&examAfter.pct>examBefore.pct?" — migliorato davvero":""));
+  lines.push("• Patch attive totali: "+adapt.patches.filter(x=>x.kept).length+
+    " — «patch» per il diario · «annulla adattamento» per togliere l'ultima · «cosa hai capito di me» per il tuo profilo · «leggi il tuo codice» per la mappa.");
+  return lines.join("\n");}
+function undoPatch(entry){
+  if(!entry||!entry.kept)return false;
+  const u=entry.undo||{};
+  if(entry.tipo==="scorciatoie"){adapt.shortcuts=u.old||[];}
+  else if(entry.tipo==="focus"){adapt.focus=u.old||"";}
+  else if(entry.tipo==="voce"){cfg.rate=u.old||1;saveCfg();}
+  else if(entry.tipo==="interfaccia"){adapt.bigText=false;}
+  else if(entry.tipo==="cervello"){cfg.dualAlways=!!u.old;saveCfg();}
+  else if(entry.tipo==="invito"){adapt.placeholder=u.old||"";}
+  else if(entry.tipo==="alias"){
+    skills=skills.filter(x=>x.trigger!==u.trigger);saveSkills();}
+  entry.kept=false;saveAdapt();applyAdaptUI();
+  return true;}
+function undoAdaptText(){
+  const last=[...adapt.patches].reverse().find(x=>x.kept);
+  if(!last)return "Nessuna patch da annullare: non mi sono ancora adattato, o hai già annullato tutto. «Adattati a me» per partire.";
+  undoPatch(last);
+  return "Patch annullata: "+last.desc+". Torno come prima; se era giusta, «adattati a me» la rifà con la prova dell'esame.";}
+function patchesText(){
+  if(!adapt.patches.length)
+    return "DIARIO PATCH — ancora nessuna\nQuando mi adatto a te (scorciatoie, alias, voce, interfaccia, cervello), ogni modifica finisce qui con il suo annulla. Parti con «adattati a me».";
+  const kept=adapt.patches.filter(x=>x.kept).length;
+  const lines=["DIARIO PATCH JARVIS — "+adapt.patches.length+
+    " adattamenti, "+kept+" attivi, "+(adapt.patches.length-kept)+" annullati"];
+  adapt.patches.slice(-10).reverse().forEach(x=>lines.push("• "+
+    new Date(x.at).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",
+      hour:"2-digit",minute:"2-digit"})+" ["+x.tipo+"] "+x.desc+
+    (x.kept?"":" (annullata)")));
+  lines.push("Annulla l'ultima: «annulla adattamento» · nuovo adattamento: «adattati a me».");
+  return lines.join("\n");}
+function adaptContext(){
+  try{
+    const lines=[];
+    if(adapt.focus){
+      const name=(ADAPT_CATS.find(c=>c[0]===adapt.focus)||[])[1]||adapt.focus;
+      lines.push("Cristian usa Jarvis soprattutto per: "+name+
+        ". Tienilo presente: esempi, priorità e proposte da quel mondo.");}
+    if(adapt.shortcuts.length)
+      lines.push("Comandi più suoi: "+adapt.shortcuts.join(", ")+".");
+    if(adapt.bigText)
+      lines.push("Sul telefono Cristian fatica a leggere: risposte brevi, righe corte, niente muri di testo.");
+    return lines.length?"ADATTAMENTO A CRISTIAN (dai suoi dati veri):\n"+
+      lines.map(l=>"- "+l).join("\n")+"\n":"";
+  }catch(e){return "";}}
+function adaptLevel(){
+  const p=cristianProfile(),c=codeScan(),h=codeHealth(c);
+  const dati=Math.min(40,Math.round(p.dataPoints/3));
+  const patch=Math.min(30,adapt.patches.filter(x=>x.kept).length*6);
+  const codice=Math.round(h.score*0.3);
+  return{score:dati+patch+codice,parts:{dati,patch,codice},profile:p,code:c,health:h};}
+function adaptLevelText(){
+  const a=adaptLevel();
+  const bar="█".repeat(Math.round(a.score/5))+"░".repeat(20-Math.round(a.score/5));
+  return "LIVELLO DI ADATTAMENTO — "+a.score+"/100  "+bar+"\n"+
+    "• Dati su di te: "+a.parts.dati+"/40 ("+a.profile.dataPoints+" segnali veri)\n"+
+    "• Patch attive su di te: "+a.parts.patch+"/30 ("+
+      adapt.patches.filter(x=>x.kept).length+" adattamenti tenuti)\n"+
+    "• Salute del mio codice: "+a.parts.codice+"/30 ("+a.health.score+"/100, "+
+      a.code.functions+" funzioni lette da me)\n"+
+    "Sale usandomi, correggendomi («hai sbagliato: …») e con «adattati a me» quando vuoi che mi ricucia addosso.";}
+/* ---------- scrittura 24 ---------- */
+function wrBeforeAfter(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",lavoro=parts[1]||"il lavoro";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  return "PRIMA E DOPO — "+lavoro+"\n\n"+
+    "MESSAGGIO PER IL CONSENSO E LA CONDIVISIONE\n"+hello+
+    " ho fatto le foto prima e dopo di "+lavoro+": il cambiamento si vede tutto. "+
+    "Posso pubblicarle (senza indirizzo e senza dati personali)? Per lei è la prova del lavoro, per me è il modo migliore per farmi conoscere da chi abita vicino. "+
+    "Se preferisce di no, nessun problema: le tengo solo per la garanzia.\n\n"+
+    "TESTO POST PRONTO\nPrima e dopo: "+lavoro+". Preparazione, materiali giusti e finitura pulita. "+
+    "Preventivo gratuito in zona, sopralluogo senza impegno.\n\nGrazie,\n"+sign;}
+function wrMaterialArrived(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",materiale=parts[1]||"il materiale",
+    quando=parts[2]||"domani";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  return "MATERIALE ARRIVATO — "+materiale+"\n\n"+
+    "MESSAGGIO DA MANDARE SUBITO\n"+hello+" buona notizia: "+materiale+
+    " è arrivato. Confermo l'inizio "+quando+" come concordato: arrivo con tutto il necessario, lei deve solo liberare le pareti e coprire i mobili che restano. "+
+    "Se cambia qualcosa mi avvisi pure qui, senza telefonate.\n\nGrazie,\n"+sign;}
+function wrFreeTouchUp(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",lavoro=parts[1]||"il lavoro",
+    quando=parts[2]||"tra un mese";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  return "RITOCCO GRATUITO — "+lavoro+"\n\n"+
+    "MESSAGGIO CHE PORTA RECENSIONI E RITORNI\n"+hello+
+    " per "+lavoro+" le offro un controllo con ritocco gratuito "+quando+
+    ": passo, verifico le pareti e sistemo eventuali segni o piccole imperfezioni, senza costi. "+
+    "È il mio modo di chiudere bene un lavoro. Mi dica pure il giorno che le è comodo.\n\nGrazie,\n"+sign;}
+function wrDocumentsDelivery(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",lavoro=parts[1]||"il lavoro",
+    documenti=parts[2]||"fattura, garanzia e scheda dei materiali";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  return "CONSEGNA DOCUMENTI — "+lavoro+"\n\n"+
+    "MESSAGGIO CON ALLEGATI\n"+hello+" le consegno i documenti di "+lavoro+": "+
+    documenti+". Li conservi: la scheda materiali serve per futuri ritocchi dello stesso colore, la garanzia vale dalla data di fine lavori. "+
+    "Per qualsiasi cosa mi scriva pure qui.\n\nGrazie,\n"+sign;}
+function wrQuote24h(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",lavoro=parts[1]||"il lavoro";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  return "PREVENTIVO IN 24 ORE — "+lavoro+"\n\n"+
+    "MESSAGGIO CHE VINCE SULLA VELOCITÀ\n"+hello+
+    " per "+lavoro+" le mando il preventivo scritto entro 24 ore dal sopralluogo: voci chiare, materiali inclusi o esclusi senza sorprese, tempi e garanzia. "+
+    "Se mi manda due foto e le misure indicative, intanto le do una forbice di prezzo onesta già oggi.\n\nGrazie,\n"+sign;}
+/* ---------- professionista 23 ---------- */
+function proHourMarginCalc(o){
+  const utile=o.prezzo-o.costi;
+  return{utile:Math.round(utile),
+    ora:o.ore?Math.round(utile/o.ore*100)/100:0,
+    margine:o.prezzo?Math.round(utile/o.prezzo*1000)/10:0};}
+function proHourMarginText(o){
+  if(!o.prezzo||!o.ore)
+    return "Dammi i numeri così: «margine ora prezzo 900 costi 350 ore 14». Prezzo del lavoro, costi veri e ore totali.";
+  const c=proHourMarginCalc(o);
+  return "MARGINE PER ORA — il numero che decide se un lavoro conviene\n"+
+    "• Utile vero: "+eur(c.utile)+" ("+String(c.margine).replace(".",",")+
+    "% del prezzo)\n• Per ora di lavoro: "+eur(c.ora)+"/h su "+
+    proNum1(o.ore)+" ore\n"+
+    "• Confronta lavori diversi con questo numero, non col prezzo: un lavoro da "+eur(o.prezzo)+
+    " può rendere meno di uno piccolo e veloce. Sotto la tua tariffa obiettivo, o alzi il prezzo o accorci i tempi.";}
+function proDayPriceCalc(o){
+  const anno=o.fissi+o.stipendio+o.utile;
+  return{anno:Math.round(anno),
+    giornata:o.giornate?Math.round(anno/o.giornate):0,
+    ora:o.giornate&&o.ore?Math.round(anno/o.giornate/o.ore*100)/100:0};}
+function proDayPriceText(o){
+  if(!o.giornate)
+    return "Dammi i numeri così: «prezzo giornata fissi 6000 stipendio 30000 utile 6000 giornate 180 ore 8».";
+  const c=proDayPriceCalc(o);
+  return "PREZZO GIORNATA VERO — quanto deve rendere ogni giorno lavorato\n"+
+    "• Da coprire in un anno: "+eur(c.anno)+" (fissi + stipendio + utile)\n"+
+    "• Giornata minima: "+eur(c.giornata)+" su "+proNum1(o.giornate)+
+    " giornate"+(c.ora?" · "+eur(c.ora)+"/h":"")+"\n"+
+    "• Ogni giornata venduta sotto "+eur(c.giornata)+
+    " la paghi tu. Preventivi, sopralluoghi e attese sono giornate non vendute: contano anche loro.";}
+function proSupplierCreditCalc(o){
+  const costo=o.importo*o.sconto/100;
+  return{costo:Math.round(costo),netto:Math.round(o.importo-costo),
+    anno:Math.round(costo*12)};}
+function proSupplierCreditText(o){
+  if(!o.importo||!o.sconto)
+    return "Dammi i numeri così: «credito fornitore importo 2000 sconto 3 giorni 30». Quanto compri al mese, sconto per pagamento immediato e giorni di credito.";
+  const c=proSupplierCreditCalc(o);
+  return "CREDITO FORNITORE — pagare subito o a "+proNum1(o.giorni||30)+" giorni?\n"+
+    "• Sconto perso pagando a credito: "+eur(c.costo)+" al mese, "+eur(c.anno)+" all'anno\n"+
+    "• Pagando subito: "+eur(c.netto)+" invece di "+eur(o.importo)+"\n"+
+    "• Se la cassa lo permette, lo sconto immediato è quasi sempre il miglior investimento: "+
+    eur(c.anno)+" all'anno senza rischiare niente. Se la cassa è tirata, il credito vale più dello sconto: prima gli stipendi, poi gli sconti.";}
+function proFullAgendaCalc(o){
+  const piene=o.giornate*o.occupazione/100;
+  return{piene:Math.round(piene),valore:Math.round(piene*o.giornata),
+    vuote:Math.round(o.giornate-piene),
+    valoreVuote:Math.round((o.giornate-piene)*o.giornata)};}
+function proFullAgendaText(o){
+  if(!o.giornate||!o.giornata)
+    return "Dammi i numeri così: «valore agenda giornate 20 occupazione 70 giornata 220». Giornate disponibili al mese, percentuale piena e valore giornata.";
+  const c=proFullAgendaCalc(o);
+  return "VALORE AGENDA — quanto vale riempirla\n"+
+    "• Giornate piene: "+c.piene+" su "+proNum1(o.giornate)+" ("+
+    proNum1(o.occupazione)+"%) = "+eur(c.valore)+" al mese\n"+
+    "• Giornate vuote: "+c.vuote+" = "+eur(c.valoreVuote)+
+    " al mese di valore fermo\n"+
+    "• Riempire anche solo metà dei vuoti con clienti dormienti e manutenzioni vale "+
+    eur(Math.round(c.valoreVuote/2))+" al mese: è il fatturato più economico, l'agenda è già pagata.";}
+function proBulkDiscountCalc(o){
+  const lordo=o.quantita*o.prezzo,sconto=lordo*o.sconto/100;
+  return{lordo:Math.round(lordo),sconto:Math.round(sconto),
+    netto:Math.round(lordo-sconto),
+    unitario:o.quantita?Math.round((lordo-sconto)/o.quantita*100)/100:0};}
+function proBulkDiscountText(o){
+  if(!o.quantita||!o.prezzo)
+    return "Dammi i numeri così: «sconto quantita quantita 20 prezzo 45 sconto 10». Quanti pezzi, prezzo unitario e sconto percentuale.";
+  const c=proBulkDiscountCalc(o);
+  return "SCONTO QUANTITÀ MATERIALI — comprare in blocco conviene?\n"+
+    "• Senza sconto: "+eur(c.lordo)+" · con sconto "+proNum1(o.sconto)+"%: "+
+    eur(c.netto)+" (risparmi "+eur(c.sconto)+", "+eur(c.unitario)+" a pezzo)\n"+
+    "• Conviene solo se li usi davvero prima che scadano o cambino colore: materiale fermo in magazzino è sconto buttato. "+
+    "Regola: compra in blocco ciò che usi ogni mese, mai ciò che speri di usare.";}
+
+/* ---------- autodiagnosi piena: controllo, dico, mi riparo ---------- */
+function fullDiagnosisNeeds(){
+  const needs=[];
+  if(!cfg.device)needs.push("scegli Telefono o PC in alto (decidi tu, io non indovino)");
+  if(!groqKey())needs.push("chiave Groq in Impostazioni (domande libere e voce su questo browser)");
+  if(!(cfg.tgToken&&cfg.tgChat))needs.push("Telegram in Moduli (token bot + chat id) se vuoi comandarmi dal bot");
+  try{if(!bridgeCfg().url)needs.push("ponte PC in Moduli, quando hai il computer acceso con jarvis_ponte.py");}catch(e){}
+  if(!navigator.onLine)needs.push("sei offline: azioni locali attive, Groq e meteo aspettano la rete");
+  return needs;}
+function fullDiagnosisText(){
+  const c0=codeScan(),h0=codeHealth(c0);
+  let exam0=null,st=null,auto0=null;
+  try{exam0=regressionExam(false);}catch(e){}
+  try{st=outcomeStats();}catch(e){}
+  try{auto0=autonomyStats();}catch(e){}
+  let mods=[];try{mods=moduleRegistryCached();}catch(e){}
+  const ready=mods.filter(m=>m.ok),notReady=mods.filter(m=>!m.ok);
+  const needs=fullDiagnosisNeeds();
+  const patches0=adapt.patches.filter(x=>x.kept).length;
+  const lines=["AUTODIAGNOSI PIENA JARVIS V235 — controllo tutto, te lo dico, mi riparo da solo",
+    "COSA VA:",
+    "✓ Codice letto da me: "+c0.functions+" funzioni, "+c0.lines.toLocaleString("it-IT")+
+      " righe, salute "+h0.score+"/100, doppioni "+c0.duplicates.length+
+      ", mai chiamate "+c0.dead.length,
+    "✓ Moduli pronti: "+ready.length+" su "+mods.length+
+      " · orbe 12.900 particelle · dispositivo "+deviceName()+
+      " · cervello "+brainLabel(),
+    exam0?"✓ Esame di regressione prima: "+exam0.ok+"/"+exam0.tot+
+      " ("+exam0.pct+"%)":"✓ Esame: prima esecuzione adesso",
+    st&&st.tot?"✓ Esiti veri: "+st.ok+"/"+st.tot+" comandi riusciti"+
+      (st.okPct!=null?" ("+st.okPct+"%)":"")+" · autonomia "+
+      (auto0?auto0.score+"/100":"—"):"✓ Esiti: pochi dati ancora, li raccolgo usandomi",
+    "COSA NON VA (detto chiaro):"];
+  const problems=[];
+  if(h0.notes.length)problems.push("codice: "+h0.notes.join(" · "));
+  if(exam0&&exam0.failures.length)problems.push("esame non superato: "+
+    exam0.failures.slice(0,4).join(" · "));
+  if(st&&(st.errore||st.ignoto||st.ripetuto))
+    problems.push("comandi: "+st.errore+" errori, "+st.ignoto+
+      " non capiti, "+st.ripetuto+" ripetuti da te (= ho sbagliato io)");
+  if(adapt.errors.length)problems.push("errori veri catturati nel codice: "+
+    adapt.errors.length+" (ultimo: «"+
+    adapt.errors[adapt.errors.length-1].msg+"»)");
+  if(notReady.length)problems.push("moduli non pronti: "+notReady.length+
+    " ("+notReady.slice(0,5).map(m=>m.name).join(" · ")+
+    (notReady.length>5?"…":"")+") — quasi sempre manca un collegamento, non è un guasto");
+  if(!problems.length)problems.push("niente di rotto rilevato da me: codice, esame, esiti e moduli in ordine");
+  problems.forEach(x=>lines.push("✗ "+x));
+  let ciclo="";
+  try{ciclo=cicloAutonomoText();}catch(e){ciclo="";}
+  const patches1=adapt.patches.filter(x=>x.kept).length;
+  let exam1=null;try{exam1=regressionExam(false);}catch(e){}
+  lines.push("HO SISTEMATO DA SOLO (interagendo col mio codice):");
+  const fixLines=ciclo.split("\n").filter(l=>
+    /Interventi|Adattamento a Cristian|Esame dopo|rollback/.test(l));
+  if(fixLines.length)fixLines.forEach(l=>lines.push(l.trim()));
+  else lines.push("• Nessun intervento necessario: già in ordine.");
+  lines.push("• Patch di adattamento attive: "+patches0+" → "+patches1+
+    " · livello adattamento "+adaptLevel().score+"/100"+
+    (exam1?" · esame dopo: "+exam1.ok+"/"+exam1.tot+" ("+exam1.pct+"%)":"")+
+    " · salute codice "+codeHealth().score+"/100");
+  lines.push("SERVE TE (solo questo, il resto lo faccio io):");
+  if(needs.length)needs.forEach(x=>lines.push("• "+x));
+  else lines.push("• Niente: tutto collegato. Usami e correggimi, continuo a migliorarmi da solo.");
+  lines.push("Dettagli: «leggi il tuo codice» · «errori codice» · «cosa hai cambiato da solo» · «patch» · «autodiagnosi» per la prova completa voce/rete/Groq.");
+  return lines.join("\n");}
+/* ---------- pannelli V235 ---------- */
+function injectScrittura235(){
+  if($("wr235"))return;
+  const sec=v217Section("SCRITTURA 24 V235 — prima/dopo, materiale arrivato, ritocco gratuito, documenti, preventivo 24h",
+    `<p>Messaggi che portano recensioni, ritorni e preventivi vinti sulla velocità. Formato: <b>dati separati da punto e virgola</b>, es. Mario; tinteggiatura salone.</p>
+     <div class="row" id="wr235">
+       <button class="btn hot" id="wr235-before">PRIMA E DOPO</button>
+       <button class="btn" id="wr235-material">MATERIALE ARRIVATO</button>
+       <button class="btn" id="wr235-touch">RITOCCO GRATUITO</button>
+       <button class="btn" id="wr235-docs">CONSEGNA DOCUMENTI</button>
+       <button class="btn" id="wr235-24h">PREVENTIVO 24H</button>
+       <button class="btn" id="wr235-copy">COPIA RISULTATO</button>
+     </div>
+     <div class="wr-out" id="wr235-out" style="min-height:0;margin-top:10px" hidden></div>`);
+  const src=()=>{const a=$("wr-in"),b=$("wr-out");
+    return (a&&a.value.trim())||((b&&b.textContent.trim())||"");};
+  let last="";
+  const show=t=>{last=t;const o=$("wr235-out");o.hidden=false;o.textContent=t;};
+  const run=(fn,tone)=>()=>{const t=src();
+    if(!t){show("Prima scrivi qui sopra, es. Mario; tinteggiatura salone");return;}
+    const out=fn(t);show(out);wrSaveDraft(t,out,tone);};
+  sec.querySelector("#wr235-before").onclick=run(wrBeforeAfter,"prima-dopo");
+  sec.querySelector("#wr235-material").onclick=run(wrMaterialArrived,"materiale-arrivato");
+  sec.querySelector("#wr235-touch").onclick=run(wrFreeTouchUp,"ritocco-gratuito");
+  sec.querySelector("#wr235-docs").onclick=run(wrDocumentsDelivery,"consegna-documenti");
+  sec.querySelector("#wr235-24h").onclick=run(wrQuote24h,"preventivo-24h");
+  sec.querySelector("#wr235-copy").onclick=()=>{if(last)copyText(last);};
+}
+function injectProfessionista235(){
+  if($("pro235"))return;
+  const sec=v217Section("CODICE VIVO V235 — leggo il mio codice e mi adatto a Cristian",
+    `<p>Interagisco col mio stesso codice (funzioni, salute, errori veri) e mi cucio addosso a te con patch reversibili verificate dall'esame. Più conti veri dai tuoi numeri.</p>
+     <div class="row" id="pro235"><button class="btn hot" id="pro235-full">AUTODIAGNOSI PIENA</button>
+       <button class="btn hot" id="pro235-adapt">ADATTATI A ME</button>
+       <button class="btn" id="pro235-code">LEGGI IL TUO CODICE</button>
+       <button class="btn" id="pro235-profile">COSA HAI CAPITO DI ME</button>
+       <button class="btn" id="pro235-patches">DIARIO PATCH</button>
+       <button class="btn" id="pro235-undo">ANNULLA ADATTAMENTO</button>
+       <button class="btn" id="pro235-level">LIVELLO ADATTAMENTO</button>
+       <button class="btn" id="pro235-errors">ERRORI CODICE</button></div>
+     <div class="pro-grid" style="margin-top:10px">
+       <div><label>Prezzo lavoro €</label><input type="text" id="pro235-prezzo" inputmode="decimal" placeholder="Es. 900"></div>
+       <div><label>Costi veri €</label><input type="text" id="pro235-costi" inputmode="decimal" placeholder="Es. 350"></div>
+       <div><label>Ore totali</label><input type="text" id="pro235-ore" inputmode="decimal" placeholder="Es. 14"></div>
+       <div><label>Costi fissi anno €</label><input type="text" id="pro235-fissi" inputmode="decimal" placeholder="Es. 6000"></div>
+       <div><label>Stipendio anno €</label><input type="text" id="pro235-stipendio" inputmode="decimal" placeholder="Es. 30000"></div>
+       <div><label>Utile voluto anno €</label><input type="text" id="pro235-utile" inputmode="decimal" placeholder="Es. 6000"></div>
+       <div><label>Giornate/anno</label><input type="text" id="pro235-giornate" inputmode="decimal" placeholder="180"></div>
+       <div><label>Acquisti fornitore/mese €</label><input type="text" id="pro235-fornitore" inputmode="decimal" placeholder="Es. 2000"></div>
+     </div>
+     <div class="row"><button class="btn hot" id="pro235-hour">MARGINE PER ORA</button>
+       <button class="btn" id="pro235-day">PREZZO GIORNATA</button>
+       <button class="btn" id="pro235-credit">CREDITO FORNITORE</button></div>
+     <div class="pro-grid" style="margin-top:10px">
+       <div><label>Sconto immediato %</label><input type="text" id="pro235-sconto" inputmode="decimal" placeholder="3"></div>
+       <div><label>Giorni credito</label><input type="text" id="pro235-giorni" inputmode="decimal" placeholder="30"></div>
+       <div><label>Giornate disponibili/mese</label><input type="text" id="pro235-disp" inputmode="decimal" placeholder="20"></div>
+       <div><label>Occupazione agenda %</label><input type="text" id="pro235-occ" inputmode="decimal" placeholder="70"></div>
+       <div><label>Valore giornata €</label><input type="text" id="pro235-valgiornata" inputmode="decimal" placeholder="220"></div>
+       <div><label>Quantità materiali</label><input type="text" id="pro235-qta" inputmode="decimal" placeholder="20"></div>
+       <div><label>Prezzo unitario €</label><input type="text" id="pro235-unitario" inputmode="decimal" placeholder="45"></div>
+       <div><label>Sconto quantità %</label><input type="text" id="pro235-scontoq" inputmode="decimal" placeholder="10"></div>
+     </div>
+     <div class="row"><button class="btn hot" id="pro235-agenda">VALORE AGENDA</button>
+       <button class="btn" id="pro235-bulk">SCONTO QUANTITÀ</button>
+       <button class="btn" id="pro235-copy">COPIA RISULTATO</button></div>
+     <div class="wr-out" id="pro235-out" style="min-height:0;margin-top:10px" hidden></div>`);
+  let last="";
+  const show=t=>{last=t;const o=$("pro235-out");o.hidden=false;o.textContent=t;};
+  const v=sel=>{const el=sec.querySelector(sel);
+    return el?parseAmount(el.value):NaN;};
+  const or=(x,d)=>isNaN(x)?d:x;
+  sec.querySelector("#pro235-full").onclick=()=>show(fullDiagnosisText());
+  sec.querySelector("#pro235-adapt").onclick=()=>show(adaptToCristian());
+  sec.querySelector("#pro235-code").onclick=()=>show(codeMapText());
+  sec.querySelector("#pro235-profile").onclick=()=>show(profileText());
+  sec.querySelector("#pro235-patches").onclick=()=>show(patchesText());
+  sec.querySelector("#pro235-undo").onclick=()=>show(undoAdaptText());
+  sec.querySelector("#pro235-level").onclick=()=>show(adaptLevelText());
+  sec.querySelector("#pro235-errors").onclick=()=>show(codeErrorsText());
+  sec.querySelector("#pro235-hour").onclick=()=>show(proHourMarginText(
+    {prezzo:v("#pro235-prezzo")||0,costi:or(v("#pro235-costi"),0),
+     ore:v("#pro235-ore")||0}));
+  sec.querySelector("#pro235-day").onclick=()=>show(proDayPriceText(
+    {fissi:or(v("#pro235-fissi"),0),stipendio:or(v("#pro235-stipendio"),0),
+     utile:or(v("#pro235-utile"),0),giornate:v("#pro235-giornate")||0,ore:8}));
+  sec.querySelector("#pro235-credit").onclick=()=>show(proSupplierCreditText(
+    {importo:v("#pro235-fornitore")||0,sconto:v("#pro235-sconto")||0,
+     giorni:or(v("#pro235-giorni"),30)}));
+  sec.querySelector("#pro235-agenda").onclick=()=>show(proFullAgendaText(
+    {giornate:v("#pro235-disp")||0,occupazione:or(v("#pro235-occ"),0),
+     giornata:v("#pro235-valgiornata")||0}));
+  sec.querySelector("#pro235-bulk").onclick=()=>show(proBulkDiscountText(
+    {quantita:v("#pro235-qta")||0,prezzo:v("#pro235-unitario")||0,
+     sconto:or(v("#pro235-scontoq"),0)}));
+  sec.querySelector("#pro235-copy").onclick=()=>{if(last)copyText(last);};
+}
+
+
+/* ================================================================
+   V234 — AUTOMIGLIORAMENTO AUTONOMO + SCRITTURA 23 +
+   PROFESSIONISTA 22. Seguendo Cristian: miglioramento vero, non
+   mini, soprattutto automiglioramento. Finora Jarvis si misurava
+   e proponeva; ora si migliora DA SOLO, in ciclo chiuso:
+   1. OSSERVA — registra l'esito di ogni comando (riuscito, errore,
+      non capito) e capisce da solo quando Cristian ripete una
+      richiesta: ripetere subito = ho sbagliato, anche senza che
+      me lo dica.
+   2. SI ESAMINA — esame di regressione personale a secco: ogni
+      azione imparata deve riconoscersi, quelle spente non devono
+      partire, le regole «quando dico» devono essere collegate, i
+      comandi frequenti devono restare istantanei. Nessun effetto
+      collaterale: è un esame, non un'esecuzione.
+   3. INTERVIENE — solo interventi sicuri e reversibili, ognuno
+      scritto nel diario automiglioramento con il suo annulla:
+      spegne le azioni inaffidabili, crea alias dai comandi che
+      falliscono, fa vincere la regola più recente nei conflitti,
+      unisce doppioni di memoria e regole.
+   4. VERIFICA — riesamina subito dopo: se l'esame peggiora,
+      torna indietro da solo (rollback) e lo dichiara. Se migliora
+      o resta pari, tiene le modifiche.
+   Il ciclo parte da solo una volta al giorno all'apertura (se
+   c'è abbastanza storia) e parla solo se ha cambiato qualcosa;
+   «ciclo autonomo» lo lancia subito, «ciclo automatico off» lo
+   spegne. In più: preferenze apprese dalle correzioni (risposte
+   corte/dettagliate, formale, semplice) che i due cervelli
+   obbediscono, punteggio di autonomia misurato dagli esiti veri.
+   Scrittura: conferma pagamento, richiesta foto sopralluogo,
+   proposta pacchetto, scadenza garanzia, risposta a recensione
+   negativa. Ufficio: costo straordinari, riserva materiali,
+   costo attrezzi, valore ora libera, costo attesa cliente.
+   Locale e istantaneo, leggero sul telefono.
+   ================================================================ */
+let outcomes=LS.get("jarvis_esiti_v234",[]);
+if(!Array.isArray(outcomes))outcomes=[];
+const saveOutcomes=()=>LS.set("jarvis_esiti_v234",outcomes.slice(-200));
+let autoLog=LS.get("jarvis_autolog_v234",[]);
+if(!Array.isArray(autoLog))autoLog=[];
+const saveAutoLog=()=>LS.set("jarvis_autolog_v234",autoLog.slice(-60));
+let examHistory=LS.get("jarvis_esami_v234",[]);
+if(!Array.isArray(examHistory))examHistory=[];
+let prefsOverride=LS.get("jarvis_preferenze_v234",{});
+if(!prefsOverride||typeof prefsOverride!=="object")prefsOverride={};
+function cmdSimilarity(a,b){
+  const ka=new Set(keyWords(a)),kb=new Set(keyWords(b));
+  if(!ka.size||!kb.size)return norm(a)===norm(b)?1:0;
+  let inter=0;ka.forEach(k=>{if(kb.has(k))inter++;});
+  return inter/new Set([...ka,...kb]).size;}
+function recordOutcome(raw,result,err,ms){
+  const cmd=norm(raw);
+  if(!cmd||/^gsk_/.test(String(raw||"")))return;
+  if(/^(silenzio|basta|fermati|zitto|stop|bravo|sbagliato|giusto cosi|grazie|ciao|buongiorno|buonasera|buonanotte)$/.test(cmd))return;
+  const res=String(result||"");
+  let esito="ok";
+  if(err)esito="errore";
+  else if(/Dimmi un po' di più|Quasi: aggiungi|su Google|Non è riuscito/.test(res))esito="ignoto";
+  /* segnale implicito: Cristian ripete subito una richiesta simile
+     = la risposta di prima non gli è servita. Lo segno come
+     fallimento mio, senza aspettare che me lo dica. */
+  const prev=outcomes[outcomes.length-1];
+  if(prev&&prev.esito==="ok"&&Date.now()-prev.at<90000&&
+     cmdSimilarity(prev.cmd,cmd)>=0.55&&prev.cmd!==cmd)
+    prev.esito="ripetuto";
+  outcomes.push({at:Date.now(),cmd:cmd.slice(0,80),esito,
+    ms:typeof ms==="number"?Math.round(ms):null});
+  outcomes=outcomes.slice(-200);saveOutcomes();}
+function outcomeStats(){
+  const list=outcomes.slice(-100);
+  const count=e=>list.filter(x=>x.esito===e).length;
+  const ok=count("ok"),errore=count("errore"),
+    ignoto=count("ignoto"),ripetuto=count("ripetuto");
+  const times=list.filter(x=>typeof x.ms==="number").map(x=>x.ms);
+  return{tot:list.length,ok,errore,ignoto,ripetuto,
+    okPct:list.length?Math.round(ok/list.length*100):null,
+    avgMs:times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):null};}
+function regressionExam(record){
+  const cases=[];
+  const core=["autodiagnosi","meteo","casa","note","professionista",
+    "scrittura","automiglioramento","ciclo autonomo","esame","autonomia"];
+  const coreBad=core.filter(c=>!isInstantCmd(c));
+  cases.push({nome:"comandi base istantanei",ok:!coreBad.length,
+    det:coreBad.length?"lenti: "+coreBad.join(", "):core.length+" comandi"});
+  skills.filter(s=>!s.disabled).slice(0,40).forEach(s=>{
+    const m=matchSkill(s.trigger,true);
+    cases.push({nome:"azione «"+s.trigger+"» si riconosce",
+      ok:!!m&&m.trigger===s.trigger});});
+  skills.filter(s=>s.disabled).slice(0,20).forEach(s=>{
+    const m=matchSkill(s.trigger,true);
+    cases.push({nome:"azione spenta «"+s.trigger+"» non parte",
+      ok:!m||m.trigger!==s.trigger||!m.disabled});});
+  corrections.forEach(c=>{
+    const m=c.t.match(/quando dico\s+[«"]?(.+?)[»"]?\s+(?:fai|esegui|devi|allora|apri|cerca|chiama|manda|metti)\s+/i);
+    if(!m)return;
+    const trig=norm(m[1]);
+    const sk=skills.find(s=>s.trigger===trig&&!s.disabled);
+    cases.push({nome:"regola «"+trig+"» collegata a un'azione",ok:!!sk});});
+  Object.entries(habits).filter(([,v])=>v>=5)
+    .sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([k,v])=>{
+      cases.push({nome:"comando frequente «"+k+"» ("+v+"×) istantaneo",
+        ok:isInstantCmd(k)||!!matchSkill(k,true)||!!matchSkill(k)});});
+  const okN=cases.filter(c=>c.ok).length;
+  const exam={at:Date.now(),ok:okN,tot:cases.length,
+    pct:cases.length?Math.round(okN/cases.length*100):100,
+    failures:cases.filter(c=>!c.ok).map(c=>c.nome+(c.det?" ("+c.det+")":""))};
+  if(record){
+    const last=examHistory[examHistory.length-1];
+    if(!last||Date.now()-last.at>60000||last.ok!==exam.ok||last.tot!==exam.tot){
+      examHistory.push({at:exam.at,ok:exam.ok,tot:exam.tot,pct:exam.pct});
+      examHistory=examHistory.slice(-30);
+      LS.set("jarvis_esami_v234",examHistory);}}
+  return exam;}
+function examText(){
+  const ex=regressionExam(true);
+  const prev=examHistory.length>1?examHistory[examHistory.length-2]:null;
+  const lines=["ESAME DI REGRESSIONE JARVIS — "+ex.ok+"/"+ex.tot+
+    " prove superate ("+ex.pct+"%)"+
+    (prev?" · esame prima: "+prev.ok+"/"+prev.tot+" ("+prev.pct+"%)"+
+      (ex.pct>prev.pct?" — sto migliorando":ex.pct<prev.pct?
+        " — peggiorato: «ciclo autonomo» e mi riparo":" — stabile"):""),
+    "Prove a secco, senza eseguire niente: azioni imparate che si riconoscono, azioni spente che non partono, regole collegate, comandi frequenti istantanei."];
+  if(ex.failures.length){
+    lines.push("NON SUPERATE:");
+    ex.failures.slice(0,8).forEach(f=>lines.push("✗ "+f));
+    lines.push("«Ciclo autonomo» prova a sistemarle da solo, con rollback se peggioro.");
+  }else lines.push("✓ Tutto superato: quello che ho imparato funziona ancora, niente si è rotto crescendo.");
+  lines.push("Esami registrati: "+examHistory.length+" · autonomia: «autonomia» · diario interventi: «cosa hai cambiato da solo».");
+  return lines.join("\n");}
+function autoInterventions(){
+  const applied=[];
+  const log=(tipo,desc,undo)=>{
+    const entry={at:Date.now(),tipo,desc,undo,kept:true};
+    autoLog.push(entry);applied.push(entry);};
+  /* 1. azioni inaffidabili ancora accese: le spengo io */
+  skills.forEach(s=>{
+    if(applied.length>=8)return;
+    if(!s.disabled&&s.source!=="insegnata"&&(s.fail||0)>=2&&(s.ok||0)<(s.fail||0)){
+      s.disabled=true;
+      log("skill","spenta l'azione inaffidabile «"+s.trigger+"» ("+
+        (s.ok||0)+" ok / "+s.fail+" errori)",{trigger:s.trigger});}});
+  if(applied.some(x=>x.tipo==="skill"))saveSkills();
+  /* 2. conflitti tra regole-azione: vince la più recente, la
+        vecchia esce (con annulla, niente è definitivo) */
+  const byTrigger={};
+  corrections.forEach((c,i)=>{
+    const m=c.t.match(/quando dico\s+[«"]?(.+?)[»"]?\s+(fai|esegui|devi|allora|apri|cerca|chiama|manda|metti)\s+(.+)$/i);
+    if(m){const k=norm(m[1]);(byTrigger[k]=byTrigger[k]||[]).push({c,i,m});}});
+  Object.entries(byTrigger).forEach(([trig,list])=>{
+    if(applied.length>=8||list.length<2)return;
+    const cmds=new Set(list.map(x=>norm(x.m[3])));
+    if(cmds.size<2)return;
+    const sorted=list.slice().sort((a,b)=>(a.c.at||0)-(b.c.at||0));
+    const winner=sorted[sorted.length-1];
+    const losers=sorted.slice(0,-1);
+    const removed=losers.map(x=>x.c);
+    corrections=corrections.filter(c=>!removed.includes(c));
+    saveCorrections();
+    const verb=winner.m[2].toLowerCase();
+    const cmd=/^(fai|esegui|devi|allora)$/.test(verb)?
+      winner.m[3].trim():verb+" "+winner.m[3].trim();
+    learnSkill(winner.m[1],{cmd},"insegnata");
+    log("conflitto","conflitto su «"+trig+"»: tengo la regola più recente («"+
+      cmd+"»), rimossa quella vecchia",{rimosse:removed});});
+  /* 3. regole doppie unite */
+  if(applied.length<8){
+    const seen=new Set(),dups=[];
+    corrections.forEach(c=>{const k=norm(c.t);
+      if(seen.has(k))dups.push(c);else seen.add(k);});
+    if(dups.length){
+      corrections=corrections.filter(c=>!dups.includes(c));
+      saveCorrections();
+      log("regole-doppie",dups.length+(dups.length===1?
+        " regola doppia unita":" regole doppie unite"),{rimosse:dups});}}
+  /* 4. fatti doppi in memoria uniti */
+  if(applied.length<8){
+    const seen=new Set(),dups=[];
+    memory.forEach(m=>{const k=norm(m.t||"");
+      if(!k||seen.has(k))dups.push(m);else seen.add(k);});
+    if(dups.length){
+      memory=memory.filter(m=>!dups.includes(m));
+      saveMemory();
+      log("memoria-doppia",dups.length+(dups.length===1?
+        " fatto doppio in memoria unito":" fatti doppi in memoria uniti"),
+        {rimossi:dups});}}
+  /* 5. alias dai comandi che falliscono: se una richiesta ripetuta
+        o non capita somiglia a un'azione che so fare, la collego */
+  if(applied.length<8){
+    const bad={};
+    outcomes.filter(x=>x.esito==="ripetuto"||x.esito==="ignoto")
+      .forEach(x=>{bad[x.cmd]=(bad[x.cmd]||0)+1;});
+    Object.entries(bad).filter(([,v])=>v>=2)
+      .sort((a,b)=>b[1]-a[1]).forEach(([cmd])=>{
+        if(applied.length>=8)return;
+        if(matchSkill(cmd,true))return;
+        let best=null,bestSim=0;
+        skills.filter(s=>!s.disabled&&(s.cmd||(s.tags&&s.tags.length)))
+          .forEach(s=>{const sim=cmdSimilarity(cmd,s.trigger);
+            if(sim>bestSim){bestSim=sim;best=s;}});
+        if(best&&bestSim>=0.5){
+          learnSkill(cmd,{cmd:best.cmd,tags:best.tags},"autonomo");
+          log("alias","collegato «"+cmd+"» all'azione «"+best.trigger+
+            "»: la prossima volta la faccio subito",{trigger:cmd});}});}
+  autoLog=autoLog.slice(-60);saveAutoLog();
+  return applied;}
+function undoAutoEntry(entry){
+  if(!entry||!entry.kept)return false;
+  const u=entry.undo||{};
+  if(entry.tipo==="skill"){
+    const s=skills.find(x=>x.trigger===u.trigger);
+    if(s){s.disabled=false;saveSkills();}}
+  else if(entry.tipo==="alias"){
+    skills=skills.filter(x=>x.trigger!==u.trigger);saveSkills();}
+  else if(entry.tipo==="conflitto"||entry.tipo==="regole-doppie"){
+    (u.rimosse||[]).forEach(c=>{
+      if(!corrections.some(x=>norm(x.t)===norm(c.t)))corrections.push(c);});
+    saveCorrections();}
+  else if(entry.tipo==="memoria-doppia"){
+    (u.rimossi||[]).forEach(m=>{
+      if(!memory.some(x=>norm(x.t)===norm(m.t)))memory.push(m);});
+    saveMemory();}
+  entry.kept=false;saveAutoLog();
+  return true;}
+function undoAutoText(){
+  const last=[...autoLog].reverse().find(x=>x.kept);
+  if(!last)return "Nessun intervento autonomo da annullare: non ho cambiato niente da solo, o hai già annullato tutto. «Cosa hai cambiato da solo» per il diario.";
+  undoAutoEntry(last);
+  return "Annullato il mio intervento: "+last.desc+
+    ". Torno come prima; se era giusto, «ciclo autonomo» lo rifà con la prova dell'esame.";}
+function autoLogText(){
+  if(!autoLog.length)
+    return "DIARIO AUTOMIGLIORAMENTO — ancora nessun intervento da solo\n"+
+      "Quando il ciclo autonomo cambia qualcosa (spengo un'azione che sbaglia, collego un alias, risolvo un conflitto), lo scrivo qui con il suo annulla. Lancialo con «ciclo autonomo».";
+  const kept=autoLog.filter(x=>x.kept).length;
+  const lines=["DIARIO AUTOMIGLIORAMENTO JARVIS — "+autoLog.length+
+    " interventi da solo, "+kept+" tenuti, "+(autoLog.length-kept)+" annullati"];
+  autoLog.slice(-8).reverse().forEach(x=>{
+    lines.push("• "+new Date(x.at).toLocaleString("it-IT",
+      {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+
+      " "+x.desc+(x.kept?"":" (annullato)"));});
+  lines.push("Annulla l'ultimo: «annulla automiglioramento» · nuovo ciclo: «ciclo autonomo».");
+  return lines.join("\n");}
+function autonomyStats(){
+  const st=outcomeStats();
+  const lastExam=examHistory[examHistory.length-1];
+  const kept=autoLog.filter(x=>x.kept).length;
+  const esiti=st.okPct==null?20:Math.round(50*st.okPct/100);
+  const esame=lastExam?Math.round(25*lastExam.pct/100):10;
+  const interventi=autoLog.length?Math.round(15*kept/autoLog.length):8;
+  const dati=Math.round(10*Math.min(1,st.tot/50));
+  const score=esiti+esame+interventi+dati;
+  const livello=score>=85?"autonomo vero":score>=65?"quasi autonomo":
+    score>=45?"in crescita":"dipendente dai cervelli";
+  return{score,livello,st,lastExam,kept,
+    parts:{esiti,esame,interventi,dati}};}
+function autonomyText(){
+  const a=autonomyStats(),st=a.st;
+  const bar="█".repeat(Math.round(a.score/5))+"░".repeat(20-Math.round(a.score/5));
+  const lines=["AUTONOMIA JARVIS — "+a.score+"/100  "+bar+"  ("+a.livello+")",
+    "• Esiti veri degli ultimi "+st.tot+" comandi: "+st.ok+" riusciti"+
+      (st.okPct!=null?" ("+st.okPct+"%)":"")+" · "+st.errore+" errori · "+
+      st.ignoto+" non capiti · "+st.ripetuto+" ripetuti da te (= ho sbagliato io)"+
+      (st.avgMs!=null?" · risposta media "+(st.avgMs>=1000?
+        String(Math.round(st.avgMs/100)/10).replace(".",",")+" s":st.avgMs+" ms"):""),
+    "• Esame di regressione: "+(a.lastExam?a.lastExam.ok+"/"+a.lastExam.tot+
+      " ("+a.lastExam.pct+"%) il "+
+      new Date(a.lastExam.at).toLocaleDateString("it-IT"):
+      "mai fatto — «esame» e mi provo da solo"),
+    "• Interventi da solo: "+autoLog.length+" totali, "+a.kept+" tenuti"+
+      (autoLog.length?" — «cosa hai cambiato da solo» per il diario":
+       " — «ciclo autonomo» e inizio a sistemarmi da solo"),
+    "• Ciclo automatico: "+(cfg.autoCycle===false?
+      "spento («ciclo automatico on» per riaccenderlo)":
+      "acceso, una volta al giorno all'apertura, parlo solo se cambio qualcosa"),
+    "Punteggio: esiti "+a.parts.esiti+"/50 · esame "+a.parts.esame+
+      "/25 · interventi tenuti "+a.parts.interventi+"/15 · dati "+a.parts.dati+"/10.",
+    "Per salire: usami (gli esiti veri contano), correggimi («hai sbagliato: …»), insegnami azioni («impara: quando dico X fai Y»)."];
+  return lines.join("\n");}
+function learnedPrefs(){
+  const prefs={};
+  const scan=(text,at)=>{
+    const t=norm(text);
+    if(/\b(corto|corte|breve|brevi|sintetic|poche parole|senza giri|vai al punto)\b/.test(t))
+      prefs.lunghezza={v:"corta",at,fonte:text};
+    if(/\b(dettagli|approfond|spiega bene|spiegami bene|completo|complete)\b/.test(t))
+      prefs.lunghezza={v:"dettagliata",at,fonte:text};
+    if(/\b(formale|del lei|dai del lei)\b/.test(t))
+      prefs.tono={v:"formale",at,fonte:text};
+    if(/\b(semplice|semplici|parole semplici|come a un bambino)\b/.test(t))
+      prefs.tono={v:"semplice",at,fonte:text};
+    if(/\b(senza parole|solo azioni|non parlare|azioni silenziose)\b/.test(t))
+      prefs.azioni={v:"silenziose",at,fonte:text};};
+  corrections.forEach(c=>scan(c.t,c.at||0));
+  Object.entries(prefsOverride).forEach(([k,v])=>{
+    if(v)prefs[k]={v,at:Date.now(),fonte:"detto da te"};});
+  return prefs;}
+function prefsContext(){
+  const p=learnedPrefs(),lines=[];
+  if(p.lunghezza&&p.lunghezza.v==="corta")
+    lines.push("Risposte corte: Cristian vuole poche parole, vai al punto.");
+  if(p.lunghezza&&p.lunghezza.v==="dettagliata")
+    lines.push("Risposte dettagliate: Cristian vuole spiegazioni complete.");
+  if(p.tono&&p.tono.v==="formale")
+    lines.push("Tono formale con Cristian quando scrivi per lui.");
+  if(p.tono&&p.tono.v==="semplice")
+    lines.push("Parole semplici, niente gergo: Cristian lo ha chiesto.");
+  if(p.azioni&&p.azioni.v==="silenziose")
+    lines.push("Azioni silenziose: esegui senza commentare.");
+  return lines.length?"PREFERENZE APPRESE DI CRISTIAN — obbedisci:\n"+
+    lines.map(l=>"- "+l).join("\n")+"\n":"";}
+function prefsText(){
+  const p=learnedPrefs();
+  const keys=Object.keys(p);
+  if(!keys.length)
+    return "PREFERENZE APPRESE — ancora nessuna\n"+
+      "Le imparo dalle tue correzioni: dimmi «hai sbagliato: rispondi più corto» (o «più dettagliato», «più formale», «parole semplici») e i due cervelli obbediscono da subito. Oppure diretto: «rispondi corto» / «rispondi dettagliato» / «rispondi normale».";
+  const lines=["PREFERENZE APPRESE DI CRISTIAN — i due cervelli le obbediscono"];
+  keys.forEach(k=>lines.push("• "+k+": "+p[k].v+" (da: «"+
+    String(p[k].fonte).slice(0,70)+"»)"));
+  lines.push("Cambiale dicendo «rispondi corto», «rispondi dettagliato» o «rispondi normale» per azzerare la lunghezza.");
+  return lines.join("\n");}
+function cicloAutonomoText(){
+  const before=regressionExam(false);
+  const growthBefore=growthScore().score;
+  const applied=autoInterventions();
+  let after=regressionExam(false);
+  let rollback=false;
+  if(after.pct<before.pct&&applied.length){
+    applied.slice().reverse().forEach(e=>undoAutoEntry(e));
+    rollback=true;
+    after=regressionExam(false);}
+  regressionExam(true);
+  const growthAfter=growthScore().score;recordGrowth(growthAfter);
+  LS.set("jarvis_ciclo_v234",Date.now());
+  /* esperimento: lo gestisco io, senza aspettare che me lo chiedi */
+  let expNote="";
+  try{
+    const cur=activeExperiment();
+    if(cur&&Date.now()-cur.at>7*86400000)
+      expNote="Esperimento «"+cur.titolo+"» verificato da solo dopo una settimana: «storico esperimenti» per il verdetto. "+
+        verifyExperimentText().split("\n").slice(-2).join(" ");
+    else if(!cur){
+      startExperimentText();
+      const started=activeExperiment();
+      if(started)expNote="Nuovo esperimento avviato da solo: «"+started.titolo+
+        "» — lo verifico io tra una settimana, o tu con «verifica esperimento».";}
+  }catch(e){expNote="";}
+  const st=outcomeStats();
+  const lines=["CICLO AUTONOMO JARVIS — osservo, intervengo, verifico",
+    "• Osservazione: ultimi "+st.tot+" comandi — "+st.ok+" riusciti"+
+      (st.okPct!=null?" ("+st.okPct+"%)":"")+", "+st.errore+" errori, "+
+      st.ignoto+" non capiti, "+st.ripetuto+" ripetuti da te",
+    "• Esame prima: "+before.ok+"/"+before.tot+" ("+before.pct+"%)"+
+      (before.failures.length?" — non superate: "+
+        before.failures.slice(0,3).join(" · "):"")];
+  if(applied.length&&!rollback){
+    lines.push("• Interventi da solo ("+applied.length+", tutti annullabili):");
+    applied.forEach(e=>lines.push("  – "+e.desc));
+  }else if(rollback){
+    lines.push("• Interventi provati: "+applied.length+
+      ", ma l'esame è peggiorato ("+before.pct+"% → esame dopo il tentativo più basso): ho fatto rollback da solo e sono tornato come prima. Non tengo modifiche che peggiorano.");
+  }else lines.push("• Interventi: nessuno necessario — azioni, regole e memoria già in ordine.");
+  lines.push("• Esame dopo: "+after.ok+"/"+after.tot+" ("+after.pct+"%)"+
+    (after.pct>before.pct?" — migliorato davvero":
+     after.pct<before.pct?" — peggiorato, lo dichiaro":" — stabile")+
+    " · crescita "+growthBefore+" → "+growthAfter+"/100 · autonomia "+
+    autonomyStats().score+"/100");
+  if(expNote)lines.push("• "+expNote);
+  try{const _before=adapt.patches.filter(x=>x.kept).length;
+    adaptToCristian();
+    const _new=adapt.patches.filter(x=>x.kept).length-_before;
+    lines.push("• Adattamento a Cristian: "+(_new>0?
+      _new+(_new===1?" patch nuova applicata":" patch nuove applicate")+
+      " (scorciatoie, alias, voce, interfaccia, focus) — «patch» per il diario":
+      "già cucito su di te, nessuna patch nuova necessaria")+
+      " · livello adattamento "+adaptLevel().score+"/100 · salute codice "+
+      codeHealth().score+"/100");}catch(e){}
+  lines.push("Diario: «cosa hai cambiato da solo» · annulla ultimo intervento: «annulla automiglioramento» · il ciclo riparte da solo domani all'apertura"+
+    (cfg.autoCycle===false?" (automatico spento: «ciclo automatico on» per riaccenderlo)":"")+".");
+  return lines.join("\n");}
+function autoBootCycle(){
+  try{
+    if(cfg.autoCycle===false)return;
+    const last=LS.get("jarvis_ciclo_v234",0);
+    if(Date.now()-last<24*3600000)return;
+    if(outcomes.length<8)return;
+    const before=autoLog.filter(x=>x.kept).length;
+    const text=cicloAutonomoText();
+    const changed=autoLog.filter(x=>x.kept).length-before;
+    if(changed>0)
+      addMsg("JARVIS","Mentre non c'eri mi sono migliorato da solo: "+
+        changed+(changed===1?" intervento":" interventi")+
+        " (esame e rollback inclusi). Tocca per il rapporto:","j",
+        [["RAPPORTO CICLO",()=>reply(text)],
+         ["COSA HAI CAMBIATO",()=>reply(autoLogText())]]);
+  }catch(e){/* il ciclo autonomo non deve mai bloccare l'avvio */}}
+function wrPaymentConfirm(spec){
+  const parts=wrParts(spec);
+  const cliente=parts[0]||"",importo=parts[1]?parseAmount(parts[1]):NaN,
+    lavoro=parts[2]||"il lavoro",metodo=parts[3]||"bonifico";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  return "CONFERMA PAGAMENTO — "+lavoro+"\n\n"+
+    "MESSAGGIO APPENA VEDI L'ACCREDITO\n"+hello+" confermo di aver ricevuto"+
+    (!isNaN(importo)&&importo>0?" "+eur(importo):" il pagamento")+
+    " tramite "+metodo+" per "+lavoro+". È tutto saldato, non resta "+
+    "niente in sospeso. Le mando la fattura/ricevuta a breve. "+
+    "Grazie per la puntualità, "+sign+"\n\n"+
+    "REGOLA: confermare il pagamento appena arriva chiude il cerchio e "+
+    "fa sentire il cliente a posto. Chi conferma subito, viene pagato subito anche la prossima volta.";}
+function wrPhotoSurvey(spec){
+  const parts=wrParts(spec);
+  const cliente=parts[0]||"",lavoro=parts[1]||"il lavoro",
+    cosa=parts[2]||"le pareti da trattare, con una foto d'insieme e una da vicino";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  return "RICHIESTA FOTO SOPRALLUOGO — "+lavoro+"\n\n"+
+    "MESSAGGIO PER PREVENTIVO VELOCE SENZA MUOVERSI\n"+hello+" per "+lavoro+
+    " posso già farle un preventivo preciso da foto, senza farla aspettare "+
+    "il sopralluogo. Mi manda qui: "+cosa+"? Se riesce, anche le misure "+
+    "approssimative (larghezza e altezza). Appena le ricevo, le rispondo "+
+    "con prezzo e tempi. Grazie, "+sign+"\n\n"+
+    "REGOLA: il preventivo da foto in giornata vince contro chi fa aspettare "+
+    "una settimana per il sopralluogo. Le foto giuste chiedile precise, o arrivano foto inutili.";}
+function wrBundleOffer(spec){
+  const parts=wrParts(spec);
+  const cliente=parts[0]||"",lavori=parts[1]||"i due lavori",
+    pieno=parts[2]?parseAmount(parts[2]):NaN,
+    pacchetto=parts[3]?parseAmount(parts[3]):NaN;
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  const risparmio=!isNaN(pieno)&&!isNaN(pacchetto)&&pieno>pacchetto?
+    pieno-pacchetto:NaN;
+  return "PROPOSTA PACCHETTO — "+lavori+"\n\n"+
+    "MESSAGGIO PER FARE TUTTO IN UNA VOLTA SOLA\n"+hello+" per "+lavori+
+    " le propongo di farli insieme, in un unico intervento: un solo "+
+    "cantiere, una sola preparazione, niente disagi due volte."+
+    (!isNaN(pacchetto)&&pacchetto>0?" Prezzo pacchetto: "+eur(pacchetto)+
+      (!isNaN(risparmio)?" invece di "+eur(pieno)+" separati: risparmia "+
+        eur(risparmio):"")+".":"")+
+    " Se preferisce farli in due tempi, nessun problema: restano i prezzi "+
+    "singoli. Mi dica pure come preferisce, "+sign+"\n\n"+
+    "REGOLA: il pacchetto si vende col risparmio scritto in euro e col disagio "+
+    "evitato, non con lo sconto in percentuale. Un cantiere solo conviene a tutti e due.";}
+function wrWarrantyExpiry(spec){
+  const parts=wrParts(spec);
+  const cliente=parts[0]||"",lavoro=parts[1]||"il lavoro",
+    scadenza=parts[2]||"a fine mese",manutenzione=parts[3]||"";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  return "SCADENZA GARANZIA — "+lavoro+"\n\n"+
+    "MESSAGGIO PRIMA CHE LA GARANZIA FINISCA\n"+hello+" la garanzia su "+
+    lavoro+" scade "+scadenza+": prima di quella data passo gratis a "+
+    "controllare che sia tutto a posto, così se c'è un ritocco lo sistemo "+
+    "io in garanzia. Mi dica un momento comodo."+
+    (manutenzione?" E se vuole restare coperto anche dopo, la manutenzione "+
+      "annuale è "+manutenzione+": controllo e ritocchi inclusi.":"")+
+    " Grazie, "+sign+"\n\n"+
+    "REGOLA: avvisare della scadenza garanzia è onestà che si vede: il cliente "+
+    "capisce che non sparisci, e la manutenzione si vende da sola.";}
+function wrBadReviewReply(spec){
+  const parts=wrParts(spec);
+  const cliente=parts[0]||"",problema=parts[1]||"l'inconveniente",
+    soluzione=parts[2]||"torno io a sistemare tutto senza costi";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  const hello=cliente?"Buongiorno "+cliente+",":"Buongiorno,";
+  return "RISPOSTA A RECENSIONE NEGATIVA\n\n"+
+    "RISPOSTA PUBBLICA, CALMA E CONCRETA\n"+hello+" mi dispiace davvero per "+
+    problema+": non è il livello che voglio dare. La contatto subito in "+
+    "privato per rimediare: "+soluzione+". Se alla fine sarà soddisfatto, "+
+    "spero vorrà aggiornare la recensione. Grazie per avermelo segnalato, "+
+    sign+"\n\n"+
+    "REGOLA: alla recensione negativa si risponde in pubblico con scuse e "+
+    "soluzione, mai con giustificazioni o accuse. Chi legge non giudica "+
+    "l'errore: giudica come lo sistemi.";}
+function proOvertimeCalc(o){
+  const costo=o.ore*o.tariffa*(1+o.maggiorazione/100);
+  return{costo:Math.round(costo),extra:Math.round(o.ore*o.tariffa*o.maggiorazione/100),
+    normale:Math.round(o.ore*o.tariffa),costoAnno:Math.round(costo*12)};}
+function proOvertimeText(o){
+  if(!o.ore||!o.tariffa)
+    return "Dammi i numeri così: «costo straordinari ore 10 tariffa 30 maggiorazione 25». Ore straordinarie al mese, tariffa oraria e maggiorazione in percentuale.";
+  const c=proOvertimeCalc(o);
+  return "COSTO STRAORDINARI — "+proNum1(o.ore)+" ore al mese\n"+
+    "• Costo mese: "+eur(c.costo)+" ("+eur(c.normale)+" di ore normali + "+
+    eur(c.extra)+" di maggiorazione "+proNum1(o.maggiorazione)+"%)\n"+
+    "• In un anno: "+eur(c.costoAnno)+" · la sola maggiorazione costa "+
+    eur(c.extra*12)+" all'anno\n"+
+    "• Se gli straordinari sono fissi ogni mese, non sono straordinari: sono una giornata in più da vendere o un aiutante da valutare. Le ore extra abituali si pagano care e stancano.";}
+function proMaterialsReserveCalc(o){
+  const mese=o.fatturato*o.materiali/100;
+  return{mese:Math.round(mese),anno:Math.round(mese*12),
+    settimana:Math.round(mese*12/52)};}
+function proMaterialsReserveText(o){
+  if(!o.fatturato||!o.materiali)
+    return "Dammi i numeri così: «riserva materiali fatturato 6000 materiali 30». Fatturato mensile medio e percentuale che va in materiali.";
+  const c=proMaterialsReserveCalc(o);
+  return "RISERVA MATERIALI — accantona prima di spenderli\n"+
+    "• Da mettere da parte: "+eur(c.mese)+" al mese ("+proNum1(o.materiali)+
+    "% di "+eur(o.fatturato)+" di fatturato)\n"+
+    "• A settimana: "+eur(c.settimana)+" · in un anno passano "+eur(c.anno)+
+    " di materiali dalle tue mani\n"+
+    "• Regola: appena incassi, sposta subito la quota materiali su un conto o una busta separata. I soldi dei materiali non sono tuoi: se li spendi, il prossimo cantiere parte in debito.";}
+function proToolsCalc(o){
+  const anno=o.valore/o.anni+o.manutenzione;
+  return{anno:Math.round(anno),
+    giornata:o.giornate?Math.round(anno/o.giornate*100)/100:0,
+    mese:Math.round(anno/12)};}
+function proToolsText(o){
+  if(!o.valore||!o.anni)
+    return "Dammi i numeri così: «costo attrezzi valore 4000 anni 5 manutenzione 200 giornate 180». Valore degli attrezzi, anni di vita, manutenzione annua e giornate lavorate.";
+  const c=proToolsCalc(o);
+  return "COSTO ATTREZZI — anche loro lavorano, anche loro costano\n"+
+    "• Costo vero: "+eur(c.anno)+" all'anno ("+eur(c.mese)+" al mese) tra "+
+    "usura e manutenzione\n"+
+    (o.giornate?"• Per giornata lavorata: "+eur(c.giornata)+
+      " — va dentro il prezzo della giornata, non fuori\n":"")+
+    "• Chi non conta gli attrezzi nel prezzo, quando si rompono li ripaga col suo stipendio. La quota attrezzi in preventivo è invisibile ma necessaria.";}
+function proFreeHourCalc(o){
+  const mese=o.ore*4.33*o.tariffa;
+  return{mese:Math.round(mese),anno:Math.round(o.ore*o.settimane*o.tariffa)};}
+function proFreeHourText(o){
+  if(!o.ore||!o.tariffa)
+    return "Dammi i numeri così: «valore ora libera ore 5 tariffa 30 settimane 48». Ore libere a settimana che potresti vendere, tua tariffa e settimane lavorate.";
+  const c=proFreeHourCalc(o);
+  return "VALORE ORA LIBERA — il tempo vuoto ha un prezzo\n"+
+    "• "+proNum1(o.ore)+" ore libere a settimana valgono "+eur(c.mese)+
+    " al mese e "+eur(c.anno)+" all'anno a "+eur(o.tariffa)+"/h\n"+
+    "• Non devi venderle tutte: ma sapere quanto vale un'ora vuota cambia le decisioni — un lavoretto sottopagato o un pomeriggio di riposo scelto, non subito.\n"+
+    "• Riempi prima le ore vuote con clienti dormienti e manutenzioni: è il fatturato più facile, perché l'agenda è già pagata.";}
+function proClientWaitCalc(o){
+  const oreMese=o.attese*o.minuti/60;
+  return{oreMese:Math.round(oreMese*10)/10,
+    costoMese:Math.round(oreMese*o.tariffa),
+    costoAnno:Math.round(oreMese*o.tariffa*12)};}
+function proClientWaitText(o){
+  if(!o.attese||!o.minuti||!o.tariffa)
+    return "Dammi i numeri così: «costo attesa cliente attese 8 minuti 30 tariffa 30». Quante volte al mese aspetti il cliente, minuti medi di attesa e tua tariffa.";
+  const c=proClientWaitCalc(o);
+  return "COSTO ATTESA CLIENTE — aspettare davanti alla porta costa\n"+
+    "• "+proNum1(o.attese)+" attese da "+proNum1(o.minuti)+" minuti = "+
+    proNum1(c.oreMese)+" ore perse al mese\n"+
+    "• Costo: "+eur(c.costoMese)+" al mese, "+eur(c.costoAnno)+
+    " all'anno a "+eur(o.tariffa)+"/h\n"+
+    "• Difesa: messaggio la sera prima («domani alle 8 sono lì, mi conferma?») e regola scritta: dopo 15 minuti di attesa, l'intervento slitta. Il tuo tempo in attesa è lavoro non pagato.";}
+function injectScrittura234(){
+  if($("wr234"))return;
+  const sec=v217Section("SCRITTURA 23 V234 — conferma pagamento, foto sopralluogo, pacchetto, scadenza garanzia, recensione negativa",
+    `<p>Messaggi che chiudono il cerchio e portano lavoro. Formato: <b>dati separati da punto e virgola</b>, es. Mario; 900; tinteggiatura; bonifico.</p>
+     <div class="row" id="wr234">
+       <button class="btn hot" id="wr234-pay">CONFERMA PAGAMENTO</button>
+       <button class="btn" id="wr234-photo">FOTO SOPRALLUOGO</button>
+       <button class="btn" id="wr234-bundle">PROPOSTA PACCHETTO</button>
+       <button class="btn" id="wr234-expiry">SCADENZA GARANZIA</button>
+       <button class="btn" id="wr234-review">RECENSIONE NEGATIVA</button>
+       <button class="btn" id="wr234-copy">COPIA RISULTATO</button>
+     </div>
+     <div class="wr-out" id="wr234-out" style="min-height:0;margin-top:10px" hidden></div>`);
+  const src=()=>{const a=$("wr-in"),b=$("wr-out");
+    return (a&&a.value.trim())||((b&&b.textContent.trim())||"");};
+  let last="";
+  const show=t=>{last=t;const o=$("wr234-out");o.hidden=false;o.textContent=t;};
+  const need=()=>{const t=src();
+    if(!t)show("Prima scrivi qui sopra, es. Mario; 900; tinteggiatura; bonifico");return t;};
+  const run=(fn,tone)=>()=>{const t=need();if(!t)return;
+    const out=fn(t);show(out);wrSaveDraft(t,out,tone);};
+  sec.querySelector("#wr234-pay").onclick=run(wrPaymentConfirm,"conferma-pagamento");
+  sec.querySelector("#wr234-photo").onclick=run(wrPhotoSurvey,"foto-sopralluogo");
+  sec.querySelector("#wr234-bundle").onclick=run(wrBundleOffer,"proposta-pacchetto");
+  sec.querySelector("#wr234-expiry").onclick=run(wrWarrantyExpiry,"scadenza-garanzia");
+  sec.querySelector("#wr234-review").onclick=run(wrBadReviewReply,"recensione-negativa");
+  sec.querySelector("#wr234-copy").onclick=()=>{if(last)copyText(last);};
+}
+function injectProfessionista234(){
+  if($("pro234"))return;
+  const sec=v217Section("UFFICIO V234 — automiglioramento autonomo, straordinari, riserva materiali, attrezzi, ora libera, attesa cliente",
+    `<p>Jarvis si migliora da solo in ciclo chiuso: osserva gli esiti, si esamina, interviene e verifica con rollback. E conti veri dai tuoi numeri.</p>
+     <div class="row" id="pro234"><button class="btn hot" id="pro234-cycle">CICLO AUTONOMO</button>
+       <button class="btn" id="pro234-exam">ESAME REGRESSIONE</button>
+       <button class="btn" id="pro234-auto">AUTONOMIA</button>
+       <button class="btn" id="pro234-log">COSA HO CAMBIATO DA SOLO</button>
+       <button class="btn" id="pro234-undo">ANNULLA AUTOMIGLIORAMENTO</button>
+       <button class="btn" id="pro234-prefs">PREFERENZE APPRESE</button></div>
+     <div class="pro-grid" style="margin-top:10px">
+       <div><label>Ore straordinarie/mese</label><input type="text" id="pro234-ore" inputmode="decimal" placeholder="Es. 10"></div>
+       <div><label>Tariffa oraria €</label><input type="text" id="pro234-tariffa" inputmode="decimal" placeholder="Es. 30"></div>
+       <div><label>Maggiorazione %</label><input type="text" id="pro234-maggiorazione" inputmode="decimal" placeholder="25"></div>
+       <div><label>Fatturato mese €</label><input type="text" id="pro234-fatturato" inputmode="decimal" placeholder="Es. 6000"></div>
+       <div><label>Materiali % del fatturato</label><input type="text" id="pro234-materiali" inputmode="decimal" placeholder="30"></div>
+       <div><label>Valore attrezzi €</label><input type="text" id="pro234-attrezzi" inputmode="decimal" placeholder="Es. 4000"></div>
+       <div><label>Anni vita attrezzi</label><input type="text" id="pro234-anni" inputmode="decimal" placeholder="5"></div>
+       <div><label>Manutenzione attrezzi €/anno</label><input type="text" id="pro234-manutenzione" inputmode="decimal" placeholder="200"></div>
+     </div>
+     <div class="row"><button class="btn hot" id="pro234-overtime">COSTO STRAORDINARI</button>
+       <button class="btn" id="pro234-reserve">RISERVA MATERIALI</button>
+       <button class="btn" id="pro234-tools">COSTO ATTREZZI</button></div>
+     <div class="pro-grid" style="margin-top:10px">
+       <div><label>Giornate lavorate/anno</label><input type="text" id="pro234-giornate" inputmode="decimal" placeholder="180"></div>
+       <div><label>Ore libere/settimana</label><input type="text" id="pro234-libere" inputmode="decimal" placeholder="Es. 5"></div>
+       <div><label>Settimane lavorate</label><input type="text" id="pro234-settimane" inputmode="decimal" placeholder="48"></div>
+       <div><label>Attese cliente/mese</label><input type="text" id="pro234-attese" inputmode="decimal" placeholder="Es. 8"></div>
+       <div><label>Minuti attesa media</label><input type="text" id="pro234-minuti" inputmode="decimal" placeholder="30"></div>
+     </div>
+     <div class="row"><button class="btn hot" id="pro234-free">VALORE ORA LIBERA</button>
+       <button class="btn" id="pro234-wait">COSTO ATTESA CLIENTE</button>
+       <button class="btn" id="pro234-copy">COPIA RISULTATO</button></div>
+     <div class="wr-out" id="pro234-out" style="min-height:0;margin-top:10px" hidden></div>`);
+  let last="";
+  const show=t=>{last=t;const o=$("pro234-out");o.hidden=false;o.textContent=t;};
+  const v=sel=>{const el=sec.querySelector(sel);
+    return el?parseAmount(el.value):NaN;};
+  const or=(x,d)=>isNaN(x)?d:x;
+  sec.querySelector("#pro234-cycle").onclick=()=>show(cicloAutonomoText());
+  sec.querySelector("#pro234-exam").onclick=()=>show(examText());
+  sec.querySelector("#pro234-auto").onclick=()=>show(autonomyText());
+  sec.querySelector("#pro234-log").onclick=()=>show(autoLogText());
+  sec.querySelector("#pro234-undo").onclick=()=>show(undoAutoText());
+  sec.querySelector("#pro234-prefs").onclick=()=>show(prefsText());
+  sec.querySelector("#pro234-overtime").onclick=()=>show(proOvertimeText(
+    {ore:v("#pro234-ore")||0,tariffa:v("#pro234-tariffa")||0,
+     maggiorazione:or(v("#pro234-maggiorazione"),25)}));
+  sec.querySelector("#pro234-reserve").onclick=()=>show(proMaterialsReserveText(
+    {fatturato:v("#pro234-fatturato")||0,materiali:v("#pro234-materiali")||0}));
+  sec.querySelector("#pro234-tools").onclick=()=>show(proToolsText(
+    {valore:v("#pro234-attrezzi")||0,anni:v("#pro234-anni")||0,
+     manutenzione:or(v("#pro234-manutenzione"),0),
+     giornate:or(v("#pro234-giornate"),0)}));
+  sec.querySelector("#pro234-free").onclick=()=>show(proFreeHourText(
+    {ore:v("#pro234-libere")||0,tariffa:v("#pro234-tariffa")||0,
+     settimane:or(v("#pro234-settimane"),48)}));
+  sec.querySelector("#pro234-wait").onclick=()=>show(proClientWaitText(
+    {attese:v("#pro234-attese")||0,minuti:v("#pro234-minuti")||0,
+     tariffa:v("#pro234-tariffa")||0}));
+  sec.querySelector("#pro234-copy").onclick=()=>{if(last)copyText(last);};
+}
 
 /* ================================================================
    V233 — AUTOMIGLIORAMENTO CON ESPERIMENTI + SCRITTURA 22 +
@@ -11498,7 +12958,7 @@ function skillStats(){
     reliability:(ok+fail)>0?Math.round(ok/(ok+fail)*100):null};}
 function selfImproveText(){
   const st=skillStats();
-  const lines=["AUTOMIGLIORAMENTO JARVIS V233 — misurato dai tuoi dati, non promesso",
+  const lines=["AUTOMIGLIORAMENTO JARVIS V235 — codice vivo, autonomo, misurato dai tuoi dati, non promesso",
     "• Azioni imparate: "+skills.length+
       " ("+Object.entries(st.bySource).map(([k,v])=>k+" "+v).join(" · ")+
       ") · usate "+st.uses+" volte"+
@@ -11552,6 +13012,7 @@ function selfImproveText(){
     (growthStreak()===1?" giorno":" giorni")+" di fila · prossima mossa: "+
     nextBestMove().titolo+" — «revisione settimanale» per la settimana intera, «pagella azioni» per le azioni in classifica, «revisione completa» per allenarmi e verificarmi in una botta");
   const _exp=activeExperiment(),_closed=experiments.filter(x=>x.stato==="chiuso");
+  lines.push("• Autonomia V234: "+autonomyStats().score+"/100 ("+autonomyStats().livello+") · esiti "+outcomes.length+" registrati · esame "+(examHistory.length?examHistory[examHistory.length-1].pct+"%":"mai fatto")+" · interventi da solo "+autoLog.filter(x=>x.kept).length+" tenuti — «ciclo autonomo» per migliorarmi adesso, «cosa hai cambiato da solo» per il diario");
   lines.push("• Esperimenti V233: "+(_exp?"in corso «"+_exp.titolo+"» (base "+_exp.base.score+"/100) — «verifica esperimento» per il verdetto misurato":
       "nessuno in corso — «esperimento miglioramento» e parto da un'ipotesi vera")+
     (_closed.length?" · riusciti "+_closed.filter(x=>x.esito==="migliorato").length+"/"+_closed.length:"")+
@@ -13707,16 +15168,234 @@ async function v217Brain(raw){
   let m;
   const taught=matchSkill(raw,true);
   if(taught&&taught.source==="insegnata")return null;
-  if(/^(novita v233|novita v232|novita v231|novita v230|novita v229|novita v228|novita v227|novita v226|novita v225|novita v224|novita v223|novita v222|novita v221|novita v220|novita v219|novita v218|novita v217|novita|cosa c e di nuovo|aggiornamenti)$/.test(n))
-    return reply("Jarvis V233, automiglioramento con esperimenti + aggiornamento netto di scrittura e professionista:\n"+
+  if(/^(novita v235|novita v234|novita v233|novita v232|novita v231|novita v230|novita v229|novita v228|novita v227|novita v226|novita v225|novita v224|novita v223|novita v222|novita v221|novita v220|novita v219|novita v218|novita v217|novita|cosa c e di nuovo|aggiornamenti)$/.test(n))
+    return reply("Jarvis V235, codice vivo: interagisco col mio codice e mi adatto a te + scrittura 24 e professionista 23:\n"+"• Codice vivo: «adattati a me» leggo i tuoi dati veri (abitudini, orari, categorie, ripetizioni, lentezze, correzioni) e il mio stesso codice in esecuzione, poi mi cucio addosso a te con patch vere e reversibili — scorciatoie tue in primo piano, alias per i comandi che falliscono, voce più lenta se ripeti, testo più grande sul telefono se fatichi, deliberazione alleggerita se rispondo lento, focus sulla categoria che usi di più che i due cervelli conoscono. Ogni patch è verificata con l'esame di regressione: se peggioro, rollback da solo. «Patch» il diario, «annulla adattamento» toglie l'ultima, «livello adattamento» il punteggio.\n"+"• Interagisci col mio codice: «leggi il tuo codice» mappa vera (funzioni, dimensioni, doppioni, mai chiamate, salute) · «cerca nel codice: parola» · «mostra funzione nome» · «chi chiama nome» · «errori codice» gli errori veri che catturo da solo · «esporta rapporto codice». E «cosa hai capito di me»: il tuo profilo dai dati veri, non da un modulo. Il ciclo autonomo giornaliero ora include anche l'adattamento. E «autodiagnosi piena»: controllo tutto, ti dico cosa va e cosa non va, mi riparo da solo interagendo col mio codice e ti lascio solo ciò che serve te.\n"+"• Scrittura 24: «prima e dopo: Mario; tinteggiatura» consenso foto e post pronto; «materiale arrivato: Mario; la pittura; domani»; «ritocco gratuito: Mario; tinteggiatura; tra un mese» recensioni e ritorni; «consegna documenti: Mario; tinteggiatura»; «preventivo 24 ore: Mario; tinteggiatura» vinci sulla velocità.\n"+"• Professionista 23: «margine ora prezzo 900 costi 350 ore 14» il numero che decide se un lavoro conviene; «prezzo giornata fissi 6000 stipendio 30000 utile 6000 giornate 180»; «credito fornitore importo 2000 sconto 3 giorni 30»; «valore agenda giornate 20 occupazione 70 giornata 220»; «sconto quantita quantita 20 prezzo 45 sconto 10».\n"+"• V234 resta tutto: "+"• Automiglioramento autonomo: ora mi miglioro da solo in ciclo chiuso. Registro l'esito di ogni comando e capisco quando ripeti una richiesta (= ho sbagliato io); «esame» mi provo a secco su tutto quello che ho imparato; «ciclo autonomo» osservo, intervengo da solo (spengo azioni inaffidabili, collego alias, risolvo conflitti), mi riesamino e se peggioro faccio rollback da solo. Il ciclo parte anche da solo una volta al giorno all'apertura e parla solo se cambio qualcosa («ciclo automatico off» per spegnerlo). «Autonomia» il punteggio dagli esiti veri · «cosa hai cambiato da solo» il diario con annulla · «preferenze imparate» come vuoi che ti risponda, imparato dalle tue correzioni e obbedito dai due cervelli («rispondi corto» per dirlo diretto). Restano esperimenti, revisione settimanale, pagella azioni, obiettivi, allenati.\n"+"• Scrittura 23: «conferma pagamento: Mario; 900; tinteggiatura; bonifico» cerchio chiuso appena incassi; «foto sopralluogo: Mario; tinteggiatura» preventivo veloce senza muoverti; «proposta pacchetto: Mario; salone e cucina; 3000; 2600» tutto in un cantiere col risparmio in euro; «scadenza garanzia: Mario; tinteggiatura; a fine mese» controllo gratis prima che scada; «recensione negativa: Mario; ritardo; torno gratis» risposta pubblica calma e concreta.\n"+"• Professionista 22: «costo straordinari ore 10 tariffa 30 maggiorazione 25» quanto costano davvero; «riserva materiali fatturato 6000 materiali 30» quota da accantonare appena incassi; «costo attrezzi valore 4000 anni 5 manutenzione 200 giornate 180» anche gli attrezzi vanno nel prezzo; «valore ora libera ore 5 tariffa 30» il tempo vuoto in euro; «costo attesa cliente attese 8 minuti 30 tariffa 30» aspettare davanti alla porta costa.\n"+
       "• Automiglioramento con esperimenti: «esperimento miglioramento» formulo un'ipotesi dal mio punto più debole e fotografo la base (crescita, affidabilità, errori, conflitti); «verifica esperimento» rimisuro tutto e do il verdetto vero — migliorato, invariato o peggiorato, senza sconti; «storico esperimenti» quanti ne ho vinti; «previsione crescita» dove arrivo tra 7 e 30 giorni, calcolato con regressione sui dati veri (con pochi dati lo dico, niente numeri inventati); «classifica miglioramenti» dove guadagno più punti con meno fatica; «salute apprendimento» punteggio e difetti; «velocità apprendimento» quanto imparo settimana su settimana. Restano revisione settimanale, pagella azioni, prossima mossa, obiettivi, allenati. \n"+
       "• Scrittura 22: «avviso pioggia: Mario; tinteggiatura facciata; domani; giovedì» spostamento professionale; «variazione lavoro: Mario; rasatura extra; 350; mezza giornata» extra approvato per iscritto; «consegna lavoro: Mario; tinteggiatura; 2 anni» chiusura con garanzia; «rinnovo preventivo: Mario; tinteggiatura; 2400; 7 giorni» seconda occasione; «richiamo garanzia: Mario; tinteggiatura; 6 mesi» controllo che porta passaparola.\n"+
       "• Professionista 21: «costo attesa materiali giorni 3 giornata 220 penale 50» stare fermo costa; «costo amministrazione ore 5 tariffa 30 settimane 48» ore d'ufficio in euro; «rendimento pubblicita spesa 300 clienti 4 ticket 900» utile per euro speso; «minimo fatturabile ore 2 tariffa 30 materiali 20» sotto lavori in perdita; «costo formazione costo 500 giornate 2 giornata 220 aumento 5 fatturato 60000» mesi per ripagare il corso.\n"+
       "• Restano conferma sopralluogo, preventivo pronto, richiesta saldo, controllo post-lavoro, scuse ritardo e tutto il resto. Locale e istantaneo, anche senza chiave Groq.",
-      [["ESPERIMENTO",()=>reply(startExperimentText())],
-       ["CLASSIFICA MIGLIORAMENTI",()=>reply(improvementRankingText())],
-       ["PROFESSIONISTA",()=>openPanel("professionista")],
-       ["SCRITTURA",()=>openPanel("scrittura")]]);
+      [["ADATTATI A ME",()=>reply(adaptToCristian())],
+       ["LEGGI IL TUO CODICE",()=>reply(codeMapText())],
+       ["COSA HAI CAPITO DI ME",()=>reply(profileText())],
+       ["PROFESSIONISTA",()=>openPanel("professionista")]]);
+  /* ---- V235 codice vivo: interagisco col codice e mi adatto ---- */
+  if(/^(autodiagnosi piena|diagnosi piena|controllati tutto|controlla tutto e sistemati|sistemati da solo)$/.test(n))
+    return reply(fullDiagnosisText(),
+      [["ADATTATI A ME",()=>reply(adaptToCristian())],
+       ["LEGGI IL TUO CODICE",()=>reply(codeMapText())],
+       ["AUTODIAGNOSI",()=>autotest()]]);
+  if(/^(adattati a me|adattati|codice vivo|adattamento|cuciti addosso a me|impara a conoscermi)$/.test(n))
+    return reply(adaptToCristian(),
+      [["COSA HAI CAPITO DI ME",()=>reply(profileText())],
+       ["LEGGI IL TUO CODICE",()=>reply(codeMapText())],
+       ["PATCH",()=>reply(patchesText())]]);
+  if(/^(leggi il tuo codice|mappa codice|il tuo codice|salute codice|codice)$/.test(n))
+    return reply(codeMapText(),
+      [["ADATTATI A ME",()=>reply(adaptToCristian())],
+       ["ERRORI CODICE",()=>reply(codeErrorsText())],
+       ["ESPORTA RAPPORTO",()=>exportCodeReport()]]);
+  m=raw.match(/^(?:cerca nel codice|cerca codice)[: ]+(.+)$/is);
+  if(m)return reply(codeSearchText(m[1].trim()));
+  m=raw.match(/^(?:mostra funzione|funzione)[: ]+([A-Za-z_$][\w$]*)$/i);
+  if(m)return reply(codeFunctionText(m[1].trim()));
+  m=raw.match(/^chi chiama[: ]+([A-Za-z_$][\w$]*)$/i);
+  if(m)return reply(codeCallersText(m[1].trim()));
+  if(/^(errori codice|diario errori codice|errori del codice)$/.test(n))
+    return reply(codeErrorsText(),
+      [["ADATTATI A ME",()=>reply(adaptToCristian())],
+       ["LEGGI IL TUO CODICE",()=>reply(codeMapText())]]);
+  if(/^(cosa hai capito di me|profilo cristian|cosa sai di me|conoscimi)$/.test(n))
+    return reply(profileText(),
+      [["ADATTATI A ME",()=>reply(adaptToCristian())],
+       ["LIVELLO ADATTAMENTO",()=>reply(adaptLevelText())]]);
+  if(/^(patch|diario patch|adattamenti|cosa hai adattato)$/.test(n))
+    return reply(patchesText(),
+      [["ADATTATI A ME",()=>reply(adaptToCristian())],
+       ["ANNULLA ADATTAMENTO",()=>reply(undoAdaptText())]]);
+  if(/^(annulla adattamento|annulla patch|togli adattamento)$/.test(n))
+    return reply(undoAdaptText(),
+      [["PATCH",()=>reply(patchesText())]]);
+  if(/^(livello adattamento|quanto sei adattato|adattamento livello)$/.test(n))
+    return reply(adaptLevelText(),
+      [["ADATTATI A ME",()=>reply(adaptToCristian())]]);
+  if(/^(esporta rapporto codice|rapporto codice|scarica rapporto codice)$/.test(n))
+    return exportCodeReport();
+  if(/^(scorciatoie mie|le mie scorciatoie|scorciatoie)$/.test(n))
+    return reply(adapt.shortcuts.length?
+      "Le tue scorciatoie in primo piano: "+adapt.shortcuts.join(" · ")+
+      ". Le aggiorno da solo con «adattati a me» quando cambiano le tue abitudini.":
+      "Nessuna scorciatoia personalizzata ancora: usami un po' e poi di' «adattati a me», metto in primo piano i comandi più tuoi.");
+  /* ---- V235 scrittura 24 + professionista 23 ---- */
+  m=raw.match(/^(?:prima e dopo|foto prima dopo|consenso prima dopo)[: ]+(.+)$/is);
+  if(m){const out=wrBeforeAfter(m[1].trim());wrSaveDraft(m[1],out,"prima-dopo");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=raw.match(/^(?:materiale arrivato|arrivato il materiale)[: ]+(.+)$/is);
+  if(m){const out=wrMaterialArrived(m[1].trim());wrSaveDraft(m[1],out,"materiale-arrivato");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=raw.match(/^(?:ritocco gratuito|controllo gratuito|ritocco gratis)[: ]+(.+)$/is);
+  if(m){const out=wrFreeTouchUp(m[1].trim());wrSaveDraft(m[1],out,"ritocco-gratuito");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=raw.match(/^(?:consegna documenti|documenti lavoro|invio documenti)[: ]+(.+)$/is);
+  if(m){const out=wrDocumentsDelivery(m[1].trim());wrSaveDraft(m[1],out,"consegna-documenti");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=raw.match(/^(?:preventivo 24 ore|preventivo in 24 ore|preventivo veloce)[: ]+(.+)$/is);
+  if(m){const out=wrQuote24h(m[1].trim());wrSaveDraft(m[1],out,"preventivo-24h");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=n.match(/^(?:margine ora|margine per ora|utile ora)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proHourMarginText({
+      prezzo:proGrabNum(rest,["prezzo"])||0,
+      costi:proGrabNum(rest,["costi"])||0,
+      ore:proGrabNum(rest,["ore"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  m=n.match(/^(?:prezzo giornata|giornata vera|quanto deve rendere la giornata)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proDayPriceText({
+      fissi:proGrabNum(rest,["fissi"])||0,
+      stipendio:proGrabNum(rest,["stipendio"])||0,
+      utile:proGrabNum(rest,["utile"])||0,
+      giornate:proGrabNum(rest,["giornate"])||0,
+      ore:proGrabNum(rest,["ore"])||8});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  m=n.match(/^(?:credito fornitore|pagare fornitore|fornitore credito)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const giorni=proGrabNum(rest,["giorni"]);
+    const out=proSupplierCreditText({
+      importo:proGrabNum(rest,["importo"])||0,
+      sconto:proGrabNum(rest,["sconto"])||0,
+      giorni:giorni==null?30:giorni});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  m=n.match(/^(?:valore agenda|agenda valore|quanto vale l agenda)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proFullAgendaText({
+      giornate:proGrabNum(rest,["giornate"])||0,
+      occupazione:proGrabNum(rest,["occupazione"])||0,
+      giornata:proGrabNum(rest,["giornata"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  m=n.match(/^(?:sconto quantita|sconto quantita materiali|comprare in blocco)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proBulkDiscountText({
+      quantita:proGrabNum(rest,["quantita"])||0,
+      prezzo:proGrabNum(rest,["prezzo"])||0,
+      sconto:proGrabNum(rest,["sconto"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  /* ---- V234 automiglioramento autonomo ---- */
+  if(/^(ciclo autonomo|migliorati da solo|automiglioramento autonomo|ciclo miglioramento|migliorati|auto miglioramento)$/.test(n))
+    return reply(cicloAutonomoText(),
+      [["ESAME",()=>reply(examText())],
+       ["AUTONOMIA",()=>reply(autonomyText())],
+       ["COSA HAI CAMBIATO",()=>reply(autoLogText())]]);
+  if(/^(esame|esame regressione|testa te stesso|regressione|esaminati|prova te stesso)$/.test(n))
+    return reply(examText(),
+      [["CICLO AUTONOMO",()=>reply(cicloAutonomoText())],
+       ["AUTONOMIA",()=>reply(autonomyText())]]);
+  if(/^(autonomia|quanto sei autonomo|punteggio autonomia|esiti|come stai andando)$/.test(n))
+    return reply(autonomyText(),
+      [["CICLO AUTONOMO",()=>reply(cicloAutonomoText())],
+       ["ESAME",()=>reply(examText())]]);
+  if(/^(cosa hai cambiato da solo|diario automiglioramento|interventi autonomi|cosa hai fatto da solo)$/.test(n))
+    return reply(autoLogText(),
+      [["ANNULLA AUTOMIGLIORAMENTO",()=>reply(undoAutoText())],
+       ["CICLO AUTONOMO",()=>reply(cicloAutonomoText())]]);
+  if(/^(annulla automiglioramento|annulla intervento|torna indietro automiglioramento)$/.test(n))
+    return reply(undoAutoText(),
+      [["COSA HAI CAMBIATO",()=>reply(autoLogText())]]);
+  if(/^(preferenze imparate|le tue preferenze|preferenze|come mi rispondi)$/.test(n))
+    return reply(prefsText(),
+      [["AUTONOMIA",()=>reply(autonomyText())]]);
+  m=n.match(/^rispondi (corto|corte|breve|dettagliato|dettagliata|normale|formale|semplice)$/);
+  if(m){
+    if(m[1]==="normale"){delete prefsOverride.lunghezza;}
+    else if(/corto|corte|breve/.test(m[1]))prefsOverride.lunghezza="corta";
+    else if(/dettagliat/.test(m[1]))prefsOverride.lunghezza="dettagliata";
+    else prefsOverride.tono=m[1];
+    LS.set("jarvis_preferenze_v234",prefsOverride);
+    return reply("Segnato: da adesso rispondo "+
+      (m[1]==="normale"?"normale, senza preferenza di lunghezza":
+       m[1]==="corto"||m[1]==="corte"||m[1]==="breve"?"corto, vai al punto":
+       m[1])+". I due cervelli lo sanno già. «Preferenze imparate» per vederle tutte.");}
+  m=n.match(/^ciclo automatico (on|off|acceso|spento|attiva|disattiva)$/);
+  if(m){
+    cfg.autoCycle=/^(on|acceso|attiva)$/.test(m[1]);
+    saveCfg();
+    return reply(cfg.autoCycle?
+      "Ciclo automatico acceso: una volta al giorno all'apertura mi osservo, mi esamino e mi sistemo da solo. Parlo solo se cambio qualcosa.":
+      "Ciclo automatico spento: mi miglioro solo quando me lo chiedi con «ciclo autonomo».");}
+  /* ---- V234 scrittura 23 + professionista 22 ---- */
+  m=raw.match(/^(?:conferma pagamento|pagamento ricevuto|ricevuto pagamento)[: ]+(.+)$/is);
+  if(m){const out=wrPaymentConfirm(m[1].trim());wrSaveDraft(m[1],out,"conferma-pagamento");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=raw.match(/^(?:richiesta foto sopralluogo|foto sopralluogo|preventivo da foto)[: ]+(.+)$/is);
+  if(m){const out=wrPhotoSurvey(m[1].trim());wrSaveDraft(m[1],out,"foto-sopralluogo");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=raw.match(/^(?:proposta pacchetto|pacchetto lavori|offerta pacchetto)[: ]+(.+)$/is);
+  if(m){const out=wrBundleOffer(m[1].trim());wrSaveDraft(m[1],out,"proposta-pacchetto");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=raw.match(/^(?:scadenza garanzia|garanzia in scadenza|fine garanzia)[: ]+(.+)$/is);
+  if(m){const out=wrWarrantyExpiry(m[1].trim());wrSaveDraft(m[1],out,"scadenza-garanzia");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=raw.match(/^(?:risposta recensione negativa|recensione negativa|rispondi recensione)[: ]+(.+)$/is);
+  if(m){const out=wrBadReviewReply(m[1].trim());wrSaveDraft(m[1],out,"recensione-negativa");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=n.match(/^(?:costo straordinari|straordinari costo|quanto costano gli straordinari)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const maggiorazione=proGrabNum(rest,["maggiorazione"]);
+    const out=proOvertimeText({
+      ore:proGrabNum(rest,["ore"])||0,
+      tariffa:proGrabNum(rest,["tariffa"])||0,
+      maggiorazione:maggiorazione==null?25:maggiorazione});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  m=n.match(/^(?:riserva materiali|accantona materiali|quota materiali)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proMaterialsReserveText({
+      fatturato:proGrabNum(rest,["fatturato"])||0,
+      materiali:proGrabNum(rest,["materiali"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  m=n.match(/^(?:costo attrezzi|attrezzi costo|quanto costano gli attrezzi)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const manutenzione=proGrabNum(rest,["manutenzione"]),
+      giornate=proGrabNum(rest,["giornate"]);
+    const out=proToolsText({
+      valore:proGrabNum(rest,["valore"])||0,
+      anni:proGrabNum(rest,["anni"])||0,
+      manutenzione:manutenzione==null?0:manutenzione,
+      giornate:giornate==null?0:giornate});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  m=n.match(/^(?:valore ora libera|ora libera|ore libere valore)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const settimane=proGrabNum(rest,["settimane"]);
+    const out=proFreeHourText({
+      ore:proGrabNum(rest,["ore"])||0,
+      tariffa:proGrabNum(rest,["tariffa"])||0,
+      settimane:settimane==null?48:settimane});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  m=n.match(/^(?:costo attesa cliente|attesa cliente|cliente in ritardo costo)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proClientWaitText({
+      attese:proGrabNum(rest,["attese"])||0,
+      minuti:proGrabNum(rest,["minuti"])||0,
+      tariffa:proGrabNum(rest,["tariffa"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
   /* ---- V233 automiglioramento con esperimenti ---- */
   if(/^(esperimento miglioramento|esperimento|inizia esperimento|nuovo esperimento|ipotesi miglioramento)$/.test(n))
     return reply(startExperimentText(),
@@ -15033,17 +16712,19 @@ async function v217Brain(raw){
   return null;
 }
 
-if(!LS.get("jarvis_v233_seen",false)){
-  LS.set("jarvis_v233_seen",true);
-  addMsg("JARVIS","V233 pronto: automiglioramento con esperimenti — di' «esperimento miglioramento» e formulo un'ipotesi dal mio punto più debole con la base fotografata, poi «verifica esperimento» ti dà il verdetto misurato, senza sconti. In più «previsione crescita» dai dati veri, «classifica miglioramenti» per i punti guadagnabili, «salute apprendimento» e «velocità apprendimento». Scrittura 22 (avviso pioggia, variazione lavoro, consegna lavoro, rinnovo preventivo, richiamo garanzia) e professionista 21 (attesa materiali, amministrazione, pubblicità, minimo fatturabile, formazione). Di' «novità» o tocca:","j",
-    [["ESPERIMENTO",()=>reply(startExperimentText())],
-     ["CLASSIFICA MIGLIORAMENTI",()=>reply(improvementRankingText())],
-     ["PROFESSIONISTA",()=>openPanel("professionista")]]);
+if(!LS.get("jarvis_v235_seen",false)){
+  LS.set("jarvis_v235_seen",true);
+  addMsg("JARVIS","V235 pronto: codice vivo. Ora interagisco col mio stesso codice — lo leggo in esecuzione, cerco dentro le mie funzioni, catturo i miei errori veri — e mi adatto a te, Cristian, dai tuoi dati veri: abitudini, orari, ripetizioni, lentezze. Con «adattati a me» mi cucio addosso con patch reversibili (scorciatoie tue, alias, voce, testo più grande, focus) verificate dall'esame di regressione, rollback da solo se peggioro. In più scrittura 24 (prima/dopo, materiale arrivato, ritocco gratuito, consegna documenti, preventivo 24h) e professionista 23 (margine per ora, prezzo giornata, credito fornitore, valore agenda, sconto quantità). Di' «novità» o tocca:","j",
+    [["AUTODIAGNOSI PIENA",()=>reply(fullDiagnosisText())],
+     ["ADATTATI A ME",()=>reply(adaptToCristian())],
+     ["LEGGI IL TUO CODICE",()=>reply(codeMapText())]]);
 }
+applyAdaptUI();
+setTimeout(autoBootCycle,2600);
 booted=true;$("log").scrollTop=0;
 if(!cfg.device)showDevPick(); /* prima volta: sceglie Cristian, non indovino io */
 setInterval(renderHud,15000);
-console.log("[JARVIS V233] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
+console.log("[JARVIS V235] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
 </script>
 </body>
 </html>
