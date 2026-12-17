@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JARVIS V235</title>
+<title>JARVIS V236</title>
 <meta name="theme-color" content="#01050e">
-<meta name="description" content="Jarvis V235, assistente personale di Cristian. Codice vivo: Jarvis legge il proprio codice in esecuzione (funzioni, salute, doppioni, errori veri), cerca dentro il codice e si adatta a Cristian dai dati veri con patch reversibili verificate dall'esame di regressione e rollback: scorciatoie personalizzate, alias, voce, interfaccia, focus. Automiglioramento autonomo, scrittura 24, professionista 23. Telegram, doppio cervello Jarvis + Groq, casa spaziale, orbe a 12.900 particelle.">
+<meta name="description" content="Jarvis V236, assistente personale di Cristian. Vista viva: fotocamera e microfono sempre attivi insieme, zoom con gesto delle mani, a voce e pinch, azioni vere sulla vista (cosa vedi, leggi il testo, foto, QR, torcia). Autodiagnosi piena dal vivo che si ripara da solo, codice vivo che si adatta a Cristian con patch reversibili. Doppio cervello Jarvis + Groq, Telegram, casa spaziale, orbe a 12.900 particelle.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -353,12 +353,33 @@ td:first-child{font-size:13.5px;color:#a8d4e6}
 body.adapt-big .msg{font-size:17.5px;line-height:1.5}
 body.adapt-big #cmd{font-size:19px}
 body.adapt-big .chip{font-size:16.5px;padding:11px 19px;min-height:48px}
+
+/* V236 — vista viva: fotocamera + microfono insieme, zoom a gesti */
+#vision{position:fixed;inset:0;z-index:50;display:none;background:#000;overflow:hidden;touch-action:none}
+#vision.open{display:block}
+#vision-video,#vision-freeze{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vision-video{transition:transform .12s ease-out}
+#vision-reticle{position:absolute;left:50%;top:50%;width:min(52vw,340px);aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(34,211,238,.35);border-radius:18px;pointer-events:none}
+#vision-reticle::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:var(--or);transform:translate(-50%,-50%);box-shadow:0 0 12px var(--or)}
+#vision-top{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(180deg,rgba(0,3,9,.82),rgba(0,3,9,0));font-family:"Share Tech Mono",monospace;font-size:12.5px}
+.vbadge{border:2px solid var(--line);background:rgba(3,20,38,.9);color:#dff6ff;border-radius:999px;padding:7px 13px;font-weight:700;letter-spacing:.06em}
+.vbadge.live{border-color:var(--line2);color:#ffe2b0}
+.vbadge .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:7px;box-shadow:0 0 10px var(--bad);animation:pulse 1.4s infinite}
+#vision-close{margin-left:auto}
+#vision-micbar{position:absolute;left:14px;right:14px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));height:6px;border-radius:99px;background:rgba(34,211,238,.22);overflow:hidden;pointer-events:none}
+#vision-micfill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--or));transition:width .09s linear}
+#vision-caption{position:absolute;left:12px;right:12px;bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:32dvh;overflow-y:auto;border:2px solid var(--line);border-radius:16px;background:rgba(3,20,38,.94);color:#eaf9ff;font-size:16.5px;font-weight:600;line-height:1.5;padding:12px 15px;white-space:pre-wrap;display:none}
+#vision-caption.show{display:block}
+#vision-controls{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(0deg,rgba(0,3,9,.88),rgba(0,3,9,0))}
+#vision-controls .btn.on{border-color:var(--or);color:#ffe2b0;background:linear-gradient(180deg,rgba(150,90,6,.92),rgba(102,56,3,.95))}
+#vision-hint{position:absolute;left:0;right:0;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center;font-family:"Share Tech Mono",monospace;font-size:11.5px;color:rgba(215,243,255,.85);text-shadow:0 1px 6px #000;pointer-events:none;padding:0 12px}
+@media(max-width:640px){#vision-controls .btn{padding:10px 13px;font-size:13px;min-height:46px}.vbadge{font-size:11px;padding:6px 10px}#vision-caption{font-size:15.5px}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand"><h1>JARVIS</h1><span class="ver">V235</span><span class="when" id="headwhen"></span></div>
+    <div class="brand"><h1>JARVIS</h1><span class="ver">V236</span><span class="when" id="headwhen"></span></div>
     <nav>
       <div class="devswitch" role="group" aria-label="Dispositivo: lo scegli tu, Telefono o PC">
         <button type="button" id="devTel" aria-pressed="false" title="Modalità Telefono: essenziale e leggera">TELEFONO</button>
@@ -386,10 +407,10 @@ body.adapt-big .chip{font-size:16.5px;padding:11px 19px;min-height:48px}
   <div id="log" aria-live="polite"></div>
   <form id="composer">
     <button id="micb" type="button" aria-label="Parla con Jarvis"></button>
-    <input id="cmd" type="text" autocomplete="off" enterkeyhint="send" aria-label="Comando per Jarvis" placeholder="Scrivi o parla: «meteo», «apri YouTube», «ricorda che…»">
+    <input id="cmd" type="text" autocomplete="off" enterkeyhint="send" aria-label="Comando per Jarvis" placeholder="Scrivi o parla…">
     <button id="send" type="submit">INVIA</button>
   </form>
-  <footer><span>JARVIS <b>V235</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
+  <footer><span>JARVIS <b>V236</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
 </div>
 <div class="overlay" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="devpick" role="dialog" aria-modal="true" aria-labelledby="devpick-t">
@@ -405,6 +426,33 @@ body.adapt-big .chip{font-size:16.5px;padding:11px 19px;min-height:48px}
         <span>Completo: telemetria, impostazioni, comandi rapidi e tutti i pannelli.</span></button>
     </div>
     <button type="button" class="devlater" id="pickLater">Decido dopo — intanto resto leggero</button>
+  </div>
+</div>
+<div id="vision" aria-hidden="true" role="dialog" aria-label="Vista viva: fotocamera e microfono attivi">
+  <video id="vision-video" playsinline muted autoplay></video>
+  <canvas id="vision-freeze" hidden></canvas>
+  <div id="vision-reticle"></div>
+  <div id="vision-top">
+    <span class="vbadge live"><span class="dot"></span>VISTA VIVA</span>
+    <span class="vbadge" id="vision-zoom">ZOOM 1×</span>
+    <span class="vbadge" id="vision-mic">MIC —</span>
+    <span class="vbadge" id="vision-gesti">MANI —</span>
+    <button class="btn hot" id="vision-close" data-vact="chiudi" type="button">CHIUDI</button>
+  </div>
+  <div id="vision-caption" aria-live="polite"></div>
+  <div id="vision-hint">Parla: «zoom più» · «cosa vedi» · «leggi questo» — pinch con le dita o due mani per zoomare, palmo fermo per la foto</div>
+  <div id="vision-micbar"><i id="vision-micfill"></i></div>
+  <div id="vision-controls">
+    <button class="btn" data-vact="zoomout" type="button" aria-label="Zoom meno">ZOOM −</button>
+    <button class="btn" data-vact="zoomin" type="button" aria-label="Zoom più">ZOOM +</button>
+    <button class="btn hot" data-vact="vedi" type="button">COSA VEDI</button>
+    <button class="btn" data-vact="leggi" type="button">LEGGI</button>
+    <button class="btn" data-vact="foto" type="button">FOTO</button>
+    <button class="btn" data-vact="qr" type="button">QR</button>
+    <button class="btn" data-vact="torcia" type="button">TORCIA</button>
+    <button class="btn" data-vact="gira" type="button">GIRA</button>
+    <button class="btn" data-vact="congela" type="button">CONGELA</button>
+    <button class="btn" data-vact="gesti" type="button">MANI</button>
   </div>
 </div>
 <input type="file" id="filepick" accept="image/*" hidden>
@@ -505,8 +553,7 @@ function applyLayout(){
   $("devPc").classList.toggle("on",cfg.device==="pc");
   $("devTel").setAttribute("aria-pressed",cfg.device==="telefono");
   $("devPc").setAttribute("aria-pressed",cfg.device==="pc");
-  $("cmd").placeholder=isEssential()?"Scrivi o tocca il microfono…":
-    "Scrivi o parla: «meteo», «apri YouTube», «ricorda che…»";
+  $("cmd").placeholder="Scrivi o parla…";
 }
 function showDevPick(){$("devpick").classList.add("open");}
 function hideDevPick(){$("devpick").classList.remove("open");}
@@ -533,6 +580,15 @@ adapt.errors=Array.isArray(adapt.errors)?adapt.errors:[];
 adapt.hours=adapt.hours&&typeof adapt.hours==="object"?adapt.hours:{};
 adapt.cats=adapt.cats&&typeof adapt.cats==="object"?adapt.cats:{};
 const saveAdapt=()=>LS.set("jarvis_adattamento_v235",adapt);
+/* V236: stato vista viva dichiarato subito, usato da moduli e diagnosi */
+let vision={on:false,stream:null,facing:"environment",zoom:1,hwZoom:1,
+  hwMax:1,torch:false,torchCap:false,frozen:false,gesti:true,
+  gestureState:"spento",handsSeen:0,micEngine:"",ownsMic:false,
+  whisper:false,whisperWasOn:false,whisperRunning:false,level:0,
+  restarting:false,restarts:0,stopping:false,srError:false,caption:"",
+  hands:null,gestureRunning:false,wake:null,audioCtx:null,analyser:null,
+  levelTimer:0,_hwTimer:0,_gestureMode:"",_gesturePrev:0,_palmSince:0,
+  _palmWrist:null,_palmCooldown:0};
 
 /* ---------- stato e chat ---------- */
 let mood="idle",amp=.12,ampTarget=.12,listening=false,booted=false;
@@ -877,6 +933,10 @@ async function toggleRecord(){
     reply("Microfono negato dal browser. Consenti il microfono per questo sito nelle impostazioni del browser, poi riprova.");}
 }
 function toggleListen(){
+  if(vision.on&&vision.whisper){vision.whisper=false;vision.micEngine="spento";
+    setListenUI(false);visionHud();return;}
+  if(vision.on&&!listening&&vision.micEngine==="spento"){
+    startVisionMic(true);return;}
   if(mediaRec&&mediaRec.state==="recording"){mediaRec.stop();return;}
   if(listening){recWanted=false;try{rec&&rec.stop()}catch(e){}setListenUI(false);return;}
   if(window._speaking||voiceQueue>0)stopSpeak(); /* tocca l'orbe mentre parla: si ferma e ti ascolta */
@@ -896,7 +956,12 @@ function toggleListen(){
         else if(Date.now()>(window._wakeUntil||0))return;}
       handleCommand(t.replace(/^(ehi|hey|ok)?\s*jarvis[, ]*/i,"")||t);}};
   rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){
-      recWanted=false;setListenUI(false);
+      recWanted=false;
+      if(vision.on&&groqKey()&&canRecord()){
+        vision.srError=true;startVisionWhisper();
+        sysLog("Riconoscimento del browser caduto nella vista: passo da solo alla trascrizione Groq, fotocamera e microfono restano insieme.");
+        return;}
+      setListenUI(false);
       reply("Microfono negato dal browser. Consenti il microfono per questo sito nelle impostazioni del browser, poi tocca ASCOLTA.");}
     else if(e.error==="no-speech"||e.error==="aborted"){/* riparte da solo */}};
   rec.onend=()=>{if(recWanted){setTimeout(()=>{if(recWanted&&!window._speaking)try{rec.start()}catch(_){}},450);}
@@ -1657,7 +1722,7 @@ function scheduleTimer(end,label){
     reply("Timer finito"+(label?": "+label:"")+".");
     try{navigator.vibrate&&navigator.vibrate([220,120,220]);}catch(e){}
     if("Notification"in window&&Notification.permission==="granted")
-      new Notification("Jarvis V235",{body:"Timer finito"+(label?": "+label:"")});
+      new Notification("Jarvis V236",{body:"Timer finito"+(label?": "+label:"")});
   },Math.max(0,end-Date.now()));
   timers.push({id,end,label:label||""});saveTimers();
 }
@@ -2429,7 +2494,7 @@ async function localBrain(raw){
       "Quando vuoi.","Fatto volentieri. Altro?"]));}
   if(/^(chi sei|come ti chiami)/.test(n)){
     if(groqLive)return null;
-    return reply("Sono Jarvis V235, il tuo assistente personale: leggo il mio stesso codice, mi adatto a te dai tuoi dati veri, doppio cervello Jarvis + Groq che si accorda prima di rispondere, azioni istantanee, memoria sul dispositivo, casa, moduli per computer, Alexa e Telegram.");}
+    return reply("Sono Jarvis V236, il tuo assistente personale: leggo il mio stesso codice, mi adatto a te dai tuoi dati veri, doppio cervello Jarvis + Groq che si accorda prima di rispondere, azioni istantanee, memoria sul dispositivo, casa, moduli per computer, Alexa e Telegram.");}
   if(/^(aiuto|apri aiuto|guida|cosa sai fare|comandi|manuale)/.test(n)){openPanel("aiuto");
     return act("Guida");}
   m=n.match(/^(?:che giorno (?:sara|e)|che data sara) tra (\d+) giorni/);
@@ -2479,7 +2544,7 @@ async function localBrain(raw){
       ". Cambia dai pulsanti TELEFONO / PC in alto, o di' «modalità PC» / «modalità telefono».");
   if(/^(stato|come va il sistema|diagnostica rapida)$/.test(n)){
     const mods=moduleRegistry();
-    return reply("Jarvis V235 · dispositivo "+deviceName()+" ("+
+    return reply("Jarvis V236 · dispositivo "+deviceName()+" ("+
       (isEssential()?"essenziale":"completo")+") · cervello "+
       (brainLive()?brainLabel()+" collegato":cfg.brain==="locale"?"emergenza offline":brainLabel()+" senza chiave")+
       " · "+mods.filter(x=>x.ok).length+"/"+mods.length+" moduli pronti · orbe "+fps+
@@ -2580,7 +2645,7 @@ async function localBrain(raw){
       return reply("Batteria al "+Math.round(b.level*100)+"%"+(b.charging?", in carica.":"."));}
     return reply("Questo dispositivo non condivide il livello batteria con i siti (iPhone lo blocca).");}
   if(/^(condividi|invia) (jarvis|questo)/.test(n)){
-    if(navigator.share){navigator.share({title:"Jarvis V235",text:"Il mio Jarvis personale"}).catch(()=>{});
+    if(navigator.share){navigator.share({title:"Jarvis V236",text:"Il mio Jarvis personale"}).catch(()=>{});
       return act("Condivisione");}
     return reply("Condivisione non disponibile in questo browser.");}
   if(/^(controlla la chiave|prova groq|test groq)/.test(n))return testGroq();
@@ -2799,7 +2864,7 @@ async function shareScreen(){
   return groqVision(c.toDataURL("image/jpeg",.82),"Descrivi in italiano cosa c'è sullo schermo e segnala errori o cose importanti.");
 }
 function exportBackup(){
-  const data={versione:"V235",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,casa,
+  const data={versione:"V236",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,casa,
     segreteria,scrittura:writingDrafts,diario:actionJournal,azioni:skills,correzioni:corrections,autotest:autotestHistory,crescita:growthHistory,esiti:outcomes,autolog:autoLog,esami:examHistory,preferenze:prefsOverride,adattamento:adapt,
     cassa:proLedger,scadenze:proDeadlines,preventivi:proQuotes,clienti:proClients,
     fatture:proInvoices,ore:proHours,dizionario:wrDict,
@@ -2861,7 +2926,7 @@ let cmdHistory=[],histIdx=0;
    anche mentre Groq sta ancora pensando o parlando */
 function isInstantCmd(raw){
   const n=norm(raw);
-  if(/^(apri|avvia|lancia|vai su|vai a|portami|cerca|ricerca|chiama|telefona|contatti|rubrica|il numero di|numero di|salva contatto|contatto|che numero|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|scorciatoia|naviga|indicazioni|mappa|mostrami|moduli|telemetria|impostazioni|cervello|scanner|segreteria|prezzo|video|musica|canzone|ricetta|voli|treni|hotel|lavoro|meteo|che tempo|dove sono|vista satellitare|satellite|che ore|ora|che giorno|data|oggi|stato|riepilogo|riassunto|batteria|volume|alza|abbassa|muto|pausa|play|brano|blocca|annulla|cancella|dimentica|fatto|segna|usa|passa|cambia cervello|doppio cervello|due cervelli|come avete deciso|delibera|modalita|schermo|tieni|condividi|backup|notizie|news|voto|pagella|diagnostica|autotest|autodiagnosi|autodiagnostica|fai partire|sistema tutto|test|prova|controlla|verifica|accedi|accessi|vault|alexa|attiva routine|collega|ponte|info computer|qr|genera|crea|calcola|quanto|traduci|bussola|pulisci|svuota|importa|esporta|aiuto|guida|comandi|manuale|impara|quando dico|cosa hai imparato|azioni imparate|prenota|riserva|compra|acquista|ordina|scarica|guarda|ascolta|suona|trova|rifai|ripeti|grazie|ciao|buongiorno|buonasera|buonanotte|casa|stanze|collegati|connettiti|accendi|spegni|sono in|sono a casa|in che stanza|dispositivi|descrivi la casa|scrittura|correggi|riscrivi|scena|percorso|profilo|diario|registro|novita|tutte le conferme|professionista|piano giornata|priorita|focus|preventivo|verbale|modello|lettera|candidatura|reclamo|disdetta|sollecito|riassumi|punti chiave|persuasivo|analizza scrittura|ascolta telegram|ferma telegram|stato telegram|esco di casa|annulla ultima|entrata|uscita|incasso|spesa|bilancio|cassa|scadenza|scadenze|cliente|clienti|annuncio|titoli|rata|mutuo|ricarico|pareggio|semplifica|interesse composto|fattura|fatture|report|obiettivo|settimana|acconto|saldo|dizionario|impara parola|oggetto email|post social|profilo cv|testo tecnico|sollecita|analizza testo|revisiona|accorcia|titoli per|cerca nelle bozze|statistiche scrittura|cruscotto|pipeline|piano incassi|scheda cliente|ritenuta|rivalsa|forfettario|tariffa per|correggi tutto|sistema testo|controllo invio|prima di inviare|punti chiave veri|estrai punti|struttura testo|organizza testo|pulisci dettatura|dettatura pulita|sinonimi|email completa|registro testo|che tono ha|riepilogo ufficio|ufficio in una botta|stato ufficio|solleciti|prepara solleciti|prepara richiami|richiama preventivi|preventivi da richiamare|utile vero|quanto mi resta|previsione cassa|classifica clienti|migliori clienti|fattura ore|ore non fatturate|scadenze fiscali|esporta ufficio|backup ufficio|azioni dal testo|verbale intelligente|estrai azioni|tre lunghezze|coerenza testo|controlla coerenza|frasi corte|rendi leggibile|risposte pronte|come rispondo|agenda settimana|agenda 7 giorni|prossimi 7 giorni|clienti a rischio|rischio clienti|chi non paga|chiusura mese|chiudi il mese|controllo dati|dati mancanti|prezzo giusto|negozia|trattativa|obiezioni|follow up|followup|richiamo gentile|recensione pronta|chiedi recensione|preventivo scritto|in lettere|numero in lettere|margine lavoro|punto pareggio|pareggio costi|sconto conviene|acconto giusto|calendario incassi|incassi prossimi|contratto semplice|accordo scritto|fine lavori|rapporto lavoro|verbale fine lavori|presentazione|presentami|rispondi reclamo|gestione reclamo|ricorda appuntamento|conferma appuntamento|capacita lavoro|posso accettare|interessi ritardo|interessi di mora|riserva tasse|accantona tasse|concentrazione clienti|dipendenza clienti|pagamento anticipato|sconto pagamento immediato|contratto|appuntamento|pitch|preventivo tre opzioni|tre opzioni|avviso ritardo|comunica ritardo|aumento prezzi|lettera aumento|ringraziamento cliente|grazie cliente|condizioni lavoro|condizioni preventivo|costo trasferta|trasferta|noleggio o acquisto|conviene comprare|piano rate|rateizza|giorni fermi|costo fermo|preventivi vecchi|preventivi fermi|eta preventivi|sopralluogo|extra lavoro|variante lavoro|certificato garanzia|garanzia lavoro|difendi prezzo|prezzo alto|scusa errore|scuse cliente|materiali mq|calcola materiali|tariffa giornata|valore cliente|riserva garanzia|accantona garanzia|inizio lavori|chiusura preventivo|chiudi preventivo|referenza|chiedi referenza|passaparola|riattiva cliente|cliente dormiente|preventivo scaduto|riattiva preventivo|prezzo al mq|preventivo a mq|ammortamento|fondo insoluti|rischio insoluti|capacita annua|quanto posso fatturare|rapporto giornata|avanzamento lavori|rapporto serale|scelta materiali|scelta finiture|collaboratore|chiama aiutante|invio fattura|manda fattura|ricevuta acconto|ricevuta|costo aiutante|tasso chiusura|chiusura preventivi|fondo emergenza|cassa sicurezza|impatto aumento|aumento conviene|dopo sopralluogo|rinvio appuntamento|sposta appuntamento|confronto preventivo|preventivo concorrente|avviso ferie|chiusura ferie|prepara casa|capitale bloccato|soldi bloccati|recupero credito|preventivo imprevisti|cuscinetto imprevisti|vuoti agenda|utilizzo agenda|piano rientro|piano di rientro|ritardo materiali|materiali in ritardo|avviso vicini|avviso condominio|amministratore condominio|lettera amministratore|offerta stagionale|promo stagionale|stagionalita|subappalto|costo preventivi|tempo preventivi|costo mezzo|costo furgone|costo chilometro|avviso meteo|lavoro rimandato pioggia|accesso cantiere|consenso foto|ordine fornitore|rifiuta lavoro|no elegante|costo smaltimento|smaltimento macerie|polizza lavoro|costo polizza|costo acquisizione|acquisizione clienti|ricarico urgenza|lavoro weekend|prezzo urgenza|richiesta sal|stato avanzamento|manutenzione annuale|proposta manutenzione|avviso danno|danno accidentale|collaudo finale|aggiornamento materiali|calcolo sal|sal lavoro|ricavo manutenzione|contratti manutenzione|costo rifacimento|rifacimento lavoro|aumento materiali|conferma colore|scelta definitiva|programma lavori|cronoprogramma|sospensione lavori|pausa cantiere|documenti detrazione|passa lavoro|passaggio collega|costo cambio colore|durata cantiere|penale ritardo|detrazione|commissione collega|automiglioramento|come stai migliorando|hai sbagliato|correggiti|correzioni|regole imparate|bravo|giusto cosi|sbagliato|non era questo|riattiva azione|allenati|allenamento|autoallenamento|punteggio crescita|quanto sei cresciuto|errori ricorrenti|conflitti regole|conferma preventivo|accettazione preventivo|richiesta documenti|documenti mancanti|ripresa lavori|blocco prezzo|prezzo bloccato|ringrazia vicini|grazie vicini|clienti che ritornano|ritorno clienti|rischio pioggia|costo carburante|carburante|costo incassi lenti|incassi lenti|obiettivi crescita|i tuoi obiettivi|obiettivi jarvis|piano miglioramento|piano crescita|prossimo passo|storico allenamenti|diario allenamenti|andamento crescita|trend crescita|salva apprendimento|punto di ripristino|ripristina apprendimento|avviso domani|inizio domani|richiesta acconto|chiedi acconto|consegna chiavi|restituzione chiavi|sollecito firma|firma preventivo|auguri cliente|costo attesa firma|attesa firma|valore recensioni|costo sopralluoghi|sopralluoghi gratis|costo magazzino|magazzino materiali|valore acconto|revisione settimana|revisione settimanale|settimana jarvis|pagella azioni|azioni pagella|prossima mossa|mossa migliore|cosa faccio ora|serie crescita|giorni di fila|revisione completa|ciclo completo|conferma sopralluogo|sopralluogo confermato|preventivo pronto|preventivo da inviare|richiesta saldo|saldo finale|chiedi saldo|controllo post lavoro|post lavoro|scuse ritardo|ritardo risposta|valore passaparola|passaparola valore|costo attesa pagamento|attesa pagamento|prezzo minimo giornata|giornata minima|costo sconto|sconto concesso|clienti dormienti|valore dormienti|esperimento miglioramento|esperimento|verifica esperimento|storico esperimenti|previsione crescita|classifica miglioramenti|salute apprendimento|velocita apprendimento|avviso pioggia|variazione lavoro|consegna lavoro|rinnovo preventivo|richiamo garanzia|costo attesa materiali|attesa materiali|costo amministrazione|rendimento pubblicita|minimo fatturabile|costo formazione|ciclo autonomo|migliorati da solo|automiglioramento autonomo|esame|esame regressione|testa te stesso|regressione|autonomia|quanto sei autonomo|cosa hai cambiato da solo|diario automiglioramento|annulla automiglioramento|preferenze imparate|rispondi corto|rispondi dettagliato|rispondi normale|ciclo automatico|conferma pagamento|foto sopralluogo|richiesta foto sopralluogo|proposta pacchetto|scadenza garanzia|recensione negativa|risposta recensione negativa|costo straordinari|riserva materiali|costo attrezzi|valore ora libera|costo attesa cliente|autodiagnosi piena|diagnosi piena|controllati tutto|adattati a me|adattati|codice vivo|leggi il tuo codice|mappa codice|salute codice|errori codice|cerca nel codice|mostra funzione|chi chiama|cosa hai capito di me|profilo cristian|patch|diario patch|annulla adattamento|livello adattamento|esporta rapporto codice|scorciatoie mie|prima e dopo|materiale arrivato|ritocco gratuito|consegna documenti|preventivo 24 ore|preventivo in 24 ore|margine ora|prezzo giornata|credito fornitore|valore agenda|sconto quantita)\b/.test(n))return true;
+  if(/^(apri|avvia|lancia|vai su|vai a|portami|cerca|ricerca|chiama|telefona|contatti|rubrica|il numero di|numero di|salva contatto|contatto|che numero|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|scorciatoia|naviga|indicazioni|mappa|mostrami|moduli|telemetria|impostazioni|cervello|scanner|segreteria|prezzo|video|musica|canzone|ricetta|voli|treni|hotel|lavoro|meteo|che tempo|dove sono|vista satellitare|satellite|che ore|ora|che giorno|data|oggi|stato|riepilogo|riassunto|batteria|volume|alza|abbassa|muto|pausa|play|brano|blocca|annulla|cancella|dimentica|fatto|segna|usa|passa|cambia cervello|doppio cervello|due cervelli|come avete deciso|delibera|modalita|schermo|tieni|condividi|backup|notizie|news|voto|pagella|diagnostica|autotest|autodiagnosi|autodiagnostica|fai partire|sistema tutto|test|prova|controlla|verifica|accedi|accessi|vault|alexa|attiva routine|collega|ponte|info computer|qr|genera|crea|calcola|quanto|traduci|bussola|pulisci|svuota|importa|esporta|aiuto|guida|comandi|manuale|impara|quando dico|cosa hai imparato|azioni imparate|prenota|riserva|compra|acquista|ordina|scarica|guarda|ascolta|suona|trova|rifai|ripeti|grazie|ciao|buongiorno|buonasera|buonanotte|casa|stanze|collegati|connettiti|accendi|spegni|sono in|sono a casa|in che stanza|dispositivi|descrivi la casa|scrittura|correggi|riscrivi|scena|percorso|profilo|diario|registro|novita|tutte le conferme|professionista|piano giornata|priorita|focus|preventivo|verbale|modello|lettera|candidatura|reclamo|disdetta|sollecito|riassumi|punti chiave|persuasivo|analizza scrittura|ascolta telegram|ferma telegram|stato telegram|esco di casa|annulla ultima|entrata|uscita|incasso|spesa|bilancio|cassa|scadenza|scadenze|cliente|clienti|annuncio|titoli|rata|mutuo|ricarico|pareggio|semplifica|interesse composto|fattura|fatture|report|obiettivo|settimana|acconto|saldo|dizionario|impara parola|oggetto email|post social|profilo cv|testo tecnico|sollecita|analizza testo|revisiona|accorcia|titoli per|cerca nelle bozze|statistiche scrittura|cruscotto|pipeline|piano incassi|scheda cliente|ritenuta|rivalsa|forfettario|tariffa per|correggi tutto|sistema testo|controllo invio|prima di inviare|punti chiave veri|estrai punti|struttura testo|organizza testo|pulisci dettatura|dettatura pulita|sinonimi|email completa|registro testo|che tono ha|riepilogo ufficio|ufficio in una botta|stato ufficio|solleciti|prepara solleciti|prepara richiami|richiama preventivi|preventivi da richiamare|utile vero|quanto mi resta|previsione cassa|classifica clienti|migliori clienti|fattura ore|ore non fatturate|scadenze fiscali|esporta ufficio|backup ufficio|azioni dal testo|verbale intelligente|estrai azioni|tre lunghezze|coerenza testo|controlla coerenza|frasi corte|rendi leggibile|risposte pronte|come rispondo|agenda settimana|agenda 7 giorni|prossimi 7 giorni|clienti a rischio|rischio clienti|chi non paga|chiusura mese|chiudi il mese|controllo dati|dati mancanti|prezzo giusto|negozia|trattativa|obiezioni|follow up|followup|richiamo gentile|recensione pronta|chiedi recensione|preventivo scritto|in lettere|numero in lettere|margine lavoro|punto pareggio|pareggio costi|sconto conviene|acconto giusto|calendario incassi|incassi prossimi|contratto semplice|accordo scritto|fine lavori|rapporto lavoro|verbale fine lavori|presentazione|presentami|rispondi reclamo|gestione reclamo|ricorda appuntamento|conferma appuntamento|capacita lavoro|posso accettare|interessi ritardo|interessi di mora|riserva tasse|accantona tasse|concentrazione clienti|dipendenza clienti|pagamento anticipato|sconto pagamento immediato|contratto|appuntamento|pitch|preventivo tre opzioni|tre opzioni|avviso ritardo|comunica ritardo|aumento prezzi|lettera aumento|ringraziamento cliente|grazie cliente|condizioni lavoro|condizioni preventivo|costo trasferta|trasferta|noleggio o acquisto|conviene comprare|piano rate|rateizza|giorni fermi|costo fermo|preventivi vecchi|preventivi fermi|eta preventivi|sopralluogo|extra lavoro|variante lavoro|certificato garanzia|garanzia lavoro|difendi prezzo|prezzo alto|scusa errore|scuse cliente|materiali mq|calcola materiali|tariffa giornata|valore cliente|riserva garanzia|accantona garanzia|inizio lavori|chiusura preventivo|chiudi preventivo|referenza|chiedi referenza|passaparola|riattiva cliente|cliente dormiente|preventivo scaduto|riattiva preventivo|prezzo al mq|preventivo a mq|ammortamento|fondo insoluti|rischio insoluti|capacita annua|quanto posso fatturare|rapporto giornata|avanzamento lavori|rapporto serale|scelta materiali|scelta finiture|collaboratore|chiama aiutante|invio fattura|manda fattura|ricevuta acconto|ricevuta|costo aiutante|tasso chiusura|chiusura preventivi|fondo emergenza|cassa sicurezza|impatto aumento|aumento conviene|dopo sopralluogo|rinvio appuntamento|sposta appuntamento|confronto preventivo|preventivo concorrente|avviso ferie|chiusura ferie|prepara casa|capitale bloccato|soldi bloccati|recupero credito|preventivo imprevisti|cuscinetto imprevisti|vuoti agenda|utilizzo agenda|piano rientro|piano di rientro|ritardo materiali|materiali in ritardo|avviso vicini|avviso condominio|amministratore condominio|lettera amministratore|offerta stagionale|promo stagionale|stagionalita|subappalto|costo preventivi|tempo preventivi|costo mezzo|costo furgone|costo chilometro|avviso meteo|lavoro rimandato pioggia|accesso cantiere|consenso foto|ordine fornitore|rifiuta lavoro|no elegante|costo smaltimento|smaltimento macerie|polizza lavoro|costo polizza|costo acquisizione|acquisizione clienti|ricarico urgenza|lavoro weekend|prezzo urgenza|richiesta sal|stato avanzamento|manutenzione annuale|proposta manutenzione|avviso danno|danno accidentale|collaudo finale|aggiornamento materiali|calcolo sal|sal lavoro|ricavo manutenzione|contratti manutenzione|costo rifacimento|rifacimento lavoro|aumento materiali|conferma colore|scelta definitiva|programma lavori|cronoprogramma|sospensione lavori|pausa cantiere|documenti detrazione|passa lavoro|passaggio collega|costo cambio colore|durata cantiere|penale ritardo|detrazione|commissione collega|automiglioramento|come stai migliorando|hai sbagliato|correggiti|correzioni|regole imparate|bravo|giusto cosi|sbagliato|non era questo|riattiva azione|allenati|allenamento|autoallenamento|punteggio crescita|quanto sei cresciuto|errori ricorrenti|conflitti regole|conferma preventivo|accettazione preventivo|richiesta documenti|documenti mancanti|ripresa lavori|blocco prezzo|prezzo bloccato|ringrazia vicini|grazie vicini|clienti che ritornano|ritorno clienti|rischio pioggia|costo carburante|carburante|costo incassi lenti|incassi lenti|obiettivi crescita|i tuoi obiettivi|obiettivi jarvis|piano miglioramento|piano crescita|prossimo passo|storico allenamenti|diario allenamenti|andamento crescita|trend crescita|salva apprendimento|punto di ripristino|ripristina apprendimento|avviso domani|inizio domani|richiesta acconto|chiedi acconto|consegna chiavi|restituzione chiavi|sollecito firma|firma preventivo|auguri cliente|costo attesa firma|attesa firma|valore recensioni|costo sopralluoghi|sopralluoghi gratis|costo magazzino|magazzino materiali|valore acconto|revisione settimana|revisione settimanale|settimana jarvis|pagella azioni|azioni pagella|prossima mossa|mossa migliore|cosa faccio ora|serie crescita|giorni di fila|revisione completa|ciclo completo|conferma sopralluogo|sopralluogo confermato|preventivo pronto|preventivo da inviare|richiesta saldo|saldo finale|chiedi saldo|controllo post lavoro|post lavoro|scuse ritardo|ritardo risposta|valore passaparola|passaparola valore|costo attesa pagamento|attesa pagamento|prezzo minimo giornata|giornata minima|costo sconto|sconto concesso|clienti dormienti|valore dormienti|esperimento miglioramento|esperimento|verifica esperimento|storico esperimenti|previsione crescita|classifica miglioramenti|salute apprendimento|velocita apprendimento|avviso pioggia|variazione lavoro|consegna lavoro|rinnovo preventivo|richiamo garanzia|costo attesa materiali|attesa materiali|costo amministrazione|rendimento pubblicita|minimo fatturabile|costo formazione|ciclo autonomo|migliorati da solo|automiglioramento autonomo|esame|esame regressione|testa te stesso|regressione|autonomia|quanto sei autonomo|cosa hai cambiato da solo|diario automiglioramento|annulla automiglioramento|preferenze imparate|rispondi corto|rispondi dettagliato|rispondi normale|ciclo automatico|conferma pagamento|foto sopralluogo|richiesta foto sopralluogo|proposta pacchetto|scadenza garanzia|recensione negativa|risposta recensione negativa|costo straordinari|riserva materiali|costo attrezzi|valore ora libera|costo attesa cliente|autodiagnosi piena|diagnosi piena|controllati tutto|adattati a me|adattati|codice vivo|leggi il tuo codice|mappa codice|salute codice|errori codice|cerca nel codice|mostra funzione|chi chiama|cosa hai capito di me|profilo cristian|patch|diario patch|annulla adattamento|livello adattamento|esporta rapporto codice|scorciatoie mie|prima e dopo|materiale arrivato|ritocco gratuito|consegna documenti|preventivo 24 ore|preventivo in 24 ore|margine ora|prezzo giornata|credito fornitore|valore agenda|sconto quantita|vista viva|fotocamera|telecamera|occhi aperti|zoom|ingrandisci|rimpicciolisci|avvicina|allontana|cosa vedi|leggi questo|scatta foto|torcia|gira camera|congela|gesti|chiudi vista|stato vista|guarda davanti)\b/.test(n))return true;
   return !!(resolveSite(n)||APPS[n]||matchSkill(raw,true));
 }
 async function handleCommand(rawIn){
@@ -2973,6 +3038,12 @@ function moduleRegistry(){
      ["Trascrizione Whisper Groq",canRecord()&&!!groqKey()],
      ["Voce italiana","speechSynthesis"in window],
      ["Telecamera scanner",cam],["Lettura QR e codici",cam],
+     ["Vista viva fotocamera + microfono",cam],
+     ["Zoom con gesto delle mani",cam],
+     ["Zoom a voce e pinch sullo schermo",true],
+     ["Azioni sulla vista: cosa vedi, leggi, foto, QR",cam],
+     ["Torcia, gira camera e congela immagine",cam],
+     ["Palmo aperto fermo: scatta foto",cam],
      ["Posizione GPS",!!navigator.geolocation],["Visione foto Groq",!!groqKey()],
      ["Condivisione schermo",!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)],
      ["Batteria dispositivo",!!navigator.getBattery],["Stato rete",true],
@@ -3161,6 +3232,8 @@ function moduleRegistry(){
      ["Risparmio batteria orbe",true],["Errori globali senza freeze",true],
      ["Stato rete in tempo reale",true],["Risposte non prestabilite (doppio cervello)",brainLive()],
      ["Codice vivo: leggo il mio codice e mi adatto a Cristian",true],
+     ["Autodiagnosi piena dal vivo con riparazioni",true],
+     ["Monitoraggio flussi vista e riavvio da solo",true],
      ["Patch reversibili verificate dall'esame, con rollback",true],
      ["Profilo Cristian dai dati veri (abitudini, orari, focus)",true],
      ["Automiglioramento autonomo: ciclo chiuso con rollback",true],
@@ -3196,7 +3269,8 @@ let scanStream=null;
 function closePanel(){$("ov").classList.remove("open");
   if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}}
 $("ov").addEventListener("click",e=>{if(e.target===$("ov"))closePanel();});
-addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;
+  if(vision.on)stopVision(true);else closePanel();});
 function sheet(title,html){$("sheet").innerHTML=
   "<h2>"+esc(title)+'<button class="btn x" type="button" onclick="closePanel()" aria-label="Chiudi">'+ICON.x+"</button></h2>"+html;
   $("ov").classList.add("open");}
@@ -3209,6 +3283,7 @@ function openPanel(name,arg){
   if(name==="impostazioni")return panelImpostazioni();
   if(name==="note")return panelNote();
   if(name==="scanner")return panelScanner();
+  if(name==="vista")return startVision();
   if(name==="segreteria")return panelSegreteria();
   if(name==="cervello")return panelCervello();
   if(name==="mappa")return panelMappa(arg);
@@ -3249,6 +3324,7 @@ function panelModuli(focus){
   <div class="grid">
     <div class="card"><div class="t">Strumenti rapidi</div><div class="d">Note, scanner, segreteria, cervello, accessi.</div>
       <div class="row">
+        <button class="btn hot" onclick="closePanel();startVision()">VISTA VIVA</button>
         <button class="btn hot" onclick="openPanel('casa')">CASA</button>
         <button class="btn hot" onclick="openPanel('scrittura')">SCRITTURA</button>
         <button class="btn hot" onclick="openPanel('professionista')">PROFESSIONISTA</button>
@@ -3301,7 +3377,7 @@ function panelModuli(focus){
   <label>Token del bot</label><input type="password" id="tg-token" value="${esc(cfg.tgToken)}" placeholder="123456:ABC...">
   <label>Chat id</label><input type="text" id="tg-chat" value="${esc(cfg.tgChat)}" placeholder="es. 123456789">
   <div class="row"><button class="btn" onclick="saveTelegramUI()">SALVA TELEGRAM</button>
-  <button class="btn" onclick="telegramSend('Jarvis V235 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button>
+  <button class="btn" onclick="telegramSend('Jarvis V236 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button>
   <button class="btn hot" onclick="saveTelegramUI();startTelegramListen(true)">ASCOLTA TELEGRAM</button>
   <button class="btn" onclick="stopTelegramListen(true)">FERMA ASCOLTO</button></div>
   <p class="s" style="font-family:'Share Tech Mono',monospace;font-size:12px;margin-top:8px">
@@ -3410,7 +3486,7 @@ function panelTelemetria(){
   const b=bridgeCfg(),mods=moduleRegistry(),attivi=mods.filter(m=>m.ok).length;
   sheet("TELEMETRIA",`
   <table>
-    <tr><td>VERSIONE</td><td>Jarvis V235 · motore unico</td></tr>
+    <tr><td>VERSIONE</td><td>Jarvis V236 · motore unico</td></tr>
     <tr><td>DISPOSITIVO</td><td>${deviceName()} (scelto da te, niente automatico) · schermo ${innerWidth}×${innerHeight} · ${isEssential()?"essenziale":"completo"}</td></tr>
     <tr><td>ORBE</td><td>12.900 particelle · ${orbOK?"WebGL attivo":"ripiego 2D"} · centro esatto</td></tr>
     <tr><td>FPS</td><td id="tm-fps">${fps||"misuro…"}</td></tr>
@@ -3618,6 +3694,14 @@ const MODULE_CMD={
  "Voce italiana":"__voice","Telecamera scanner":"scanner","Lettura QR e codici":"scanner",
  "Posizione GPS":"dove sono","Visione foto Groq":"analizza foto",
  "Condivisione schermo":"guarda lo schermo","Batteria dispositivo":"batteria",
+ "Vista viva fotocamera + microfono":"vista viva",
+ "Zoom con gesto delle mani":"vista viva",
+ "Zoom a voce e pinch sullo schermo":"zoom più",
+ "Azioni sulla vista: cosa vedi, leggi, foto, QR":"cosa vedi",
+ "Torcia, gira camera e congela immagine":"vista viva",
+ "Palmo aperto fermo: scatta foto":"vista viva",
+ "Autodiagnosi piena dal vivo con riparazioni":"autodiagnosi piena",
+ "Monitoraggio flussi vista e riavvio da solo":"stato vista",
  "Bussola e orientamento":"bussola","Schermo sempre acceso":"tieni schermo acceso",
  "Comprensione comandi italiani":"aiuto","Sequenze multi-comando":"aiuto",
  "Traduzione":"traduci buongiorno in inglese","Wikipedia":"chi è Leonardo da Vinci",
@@ -3626,7 +3710,7 @@ const MODULE_CMD={
  "Richiamo semantico ricordi":"cosa ricordi","Note":"note","Lista attività":"lista",
  "Backup esportabile":"backup","Segreteria chiamate":"segreteria",
  "Vault accessi cifrato":"accessi","Evento calendario .ics":"crea evento prova domani alle 10",
- "Generatore QR":"qr: Jarvis V235","Apri siti":"apri youtube",
+ "Generatore QR":"qr: Jarvis V236","Apri siti":"apri youtube",
  "Cerca su Google":"cerca jarvis","Controllo di tutti i siti":"controlla tutti i siti",
  "Meteo reale":"meteo","Mappa dentro Jarvis":"mappa Roma","Vista satellitare":"vista satellitare",
  "Timer e promemoria":"timer attivi","Generatore password":"genera password",
@@ -3664,7 +3748,7 @@ function runModule(i){
   const cmd=MODULE_CMD[m.name];
   if(cmd==="__listen")return toggleListen();
   if(cmd==="__fixall")return fixAll();
-  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V235, pronto ai tuoi ordini.");
+  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V236, pronto ai tuoi ordini.");
   if(cmd==="__layout"){showDevPick();
     return reply("Il dispositivo lo scegli tu, niente automatico. Ora: "+deviceName()+
       ". Tocca TELEFONO o PC, oppure di' «modalità telefono» / «modalità PC».");}
@@ -3783,7 +3867,7 @@ window.vaultOpenUI=async idx=>{const i=(window._vaultItems||[])[idx];if(!i)retur
   if(i.url)openURL(/^https?:/.test(i.url)?i.url:"https://"+i.url,i.name);
   reply("Password di "+i.name+" copiata: incollala nel sito. Utente: "+i.user);};
 function panelAiuto(){
-  sheet("GUIDA JARVIS V235",`
+  sheet("GUIDA JARVIS V236",`
   <h3>Parlare</h3><ul>
     <li>Tocca <b>ASCOLTA</b> in alto e parla: eseguo i comandi e rispondo a voce.</li>
     <li>Comandi in sequenza: «meteo e poi apri YouTube».</li></ul>
@@ -3868,6 +3952,8 @@ function panelAiuto(){
     <li><b>V227 ufficio</b> «Costo smaltimento kg 800 costo kg 0,25 viaggi 2 costo viaggio 40 ore 2 tariffa 30» quanto mettere in preventivo per le macerie · «Polizza lavoro premio 900 lavori 60 franchigia 500 probabilita 2» costo vero per lavoro · «Costo acquisizione spesa 300 contatti 40 chiusi 8 ticket 900 margine 35» quanto ti costa un cliente nuovo · «Ricarico urgenza ore 6 tariffa 30 ricarico 50 trasferta 40» prezzo giusto per weekend e urgenze.</li>
     <li><b>V228</b> «Richiesta SAL: Mario; ristrutturazione bagno; 60; 2700; 7 giorni» stato avanzamento con importo e scadenza scritti · «Manutenzione annuale: Mario; tinteggiatura e ritocchi; 240; 2» proposta ricorrente che riempie i mesi vuoti · «Avviso danno: Mario; graffio sul parquet; levigatura a mie spese; entro venerdì» trasparenza immediata, rimedio a carico tuo · «Collaudo finale: Mario; tinteggiatura salone; sabato alle 10» giro insieme prima del saldo · «Aggiornamento materiali: Mario; tinteggiatura; 12; 180» aumento spiegato con numeri, non a sorpresa.</li>
     <li><b>V228 ufficio</b> «Calcolo SAL totale 10000 avanzamento 60 incassato 3000 ritenuta 5» quanto chiedere adesso, ritenuta compresa · «Ricavo manutenzione clienti 20 canone 240 visite 2 ore 1 tariffa 30 costi 400» ricavo ricorrente e margine vero · «Costo rifacimento ore 4 tariffa 30 materiali 80 viaggi 1 costo viaggio 40 probabilita 10 lavori 50» quanto accantonare per le richiamate · «Aumento materiali materiali 2000 aumento 12 assorbi 25 prezzo 6000» quanto assorbi tu e quanto ribalti, con clausola pronta.</li>
+    <li><b>V236 vista viva</b> «Vista viva» fotocamera e microfono insieme, sempre attivi finché non dici «chiudi vista». Zoom con gesto delle mani (pinch pollice-indice o due mani che si allargano), a voce («zoom più», «zoom 2x», «zoom massimo») e pinch sullo schermo. Azioni sulla vista: «cosa vedi», «leggi questo», «scatta foto» (o palmo aperto fermo), «leggi il qr», «torcia», «gira camera», «congela». Partono solo quando lo chiedi tu, col tuo permesso: all'apertura del link non compare niente.</li>
+    <li><b>V236 autodiagnosi piena dal vivo</b> «Autodiagnosi piena» controllo permessi veri, flussi fotocamera/microfono, gesti, codice ed esame; quello che non va lo riparo da solo e ti lascio solo le conferme che servono te, in una botta («tutte le conferme»).</li>
     <li><b>V235 codice vivo</b> «Adattati a me» leggo i tuoi dati veri (abitudini, orari, ripetizioni, lentezze) e il mio stesso codice, poi mi cucio addosso a te con patch reversibili: scorciatoie tue nei chip, alias per i comandi che falliscono, voce più lenta se ripeti, testo più grande sul telefono, deliberazione alleggerita se rispondo lento, focus sulla categoria che usi di più — verificate dall'esame, rollback da solo se peggioro · «Leggi il tuo codice» mappa vera: funzioni, salute, doppioni, mai chiamate · «Cerca nel codice: parola» · «Mostra funzione nome» · «Chi chiama nome» · «Errori codice» diario degli errori veri catturati · «Cosa hai capito di me» il tuo profilo dai dati · «Patch» diario · «Annulla adattamento» · «Livello adattamento» · «Autodiagnosi piena» controllo tutto (codice, esame, esiti, moduli, errori), ti dico cosa va e cosa non va, mi riparo da solo col ciclo autonomo e l'adattamento, e ti lascio solo ciò che serve te.</li>
     <li><b>V235</b> «Prima e dopo: Mario; tinteggiatura» consenso foto e post pronto · «Materiale arrivato: Mario; la pittura; domani» · «Ritocco gratuito: Mario; tinteggiatura; tra un mese» · «Consegna documenti: Mario; tinteggiatura» · «Preventivo 24 ore: Mario; tinteggiatura» vinci sulla velocità.</li>
     <li><b>V235 ufficio</b> «Margine ora prezzo 900 costi 350 ore 14» il numero che decide se un lavoro conviene · «Prezzo giornata fissi 6000 stipendio 30000 utile 6000 giornate 180» · «Credito fornitore importo 2000 sconto 3 giorni 30» · «Valore agenda giornate 20 occupazione 70 giornata 220» · «Sconto quantita quantita 20 prezzo 45 sconto 10».</li>
@@ -3938,7 +4024,7 @@ function panelVoto(){
   const rows=scoreRows();
   const avg=rows.reduce((a,r)=>a+r[1],0)/rows.length;
   const fmt=v=>v.toFixed(1).replace(".",",").replace(",0","");
-  sheet("PAGELLA JARVIS V235",`
+  sheet("PAGELLA JARVIS V236",`
   <p>Voti <b>misurati adesso su questo dispositivo</b>, non promessi.
   Media attuale: <b style="font-size:19px;color:var(--or)">${fmt(avg)} su 10</b>${avg>=9.95?" — tutto a 10.":". Le voci sotto il 10 salgono da sole appena colleghi ciò che manca: i pulsanti qui sotto ti portano dritto lì."}</p>
   <div class="score">
@@ -3969,7 +4055,7 @@ async function panelDiagnostica(){
   const row=(k,v,cls)=>{const tr=document.createElement("tr");
     tr.innerHTML="<td>"+esc(k)+'</td><td class="'+(cls||"")+'">'+esc(v)+"</td>";tab.appendChild(tr);return tr;};
   const mods=moduleRegistryCached();
-  row("Versione","Jarvis V235 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
+  row("Versione","Jarvis V236 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
   row("Orbe","12.900 particelle · "+(orbOK?"WebGL":"2D")+" · "+(fps||"—")+" fps",orbOK?"on":"warn");
   row("Moduli",mods.filter(m=>m.ok).length+" pronti su "+mods.length,"on");
   row("Rete",navigator.onLine?("online"+(navigator.connection&&navigator.connection.effectiveType?" · "+navigator.connection.effectiveType:"")):"offline",
@@ -4038,8 +4124,8 @@ async function voiceMicTest(){
   closePanel();
   if(!("speechSynthesis"in window))
     return reply("Questo browser non ha la sintesi vocale: la voce in uscita non è disponibile qui.");
-  speak("Prova voce: sono Jarvis V235 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
-  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V235 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
+  speak("Prova voce: sono Jarvis V236 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
+  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V236 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
   setTimeout(()=>{if(!listening&&!(mediaRec&&mediaRec.state==="recording"))toggleListen();},wait);
   return "Prova voce avviata: subito dopo si apre il microfono.";
 }
@@ -4085,7 +4171,7 @@ async function autotest(){
   const R=[];
   const ok=(n,c,d)=>R.push({s:c?"ok":"ko",n,d});
   const fix=(n,d,label,fn)=>R.push({s:"fix",n,d,fixLabel:label,fixFn:fn});
-  ok("Motore unico V235",true,"un solo file leggero, grafica tua");
+  ok("Motore unico V236",true,"un solo file leggero, grafica tua");
   ok("Orbe 12.900 particelle",orbOK,orbOK?"WebGL, centro esatto":"ripiego 2D attivo");
   const fpsTarget=isEssential()?30:60;
   if(fps>=fpsTarget*.7)ok("FPS orbe",true,fps+" fps (obiettivo "+fpsTarget+" in modalità "+(isEssential()?"Telefono":"PC")+")");
@@ -4849,9 +4935,9 @@ async function autotest(){
     isInstantCmd("costo formazione costo 500 giornate 2 giornata 220 aumento 5 fatturato 60000")&&
     splitCommands("variazione lavoro: Mario; rasatura extra; 350; mezza giornata").length===1,
     "esperimenti, scrittura 22 e professionista 21 saltano la coda");
-  ok("Codice vivo V235",(()=>{const c=codeScan(),h=codeHealth(c),
+  ok("Codice vivo V236",(()=>{const c=codeScan(),h=codeHealth(c),
       p=cristianProfile(),a=adaptLevel();
-      return c.functions>100&&c.lines>1000&&c.latest==="V235"&&
+      return c.functions>100&&c.lines>1000&&c.latest==="V236"&&
         h.score>=0&&h.score<=100&&Array.isArray(c.dead)&&
         Array.isArray(c.duplicates)&&
         /IL MIO CODICE/.test(codeMapText())&&
@@ -4901,10 +4987,37 @@ async function autotest(){
     isInstantCmd("sconto quantita quantita 20 prezzo 45 sconto 10")&&
     splitCommands("prima e dopo: Mario; tinteggiatura salone").length===1,
     "codice vivo, scrittura 24 e professionista 23 saltano la coda");
-  ok("Autodiagnosi piena V235",typeof fullDiagnosisText==="function"&&
+  ok("Autodiagnosi piena dal vivo V236",typeof fullDiagnosisText==="function"&&
+    typeof fullDiagnosisLive==="function"&&
+    typeof visionDiagnosis==="function"&&
     Array.isArray(fullDiagnosisNeeds())&&
     isInstantCmd("autodiagnosi piena")&&isInstantCmd("controllati tutto"),
-    "controllo totale, verdetto chiaro, riparazione da solo col proprio codice");
+    "permessi e flussi veri, verdetto chiaro, riparazioni da solo");
+  ok("Vista viva V236",(()=>{const z1=parseZoomCommand("zoom 2"),
+      z2=parseZoomCommand("zoom 200%"),z3=parseZoomCommand("zoom massimo"),
+      z4=parseZoomCommand("zoom piu"),z5=parseZoomCommand("ingrandisci");
+      const palm=Array.from({length:21},()=>({x:0.5,y:0.9}));
+      palm[0]={x:0.5,y:0.9};
+      [5,9,13,17].forEach(i=>palm[i]={x:0.5,y:0.55});
+      [6,10,14,18].forEach(i=>palm[i]={x:0.5,y:0.5});
+      palm[8]={x:0.3,y:0.2};palm[12]={x:0.45,y:0.15};
+      palm[16]={x:0.6,y:0.15};palm[20]={x:0.75,y:0.25};
+      palm[4]={x:0.15,y:0.55};
+      return z1.zoom===2&&z2.zoom===2&&z3.zoom===8&&
+        Math.abs(z4.factor-1.6)<0.001&&Math.abs(z5.factor-1.6)<0.001&&
+        parseZoomCommand("zoom").report===true&&
+        parseZoomCommand("meteo")===null&&
+        zoomFromGesture(0.1,0.2,1)>2&&zoomFromGesture(0.2,0.1,4)<2&&
+        zoomFromGesture(0.1,0.101,2)===2&&
+        isOpenPalm(palm)===true&&isOpenPalm(palm.slice(0,10))===false&&
+        fmtZoom(2.5)==="2,5×"&&
+        typeof startVision==="function"&&typeof stopVision==="function"&&
+        typeof analyzeView==="function"&&typeof photoView==="function"&&
+        isInstantCmd("vista viva")&&isInstantCmd("zoom più")&&
+        isInstantCmd("cosa vedi")&&isInstantCmd("leggi questo")&&
+        isInstantCmd("chiudi vista")&&
+        splitCommands("vista viva e zoom più").length===2;})(),
+    "fotocamera+microfono insieme, zoom gesti/voce/pinch, azioni sulla vista");
   ok("Automiglioramento autonomo V234",(()=>{const a=autonomyStats(),
       ex=regressionExam(false),st=outcomeStats();
       return a.score>=0&&a.score<=100&&
@@ -4958,7 +5071,7 @@ async function autotest(){
         fixN=R.filter(r=>r.s==="fix").length,
         koN=R.filter(r=>r.s==="ko").length;
   const bad=R.filter(r=>r.s!=="ok"),good=R.filter(r=>r.s==="ok");
-  const lines=["Autodiagnosi V235: "+okN+" su "+R.length+" già a posto"+
+  const lines=["Autodiagnosi V236: "+okN+" su "+R.length+" già a posto"+
     (fixN?", "+fixN+" da avviare":"")+(koN?", "+koN+" guasti veri":", zero guasti")+"."];
   if(bad.length){
     lines.push("","DA FAR PARTIRE — non sono guasti, manca un collegamento o un permesso. Pulsanti sotto, o di' «fai partire tutto»:");
@@ -5026,13 +5139,18 @@ $("backuppick").addEventListener("change",async e=>{
 
 /* ---------- chip rapidi (imparano dalle abitudini) ---------- */
 function renderChips(){
-  const base=["Professionista","Scrittura","Casa","Meteo","Chiama mamma","Apri YouTube","Note","Autodiagnosi","Riepilogo","Dove sono"];
+  const base=["Vista viva","Casa","Meteo","Chiama mamma","Apri YouTube","Professionista","Scrittura","Autodiagnosi piena","Note"];
   const fav=Object.entries(habits).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>k);
   const learned=skills.slice(-3).map(sk=>sk.trigger);
   const mine=(typeof adapt!=="undefined"&&adapt&&adapt.shortcuts)?adapt.shortcuts:[];
   const list=[...new Set(mine.concat(fav).concat(learned).concat(base))].slice(0,9);
   $("chips").innerHTML=list.map(c=>'<button class="chip" type="button">'+esc(c)+"</button>").join("");
-  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>handleCommand(b.textContent));
+  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    /* tocco diretto: il permesso fotocamera parte dal gesto vero */
+    if(b.textContent==="Vista viva"&&typeof startVision==="function"){
+      addMsg((cfg.name||"CRISTIAN").toUpperCase(),"Vista viva","u");
+      startVision();return;}
+    handleCommand(b.textContent);});
 }
 
 /* ---------- HUD laterali ---------- */
@@ -5042,7 +5160,7 @@ function renderHud(){
   $("sb-mod").textContent=attivi+"/"+mods.length;
   $("foot-dev").innerHTML=deviceName()+" · <b>"+mods.length+" moduli · "+attivi+" pronti</b>";
   if(isEssential())return; /* HUD nascosti: niente lavoro inutile sul telefono */
-  $("hud-tl").innerHTML="SISTEMA <b>V235</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
+  $("hud-tl").innerHTML="SISTEMA <b>V236</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
   $("hud-tr").innerHTML="CERVELLO <b>"+(cfg.brain==="doppio"?"JARVIS + GROQ":cfg.brain==="groq"?"GROQ":"OFFLINE")+"</b><br>MODELLI <b>"+esc(cfg.lmodel)+" + "+esc(cfg.lmodel2||"llama-3.3-70b-versatile")+"</b><br>MODULI <b>"+mods.length+" · "+attivi+" PRONTI</b>";
   $("hud-bl").innerHTML="PARTICELLE <b>12.900</b><br>RENDER <b>WEBGL</b><br>CENTRO <b>ESATTO</b>";
   $("hud-br").innerHTML="PONTE PC <b>"+(bridgeCfg().url?"COLLEGATO":"—")+"</b><br>TELEGRAM <b>"+((cfg.tgToken&&cfg.tgChat)?"COLLEGATO":"—")+"</b><br>MEMORIA <b>"+memory.length+" FATTI</b>";
@@ -5133,7 +5251,7 @@ addEventListener("unhandledrejection",e=>{try{
   journalAdd("(operazione)","",String((e.reason&&e.reason.message)||e.reason||"errore"))}catch(_){}});
 
 /* ---------- sequenze naturali: «apri youtube e cerca gatti» ---------- */
-const CMD_VERB=/^(apri|avvia|lancia|vai|portami|cerca|ricerca|chiama|telefona|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|meteo|che tempo|dove sono|vista satellitare|che ore|ora|stato|riepilogo|batteria|volume|alza|abbassa|muto|pausa|play|blocca|cancella|dimentica|fatto|segna|moduli|telemetria|impostazioni|scanner|segreteria|casa|collegati|connettiti|accendi|spegni|sono in|scrittura|correggi|riscrivi|scena|calcola|traduci|naviga|indicazioni|mappa|mostrami|video|musica|canzone|ricetta|prezzo|notizie|autodiagnosi|diagnostica|voto|aiuto|guida|professionista|piano|focus|preventivo|verbale|modello|youtube|spotify|google|gmail|vinted|amazon|netflix|telegram)\b/;
+const CMD_VERB=/^(apri|avvia|lancia|vai|portami|cerca|ricerca|chiama|telefona|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|meteo|che tempo|dove sono|vista satellitare|che ore|ora|stato|riepilogo|batteria|volume|alza|abbassa|muto|pausa|play|blocca|cancella|dimentica|fatto|segna|moduli|telemetria|impostazioni|scanner|segreteria|casa|collegati|connettiti|accendi|spegni|sono in|scrittura|correggi|riscrivi|scena|calcola|traduci|naviga|indicazioni|mappa|mostrami|video|musica|canzone|ricetta|prezzo|notizie|autodiagnosi|diagnostica|voto|aiuto|guida|professionista|piano|focus|preventivo|verbale|modello|youtube|spotify|google|gmail|vinted|amazon|netflix|telegram|vista|zoom|ingrandisci|rimpicciolisci|cosa|leggi|scatta|torcia|gira|congela|fotocamera)\b/;
 function splitCommands(raw){
   /* separatori catturati: se ricucio, rimetto quello originale.
      Così «conferma colore: Mario; bianco; salone» resta un comando
@@ -5850,7 +5968,7 @@ async function runScene(name){
 /* ---------- conferme in una botta + profilo + ricerca totale ---------- */
 function allConfirmations(){
   const mods=moduleRegistryCached();
-  const lines=["Tutte le conferme in una botta · Jarvis V235",
+  const lines=["Tutte le conferme in una botta · Jarvis V236",
     "• Dispositivo: "+deviceName()+(cfg.device?" (scelto da te)":" (da scegliere: Telefono o PC)"),
     "• Cervello: "+brainLabel()+(groqKey()?" · chiave sul dispositivo":" · chiave Groq mancante"),
     "• Moduli pronti: "+mods.filter(m=>m.ok).length+" su "+mods.length,
@@ -5886,10 +6004,13 @@ function allConfirmations(){
       "il primo cliente pesa il "+proConcentration().topShare+"% ("+
       proConcentration().list[0].name+"), rischio "+proConcentration().level
       :"ancora nessun dato fatture/preventivi"),
-    "• Aggiornamento V235: codice vivo — leggo il mio stesso codice (funzioni, salute, doppioni, errori veri catturati), cerco dentro il codice e mi adatto a Cristian dai dati veri con patch reversibili verificate dall'esame e rollback (scorciatoie, alias, voce, interfaccia, focus) · scrittura 24 (prima/dopo, materiale arrivato, ritocco gratuito, consegna documenti, preventivo 24h) · professionista 23 (margine per ora, prezzo giornata, credito fornitore, valore agenda, sconto quantità)",
+    "• Aggiornamento V236: vista viva — fotocamera e microfono sempre attivi insieme, zoom con gesto delle mani, a voce e pinch, azioni vere sulla vista (cosa vedi, leggi, foto, QR, torcia, gira, congela) · autodiagnosi piena dal vivo che si ripara da solo · codice vivo e adattamento a Cristian con patch reversibili · apertura pulita: niente info all'apertura del link",
     "• Adattamento: livello "+adaptLevel().score+"/100 · patch attive "+adapt.patches.filter(x=>x.kept).length+" · scorciatoie "+(adapt.shortcuts.length?adapt.shortcuts.join(", "):"nessuna ancora")+" · salute codice "+codeHealth().score+"/100 · errori codice catturati "+adapt.errors.length,
     "• Autonomia: "+autonomyStats().score+"/100 ("+autonomyStats().livello+") · esiti registrati "+outcomes.length+" · esame "+(examHistory.length?examHistory[examHistory.length-1].ok+"/"+examHistory[examHistory.length-1].tot:"mai fatto")+" · interventi da solo "+autoLog.filter(x=>x.kept).length+" tenuti · ciclo automatico "+(cfg.autoCycle===false?"spento":"acceso"),
     "• Automiglioramento: crescita "+growthScore().score+"/100 · "+skills.length+" azioni imparate ("+skills.filter(x=>x.disabled).length+" disattivate perché sbagliavano) · "+corrections.length+" correzioni-regola attive ("+correctionConflicts().length+" conflitti) · autodiagnosi registrate "+autotestHistory.length+(autotestHistory.length?" (ultima "+autotestHistory[autotestHistory.length-1].ok+"/"+autotestHistory[autotestHistory.length-1].tot+")":"")+" · errori ricorrenti "+errorPatterns().length+" · obiettivi "+growthGoals().filter(x=>x.done).length+"/"+growthGoals().length+" · allenamenti registrati "+trainHistory.length,
+    "• Vista viva: "+(vision.on?"attiva, zoom "+fmtZoom(vision.zoom)+
+      ", microfono "+(vision.micEngine||"—")+", mani "+vision.gestureState:
+      "spenta, parte solo su tua richiesta («vista viva»)"),
     "• Rete: "+(navigator.onLine?"online":"offline")+" · Orbe: 12.900 particelle, "+
       (fps||"—")+" fps"];
   const pend=pendingConfirmations();
@@ -6261,6 +6382,8 @@ function pendingConfirmations(){
   if(!presence())p.push(["Dimmi in che stanza sei («sono in salone»)","casa"]);
   if(!bridgeCfg().url)p.push(["Ponte PC da collegare quando avrai il computer","moduli"]);
   if(!cfg.sign)p.push(["Imposta la tua firma professionale","professionista"]);
+  if(!window.isSecureContext)p.push(["Apri Jarvis dal link HTTPS per fotocamera e microfono","vista"]);
+  if(vision.gestureState==="non disponibile")p.push(["Zoom a gesti da ricaricare («autodiagnosi piena» riprova da solo)","vista"]);
   try{const od=invoicesOverdue();
     if(od.length)p.push([od.length+(od.length===1?" fattura scaduta":" fatture scadute")+
       " da sollecitare ("+eur(od.reduce((a,i)=>a+i.total,0))+")","professionista"]);}catch(e){}
@@ -7203,31 +7326,11 @@ async function proBrain(raw){
 restoreTimers();
 refreshBrainTag();renderChips();renderHud();
 status("COMANDO PRONTO");setMood("idle");
-const h=new Date().getHours(),greet=h<12?"Buongiorno":h<19?"Buon pomeriggio":"Buonasera";
-const bootCtx=(todos.filter(t=>!t.done).length?todos.filter(t=>!t.done).length+" attività aperte. ":"")+
-  (timers.length?timers.length+(timers.length===1?" timer attivo. ":" timer attivi. "):"")+
-  (skills.length?skills.length+" azioni imparate pronte. ":"")+
-  (presence()&&presence().fresh?"Sei in "+presence().room.name+". ":"");
-if(isEssential()){
-  /* telefono: una riga sola, niente confusione */
-  sayLog(variant([
-    greet+", "+(cfg.name||"Cristian")+". "+bootCtx+"Tocca l'orbe o il microfono e parla, oppure scrivi qui sotto.",
-    greet+". "+bootCtx+"Dimmi pure: apro, chiamo e cerco da solo, senza farti toccare nulla.",
-    greet+", "+(cfg.name||"Cristian")+". "+bootCtx+"Ordina pure."]));
-  if(!groqKey())addMsg("JARVIS","Per le domande libere e la voce su questo browser serve la chiave Groq, una volta sola:","j",
-    [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")]]);
-}else{
-  sayLog(greet+", "+(cfg.name||"Cristian")+". "+bootCtx+"Jarvis V235 pronto: leggo il mio codice e mi adatto a te, orbe a 12.900 particelle centrato, "+
-    (groqKey()?"doppio cervello Jarvis + Groq collegato.":"azioni attive; chiave da incollare una volta in Impostazioni per il doppio cervello.")+
-    " Tocca ASCOLTA e parla, o scrivi qui sotto.");
-  if(!groqKey())addMsg("JARVIS","Tocca per inserire la chiave:","j",
-    [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")],["AUTOTEST",()=>autotest()]]);
-}
-if(!casa.devices.length)addMsg("JARVIS","Ho la piantina di casa ("+
-  casa.rooms.map(r=>r.name).join(", ")+"), ma non so ancora dove stanno le TV né in che stanza sei. "+
-  "Insegnamelo una volta: tocca CASA, oppure dimmi «in salone c'è una TV» e «sono in salone». "+
-  "Da lì capisco «la TV davanti a me».","j",
-  [["CONFIGURA LA CASA",()=>openPanel("casa")]]);
+/* Apertura pulita, come chiesto da Cristian: all'apertura del link
+   non compare niente — niente info, niente specifiche, niente
+   finestre. Solo Jarvis pronto: orbe, chat vuota, comandi. Le
+   conferme e lo stato li dico quando li chiedi («tutte le
+   conferme», «autodiagnosi piena»). */
 if(expiredTimers.length)sayLog("Mentre eri via è scaduto "+expiredTimers.length+
   (expiredTimers.length===1?" timer":" timer")+": "+
   expiredTimers.map(t=>t.label||"timer").join(", ")+".");
@@ -8103,7 +8206,7 @@ function proOfficeSummary(){
   const unbilled=proUnbilledHours();
   const net=proNetCalc(led.inn,led.out);
   const due7=deadlinesOpen().filter(d=>daysLeft(d.due)<=7);
-  return "UFFICIO IN UNA BOTTA — Jarvis V235\n"+
+  return "UFFICIO IN UNA BOTTA — Jarvis V236\n"+
     "• Cassa "+led.label+": entrate "+eur(led.inn)+", uscite "+eur(led.out)+
     ", bilancio "+eur(led.balance)+" · netto stimato "+eur(net.net)+"\n"+
     "• Da incassare: "+eur(cash.total)+" ("+cash.open.length+" fatture, "+
@@ -8121,7 +8224,7 @@ function proOfficeSummary(){
     "• Clienti in rubrica: "+proClients.length+" · bozze scrittura: "+writingDrafts.length;
 }
 function proExportOffice(){
-  const data={versione:"V235",esportato:new Date().toISOString(),
+  const data={versione:"V236",esportato:new Date().toISOString(),
     cassa:proLedger,fatture:proInvoices,preventivi:proQuotes,
     clienti:proClients,ore:proHours,scadenze:proDeadlines};
   const a=document.createElement("a");
@@ -9858,7 +9961,7 @@ function codeScan(){
     functions:fns.length,
     biggest:fns.slice().sort((a,b)=>b.size-a.size).slice(0,5),
     duplicates,dead,
-    versions,latest:versions[versions.length-1]||"V235",
+    versions,latest:versions[versions.length-1]||"V236",
     routers:(src.match(/if\(\/\^/g)||[]).length,
     lsKeys:new Set(src.match(/jarvis_[a-z_0-9]+/g)||[]).size,
     listeners:(src.match(/addEventListener/g)||[]).length,
@@ -9950,7 +10053,7 @@ const ADAPT_CATS=[["lavoro","Lavoro e ufficio",/preventiv|fattur|cliente|lavoro|
   ["comunicazione","Comunicazione",/chiama|whatsapp|telegram|telefona|sms|contatt/],
   ["ricerca","Ricerca e siti",/apri|cerca|youtube|google|sito|video|musica|meteo|notizie/],
   ["memoria","Memoria e note",/ricorda|nota|lista|promemoria|timer|sveglia|diario/],
-  ["jarvis","Jarvis stesso",/automiglioramento|ciclo|esame|autonomia|allenati|diagnosi|voto|codice|adattati/]];
+  ["jarvis","Jarvis stesso",/automiglioramento|ciclo|esame|autonomia|allenati|diagnosi|voto|codice|adattati|vista viva|fotocamera|zoom|cosa vedi/]];
 function adaptCategory(cmd){
   const n=norm(cmd);
   for(const [k,,re] of ADAPT_CATS)if(re.test(n))return k;
@@ -10327,7 +10430,7 @@ function fullDiagnosisNeeds(){
   try{if(!bridgeCfg().url)needs.push("ponte PC in Moduli, quando hai il computer acceso con jarvis_ponte.py");}catch(e){}
   if(!navigator.onLine)needs.push("sei offline: azioni locali attive, Groq e meteo aspettano la rete");
   return needs;}
-function fullDiagnosisText(){
+function fullDiagnosisText(opts){
   const c0=codeScan(),h0=codeHealth(c0);
   let exam0=null,st=null,auto0=null;
   try{exam0=regressionExam(false);}catch(e){}
@@ -10335,9 +10438,10 @@ function fullDiagnosisText(){
   try{auto0=autonomyStats();}catch(e){}
   let mods=[];try{mods=moduleRegistryCached();}catch(e){}
   const ready=mods.filter(m=>m.ok),notReady=mods.filter(m=>!m.ok);
-  const needs=fullDiagnosisNeeds();
+  const needs=fullDiagnosisNeeds().concat(
+    (opts&&opts.needs)||[]).filter((x,i,a)=>a.indexOf(x)===i);
   const patches0=adapt.patches.filter(x=>x.kept).length;
-  const lines=["AUTODIAGNOSI PIENA JARVIS V235 — controllo tutto, te lo dico, mi riparo da solo",
+  const lines=["AUTODIAGNOSI PIENA JARVIS V236 — controllo tutto dal vivo, te lo dico, mi riparo da solo",
     "COSA VA:",
     "✓ Codice letto da me: "+c0.functions+" funzioni, "+c0.lines.toLocaleString("it-IT")+
       " righe, salute "+h0.score+"/100, doppioni "+c0.duplicates.length+
@@ -10345,6 +10449,9 @@ function fullDiagnosisText(){
     "✓ Moduli pronti: "+ready.length+" su "+mods.length+
       " · orbe 12.900 particelle · dispositivo "+deviceName()+
       " · cervello "+brainLabel(),
+    "✓ Vista viva: "+(vision.on?"attiva, fotocamera e microfono insieme, zoom "+
+      fmtZoom(vision.zoom)+", mani "+vision.gestureState:
+      "pronta, parte solo su tua richiesta («vista viva»)"),
     exam0?"✓ Esame di regressione prima: "+exam0.ok+"/"+exam0.tot+
       " ("+exam0.pct+"%)":"✓ Esame: prima esecuzione adesso",
     st&&st.tot?"✓ Esiti veri: "+st.ok+"/"+st.tot+" comandi riusciti"+
@@ -10361,6 +10468,10 @@ function fullDiagnosisText(){
   if(adapt.errors.length)problems.push("errori veri catturati nel codice: "+
     adapt.errors.length+" (ultimo: «"+
     adapt.errors[adapt.errors.length-1].msg+"»)");
+  if(vision.gestureState==="non disponibile")problems.push(
+    "zoom a gesti non caricato (rete/CDN): zoom a voce e pinch attivi, l'autodiagnosi dal vivo riprova da sola");
+  if(vision.micEngine==="negato")problems.push(
+    "microfono negato dal browser nella vista: consenti il microfono a questo sito");
   if(notReady.length)problems.push("moduli non pronti: "+notReady.length+
     " ("+notReady.slice(0,5).map(m=>m.name).join(" · ")+
     (notReady.length>5?"…":"")+") — quasi sempre manca un collegamento, non è un guasto");
@@ -10379,6 +10490,9 @@ function fullDiagnosisText(){
     " · livello adattamento "+adaptLevel().score+"/100"+
     (exam1?" · esame dopo: "+exam1.ok+"/"+exam1.tot+" ("+exam1.pct+"%)":"")+
     " · salute codice "+codeHealth().score+"/100");
+  if(opts&&opts.lines&&opts.lines.length){
+    lines.push("DAL VIVO (permessi, flussi, gesti — controllati adesso):");
+    opts.lines.forEach(x=>lines.push(x));}
   lines.push("SERVE TE (solo questo, il resto lo faccio io):");
   if(needs.length)needs.forEach(x=>lines.push("• "+x));
   else lines.push("• Niente: tutto collegato. Usami e correggimi, continuo a migliorarmi da solo.");
@@ -10456,7 +10570,9 @@ function injectProfessionista235(){
   const v=sel=>{const el=sec.querySelector(sel);
     return el?parseAmount(el.value):NaN;};
   const or=(x,d)=>isNaN(x)?d:x;
-  sec.querySelector("#pro235-full").onclick=()=>show(fullDiagnosisText());
+  sec.querySelector("#pro235-full").onclick=async()=>{
+    show("Controllo dal vivo: permessi, flussi, gesti, codice, esame…");
+    show(await fullDiagnosisLive());};
   sec.querySelector("#pro235-adapt").onclick=()=>show(adaptToCristian());
   sec.querySelector("#pro235-code").onclick=()=>show(codeMapText());
   sec.querySelector("#pro235-profile").onclick=()=>show(profileText());
@@ -10562,7 +10678,8 @@ function outcomeStats(){
 function regressionExam(record){
   const cases=[];
   const core=["autodiagnosi","meteo","casa","note","professionista",
-    "scrittura","automiglioramento","ciclo autonomo","esame","autonomia"];
+    "scrittura","automiglioramento","ciclo autonomo","esame","autonomia",
+    "vista viva","zoom","cosa vedi","autodiagnosi piena"];
   const coreBad=core.filter(c=>!isInstantCmd(c));
   cases.push({nome:"comandi base istantanei",ok:!coreBad.length,
     det:coreBad.length?"lenti: "+coreBad.join(", "):core.length+" comandi"});
@@ -10868,15 +10985,9 @@ function autoBootCycle(){
     const last=LS.get("jarvis_ciclo_v234",0);
     if(Date.now()-last<24*3600000)return;
     if(outcomes.length<8)return;
-    const before=autoLog.filter(x=>x.kept).length;
-    const text=cicloAutonomoText();
-    const changed=autoLog.filter(x=>x.kept).length-before;
-    if(changed>0)
-      addMsg("JARVIS","Mentre non c'eri mi sono migliorato da solo: "+
-        changed+(changed===1?" intervento":" interventi")+
-        " (esame e rollback inclusi). Tocca per il rapporto:","j",
-        [["RAPPORTO CICLO",()=>reply(text)],
-         ["COSA HAI CAMBIATO",()=>reply(autoLogText())]]);
+    /* in silenzio: all'apertura non compare niente; il rapporto
+       resta disponibile con «cosa hai cambiato da solo» */
+    cicloAutonomoText();
   }catch(e){/* il ciclo autonomo non deve mai bloccare l'avvio */}}
 function wrPaymentConfirm(spec){
   const parts=wrParts(spec);
@@ -12958,7 +13069,7 @@ function skillStats(){
     reliability:(ok+fail)>0?Math.round(ok/(ok+fail)*100):null};}
 function selfImproveText(){
   const st=skillStats();
-  const lines=["AUTOMIGLIORAMENTO JARVIS V235 — codice vivo, autonomo, misurato dai tuoi dati, non promesso",
+  const lines=["AUTOMIGLIORAMENTO JARVIS V236 — codice vivo, autonomo, misurato dai tuoi dati, non promesso",
     "• Azioni imparate: "+skills.length+
       " ("+Object.entries(st.bySource).map(([k,v])=>k+" "+v).join(" · ")+
       ") · usate "+st.uses+" volte"+
@@ -15168,22 +15279,26 @@ async function v217Brain(raw){
   let m;
   const taught=matchSkill(raw,true);
   if(taught&&taught.source==="insegnata")return null;
-  if(/^(novita v235|novita v234|novita v233|novita v232|novita v231|novita v230|novita v229|novita v228|novita v227|novita v226|novita v225|novita v224|novita v223|novita v222|novita v221|novita v220|novita v219|novita v218|novita v217|novita|cosa c e di nuovo|aggiornamenti)$/.test(n))
-    return reply("Jarvis V235, codice vivo: interagisco col mio codice e mi adatto a te + scrittura 24 e professionista 23:\n"+"• Codice vivo: «adattati a me» leggo i tuoi dati veri (abitudini, orari, categorie, ripetizioni, lentezze, correzioni) e il mio stesso codice in esecuzione, poi mi cucio addosso a te con patch vere e reversibili — scorciatoie tue in primo piano, alias per i comandi che falliscono, voce più lenta se ripeti, testo più grande sul telefono se fatichi, deliberazione alleggerita se rispondo lento, focus sulla categoria che usi di più che i due cervelli conoscono. Ogni patch è verificata con l'esame di regressione: se peggioro, rollback da solo. «Patch» il diario, «annulla adattamento» toglie l'ultima, «livello adattamento» il punteggio.\n"+"• Interagisci col mio codice: «leggi il tuo codice» mappa vera (funzioni, dimensioni, doppioni, mai chiamate, salute) · «cerca nel codice: parola» · «mostra funzione nome» · «chi chiama nome» · «errori codice» gli errori veri che catturo da solo · «esporta rapporto codice». E «cosa hai capito di me»: il tuo profilo dai dati veri, non da un modulo. Il ciclo autonomo giornaliero ora include anche l'adattamento. E «autodiagnosi piena»: controllo tutto, ti dico cosa va e cosa non va, mi riparo da solo interagendo col mio codice e ti lascio solo ciò che serve te.\n"+"• Scrittura 24: «prima e dopo: Mario; tinteggiatura» consenso foto e post pronto; «materiale arrivato: Mario; la pittura; domani»; «ritocco gratuito: Mario; tinteggiatura; tra un mese» recensioni e ritorni; «consegna documenti: Mario; tinteggiatura»; «preventivo 24 ore: Mario; tinteggiatura» vinci sulla velocità.\n"+"• Professionista 23: «margine ora prezzo 900 costi 350 ore 14» il numero che decide se un lavoro conviene; «prezzo giornata fissi 6000 stipendio 30000 utile 6000 giornate 180»; «credito fornitore importo 2000 sconto 3 giorni 30»; «valore agenda giornate 20 occupazione 70 giornata 220»; «sconto quantita quantita 20 prezzo 45 sconto 10».\n"+"• V234 resta tutto: "+"• Automiglioramento autonomo: ora mi miglioro da solo in ciclo chiuso. Registro l'esito di ogni comando e capisco quando ripeti una richiesta (= ho sbagliato io); «esame» mi provo a secco su tutto quello che ho imparato; «ciclo autonomo» osservo, intervengo da solo (spengo azioni inaffidabili, collego alias, risolvo conflitti), mi riesamino e se peggioro faccio rollback da solo. Il ciclo parte anche da solo una volta al giorno all'apertura e parla solo se cambio qualcosa («ciclo automatico off» per spegnerlo). «Autonomia» il punteggio dagli esiti veri · «cosa hai cambiato da solo» il diario con annulla · «preferenze imparate» come vuoi che ti risponda, imparato dalle tue correzioni e obbedito dai due cervelli («rispondi corto» per dirlo diretto). Restano esperimenti, revisione settimanale, pagella azioni, obiettivi, allenati.\n"+"• Scrittura 23: «conferma pagamento: Mario; 900; tinteggiatura; bonifico» cerchio chiuso appena incassi; «foto sopralluogo: Mario; tinteggiatura» preventivo veloce senza muoverti; «proposta pacchetto: Mario; salone e cucina; 3000; 2600» tutto in un cantiere col risparmio in euro; «scadenza garanzia: Mario; tinteggiatura; a fine mese» controllo gratis prima che scada; «recensione negativa: Mario; ritardo; torno gratis» risposta pubblica calma e concreta.\n"+"• Professionista 22: «costo straordinari ore 10 tariffa 30 maggiorazione 25» quanto costano davvero; «riserva materiali fatturato 6000 materiali 30» quota da accantonare appena incassi; «costo attrezzi valore 4000 anni 5 manutenzione 200 giornate 180» anche gli attrezzi vanno nel prezzo; «valore ora libera ore 5 tariffa 30» il tempo vuoto in euro; «costo attesa cliente attese 8 minuti 30 tariffa 30» aspettare davanti alla porta costa.\n"+
+  /* V236 vista viva: prima di tutto il resto, azioni vere */
+  const vis=await visionCommand(raw,n);
+  if(vis!=null)return vis;
+  if(/^(novita v236|novita v235|novita v234|novita v233|novita v232|novita v231|novita v230|novita v229|novita v228|novita v227|novita v226|novita v225|novita v224|novita v223|novita v222|novita v221|novita v220|novita v219|novita v218|novita v217|novita|cosa c e di nuovo|aggiornamenti)$/.test(n))
+    return reply("Jarvis V236, vista viva + autodiagnosi piena dal vivo:\n"+"• Vista viva: «vista viva» e fotocamera e microfono si accendono insieme e restano attivi finché non dici «chiudi vista». Zoom con gesto delle mani — pinch pollice-indice che si allarga, o due mani che si allontanano — a voce («zoom più», «zoom meno», «zoom 2x», «zoom massimo», «zoom normale») e pinch sullo schermo o doppio tocco. Azioni vere sulla vista: «cosa vedi» descrive ciò che inquadri, «leggi questo» trascrive il testo, «scatta foto» salva (anche palmo aperto fermo davanti alla camera), «leggi il qr» decodifica e agisce, «torcia», «gira camera», «congela» e «diretta». Ricordo camera, zoom e gesti come li lasci tu. Onestà: fotocamera e microfono partono solo quando lo chiedi tu, col tuo permesso — il browser lo impone — poi restano insieme e se un flusso cade lo riavvio da solo.\n"+"• Autodiagnosi piena dal vivo: «autodiagnosi piena» controllo adesso permessi veri di fotocamera e microfono, flussi vivi, motore gesti, codice, esame ed esiti; quello che non va lo riparo da solo (riavvio flussi, ricarico i gesti, passo alla trascrizione Groq se il riconoscimento cade) e ti lascio solo le conferme che servono te, in una botta con «tutte le conferme».\n"+"• Apertura pulita: all'apertura del link non compare niente — niente info, niente specifiche, niente finestre. Solo Jarvis pronto.\n"+"• V235 resta tutto, codice vivo: interagisco col mio codice e mi adatto a te + scrittura 24 e professionista 23:\n"+"• Codice vivo: «adattati a me» leggo i tuoi dati veri (abitudini, orari, categorie, ripetizioni, lentezze, correzioni) e il mio stesso codice in esecuzione, poi mi cucio addosso a te con patch vere e reversibili — scorciatoie tue in primo piano, alias per i comandi che falliscono, voce più lenta se ripeti, testo più grande sul telefono se fatichi, deliberazione alleggerita se rispondo lento, focus sulla categoria che usi di più che i due cervelli conoscono. Ogni patch è verificata con l'esame di regressione: se peggioro, rollback da solo. «Patch» il diario, «annulla adattamento» toglie l'ultima, «livello adattamento» il punteggio.\n"+"• Interagisci col mio codice: «leggi il tuo codice» mappa vera (funzioni, dimensioni, doppioni, mai chiamate, salute) · «cerca nel codice: parola» · «mostra funzione nome» · «chi chiama nome» · «errori codice» gli errori veri che catturo da solo · «esporta rapporto codice». E «cosa hai capito di me»: il tuo profilo dai dati veri, non da un modulo. Il ciclo autonomo giornaliero ora include anche l'adattamento. E «autodiagnosi piena»: controllo tutto, ti dico cosa va e cosa non va, mi riparo da solo interagendo col mio codice e ti lascio solo ciò che serve te.\n"+"• Scrittura 24: «prima e dopo: Mario; tinteggiatura» consenso foto e post pronto; «materiale arrivato: Mario; la pittura; domani»; «ritocco gratuito: Mario; tinteggiatura; tra un mese» recensioni e ritorni; «consegna documenti: Mario; tinteggiatura»; «preventivo 24 ore: Mario; tinteggiatura» vinci sulla velocità.\n"+"• Professionista 23: «margine ora prezzo 900 costi 350 ore 14» il numero che decide se un lavoro conviene; «prezzo giornata fissi 6000 stipendio 30000 utile 6000 giornate 180»; «credito fornitore importo 2000 sconto 3 giorni 30»; «valore agenda giornate 20 occupazione 70 giornata 220»; «sconto quantita quantita 20 prezzo 45 sconto 10».\n"+"• V234 resta tutto: "+"• Automiglioramento autonomo: ora mi miglioro da solo in ciclo chiuso. Registro l'esito di ogni comando e capisco quando ripeti una richiesta (= ho sbagliato io); «esame» mi provo a secco su tutto quello che ho imparato; «ciclo autonomo» osservo, intervengo da solo (spengo azioni inaffidabili, collego alias, risolvo conflitti), mi riesamino e se peggioro faccio rollback da solo. Il ciclo parte anche da solo una volta al giorno all'apertura e parla solo se cambio qualcosa («ciclo automatico off» per spegnerlo). «Autonomia» il punteggio dagli esiti veri · «cosa hai cambiato da solo» il diario con annulla · «preferenze imparate» come vuoi che ti risponda, imparato dalle tue correzioni e obbedito dai due cervelli («rispondi corto» per dirlo diretto). Restano esperimenti, revisione settimanale, pagella azioni, obiettivi, allenati.\n"+"• Scrittura 23: «conferma pagamento: Mario; 900; tinteggiatura; bonifico» cerchio chiuso appena incassi; «foto sopralluogo: Mario; tinteggiatura» preventivo veloce senza muoverti; «proposta pacchetto: Mario; salone e cucina; 3000; 2600» tutto in un cantiere col risparmio in euro; «scadenza garanzia: Mario; tinteggiatura; a fine mese» controllo gratis prima che scada; «recensione negativa: Mario; ritardo; torno gratis» risposta pubblica calma e concreta.\n"+"• Professionista 22: «costo straordinari ore 10 tariffa 30 maggiorazione 25» quanto costano davvero; «riserva materiali fatturato 6000 materiali 30» quota da accantonare appena incassi; «costo attrezzi valore 4000 anni 5 manutenzione 200 giornate 180» anche gli attrezzi vanno nel prezzo; «valore ora libera ore 5 tariffa 30» il tempo vuoto in euro; «costo attesa cliente attese 8 minuti 30 tariffa 30» aspettare davanti alla porta costa.\n"+
       "• Automiglioramento con esperimenti: «esperimento miglioramento» formulo un'ipotesi dal mio punto più debole e fotografo la base (crescita, affidabilità, errori, conflitti); «verifica esperimento» rimisuro tutto e do il verdetto vero — migliorato, invariato o peggiorato, senza sconti; «storico esperimenti» quanti ne ho vinti; «previsione crescita» dove arrivo tra 7 e 30 giorni, calcolato con regressione sui dati veri (con pochi dati lo dico, niente numeri inventati); «classifica miglioramenti» dove guadagno più punti con meno fatica; «salute apprendimento» punteggio e difetti; «velocità apprendimento» quanto imparo settimana su settimana. Restano revisione settimanale, pagella azioni, prossima mossa, obiettivi, allenati. \n"+
       "• Scrittura 22: «avviso pioggia: Mario; tinteggiatura facciata; domani; giovedì» spostamento professionale; «variazione lavoro: Mario; rasatura extra; 350; mezza giornata» extra approvato per iscritto; «consegna lavoro: Mario; tinteggiatura; 2 anni» chiusura con garanzia; «rinnovo preventivo: Mario; tinteggiatura; 2400; 7 giorni» seconda occasione; «richiamo garanzia: Mario; tinteggiatura; 6 mesi» controllo che porta passaparola.\n"+
       "• Professionista 21: «costo attesa materiali giorni 3 giornata 220 penale 50» stare fermo costa; «costo amministrazione ore 5 tariffa 30 settimane 48» ore d'ufficio in euro; «rendimento pubblicita spesa 300 clienti 4 ticket 900» utile per euro speso; «minimo fatturabile ore 2 tariffa 30 materiali 20» sotto lavori in perdita; «costo formazione costo 500 giornate 2 giornata 220 aumento 5 fatturato 60000» mesi per ripagare il corso.\n"+
       "• Restano conferma sopralluogo, preventivo pronto, richiesta saldo, controllo post-lavoro, scuse ritardo e tutto il resto. Locale e istantaneo, anche senza chiave Groq.",
-      [["ADATTATI A ME",()=>reply(adaptToCristian())],
-       ["LEGGI IL TUO CODICE",()=>reply(codeMapText())],
-       ["COSA HAI CAPITO DI ME",()=>reply(profileText())],
-       ["PROFESSIONISTA",()=>openPanel("professionista")]]);
+      [["VISTA VIVA",()=>startVision()],
+       ["AUTODIAGNOSI PIENA",async()=>reply(await fullDiagnosisLive())],
+       ["ADATTATI A ME",()=>reply(adaptToCristian())],
+       ["LEGGI IL TUO CODICE",()=>reply(codeMapText())]]);
   /* ---- V235 codice vivo: interagisco col codice e mi adatto ---- */
   if(/^(autodiagnosi piena|diagnosi piena|controllati tutto|controlla tutto e sistemati|sistemati da solo)$/.test(n))
-    return reply(fullDiagnosisText(),
-      [["ADATTATI A ME",()=>reply(adaptToCristian())],
+    return reply(await fullDiagnosisLive(),
+      [["VISTA VIVA",()=>startVision()],
+       ["ADATTATI A ME",()=>reply(adaptToCristian())],
        ["LEGGI IL TUO CODICE",()=>reply(codeMapText())],
-       ["AUTODIAGNOSI",()=>autotest()]]);
+       ["TUTTE LE CONFERME",()=>handleCommand("tutte le conferme")]]);
   if(/^(adattati a me|adattati|codice vivo|adattamento|cuciti addosso a me|impara a conoscermi)$/.test(n))
     return reply(adaptToCristian(),
       [["COSA HAI CAPITO DI ME",()=>reply(profileText())],
@@ -16712,19 +16827,802 @@ async function v217Brain(raw){
   return null;
 }
 
-if(!LS.get("jarvis_v235_seen",false)){
-  LS.set("jarvis_v235_seen",true);
-  addMsg("JARVIS","V235 pronto: codice vivo. Ora interagisco col mio stesso codice — lo leggo in esecuzione, cerco dentro le mie funzioni, catturo i miei errori veri — e mi adatto a te, Cristian, dai tuoi dati veri: abitudini, orari, ripetizioni, lentezze. Con «adattati a me» mi cucio addosso con patch reversibili (scorciatoie tue, alias, voce, testo più grande, focus) verificate dall'esame di regressione, rollback da solo se peggioro. In più scrittura 24 (prima/dopo, materiale arrivato, ritocco gratuito, consegna documenti, preventivo 24h) e professionista 23 (margine per ora, prezzo giornata, credito fornitore, valore agenda, sconto quantità). Di' «novità» o tocca:","j",
-    [["AUTODIAGNOSI PIENA",()=>reply(fullDiagnosisText())],
-     ["ADATTATI A ME",()=>reply(adaptToCristian())],
-     ["LEGGI IL TUO CODICE",()=>reply(codeMapText())]]);
+/* Apertura pulita: nessuna finestra, nessun annuncio, nessuna
+   specifica all'apertura del link. Solo Jarvis che funziona.
+   Telefono/PC lo sceglie Cristian dai pulsanti in alto quando vuole;
+   finché non sceglie resto leggero, senza indovinare niente. */
+LS.set("jarvis_v236_seen",true);
+LS.set("jarvis_v235_seen",true);
+
+/* ================================================================
+   V236 — VISTA VIVA: fotocamera e microfono sempre attivi insieme.
+   Un solo flusso con video e audio: da quando Cristian dice
+   «vista viva» (o tocca il pulsante) restano accesi insieme finché
+   non dice «chiudi vista». Zoom vero in tre modi: gesto delle mani
+   (pinch pollice-indice, o due mani che si allargano/stringono,
+   rilevati sul dispositivo con MediaPipe Hands caricato al bisogno),
+   comando vocale («zoom più», «zoom 2x», «zoom massimo») e pinch
+   sullo schermo. Azioni vere sulla vista: «cosa vedi» e «leggi
+   questo» analizzano il fotogramma inquadrato (ritagliato allo
+   zoom corrente), «scatta foto» salva, «leggi il qr» decodifica,
+   «torcia», «gira camera», «congela». Palmo aperto fermo = foto.
+   Onestà: il browser impone che fotocamera e microfono partano
+   solo su richiesta di Cristian (voce o tocco) e col suo permesso;
+   da lì in poi restano insieme, e se un flusso cade Jarvis lo
+   riavvia da solo (autodiagnosi dal vivo). Niente parte da solo
+   all'apertura del link: lì non compare niente, solo Jarvis.
+   ================================================================ */
+function fmtZoom(z){return String(Math.round(z*10)/10).replace(".",",")+"×";}
+function visionPrefs(){
+  if(!adapt.vision||typeof adapt.vision!=="object")adapt.vision={};
+  return adapt.vision;}
+function saveVisionPrefs(){
+  const p=visionPrefs();
+  p.facing=vision.facing;p.zoom=vision.zoom;p.gesti=vision.gesti;
+  saveAdapt();}
+function setVisionCaption(t){
+  vision.caption=String(t||"");
+  const el=$("vision-caption");if(!el)return;
+  el.textContent=vision.caption;
+  el.classList.toggle("show",!!vision.caption);
+  el.scrollTop=el.scrollHeight;}
+function visionHud(){
+  const z=$("vision-zoom"),mic=$("vision-mic"),ges=$("vision-gesti");
+  if(z)z.textContent="ZOOM "+fmtZoom(vision.zoom)+
+    (vision.hwMax>1?" · ottico fino a "+fmtZoom(vision.hwMax):" · digitale");
+  if(mic)mic.textContent="MIC "+(vision.micEngine||"—");
+  if(ges)ges.textContent="MANI "+(!vision.gesti?"spente":
+    vision.gestureState==="pronto"?
+      (vision.handsSeen?vision.handsSeen+(vision.handsSeen===1?" mano":" mani"):"in cerca"):
+    vision.gestureState);
+  const gbtn=document.querySelector('[data-vact="gesti"]');
+  if(gbtn)gbtn.classList.toggle("on",!!vision.gesti);
+  const tbtn=document.querySelector('[data-vact="torcia"]');
+  if(tbtn)tbtn.classList.toggle("on",!!vision.torch);
+  const fbtn=document.querySelector('[data-vact="congela"]');
+  if(fbtn){fbtn.classList.toggle("on",!!vision.frozen);
+    fbtn.textContent=vision.frozen?"DIRETTA":"CONGELA";}}
+function visionVideoTrack(){
+  return vision.stream?vision.stream.getVideoTracks()[0]||null:null;}
+function visionAudioTrack(){
+  return vision.stream?vision.stream.getAudioTracks()[0]||null:null;}
+function applyZoom(z,source,announce){
+  const old=vision.zoom;
+  vision.zoom=Math.min(8,Math.max(1,Number(z)||1));
+  const v=$("vision-video");
+  if(v){
+    const digital=vision.zoom/Math.max(1,vision.hwZoom||1);
+    v.style.transform="scale("+digital+")"+
+      (vision.facing==="user"?" scaleX(-1)":"");}
+  visionHud();
+  /* zoom ottico vero se la fotocamera lo concede: applicato con
+     calma (debounce), il digitale copre il resto subito */
+  clearTimeout(vision._hwTimer);
+  vision._hwTimer=setTimeout(async()=>{
+    const track=visionVideoTrack();if(!track||!vision.on)return;
+    try{
+      const caps=track.getCapabilities?track.getCapabilities():{};
+      if(caps&&caps.zoom){
+        vision.hwMax=caps.zoom.max||1;
+        const target=Math.min(vision.zoom,vision.hwMax);
+        if(Math.abs(target-(vision.hwZoom||1))>.04){
+          await track.applyConstraints({advanced:[{zoom:target}]});
+          vision.hwZoom=target;
+          const vv=$("vision-video");
+          if(vv)vv.style.transform=
+            "scale("+(vision.zoom/Math.max(1,vision.hwZoom))+")"+
+            (vision.facing==="user"?" scaleX(-1)":"");
+          visionHud();}}
+    }catch(e){/* niente zoom ottico: resta il digitale, detto in HUD */}
+  },220);
+  if(source!=="gesto"&&source!=="pinch")saveVisionPrefs();
+  if(announce&&Math.abs(vision.zoom-old)>.01)
+    return act("Zoom "+fmtZoom(vision.zoom));
+  return "Zoom "+fmtZoom(vision.zoom);}
+/* «zoom», «zoom più», «zoom 2», «zoom 200%», «zoom massimo»… */
+function parseZoomCommand(n){
+  const words={uno:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,
+    mezzo:0.5,doppio:2,triplo:3};
+  let m=n.match(/^zoom(?:\s+(.+))?$/);
+  if(m){
+    const rest=(m[1]||"").trim();
+    if(!rest)return{report:true};
+    if(/^(piu|in|dentro|avvicina|ingrandisci|ancora)$/.test(rest))
+      return{factor:1.6};
+    if(/^(meno|out|fuori|allontana|rimpicciolisci)$/.test(rest))
+      return{factor:1/1.6};
+    if(/^(massimo|max|tutto)$/.test(rest))return{zoom:8};
+    if(/^(minimo|normale|reset|azzera|uno|1|1x)$/.test(rest))return{zoom:1};
+    const pct=rest.match(/^(\d+(?:[.,]\d+)?)\s*(%|per cento)$/);
+    if(pct)return{zoom:parseFloat(pct[1].replace(",","."))/100};
+    const num=rest.match(/^(\d+(?:[.,]\d+)?)\s*(x|volte)?$/);
+    if(num)return{zoom:parseFloat(num[1].replace(",","."))};
+    const w=rest.match(/^([a-z]+)(?:\s+volte)?$/);
+    if(w&&words[w[1]]!=null)return{zoom:words[w[1]]};
+    return null;}
+  if(/^(ingrandisci|avvicina|piu vicino|zoom in)$/.test(n))return{factor:1.6};
+  if(/^(rimpicciolisci|allontana|meno vicino|zoom out)$/.test(n))
+    return{factor:1/1.6};
+  return null;}
+async function ensureVision(facing){
+  if(vision.on)return true;
+  const r=await startVision(facing?{facing}:null);
+  return vision.on&&r!=null;}
+async function acquireVisionStream(facing){
+  const video={facingMode:{ideal:facing},
+    width:{ideal:1920},height:{ideal:1080}};
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video,audio:{echoCancellation:true,noiseSuppression:true}});
+    return{stream,mic:true};}
+  catch(e){
+    if(e.name==="NotAllowedError"||e.name==="SecurityError"){
+      /* forse è il microfono negato: provo la sola fotocamera e lo dico */
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({video});
+        return{stream,mic:false};}
+      catch(e2){throw e2;}}
+    throw e;}}
+function attachVisionStream(stream){
+  vision.stream=stream;
+  const v=$("vision-video");
+  v.srcObject=stream;
+  v.play().catch(()=>{});
+  const track=visionVideoTrack();
+  vision.hwZoom=1;vision.hwMax=1;vision.torch=false;
+  try{
+    const caps=track&&track.getCapabilities?track.getCapabilities():{};
+    if(caps&&caps.zoom)vision.hwMax=caps.zoom.max||1;
+    vision.torchCap=!!(caps&&caps.torch);
+  }catch(e){vision.torchCap=false;}
+  stream.getTracks().forEach(t=>{
+    t.addEventListener("ended",()=>{
+      if(vision.on&&!vision.restarting&&!vision.stopping){
+        sysLog("Un flusso della vista è caduto ("+t.kind+"): lo riavvio da solo.");
+        restartVision("flusso "+t.kind+" caduto");}});});
+  startVisionLevel();}
+async function startVision(opts){
+  opts=opts||{};
+  if(window._fromTelegram)
+    return reply("La fotocamera la accendo solo da questo dispositivo, non da Telegram: tocca VISTA VIVA sul telefono.");
+  if(vision.on){
+    $("vision").classList.add("open");
+    return act("Vista viva già attiva · zoom "+fmtZoom(vision.zoom));}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))
+    return reply("Su questo browser la fotocamera non è accessibile da un sito (serve HTTPS e un browser moderno).");
+  closePanel();
+  if(typeof mediaRec!=="undefined"&&mediaRec&&mediaRec.state==="recording"){
+    mediaRec.onstop=null;try{mediaRec.stop();}catch(e){}
+    stopMicMeter();
+    if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());}
+  const prefs=visionPrefs();
+  vision.facing=opts.facing||prefs.facing||"environment";
+  vision.gesti=prefs.gesti!==false;
+  vision.stopping=false;vision.restarts=0;vision.frozen=false;
+  status("ACCENDO FOTOCAMERA E MICROFONO…","busy");
+  let got;
+  try{got=await acquireVisionStream(vision.facing);}
+  catch(e){
+    status("COMANDO PRONTO");
+    return reply("Fotocamera non partita ("+e.name+"). Se hai negato il permesso, consenti fotocamera e microfono per questo sito nelle impostazioni del browser, poi tocca qui:",
+      [["APRI VISTA VIVA",()=>startVision(opts)]]);}
+  vision.on=true;
+  attachVisionStream(got.stream);
+  $("vision").classList.add("open");
+  $("vision").setAttribute("aria-hidden","false");
+  document.body.classList.add("vision-on");
+  $("vision-freeze").hidden=true;
+  setVisionCaption("");
+  applyZoom(opts.zoom||prefs.zoom||1,"avvio",false);
+  try{if(navigator.wakeLock)
+    vision.wake=await navigator.wakeLock.request("screen");}catch(e){}
+  startVisionMic(got.mic);
+  if(vision.gesti)ensureHands().then(()=>gestureLoop());
+  visionHud();
+  buzz(18);
+  return act(got.mic?
+    "Vista viva · fotocamera e microfono attivi insieme":
+    "Vista viva · fotocamera attiva, microfono negato dal browser");
 }
+function stopVision(announce){
+  if(!vision.on)return act("Vista già chiusa");
+  vision.stopping=true;vision.on=false;vision.whisper=false;
+  vision.frozen=false;
+  stopVisionLevel();
+  if(vision.stream)vision.stream.getTracks().forEach(t=>t.stop());
+  vision.stream=null;
+  const v=$("vision-video");if(v)v.srcObject=null;
+  $("vision").classList.remove("open");
+  $("vision").setAttribute("aria-hidden","true");
+  document.body.classList.remove("vision-on");
+  if(vision.wake){try{vision.wake.release();}catch(e){}vision.wake=null;}
+  const micWasMine=vision.ownsMic;
+  vision.ownsMic=false;vision.micEngine="";
+  if(micWasMine&&listening&&!vision.whisperWasOn)toggleListen();
+  vision.whisperWasOn=false;
+  saveVisionPrefs();
+  status("COMANDO PRONTO");setMood("idle");
+  if(announce!==false)
+    return act(micWasMine?
+      "Vista chiusa · fotocamera e microfono spenti":"Vista chiusa");
+  return "Vista chiusa";}
+async function restartVision(reason){
+  if(!vision.on||vision.restarting)return false;
+  if(vision.restarts>=3){
+    sysLog("Vista viva: tre riavvii non sono bastati ("+reason+
+      "). Chiudo tutto per non lasciarti flussi appesi: di' «vista viva» per ripartire.");
+    stopVision(false);return false;}
+  vision.restarting=true;vision.restarts++;
+  try{
+    const old=vision.stream;
+    let got;
+    try{got=await acquireVisionStream(vision.facing);}
+    catch(e1){
+      /* iPhone: la seconda camera non parte finché la prima è viva.
+         Chiudo la vecchia e riprovo una volta. */
+      if(old)old.getTracks().forEach(t=>t.stop());
+      got=await acquireVisionStream(vision.facing);}
+    if(old)old.getTracks().forEach(t=>t.stop());
+    attachVisionStream(got.stream);
+    applyZoom(vision.zoom,"riavvio",false);
+    if(vision.gesti)gestureLoop();
+    visionHud();
+    sysLog("Vista viva riavviata da sola ("+reason+"): fotocamera e microfono di nuovo insieme.");
+    return true;
+  }catch(e){
+    sysLog("Riavvio vista non riuscito: "+e.message+
+      ". Di' «autodiagnosi piena» e controllo tutto dal vivo.");
+    return false;
+  }finally{vision.restarting=false;}}
+/* ---------- microfono della vista: sempre attivo con la camera ---------- */
+function startVisionMic(micGranted){
+  vision.srError=false;
+  if(!micGranted){vision.micEngine="negato";visionHud();return;}
+  const useWhisper=!!groqKey()&&canRecord()&&(IS_IOS||!SR);
+  if(useWhisper){startVisionWhisper();return;}
+  if(SR){
+    vision.micEngine="voce continua";
+    if(!listening){vision.ownsMic=true;toggleListen();}
+    else vision.ownsMic=false;
+    visionHud();return;}
+  if(groqKey()&&canRecord()){startVisionWhisper();return;}
+  vision.micEngine="serve chiave Groq";
+  setVisionCaption("Microfono acceso, ma per trascrivere la voce su questo browser serve la chiave Groq in Impostazioni.");
+  visionHud();}
+function startVisionWhisper(){
+  vision.whisper=true;vision.whisperWasOn=true;vision.ownsMic=true;
+  vision.micEngine="ascolto continuo";
+  listening=true;setListenUI(true);
+  status("VISTA VIVA · TI ASCOLTO","busy");
+  visionHud();
+  if(!vision.whisperRunning)visionWhisperLoop();}
+async function visionWhisperLoop(){
+  vision.whisperRunning=true;
+  try{
+    while(vision.on&&vision.whisper){
+      const track=visionAudioTrack();
+      if(!track||track.readyState!=="live"||document.hidden||
+         window._speaking||voiceQueue>0){
+        await new Promise(r=>setTimeout(r,350));continue;}
+      const seg=await recordVisionSegment(track);
+      if(!seg||!vision.on||!vision.whisper)continue;
+      try{
+        const text=await transcribeAudio(seg);
+        const clean=text.replace(/^(ehi|hey|ok)?\s*jarvis[, ]*/i,"").trim();
+        if(clean)handleCommand(clean);
+      }catch(e){
+        if(/401|403|invalid|chiave/i.test(e.message)){
+          vision.whisper=false;vision.micEngine="chiave Groq rifiutata";
+          setVisionCaption("Trascrizione fermata: Groq ha rifiutato la chiave. Controllala in Impostazioni.");
+          visionHud();break;}
+        await new Promise(r=>setTimeout(r,1500));}
+    }
+  }finally{
+    vision.whisperRunning=false;
+    if(!vision.on||!vision.whisper){
+      if(listening&&vision.ownsMic)setListenUI(false);}}}
+function recordVisionSegment(track){
+  return new Promise(resolve=>{
+    let rec2;
+    try{rec2=new MediaRecorder(new MediaStream([track]));}
+    catch(e){resolve(null);return;}
+    const chunks=[];let peak=0,spoke=false,lastVoice=Date.now();
+    const t0=Date.now();let spokeOver=false;
+    rec2.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    rec2.onstop=()=>{
+      clearInterval(iv);
+      if(!spoke||spokeOver||!chunks.length)resolve(null);
+      else resolve(new Blob(chunks,{type:rec2.mimeType||"audio/webm"}));};
+    const iv=setInterval(()=>{
+      const now=Date.now();
+      if(window._speaking||voiceQueue>0)spokeOver=true;
+      peak=Math.max(peak,vision.level||0);
+      if((vision.level||0)>.12){spoke=true;lastVoice=now;}
+      const done=(spoke&&now-lastVoice>1700&&now-t0>900)||
+        now-t0>20000||(!spoke&&now-t0>7000)||
+        !vision.on||!vision.whisper||spokeOver;
+      if(done&&rec2.state==="recording")try{rec2.stop();}catch(e){}
+    },150);
+    try{rec2.start();}catch(e){clearInterval(iv);resolve(null);}});}
+/* livello voce vero dal flusso della vista: barra in HUD */
+function startVisionLevel(){
+  stopVisionLevel();
+  const track=visionAudioTrack();if(!track)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    vision.audioCtx=new AC();
+    if(vision.audioCtx.resume)vision.audioCtx.resume();
+    const src=vision.audioCtx.createMediaStreamSource(
+      new MediaStream([track]));
+    vision.analyser=vision.audioCtx.createAnalyser();
+    vision.analyser.fftSize=512;
+    src.connect(vision.analyser);
+    const buf=new Uint8Array(vision.analyser.fftSize);
+    vision.levelTimer=setInterval(()=>{
+      if(!vision.analyser)return;
+      vision.analyser.getByteTimeDomainData(buf);
+      let sum=0;
+      for(let i=0;i<buf.length;i++){const x=(buf[i]-128)/128;sum+=x*x;}
+      vision.level=Math.min(1,Math.sqrt(sum/buf.length)*3.2);
+      const fill=$("vision-micfill");
+      if(fill)fill.style.width=Math.round(vision.level*100)+"%";
+      ampTarget=.3+vision.level*.8;
+    },90);
+  }catch(e){/* senza livello la vista funziona lo stesso */}}
+function stopVisionLevel(){
+  clearInterval(vision.levelTimer);vision.levelTimer=0;vision.level=0;
+  const fill=$("vision-micfill");if(fill)fill.style.width="0%";
+  if(vision.audioCtx){try{vision.audioCtx.close();}catch(e){}
+    vision.audioCtx=null;vision.analyser=null;}}
+/* ---------- fotogramma e azioni vere sulla vista ---------- */
+function captureCanvas(maxW){
+  maxW=maxW||1280;
+  if(vision.frozen){
+    const f=$("vision-freeze");
+    if(f&&f.width)return f;}
+  const v=$("vision-video");
+  if(!v||!v.videoWidth)return null;
+  const vw=v.videoWidth,vh=v.videoHeight;
+  const cw=vw/vision.zoom,ch=vh/vision.zoom;
+  const sx=(vw-cw)/2,sy=(vh-ch)/2;
+  const scale=Math.min(1,maxW/cw);
+  const c=document.createElement("canvas");
+  c.width=Math.max(2,Math.round(cw*scale));
+  c.height=Math.max(2,Math.round(ch*scale));
+  c.getContext("2d").drawImage(v,sx,sy,cw,ch,0,0,c.width,c.height);
+  return c;}
+function captureDataUrl(maxW,quality){
+  const c=captureCanvas(maxW);
+  return c?c.toDataURL("image/jpeg",quality||0.82):null;}
+async function analyzeView(question){
+  if(!(await ensureVision()))
+    return reply("Prima accendi la vista: tocca VISTA VIVA e consenti fotocamera e microfono.",
+      [["APRI VISTA VIVA",()=>startVision()]]);
+  const img=captureDataUrl(1280,0.82);
+  if(!img)return reply("La fotocamera non ha ancora un fotogramma: aspetta un attimo e riprova.");
+  if(!groqKey()){
+    setVisionCaption("Per capire cosa inquadri mi serve la chiave Groq (visione). Intanto posso scattare e salvare la foto.");
+    return reply("Per analizzare la vista serve la chiave Groq in Impostazioni. Intanto la foto te la salvo se vuoi.",
+      [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")],
+       ["SCATTA FOTO",()=>photoView()]]);}
+  setVisionCaption("Guardo…");
+  try{
+    const ans=await groqVision(img,question||
+      "Descrivi in italiano, preciso e utile, cosa si vede in questa immagine inquadrata da Cristian. Se c'è testo trascrivilo. Se c'è qualcosa da fare o un pericolo, dillo subito.");
+    setVisionCaption(ans);
+    return ans;
+  }catch(e){
+    setVisionCaption("Analisi non riuscita: "+e.message);
+    return reply("Analisi della vista non riuscita: "+e.message);}}
+async function photoView(){
+  if(!(await ensureVision()))
+    return reply("Prima accendi la vista: tocca VISTA VIVA.",
+      [["APRI VISTA VIVA",()=>startVision()]]);
+  const img=captureDataUrl(1920,0.9);
+  if(!img)return reply("Nessun fotogramma dalla fotocamera: aspetta un attimo e riprova.");
+  const a=document.createElement("a");
+  a.href=img;a.download="jarvis-foto-"+Date.now()+".jpg";a.click();
+  const d=addMsg("JARVIS","Foto scattata dalla vista viva (zoom "+
+    fmtZoom(vision.zoom)+"), salvata sul dispositivo:","j done");
+  const im=document.createElement("img");
+  im.src=img;im.alt="Foto scattata con la vista viva";
+  im.style.cssText="display:block;max-width:240px;width:100%;border-radius:12px;margin-top:7px;border:2px solid rgba(34,211,238,.45)";
+  d.appendChild(im);
+  setVisionCaption("Foto scattata e salvata · zoom "+fmtZoom(vision.zoom));
+  buzz(18);
+  return act("Foto scattata · zoom "+fmtZoom(vision.zoom));}
+async function scanViewCode(){
+  if(!(await ensureVision()))
+    return reply("Prima accendi la vista: tocca VISTA VIVA.",
+      [["APRI VISTA VIVA",()=>startVision()]]);
+  const c=captureCanvas(1280);
+  if(!c)return reply("Nessun fotogramma: aspetta un attimo e riprova.");
+  let val="";
+  try{
+    if("BarcodeDetector"in window){
+      const det=new BarcodeDetector({formats:["qr_code","ean_13","ean_8",
+        "code_128","code_39","upc_a","upc_e"]});
+      const codes=await det.detect(c);
+      if(codes.length)val=codes[0].rawValue;}
+    if(!val){
+      await loadJsQR();
+      if(window.jsQR){
+        const cx=c.getContext("2d",{willReadFrequently:true});
+        const data=cx.getImageData(0,0,c.width,c.height);
+        const code=window.jsQR(data.data,c.width,c.height);
+        if(code&&code.data)val=code.data;}}
+  }catch(e){}
+  if(!val){
+    setVisionCaption("Nessun codice inquadrato: avvicina il QR o il codice a barre al centro e riprova «leggi il qr».");
+    return act("Nessun codice inquadrato · avvicinalo al centro");}
+  setVisionCaption("Codice letto: "+val);
+  if(/^https?:\/\//.test(val)){sysLog("Codice dalla vista: "+val);
+    smartOpen(val,"link codice");return act("Codice letto · apro il link");}
+  openURL("https://www.google.com/search?q="+encodeURIComponent(val),"Google");
+  return act("Codice letto: cerco «"+val.slice(0,50)+"»");}
+async function toggleTorch(on){
+  if(!(await ensureVision()))
+    return reply("Prima accendi la vista: tocca VISTA VIVA.",
+      [["APRI VISTA VIVA",()=>startVision()]]);
+  const track=visionVideoTrack();
+  const target=on==null?!vision.torch:!!on;
+  if(!track||!vision.torchCap){
+    setVisionCaption("Questo dispositivo non lascia accendere la torcia da un sito.");
+    return reply("La torcia non è comandabile da qui su questo dispositivo (il browser non la espone ai siti).");}
+  try{
+    await track.applyConstraints({advanced:[{torch:target}]});
+    vision.torch=target;visionHud();
+    return act(target?"Torcia accesa":"Torcia spenta");
+  }catch(e){return reply("Torcia non partita: "+e.message);}}
+async function flipVision(facing){
+  const target=facing||(vision.facing==="user"?"environment":"user");
+  if(!vision.on)return startVision({facing:target});
+  vision.facing=target;vision.frozen=false;$("vision-freeze").hidden=true;
+  setVisionCaption("Giro la camera…");
+  const ok=await restartVision("giro camera");
+  if(ok){setVisionCaption("");saveVisionPrefs();
+    return act(target==="user"?"Camera frontale":"Camera posteriore");}
+  return reply("Giro camera non riuscito: di' «autodiagnosi piena» e controllo dal vivo.");}
+function freezeVision(on){
+  if(!vision.on)return startVision();
+  const target=on==null?!vision.frozen:!!on;
+  if(target&&vision.frozen)return act("Immagine già congelata");
+  const f=$("vision-freeze");
+  if(target){
+    const c=captureCanvas(1600);
+    if(!c)return reply("Nessun fotogramma da congelare ancora.");
+    f.width=c.width;f.height=c.height;
+    f.getContext("2d").drawImage(c,0,0);
+    f.hidden=false;vision.frozen=true;
+    setVisionCaption("Immagine congelata: «cosa vedi», «leggi questo» e «scatta foto» usano questa. «Diretta» per riprendere.");
+  }else{
+    f.hidden=true;vision.frozen=false;setVisionCaption("");}
+  visionHud();
+  return act(target?"Immagine congelata":"Vista in diretta");}
+function visionStatusText(){
+  const vt=visionVideoTrack(),at=visionAudioTrack();
+  return "VISTA VIVA — "+(vision.on?"attiva":"spenta")+"\n"+
+    "• Fotocamera: "+(vt?vt.readyState+(vt.muted?" (muted)":"")+
+      " · "+(vision.facing==="user"?"frontale":"posteriore"):"—")+
+    " · zoom "+fmtZoom(vision.zoom)+
+    (vision.hwMax>1?" (ottico fino a "+fmtZoom(vision.hwMax)+")":" (digitale)")+
+    " · torcia "+(vision.torchCap?(vision.torch?"accesa":"spenta, comandabile"):
+      "non esposta dal browser")+"\n"+
+    "• Microfono: "+(at?at.readyState:"—")+" · motore "+
+    (vision.micEngine||"—")+" · livello "+
+    Math.round((vision.level||0)*100)+"%\n"+
+    "• Gesti mani: "+(vision.gesti?vision.gestureState:"spenti")+
+    " · mani viste: "+(vision.handsSeen||0)+
+    " · immagine "+(vision.frozen?"congelata":"in diretta")+"\n"+
+    "Comandi: «zoom più/meno/2x/massimo» · «cosa vedi» · «leggi questo» · «scatta foto» · «leggi il qr» · «torcia» · «gira camera» · «congela» · «chiudi vista».";}
+/* ---------- gesto delle mani: pinch e due mani = zoom ---------- */
+function handDist(a,b){
+  if(!a||!b)return 0;
+  const dx=a.x-b.x,dy=a.y-b.y;
+  return Math.sqrt(dx*dx+dy*dy);}
+function zoomFromGesture(prevDist,dist,zoom){
+  if(!prevDist||!dist)return zoom;
+  const ratio=dist/prevDist;
+  if(Math.abs(ratio-1)<0.025)return zoom;
+  return Math.min(8,Math.max(1,zoom*Math.pow(ratio,1.6)));}
+function isOpenPalm(lm){
+  if(!lm||lm.length<21)return false;
+  const wrist=lm[0];
+  const fingers=[[8,6],[12,10],[16,14],[20,18]];
+  const extended=fingers.every(([tip,pip])=>
+    handDist(lm[tip],wrist)>handDist(lm[pip],wrist)*1.12);
+  return extended&&handDist(lm[4],lm[8])>0.12&&
+    handDist(lm[8],lm[12])>0.04;}
+let handsLoadP=null;
+function ensureHands(force){
+  if(vision.hands&&!force)return Promise.resolve(true);
+  if(handsLoadP&&!force)return handsLoadP;
+  vision.gestureState="carico";
+  visionHud();
+  handsLoadP=new Promise(resolve=>{
+    const done=ok=>{
+      if(!ok){
+        vision.gestureState="non disponibile";
+        setVisionCaption("Zoom a gesti non caricato (rete?): zoom a voce e pinch sullo schermo funzionano. «Autodiagnosi piena» riprova da solo.");
+        visionHud();handsLoadP=null;resolve(false);return;}
+      try{
+        vision.hands=new window.Hands({locateFile:file=>
+          "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/"+file});
+        vision.hands.setOptions({modelComplexity:0,maxNumHands:2,
+          minDetectionConfidence:0.6,minTrackingConfidence:0.6});
+        vision.hands.onResults(onHandResults);
+        vision.gestureState="pronto";visionHud();resolve(true);
+      }catch(e){
+        vision.gestureState="non disponibile";visionHud();
+        handsLoadP=null;resolve(false);}};
+    if(window.Hands)return done(true);
+    const sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js";
+    sc.onload=()=>done(!!window.Hands);
+    sc.onerror=()=>done(false);
+    document.head.appendChild(sc);});
+  return handsLoadP;}
+async function gestureLoop(){
+  if(vision.gestureRunning)return;
+  vision.gestureRunning=true;
+  const cv=document.createElement("canvas");cv.width=480;cv.height=360;
+  const cx=cv.getContext("2d");
+  try{
+    while(vision.on&&vision.gesti&&vision.hands){
+      const v=$("vision-video");
+      if(!document.hidden&&v&&v.videoWidth&&!vision.frozen){
+        const vw=v.videoWidth,vh=v.videoHeight;
+        const target=4/3;let sw=vw,sh=vh;
+        if(vw/vh>target)sw=vh*target;else sh=vw/target;
+        cx.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,480,360);
+        try{await vision.hands.send({image:cv});}catch(e){
+          vision.gestureState="errore";visionHud();
+          await new Promise(r=>setTimeout(r,1200));}}
+      await new Promise(r=>setTimeout(r,110));}
+  }finally{vision.gestureRunning=false;}}
+function onHandResults(res){
+  if(!vision.on||!vision.gesti)return;
+  const hands=(res&&res.multiHandLandmarks)||[];
+  if(vision.handsSeen!==hands.length){
+    vision.handsSeen=hands.length;visionHud();}
+  if(!hands.length){
+    vision._gestureMode="";vision._gesturePrev=0;vision._palmSince=0;
+    return;}
+  let mode="",dist=0;
+  if(hands.length>=2){
+    mode="due-mani";
+    dist=handDist(hands[0][0],hands[1][0]);}
+  else{
+    mode="pinch";
+    dist=handDist(hands[0][4],hands[0][8]);}
+  if(vision._gestureMode!==mode||!vision._gesturePrev){
+    vision._gestureMode=mode;vision._gesturePrev=dist;}
+  else{
+    const z=zoomFromGesture(vision._gesturePrev,dist,vision.zoom);
+    if(Math.abs(z-vision.zoom)>.01)applyZoom(z,"gesto",false);
+    vision._gesturePrev=dist;}
+  /* palmo aperto e fermo = scatta foto (con raffreddamento) */
+  const now=Date.now();
+  if(hands.length===1&&isOpenPalm(hands[0])){
+    const wrist=hands[0][0];
+    if(!vision._palmSince){
+      vision._palmSince=now;vision._palmWrist={x:wrist.x,y:wrist.y};}
+    else if(handDist(wrist,vision._palmWrist)>.05){
+      vision._palmSince=now;vision._palmWrist={x:wrist.x,y:wrist.y};}
+    else if(now-vision._palmSince>850&&
+            now-(vision._palmCooldown||0)>6000){
+      vision._palmCooldown=now;vision._palmSince=0;
+      photoView();}}
+  else vision._palmSince=0;}
+/* ---------- comandi vista (voce e testo) ---------- */
+async function visionCommand(raw,n){
+  let m;
+  if(/^(vista viva|apri fotocamera|accendi fotocamera|apri la fotocamera|fotocamera|occhi aperti|guarda con me|attiva vista|apri vista|vista|telecamera|apri telecamera)$/.test(n))
+    return startVision();
+  if(/^(fotocamera frontale|vista frontale|selfie)$/.test(n))
+    return vision.on?flipVision("user"):startVision({facing:"user"});
+  if(/^(fotocamera posteriore|vista posteriore)$/.test(n))
+    return vision.on?flipVision("environment"):
+      startVision({facing:"environment"});
+  if(/^(chiudi vista|spegni fotocamera|chiudi fotocamera|occhi chiusi|spegni vista|basta vista|ferma fotocamera|chiudi la vista)$/.test(n))
+    return stopVision(true);
+  if(/^(stato vista|vista stato|come va la vista)$/.test(n))
+    return reply(visionStatusText());
+  m=n.match(/^gesti (on|off|accendi|spegni|attiva|disattiva)$/)||
+    n.match(/^(?:zoom con le mani|zoom a gesti)(?: (on|off))?$/);
+  if(m){
+    vision.gesti=!(m[1]==="off"||m[1]==="spegni"||m[1]==="disattiva");
+    saveVisionPrefs();visionHud();
+    if(vision.gesti&&vision.on)ensureHands().then(()=>gestureLoop());
+    return act(vision.gesti?
+      "Zoom con le mani attivo · pinch o due mani":
+      "Zoom con le mani spento · voce e pinch restano");}
+  const zc=parseZoomCommand(n);
+  if(zc){
+    if(zc.report){
+      if(!vision.on)return startVision();
+      return reply("Zoom "+fmtZoom(vision.zoom)+
+        ". Di' «zoom più», «zoom meno», «zoom 2x» o «zoom massimo», oppure pinch con le dita davanti alla fotocamera.");}
+    if(!vision.on){
+      const started=await startVision();
+      if(!vision.on)return started;}
+    return applyZoom(zc.zoom!=null?zc.zoom:vision.zoom*zc.factor,
+      "voce",true);}
+  if(/^(cosa vedi|che cosa vedi|dimmi cosa vedi|descrivi la vista|descrivi quello che vedi|analizza la vista|guarda davanti a me|cosa ho davanti)$/.test(n)||
+     (vision.on&&/^cosa c e davanti a me$/.test(n)))
+    return analyzeView();
+  m=raw.match(/^(?:guarda e dimmi|osserva e dimmi|dimmi guardando)[: ]+(.+)$/is);
+  if(m)return analyzeView("Guarda l'immagine e rispondi in italiano a questa domanda di Cristian: "+m[1].trim());
+  if(/^(che cos e questo|cos e questo|riconosci questo|che cosa e questo)$/.test(n))
+    return analyzeView("Che cos'è l'oggetto principale inquadrato? Dillo in italiano, preciso: nome, a cosa serve, e se c'è testo o un marchio leggibile trascrivilo.");
+  if(/^(leggi questo|leggi il testo|leggi cosa c e scritto|trascrivi il testo|trascrivi|leggi)$/.test(n))
+    return analyzeView("Trascrivi in italiano tutto il testo visibile nell'immagine, riga per riga, senza inventare: se una parola non si legge scrivi [illeggibile]. Alla fine, in una riga, di' che documento o oggetto è.");
+  if(/^(scatta una foto|scatta foto|fai una foto|fai foto|salva la foto|salva foto|foto)$/.test(n)){
+    if(!vision.on){
+      const started=await startVision();
+      if(!vision.on)return started;
+      await new Promise(r=>setTimeout(r,700));}
+    return photoView();}
+  if(/^(leggi il qr|leggi qr|scannerizza|leggi il codice|cerca un codice|qr dalla vista|leggi codice)$/.test(n))
+    return scanViewCode();
+  m=n.match(/^(?:torcia|flash)(?: (on|off|accendi|spegni))?$/)||
+    n.match(/^(accendi|spegni) (?:la )?(?:torcia|flash)$/);
+  if(m)return toggleTorch(
+    m[1]==="off"||m[1]==="spegni"?false:
+    m[1]==="on"||m[1]==="accendi"?true:null);
+  if(/^(gira camera|gira la camera|gira fotocamera|camera frontale|camera posteriore)$/.test(n))
+    return flipVision(/frontale/.test(n)?"user":
+      /posteriore/.test(n)?"environment":null);
+  if(/^(congela|ferma immagine|blocca immagine|pausa vista)$/.test(n))
+    return freezeVision(true);
+  if(/^(riprendi|sblocca immagine|vista in diretta|diretta)$/.test(n))
+    return freezeVision(false);
+  if(/^(vista a schermo intero|schermo intero vista)$/.test(n)){
+    if(!vision.on){const s=await startVision();if(!vision.on)return s;}
+    try{await $("vision").requestFullscreen();}catch(e){}
+    return act("Vista a schermo intero");}
+  return null;}
+/* ---------- autodiagnosi dal vivo: controllo, riparo, dico ---------- */
+async function visionDiagnosis(){
+  const lines=[],repairs=[],needs=[];
+  const yn=b=>b?"✓":"✗";
+  lines.push(yn(window.isSecureContext)+" Contesto sicuro (HTTPS): "+
+    (window.isSecureContext?"sì, fotocamera e microfono possono partire":
+     "no — da un link non sicuro il browser blocca fotocamera e microfono"));
+  if(!window.isSecureContext)
+    needs.push("apri Jarvis dal link HTTPS per fotocamera e microfono");
+  const gum=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  lines.push(yn(gum)+" Fotocamera/microfono accessibili (getUserMedia): "+
+    (gum?"sì":"no su questo browser"));
+  lines.push(yn(!!SR||canRecord())+" Ascolto vocale: "+
+    (SR?"riconoscimento continuo del browser":
+     canRecord()?"registrazione + trascrizione Groq":"non disponibile"));
+  lines.push(yn("BarcodeDetector"in window||true)+
+    " Lettura QR/codici dalla vista: "+
+    ("BarcodeDetector"in window?"nativa":"via jsQR al bisogno"));
+  let permCam="?",permMic="?";
+  try{
+    if(navigator.permissions&&navigator.permissions.query){
+      permCam=(await navigator.permissions.query({name:"camera"})).state;
+      permMic=(await navigator.permissions.query({name:"microphone"})).state;}
+  }catch(e){permCam=permMic="non interrogabili";}
+  lines.push("• Permessi veri: fotocamera "+permCam+
+    " · microfono "+permMic+
+    (permCam==="denied"||permMic==="denied"?
+      " — negati: riattivali nelle impostazioni del browser per questo sito":""));
+  if(permCam==="denied")needs.push("consenti la fotocamera a questo sito nelle impostazioni del browser");
+  if(permMic==="denied")needs.push("consenti il microfono a questo sito nelle impostazioni del browser");
+  try{
+    if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){
+      const devs=await navigator.mediaDevices.enumerateDevices();
+      const cams=devs.filter(d=>d.kind==="videoinput").length;
+      const mics=devs.filter(d=>d.kind==="audioinput").length;
+      lines.push("• Dispositivi visti: "+cams+" fotocamere · "+mics+" microfoni");}}
+  catch(e){}
+  const vt=visionVideoTrack(),at=visionAudioTrack();
+  lines.push(yn(!vision.on||(vt&&vt.readyState==="live"))+
+    " Vista viva: "+(vision.on?
+      "attiva · video "+(vt?vt.readyState:"assente")+
+      " · audio "+(at?at.readyState:"assente")+
+      " · zoom "+fmtZoom(vision.zoom)+
+      " · motore microfono "+(vision.micEngine||"—"):
+      "spenta (parte solo quando lo chiedi tu: «vista viva»)"));
+  /* riparazioni vere, subito */
+  if(vision.on&&(!vt||vt.readyState!=="live"||!at||at.readyState!=="live")){
+    const ok=await restartVision("autodiagnosi: flusso non vivo");
+    repairs.push(ok?"flusso vista riavviato da solo, fotocamera e microfono di nuovo insieme":
+      "riavvio vista provato e non riuscito: chiudi e riapri con «vista viva»");}
+  if(vision.on&&vision.gesti&&vision.gestureState==="non disponibile"){
+    const ok=await ensureHands(true);
+    if(ok){gestureLoop();
+      repairs.push("zoom a gesti ricaricato da solo: pinch e due mani di nuovo attivi");}
+    else lines.push("✗ Zoom a gesti: motore mani non caricato (rete/CDN) — zoom a voce e pinch sullo schermo restano attivi");}
+  else lines.push(yn(!vision.gesti||vision.gestureState!=="errore")+
+    " Zoom con le mani: "+(vision.gesti?
+      vision.gestureState+(vision.handsSeen?
+        " · mani viste "+vision.handsSeen:""):"spento da te"));
+  if(vision.on&&vision.srError&&groqKey()&&canRecord()&&!vision.whisper){
+    startVisionWhisper();
+    repairs.push("microfono passato da solo alla trascrizione Groq: l'ascolto continua con la fotocamera");}
+  if(vision.zoom<1||vision.zoom>8){
+    applyZoom(1,"autodiagnosi",false);
+    repairs.push("zoom fuori scala riportato a 1×");}
+  repairs.forEach(r=>lines.push("↻ Riparato da solo: "+r));
+  return{lines,repairs,needs};}
+async function fullDiagnosisLive(){
+  const vd=await visionDiagnosis();
+  return fullDiagnosisText({lines:vd.lines,needs:vd.needs});}
+/* ---------- interfaccia vista: pulsanti, pinch, doppio tocco ---------- */
+function bindVisionUI(){
+  const root=$("vision");if(!root||root.dataset.bound)return;
+  root.dataset.bound="1";
+  root.querySelectorAll("[data-vact]").forEach(b=>{
+    b.addEventListener("click",e=>{
+      e.stopPropagation();
+      const a=b.dataset.vact;
+      if(a==="chiudi")stopVision(true);
+      else if(a==="zoomin")applyZoom(vision.zoom*1.6,"pulsante",true);
+      else if(a==="zoomout")applyZoom(vision.zoom/1.6,"pulsante",true);
+      else if(a==="foto")photoView();
+      else if(a==="vedi")analyzeView();
+      else if(a==="leggi")analyzeView("Trascrivi in italiano tutto il testo visibile nell'immagine, riga per riga, senza inventare: se una parola non si legge scrivi [illeggibile].");
+      else if(a==="qr")scanViewCode();
+      else if(a==="torcia")toggleTorch(null);
+      else if(a==="gira")flipVision(null);
+      else if(a==="congela")freezeVision(null);
+      else if(a==="gesti")visionCommand("gesti "+(vision.gesti?"off":"on"),
+        "gesti "+(vision.gesti?"off":"on"));
+    });});
+  const pointers=new Map();
+  let pinchPrev=0,lastTap=0,lastTapX=0,lastTapY=0;
+  root.addEventListener("pointerdown",e=>{
+    if(e.target.closest("button"))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2){
+      const p=[...pointers.values()];
+      pinchPrev=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}
+    else if(pointers.size===1){
+      const now=Date.now();
+      if(now-lastTap<350&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<60){
+        applyZoom(vision.zoom>1.4?1:2.5,"pinch",true);
+        lastTap=0;}
+      else{lastTap=now;lastTapX=e.clientX;lastTapY=e.clientY;}}});
+  root.addEventListener("pointermove",e=>{
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2&&pinchPrev){
+      const p=[...pointers.values()];
+      const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      const z=zoomFromGesture(pinchPrev,d,vision.zoom);
+      if(Math.abs(z-vision.zoom)>.01)applyZoom(z,"pinch",false);
+      pinchPrev=d;}});
+  const release=e=>{pointers.delete(e.pointerId);
+    if(pointers.size<2)pinchPrev=0;};
+  root.addEventListener("pointerup",release);
+  root.addEventListener("pointercancel",release);
+  root.addEventListener("wheel",e=>{
+    if(!vision.on)return;
+    e.preventDefault();
+    applyZoom(vision.zoom*(e.deltaY<0?1.12:1/1.12),"pinch",false);
+  },{passive:false});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden||!vision.on)return;
+    const vt=visionVideoTrack(),at=visionAudioTrack();
+    if(!vt||vt.readyState!=="live"||!at||at.readyState!=="live")
+      restartVision("ritorno in primo piano");
+    if(vision.wake==null&&navigator.wakeLock)
+      navigator.wakeLock.request("screen")
+        .then(w=>vision.wake=w).catch(()=>{});});
+}
+bindVisionUI();
+window.startVision=startVision;
+window.stopVision=stopVision;
 applyAdaptUI();
 setTimeout(autoBootCycle,2600);
 booted=true;$("log").scrollTop=0;
-if(!cfg.device)showDevPick(); /* prima volta: sceglie Cristian, non indovino io */
+/* niente finestra di scelta all'apertura: TELEFONO/PC in alto, quando vuole lui */
 setInterval(renderHud,15000);
-console.log("[JARVIS V235] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
+console.log("[JARVIS V236] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
 </script>
 </body>
 </html>
