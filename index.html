@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JARVIS V265</title>
+<title>JARVIS V272</title>
 <meta name="theme-color" content="#01050e">
-<meta name="description" content="Jarvis V265: comunica con i siti (legge, cerca dentro, apre da solo), sessione senza pause fino alle 20:00, collaudo dal vivo, autoriparazione sicura, testa tutto, conferme 19:30 in una botta, guardia Bidoo sempre attiva. Mai puntate o pagamenti senza conferma.">
+<meta name="description" content="Jarvis V272: siti dal vivo provati uno per uno coi tempi veri (Wikipedia, meteo, valute, traduttore, Bidoo), migliora tutto con automiglioramento misurato prima/dopo, chiusura sessione vera e conferme 19:30 recuperate; sessione senza pause fino alle 20:00, testa tutto, guardia Bidoo sempre attiva. Mai puntate o pagamenti senza conferma.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -384,7 +384,7 @@ body.adapt-big .chip{font-size:16.5px;padding:11px 19px;min-height:48px}
 <body>
 <div id="app">
   <header>
-    <div class="brand"><h1>JARVIS</h1><span class="ver">V265</span><span class="when" id="headwhen"></span></div>
+    <div class="brand"><h1>JARVIS</h1><span class="ver">V272</span><span class="when" id="headwhen"></span></div>
     <nav>
       <div class="devswitch" role="group" aria-label="Dispositivo: lo scegli tu, Telefono o PC">
         <button type="button" id="devTel" aria-pressed="false" title="Modalità Telefono: essenziale e leggera">TELEFONO</button>
@@ -415,7 +415,7 @@ body.adapt-big .chip{font-size:16.5px;padding:11px 19px;min-height:48px}
     <input id="cmd" type="text" autocomplete="off" enterkeyhint="send" aria-label="Comando per Jarvis" placeholder="Scrivi o parla…">
     <button id="send" type="submit">INVIA</button>
   </form>
-  <footer><span>JARVIS <b>V265</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-session"></span><span id="foot-key"></span></footer>
+  <footer><span>JARVIS <b>V272</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-session"></span><span id="foot-key"></span></footer>
 </div>
 <div class="overlay" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="devpick" role="dialog" aria-modal="true" aria-labelledby="devpick-t">
@@ -5310,7 +5310,7 @@ function renderHud(){
       "sessione senza pause <b>fino alle "+new Date(work244.until).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+"</b> · conferme <b>19:30</b> · "+work244.cycles+(work244.cycles===1?" ciclo":" cicli"):
       "sessione ferma · di' <b>«continua»</b> fino alle 20 · conferme 19:30";}catch(e){}
   if(isEssential())return; /* HUD nascosti: niente lavoro inutile sul telefono */
-  $("hud-tl").innerHTML="SISTEMA <b>V260</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
+  $("hud-tl").innerHTML="SISTEMA <b>"+(((document.querySelector(".brand .ver")||{}).textContent||"").trim()||"—")+"</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
   $("hud-tr").innerHTML="CERVELLO <b>"+(cfg.brain==="doppio"?"JARVIS + GROQ":cfg.brain==="groq"?"GROQ":"OFFLINE")+"</b><br>MODELLI <b>"+esc(cfg.lmodel)+" + "+esc(cfg.lmodel2||"llama-3.3-70b-versatile")+"</b><br>MODULI <b>"+mods.length+" · "+attivi+" PRONTI</b>";
   $("hud-bl").innerHTML="PARTICELLE <b>12.900</b><br>RENDER <b>WEBGL</b><br>CENTRO <b>ESATTO</b>";
   $("hud-br").innerHTML="PONTE PC <b>"+(bridgeCfg().url?"COLLEGATO":"—")+"</b><br>TELEGRAM <b>"+((cfg.tgToken&&cfg.tgChat)?"COLLEGATO":"—")+"</b><br>MEMORIA <b>"+memory.length+" FATTI</b>";
@@ -18182,6 +18182,9 @@ function typesText(){
   return lines.join("\n");}
 /* ---------- 5: documentazione e changelog ---------- */
 const Q_CHANGELOG=[
+  ["V272","Siti dal vivo e migliora tutto con prova: «siti dal vivo» interroga davvero Wikipedia, meteo, valute, traduttore e Bidoo con tempi veri e stati veri (chi risponde, chi è giù, chi è bloccato dal CORS, detto chiaro); «migliora tutto» misura la salute, ripara da solo ciò che è sicuro e rimisura coi numeri prima/dopo, dichiarando l'inutile nel codice coi nomi. Scrittura 55 (aggiornamento lavori cliente), professionista 54 (costo giornata fuori sede). Sessione senza pause fino alle 20, conferme 19:30, Bidoo friggitrice 9 litri minimo 7, ultimo tocco tuo."],
+  ["V271","Chiusura sessione vera: «chiusura sessione» e «verdetto finale» leggono l'orologio vero (conferme 19:30 recuperate se passate, fine 20:00, controllo Bidoo 20:24) e danno il verdetto coi numeri veri; «cosa resta da confermare» elenca solo ciò che serve davvero il sì di Cristian, dai dati veri, niente voci inventate. Scrittura 54 (messaggio chiusura giornata), professionista 53 (prezzo giornata completa). Sessione senza pause fino alle 20, conferme 19:30, Bidoo friggitrice 9 litri minimo 7, ultimo tocco tuo."],
+  ["V267","Automiglioramento a ciclo chiuso: «diagnosi codice» legge il codice vero (funzioni doppie, morte, più pesanti), fallimenti ed errori, problemi in ordine di gravità; «automigliorati» ripara da solo ciò che è sicuro (alias dalle parole di Cristian, doppioni, errori vecchi) con numeri prima/dopo, diario e rollback («annulla automiglioramento»); il ciclo continuo lo fa anche da solo in silenzio. Riscritture del file, chiamate, pagamenti e puntate restano col sì di Cristian. Scrittura 50 (messaggio preventivo scaduto), professionista 49 (valore vero di un cliente). Sessione senza pause fino alle 20, conferme 19:30, Bidoo friggitrice 9 litri minimo 7, ultimo tocco tuo."],
   ["V260","Ciclo continuo vero: controlli veri ogni 5 minuti mentre Jarvis è aperto (versione, inutile, baseline, guardia Bidoo, diario), conferme preparate alle 19:30, stop automatico alle 20:00, «ferma ciclo continuo» lo spegne per oggi; a pagina chiusa non finge. «Copertura totale»: ogni singolo miglioramento confrontato coi comandi eseguiti, buchi e morti coi nomi, categoria più debole per prima. «Peso telefono»: DOM, chat, memoria locale e fluidità misurati, chat alleggerita da solo se pesa. Scrittura 43 (benvenuto cliente nuovo), professionista 42 (costo abbonamenti lavoro). Sessione senza pause fino alle 20, conferme 19:30, Bidoo friggitrice 9 litri minimo 7, ultimo tocco tuo."],
   ["V259","Regressioni sotto controllo: «controllo regressioni» riesegue i comandi veri e li confronta con l'ultima prova buona salvata sul dispositivo (regressioni, miglioramenti e rallentamenti dichiarati; la baseline si aggiorna solo se non peggioro). «Velocità vera»: mediana, p90 e comandi più lenti misurati, non promessi. «Adattamento vero»: leggo le tue frasi e abitudini vere e metto in primo piano ciò che usi davvero. Scrittura 42 (richiamo preventivo fermo), professionista 41 (prezzo minimo giornata). Sessione senza pause fino alle 20, conferme 19:30, Bidoo friggitrice 9 litri minimo 7, ultimo tocco tuo."],
   ["V258","Audit per categoria coi numeri veri: «prova ogni funzione» esegue i comandi reali in sandbox e li raggruppa per categoria, la più debole per prima, morti dichiarati. «Stato sessione vero»: minuti veri a conferme 19:30, fine 20:00 e controllo Bidoo 20:24 sull'orologio del telefono, cicli fatti, onesto se la sessione è finita. Scrittura 41 (messaggio sopralluogo domani), professionista 40 (costo giornata persa pioggia). Sessione senza pause fino alle 20, conferme 19:30, Bidoo friggitrice 9 litri minimo 7, ultimo tocco tuo."],
@@ -29094,6 +29097,2405 @@ window.__jarvis265={intents265,compound265,siteTalk265,
   sitesConnected265,session265,novita265,IMPROVEMENTS265};
 
 
+
+/* ================================================================
+   V266 — ADATTAMENTO DAI FALLIMENTI VERI, SESSIONE 20:00.
+   Cristian: «il problema è che non si adatta alle mie cose».
+   Prima gli alias dai fallimenti collegavano solo alle azioni
+   imparate: se la frase giusta era un comando vero di Jarvis,
+   restava non capita. Ora: leggo i miei esiti veri (non capito,
+   ripetuto da Cristian, errore), raggruppo le frasi che
+   falliscono, le confronto con tutto il catalogo dei comandi
+   veri (il registro test) e, quando la somiglianza è alta e la
+   frase si ripete, imparo la SUA frase come alias verificato:
+   dalla volta dopo la eseguo istantaneo, offline, senza rete.
+   Mai alias verso chiamate, messaggi, pagamenti, puntate o
+   cancellazioni: quelli li decide Cristian. Ogni alias è
+   reversibile («annulla adattamento fallimenti») e il ciclo di
+   apprendimento continuo lo fa anche da solo, in silenzio.
+   «Fallimenti» / «cosa non capisci» dice chiaro cosa non capisco
+   ancora e cosa ho già imparato dalle sue parole. Scrittura 49,
+   professionista 48. Sessione senza pause fino alle 20:00,
+   conferme 19:30. Mai puntate o pagamenti senza conferma.
+   ================================================================ */
+const v266fix=t=>v265fix(t).replace(/V265/g,"V266");
+let adapt266=LS.get("jarvis_adattamento_v266",{aliases:[],runs:[]});
+if(!adapt266||typeof adapt266!=="object")adapt266={aliases:[],runs:[]};
+if(!Array.isArray(adapt266.aliases))adapt266.aliases=[];
+if(!Array.isArray(adapt266.runs))adapt266.runs=[];
+function saveAdapt266(){if(!sandbox241.active)
+  LS.set("jarvis_adattamento_v266",adapt266);}
+function intents266(c){
+  const list=intents265(c);
+  if(/fallimenti|cosa non capisci|adattati dai|non mi capisci|impara dalle mie parole/.test(c)&&
+     !list.includes("fallimenti266"))list.push("fallimenti266");
+  if(/sessione v266|lavoro continuo v266|continua fino alle 20 v266/.test(c)&&
+     !list.includes("sessione266"))list.push("sessione266");
+  return list;}
+/* --- comandi verso cui non creo mai alias da solo --- */
+const DANGER266=/^(chiama|telefona|whatsapp|messaggio|sms|email|manda|invia|cancella|elimina|dimentica|paga|puntate|compra|acquista|ordina|prenota|blocca|spegni|accendi|collegati|connettiti|svuota|pulisci)\b/;
+/* --- le frasi che falliscono davvero, dai miei esiti veri --- */
+function failureGroups266(){
+  const map={};
+  const add=(cmd,esito,at)=>{
+    const k=norm(cmd);
+    if(!k||k.length<3)return;
+    if(/^(silenzio|basta|bravo|sbagliato|grazie|ciao|buongiorno|buonasera|buonanotte)\b/.test(k))return;
+    if(!map[k])map[k]={cmd:k,n:0,esiti:{},last:0};
+    map[k].n++;map[k].esiti[esito]=(map[k].esiti[esito]||0)+1;
+    map[k].last=Math.max(map[k].last,at||0);};
+  outcomes.filter(x=>x.esito&&x.esito!=="ok")
+    .forEach(x=>add(x.cmd,x.esito,x.at));
+  actionJournal.filter(x=>x.err).forEach(x=>add(x.cmd,"errore",x.at));
+  return Object.values(map).sort((a,b)=>b.n-a.n||b.last-a.last);}
+/* --- catalogo dei comandi veri: il registro test, ripulito --- */
+function knownCatalog266(){
+  const seen=new Set(),out=[];
+  EXEC_CASES241.forEach(c=>{
+    const cmd=String(c[0]||"").trim();
+    const base=norm(cmd.split(":")[0])
+      .replace(/\b\d+([.,]\d+)?\b/g,"").replace(/\s+/g," ").trim();
+    if(!base||seen.has(base)||DANGER266.test(base))return;
+    if(base.split(" ").length>7)return;
+    seen.add(base);out.push({cmd:cmd,base:base});});
+  return out;}
+function nearestKnown266(cmd){
+  const k=norm(cmd);
+  let best=null,bestSim=0;
+  knownCatalog266().forEach(x=>{
+    if(x.base===k)return;
+    const sim=cmdSimilarity(k,x.base);
+    if(sim>bestSim){bestSim=sim;best=x;}});
+  return best?{base:best.base,sim:Math.round(bestSim*100)/100}:null;}
+function aliasable266(g,manual){
+  if(!g||DANGER266.test(g.cmd))return null;
+  if(matchSkill(g.cmd,true))return null;      /* già imparata */
+  if(isInstantCmd(g.cmd))return null;          /* già la capisco */
+  const near=nearestKnown266(g.cmd);
+  if(!near)return null;
+  /* in silenzio imparo solo somiglianze alte: il significato
+     incerto non lo decido io. Le corrispondenze medie le collego
+     solo quando Cristian lo chiede («adattati dai fallimenti»),
+     dette chiare e annullabili. */
+  if(near.sim>=0.75)return near;
+  if(manual&&g.n>=2&&near.sim>=0.5)return near;
+  return null;}
+/* --- mi adatto: alias verificati dalle parole di Cristian --- */
+function adaptFailures266(manual){
+  const groups=failureGroups266();
+  const made=[],proposed=[],stuck=[];
+  groups.forEach(g=>{
+    const near=aliasable266(g,manual);
+    if(!near){if(!matchSkill(g.cmd,true)&&!isInstantCmd(g.cmd))
+      stuck.push(g);return;}
+    if(sandbox241.active){proposed.push({from:g.cmd,to:near.base,
+      sim:near.sim,n:g.n});return;}
+    if(made.length>=6)return;
+    const sk=learnSkill(g.cmd,{cmd:near.base},"fallimenti266");
+    const check=sk&&matchSkill(g.cmd,true);
+    if(check&&check.trigger===norm(g.cmd)){
+      made.push({from:g.cmd,to:near.base,sim:near.sim,n:g.n});
+      if(!adapt266.aliases.some(a=>a.from===g.cmd))
+        adapt266.aliases.push({from:g.cmd,to:near.base,
+          sim:near.sim,at:Date.now()});
+    }else{/* verifica fallita: rollback immediato, niente finto */
+      skills=skills.filter(s=>s.trigger!==norm(g.cmd));saveSkills();}});
+  if(!sandbox241.active&&(made.length||manual)){
+    adapt266.runs.push({at:Date.now(),made:made.length,
+      stuck:stuck.length});
+    adapt266.runs=adapt266.runs.slice(-30);saveAdapt266();
+    if(made.length)diary254("adattamento266 alias "+made.length+
+      ": "+made.map(m=>"«"+m.from+"»→«"+m.to+"»").join(", "));}
+  const lines=["ADATTAMENTO DAI FALLIMENTI JARVIS V266 — imparo le tue parole, non ti faccio ripetere"];
+  if(sandbox241.active){
+    lines.push("• In prova sandbox non scrivo niente: fuori dalla prova applico gli alias veri, verificati uno a uno.");
+    if(proposed.length)proposed.slice(0,6).forEach(p=>lines.push(
+      "• Pronto da imparare: «"+p.from+"» ("+p.n+"× fallita) → «"+
+      p.to+"» (somiglianza "+Math.round(p.sim*100)+"%)."));
+    else lines.push("• Nessun alias nuovo pronto: o capisco già le tue frasi, o quelle fallite non somigliano abbastanza a un comando vero e non indovino.");
+  }else if(made.length){
+    lines.push("• Ho imparato "+made.length+(made.length===1?" frase tua":" frasi tue")+
+      ": dalla prossima volta le eseguo istantaneo, senza rete e senza farti ripetere.");
+    made.forEach(m=>lines.push("✓ «"+m.from+"» ("+m.n+"× fallita) → «"+
+      m.to+"» (somiglianza "+Math.round(m.sim*100)+"%"+(m.sim>=0.75?
+      ", somiglianza alta":", corrispondenza media: se non era quello che intendevi, «annulla adattamento fallimenti»")+
+      "; alias riconosciuto e attivo)."));
+  }else{
+    lines.push("• Nessun alias nuovo da creare adesso: le frasi fallite o le capisco già, o non somigliano abbastanza a un comando vero. Non indovino sulle tue parole.");
+  }
+  const learned=skills.filter(s=>s.source==="fallimenti266"&&!s.disabled);
+  lines.push("• Alias dalle tue parole attivi: "+learned.length+
+    (learned.length?" — "+learned.slice(-4).map(s=>"«"+s.trigger+
+      "»→«"+(s.cmd||"azione")+"»").join(" · "):"")+
+    ". «Annulla adattamento fallimenti» li toglie tutti.");
+  if(stuck.length)
+    lines.push("• Ancora non capisco bene: "+stuck.slice(0,4).map(g=>{
+      const near=nearestKnown266(g.cmd);
+      return "«"+g.cmd+"» ×"+g.n+(near&&near.sim>=0.3?
+        " (forse intendevi «"+near.base+"»?)":"");}).join(" · ")+
+      ". Insegnamela con «impara: quando dico … fai …» e non la sbaglio più.");
+  lines.push("• Regole: mai alias verso chiamate, messaggi, pagamenti, puntate o cancellazioni; in silenzio imparo solo somiglianze alte (75%+), le medie solo quando me lo chiedi tu. Rollback se un alias non si riconosce.");
+  return lines.join("\n");}
+function failuresText266(){
+  const st=outcomeStats();
+  const groups=failureGroups266();
+  const learned=skills.filter(s=>s.source==="fallimenti266"&&!s.disabled);
+  const lines=["FALLIMENTI JARVIS V266 — cosa non capisco ancora, detto chiaro",
+    "• Esiti veri registrati: "+st.ok+"/"+st.tot+" riusciti"+
+    (st.okPct!=null?" ("+st.okPct+"%)":"")+" · non capiti "+st.ignoto+
+    " · ripetuti da te "+st.ripetuto+" · errori "+st.errore+
+    ". Se ripeti una frase simile entro 90 secondi, lo segno come fallimento mio, non tuo."];
+  if(!groups.length){
+    lines.push("• Nessuna frase fallita nel diario: quello che mi chiedi lo capisco. Se qualcosa va storto lo registro qui e mi adatto da solo («adattati dai fallimenti»).");
+  }else{
+    lines.push("• Frasi che mi hanno messo in difficoltà:");
+    groups.slice(0,8).forEach(g=>{
+      const near=nearestKnown266(g.cmd);
+      const known=!!matchSkill(g.cmd,true)||isInstantCmd(g.cmd);
+      lines.push("• «"+g.cmd+"» ×"+g.n+" ("+
+        Object.entries(g.esiti).map(([k,v])=>k+" "+v).join(", ")+")"+
+        (known?" — ora la capisco":
+         near&&near.sim>=0.75?" — la imparo da solo come «"+near.base+
+           "» ("+Math.round(near.sim*100)+"% di somiglianza)":
+         near&&near.sim>=0.5?" — forse «"+near.base+"» ("+
+           Math.round(near.sim*100)+"%): la collego solo se me lo chiedi con «adattati dai fallimenti»":
+         near&&near.sim>=0.3?" — forse «"+near.base+"», ma non indovino: insegnamela con «impara: quando dico "+g.cmd+" fai …»":
+         " — insegnamela con «impara: quando dico "+g.cmd+" fai …»"));});
+  }
+  lines.push("• Già imparato dalle tue parole: "+learned.length+" alias attivi"+
+    (learned.length?" — "+learned.slice(-4).map(s=>"«"+s.trigger+
+      "»→«"+(s.cmd||"azione")+"»").join(" · "):"")+
+    " · adattamenti registrati: "+adapt266.runs.length+".");
+  lines.push("• Catalogo con cui mi confronto: "+knownCatalog266().length+
+    " comandi veri del registro test. «Adattati dai fallimenti» crea gli alias sicuri e verificati; chiamate, messaggi, pagamenti e cancellazioni restano decisioni tue.");
+  return lines.join("\n");}
+function undoAdapt266(){
+  const mine=skills.filter(s=>s.source==="fallimenti266");
+  if(sandbox241.active)
+    return "ADATTAMENTO DAI FALLIMENTI JARVIS V266 — in prova sandbox non tolgo niente: fuori dalla prova «annulla adattamento fallimenti» rimuove i "+
+      mine.length+" alias imparati dalle tue parole.";
+  skills=skills.filter(s=>s.source!=="fallimenti266");saveSkills();
+  adapt266.aliases=[];saveAdapt266();
+  diary254("adattamento266 annullato alias "+mine.length);
+  return "ADATTAMENTO DAI FALLIMENTI JARVIS V266 — annullato: tolti "+
+    mine.length+" alias imparati dalle tue parole. Le azioni che mi hai insegnato tu restano tutte.";}
+/* il ciclo continuo si adatta anche dai fallimenti, in silenzio */
+const _continuousLearn266=continuousLearn;
+continuousLearn=function(reason){
+  const r=_continuousLearn266(reason);
+  if(r&&!sandbox241.active){
+    try{adaptFailures266(false);}catch(e){}}
+  return r;};
+async function session266(){
+  return v266fix(await session265())+
+    "\n• V266: mi adatto dai fallimenti veri — le tue frasi che non capivo diventano alias verificati verso i comandi veri («fallimenti», «adattati dai fallimenti»).";}
+async function compound266(raw,list){
+  const mine=["fallimenti266","sessione266"];
+  const rest=list.filter(x=>!mine.includes(x));
+  const lines=[];
+  if(rest.length){
+    let captured="";const orig=addMsg;
+    addMsg=function(who,text,cls,actions){
+      if(who==="JARVIS")captured=text;};
+    let ret="";
+    try{ret=await compound265(raw,rest);}
+    finally{addMsg=orig;}
+    lines.push(v266fix(captured||String(ret||"Fatto.")));}
+  if(list.includes("sessione266"))lines.push(await session266());
+  if(list.includes("fallimenti266"))
+    lines.push(/adattati dai|impara dalle mie parole/.test(norm(raw))?
+      adaptFailures266(true):failuresText266());
+  if(!lines.length)lines.push(await session266());
+  return reply(lines.join("\n\n"),
+    [["ADATTATI DAI FALLIMENTI",()=>reply(adaptFailures266(true))],
+     ["SESSIONE V266",async()=>reply(await session266())],
+     ["SITI COLLEGATI",()=>reply(sitesConnected265())],
+     ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);}
+function progress266(){return v266fix(progress265())+
+  "\n• V266: adattamento dai fallimenti veri (le tue frasi diventano alias verificati), sessione fino alle 20:00, conferme 19:30.";}
+async function testAll266(){
+  return v266fix(await testAll265())+
+    "\n• V266: adattamento dai fallimenti («fallimenti», «cosa non capisci», «adattati dai fallimenti»), scrittura 49 e professionista 48."+
+    "\n• Alias dalle tue parole attivi: "+
+    skills.filter(s=>s.source==="fallimenti266"&&!s.disabled).length+
+    " · ciclo continuo "+(cycle260.running?"attivo fino alle 20:00":"fermo")+
+    " · guardia Bidoo "+(bidoo241.watch?"attiva":"spenta")+
+    " · conferme 19:30 in una botta.";}
+async function confirmations266(){
+  return v266fix(await confirmations265())+
+    "\n• V266: mi adatto alle tue parole dai fallimenti veri — «fallimenti» ti dice cosa non capisco ancora, «adattati dai fallimenti» impara le tue frasi come alias verificati, mai verso chiamate, pagamenti o cancellazioni.";}
+function novita266(){
+  return "NOVITÀ JARVIS V266 — poche righe, il resto lo faccio\n"+
+    "• Mi adatto a te dai fallimenti veri: le frasi tue che non capivo, o che hai dovuto ripetere, le confronto con tutti i comandi veri e le imparo come alias verificati — dalla volta dopo le eseguo istantaneo, offline. «Fallimenti» / «cosa non capisci» dice chiaro cosa resta fuori, «adattati dai fallimenti» lo fa subito, il ciclo continuo lo fa da solo in silenzio. Mai alias verso chiamate, messaggi, pagamenti, puntate o cancellazioni.\n"+
+    "• Comunico con i siti, sessione senza pause fino alle 20:00, conferme alle 19:30, collaudo dal vivo e autoriparazione sicura restano accesi.\n"+
+    "• Scrittura 49: messaggio data da confermare. Professionista 48: sopralluogo incluso nel prezzo.\n"+
+    "Bidoo friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+", ultimo tocco tuo.";}
+/* --- scrittura 49 --- */
+function wrDataDaConfermare266(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",
+    lavoro=parts[1]||"il lavoro",data=parts[2]||"",ora=parts[3]||"";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  if(!cliente)
+    return "Dammi i dati così: «messaggio data da confermare: Mario; tinteggiatura salone; lunedì 22; alle 8». Cliente, lavoro, giorno e ora da bloccare.";
+  return "DATA DA CONFERMARE — "+lavoro+"\n\n"+
+    "Buongiorno "+cliente+", per "+lavoro+" le tengo bloccato "+
+    (data||"il giorno concordato")+(ora?" "+ora:"")+
+    ": materiali e protezioni li porto io, lei deve solo liberare la stanza. "+
+    "Mi conferma con un sì qui in chat e la data diventa definitiva; "+
+    "se deve spostarla, me lo dica entro domani e troviamo l'alternativa senza costi. Grazie, "+sign+"\n\n"+
+    "REGOLA: la data bloccata con conferma scritta vale più di dieci «poi ci sentiamo»: chi conferma si organizza, chi non conferma si scopre subito.";}
+/* --- professionista 48 --- */
+function proSopralluogoIncluso266(o){
+  if(!o.costo||!o.chiusura)
+    return "Dammi i numeri così: «sopralluogo incluso costo 40 chiusura 50 lavori 8». Costo vero di un sopralluogo, percentuale che si chiude e lavori chiusi al mese.";
+  const pct=Math.min(100,Math.max(1,o.chiusura));
+  const perLavoro=o.costo*100/pct;
+  const mese=o.lavori?perLavoro*o.lavori:0;
+  return "SOPRALLUOGO INCLUSO NEL PREZZO — quanto ti costa davvero\n"+
+    "• Un sopralluogo ti costa "+eur(o.costo)+" e chiudi il "+proNum1(pct)+
+    "%: ogni lavoro vinto deve coprire "+eur(perLavoro)+
+    " di sopralluoghi (anche quelli a vuoto).\n"+
+    (o.lavori?"• Con "+proNum1(o.lavori)+" lavori chiusi al mese sono "+
+      eur(mese)+" al mese da mettere nei prezzi, non da regalare.\n":"")+
+    "• Regola: aggiungi "+eur(perLavoro)+" a ogni preventivo, o fai pagare la fee scalata («sopralluogo a pagamento»). Il sopralluogo «gratis» lo paghi tu: o lo metti nel prezzo, o lo dichiari.";}
+/* attese vecchie aggiornate alla V266, non abbassate */
+EXEC_CASES241.forEach(function(c){
+  if(c[1]&&c[1].source){
+    let src=c[1].source;
+    src=src.replace(/6\[012345\]/g,"6[0123456]");
+    src=src.replace(/V2\(\?:60\|61\|62\|63\|64\|65\)/g,"V2(?:60|61|62|63|64|65|66)");
+    src=src.replace(/V2\(\?:61\|62\|63\|64\|65\)/g,"V2(?:61|62|63|64|65|66)");
+    src=src.replace(/V2\(\?:62\|63\|64\|65\)/g,"V2(?:62|63|64|65|66)");
+    src=src.replace(/V2\(\?:63\|64\|65\)/g,"V2(?:63|64|65|66)");
+    src=src.replace(/V2\(\?:64\|65\)/g,"V2(?:64|65|66)");
+    src=src.replace(/V265/g,"V2(?:65|66)");
+    if(src!==c[1].source)c[1]=new RegExp(src,c[1].flags);}});
+const IMPROVEMENTS266=[
+ ["Fallimenti V266","fallimenti",/FALLIMENTI JARVIS V266/,"automiglioramento"],
+ ["Cosa non capisci","cosa non capisci",/FALLIMENTI JARVIS V266/,"automiglioramento"],
+ ["Adattati dai fallimenti","adattati dai fallimenti",/ADATTAMENTO DAI FALLIMENTI JARVIS V266/,"automiglioramento"],
+ ["Sessione V266","sessione v266",/SESSIONE JARVIS V266/,"sessione"],
+ ["Frase sessione V266","continua senza pause fino alle 20, testa tutto, conferme 19:30, adattati dai fallimenti",/ADATTAMENTO DAI FALLIMENTI JARVIS V266/,"sessione"],
+ ["Novità V266","novita v266",/NOVITÀ JARVIS V266/,"base"],
+ ["Impazienza V266","stai lavorando davvero",/COME PROCEDE JARVIS V266/,"sessione"],
+ ["Messaggio data da confermare","messaggio data da confermare: Mario; tinteggiatura salone; lunedi 22; alle 8",/DATA DA CONFERMARE/,"scrittura"],
+ ["Sopralluogo incluso","sopralluogo incluso costo 40 chiusura 50 lavori 8",/SOPRALLUOGO INCLUSO/,"professionista"],
+ ["Testa tutto V266","testa tutto v266",/TESTA TUTTO JARVIS V266/,"qualita"]];
+IMPROVEMENTS266.forEach(function(x){
+  if(!EXEC_CASES241.some(function(c){return c[0]===x[1];}))
+    EXEC_CASES241.push([x[1],x[2],x[3]]);});
+const _isInstant266=isInstantCmd;
+isInstantCmd=function(raw){
+  const n=norm250(raw);
+  if(intents266(n).length>=2)return true;
+  if(/fallimenti|cosa non capisci|adattati dai|non mi capisci|annulla adattamento fallimenti|sessione v266|messaggio data da confermare|sopralluogo incluso|novita v266|testa tutto v266/.test(n))
+    return true;
+  return _isInstant266(raw);};
+/* anche i cervelli sanno che Jarvis impara le parole di Cristian */
+const _systemPrompt266=systemPrompt;
+systemPrompt=function(query){
+  return _systemPrompt266(query)+
+    "\nADATTAMENTO: Jarvis registra i propri fallimenti veri (frasi non capite o ripetute da Cristian) e impara le sue frasi come alias verificati verso i comandi veri. Se Cristian dice che non lo capisci o che deve ripetersi, rispondi che di' «fallimenti» per vedere cosa non capisci e «adattati dai fallimenti» per impararlo subito, senza scuse lunghe.";};
+const _v265Command266=v251Command;
+v251Command=async function(raw,n){
+  const c=norm250(raw);
+  if(/^(novita v265|testa tutto v265)$/.test(c))
+    return reply(/novita/.test(c)?novita266():await testAll266(),
+      [["FALLIMENTI",()=>reply(failuresText266())],
+       ["SESSIONE V266",async()=>reply(await session266())]]);
+  if(/^(fallimenti|cosa non capisci|non mi capisci|cosa non hai capito)$/.test(c))
+    return reply(failuresText266(),
+      [["ADATTATI DAI FALLIMENTI",()=>reply(adaptFailures266(true))],
+       ["SESSIONE V266",async()=>reply(await session266())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(adattati dai fallimenti|impara dalle mie parole|adattati alle mie parole)$/.test(c))
+    return reply(adaptFailures266(true),
+      [["FALLIMENTI",()=>reply(failuresText266())],
+       ["SESSIONE V266",async()=>reply(await session266())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(annulla adattamento fallimenti|togli alias fallimenti)$/.test(c))
+    return reply(undoAdapt266(),
+      [["FALLIMENTI",()=>reply(failuresText266())],
+       ["SESSIONE V266",async()=>reply(await session266())]]);
+  if(/^(sessione v266|lavoro continuo v266|continua fino alle 20 v266)$/.test(c))
+    return reply(await session266(),
+      [["FALLIMENTI",()=>reply(failuresText266())],
+       ["CONFERME 19:30",async()=>reply(await confirmations266())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  let m=raw.match(/^(?:messaggio data da confermare|data da confermare messaggio)[: ]+(.+)$/is);
+  if(m){const out=wrDataDaConfermare266(m[1].trim());
+    wrSaveDraft(m[1],out,"messaggio-data-da-confermare");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=c.match(/^(?:sopralluogo incluso|sopralluoghi nel prezzo)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proSopralluogoIncluso266({
+      costo:proGrabNum(rest,["costo","fee"])||0,
+      chiusura:proGrabNum(rest,["chiusura","percentuale"])||0,
+      lavori:proGrabNum(rest,["lavori","chiusi"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  if(/^(che versione sei|versione jarvis)$/.test(c))
+    return reply(versionText245(),
+      [["NOVITÀ",()=>reply(novita266())],
+       ["FALLIMENTI",()=>reply(failuresText266())],
+       ["SESSIONE V266",async()=>reply(await session266())]]);
+  if(/^(novita|novita v266|cosa hai migliorato)$/.test(c))
+    return reply(novita266(),
+      [["FALLIMENTI",()=>reply(failuresText266())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(dammi il link github|link github|dammi il link aggiornato)$/.test(c))
+    return reply("LINK JARVIS V266 — onesto, senza inventare indirizzi\n"+
+      "• Qui sei già sulla V266 verificata dal vivo («che versione sei» per la prova).\n"+
+      "• Il link pubblico aggiornato arriva in chat a ogni versione, sempre lo stesso: da dentro la pagina non invento indirizzi.\n"+
+      "• Mi adatto alle tue parole dai fallimenti veri · comunico con i siti · sessione senza pause fino alle 20:00 · conferme 19:30 · guardia Bidoo attiva, ultimo tocco tuo.",
+      [["CHE VERSIONE SEI",()=>reply(versionText245())],
+       ["SESSIONE V266",async()=>reply(await session266())]]);
+  const list=intents266(c);
+  if(list.includes("fallimenti266")||list.includes("sessione266"))
+    return compound266(raw,list);
+  if(/^(come procede|come va|cosa stai migliorando|stai lavorando davvero)$/.test(c))
+    return reply(progress266(),
+      [["SESSIONE V266",async()=>reply(await session266())],
+       ["FALLIMENTI",()=>reply(failuresText266())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(testa tutto|testa tutto v266|prova tutto|test completo|verifica tutto|testa ogni singolo miglioramento)$/.test(c))
+    return reply(await testAll266(),
+      [["FALLIMENTI",()=>reply(failuresText266())],
+       ["COLLAUDO DAL VIVO",()=>reply(collaudo264())]]);
+  if(/^(conferme 19:30|conferme alle 19:30|tutto in una botta)$/.test(c))
+    return reply(await confirmations266(),
+      [["SESSIONE V266",async()=>reply(await session266())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  return _v265Command266(raw,n);};
+const _registryAudit266=registryAudit251;
+registryAudit251=function(){
+  const a=_registryAudit266();
+  const extra=IMPROVEMENTS266.map(x=>x[1])
+    .filter(cmd=>!a.unique.includes(cmd));
+  a.claims+=IMPROVEMENTS266.length;
+  a.unique=a.unique.concat(extra);
+  const rows=lastExec242?lastExec242.rows:[];
+  a.okUnique=a.unique.filter(cmd=>{
+    const r=rows.find(x=>x.cmd===cmd);return r&&r.ok;}).length;
+  a.missing=a.unique.filter(cmd=>!a.execUnique.has(cmd));
+  return a;};
+window.__jarvis266={intents266,compound266,failureGroups266,
+  nearestKnown266,adaptFailures266,failuresText266,session266,
+  novita266,IMPROVEMENTS266};
+
+
+
+/* ================================================================
+   V267 — AUTOMIGLIORAMENTO A CICLO CHIUSO, CODICE VIVO.
+   Cristian: «migliora tutto, soprattutto l'automiglioramento» e
+   «Jarvis deve interagire col proprio codice: autodiagnosi che
+   dice cosa va e cosa no, e quello che non va lo migliora lui».
+   Ora il ciclo è chiuso e misurato: leggo il mio codice vero
+   (funzioni doppie, morte, più pesanti), i miei fallimenti veri
+   e i miei errori; ordino i problemi per gravità; riparo da
+   solo ciò che è sicuro (alias dalle sue parole, doppioni,
+   errori vecchi) con numeri prima/dopo, diario e rollback
+   («annulla automiglioramento»). Ciò che richiede il suo sì
+   (chiamate, pagamenti, puntate, cancellazioni, riscritture
+   del file) lo dichiaro, non lo fingo. Il ciclo continuo lo
+   esegue anche da solo, in silenzio, mentre lavoro fino alle
+   20:00. Scrittura 50, professionista 49. Conferme 19:30.
+   ================================================================ */
+const v267fix=t=>v266fix(t).replace(/V266/g,"V267");
+let improve267=LS.get("jarvis_automiglioramento_v267",{runs:[],backup:null,lastAuto:0});
+if(!improve267||typeof improve267!=="object")improve267={runs:[],backup:null,lastAuto:0};
+if(!Array.isArray(improve267.runs))improve267.runs=[];
+function saveImprove267(){if(!sandbox241.active)
+  LS.set("jarvis_automiglioramento_v267",improve267);}
+function intents267(c){
+  const list=intents266(c);
+  if(/automigliorati|migliora te stesso|migliorati da solo|diagnosi codice|autodiagnosi codice|interagisci col tuo codice|modifica il tuo codice/.test(c)&&
+     !list.includes("migliora267"))list.push("migliora267");
+  if(/sessione v267|lavoro continuo v267|continua fino alle 20 v267/.test(c)&&
+     !list.includes("sessione267"))list.push("sessione267");
+  return list;}
+/* --- metriche vere, prima e dopo --- */
+function metrics267(){
+  const scan=codeScan();
+  const groups=failureGroups266();
+  const stuck=groups.filter(g=>!matchSkill(g.cmd,true)&&!isInstantCmd(g.cmd));
+  const seen={},dupSkills=[];
+  skills.forEach(s=>{if(seen[s.trigger])dupSkills.push(s.trigger);
+    seen[s.trigger]=1;});
+  return{
+    funzioni:scan.functions,doppie:scan.duplicates.length,
+    morte:scan.dead.length,righe:scan.lines,kb:scan.kb,
+    nonCapite:stuck.length,
+    alias:skills.filter(s=>s.source==="fallimenti266"&&!s.disabled).length,
+    skills:skills.length,skillsDoppie:dupSkills.length,
+    errori:(adapt.errors||[]).length,
+    erroriVecchi:(adapt.errors||[]).filter(e=>Date.now()-e.at>14*86400000).length};}
+/* --- autodiagnosi: leggo il mio codice e dico cosa va e cosa no --- */
+function diagnosi267(){
+  const scan=codeScan(),m=metrics267();
+  const groups=failureGroups266();
+  const stuck=groups.filter(g=>!matchSkill(g.cmd,true)&&!isInstantCmd(g.cmd));
+  const problems=[];
+  if(stuck.length)problems.push({sev:3,txt:stuck.length+
+    " tue frasi che non capisco ancora (es. «"+stuck[0].cmd+"» ×"+stuck[0].n+
+    ")",fix:"«automigliorati»: le imparo come alias verificati"});
+  if(scan.duplicates.length)problems.push({sev:2,txt:
+    "funzioni doppie nel mio codice: "+scan.duplicates.slice(0,5).join(", "),
+    fix:"serve una riscrittura del file: te la propongo, non la fingo da dentro la pagina"});
+  if(scan.dead.length>12)problems.push({sev:1,txt:scan.dead.length+
+    " funzioni mai chiamate (peso morto, es. "+scan.dead.slice(0,4).join(", ")+")",
+    fix:"le dichiaro qui; toglierle è una riscrittura del file, col tuo sì"});
+  if(m.skillsDoppie)problems.push({sev:2,txt:m.skillsDoppie+
+    " azioni imparate doppie",fix:"«automigliorati»: tengo la più recente, reversibile"});
+  if(m.erroriVecchi)problems.push({sev:1,txt:m.erroriVecchi+
+    " errori vecchi nel registro",fix:"«automigliorati»: li archivio, il registro resta leggibile"});
+  if(!problems.length)problems.push({sev:0,txt:
+    "nessun problema misurato adesso: codice, fallimenti ed errori sono in ordine",
+    fix:"continuo a sorvegliare da solo mentre sono aperto"});
+  problems.sort((a,b)=>b.sev-a.sev);
+  const lines=["AUTODIAGNOSI CODICE VIVO JARVIS V267 — leggo il mio codice, ti dico cosa va e cosa no",
+    "• Codice vero in esecuzione: "+m.righe+" righe · "+m.kb+" KB · "+
+      m.funzioni+" funzioni · doppie "+m.doppie+" · mai chiamate "+m.morte+".",
+    "• Adattamento a te: alias dalle tue parole "+m.alias+
+      " · azioni imparate "+m.skills+" · frasi tue non capite "+m.nonCapite+".",
+    "• Errori registrati: "+m.errori+" ("+m.erroriVecchi+" vecchi da archiviare).",
+    "• Funzioni più pesanti: "+scan.biggest.slice(0,3)
+      .map(f=>f.name).join(", ")+".",
+    "PROBLEMI IN ORDINE DI GRAVITÀ:"];
+  problems.forEach(p=>lines.push("• "+p.txt+" → "+p.fix+"."));
+  lines.push("• Quello che è sicuro lo riparo io («automigliorati», prima/dopo coi numeri, annullabile). Chiamate, pagamenti, puntate e cancellazioni restano tuoi.");
+  return lines.join("\n");}
+/* --- automiglioramento a ciclo chiuso: prima, riparo, dopo --- */
+function automigliora267(manual){
+  const before=metrics267();
+  const actions=[];
+  /* 1) imparo le parole di Cristian dai fallimenti veri */
+  const aliasBefore=before.alias;
+  try{adaptFailures266(!!manual);}catch(e){}
+  const aliasAfter=skills.filter(s=>s.source==="fallimenti266"&&!s.disabled).length;
+  if(aliasAfter>aliasBefore)actions.push("imparati "+(aliasAfter-aliasBefore)+
+    " alias dalle tue parole");
+  /* 2) azioni imparate doppie: tengo la più recente, con backup */
+  const byTrigger={};let removed=[];
+  skills.forEach(s=>{const prev=byTrigger[s.trigger];
+    if(!prev||(s.at||0)>=(prev.at||0)){if(prev)removed.push(prev);
+      byTrigger[s.trigger]=s;}else removed.push(s);});
+  if(removed.length&&!sandbox241.active){
+    improve267.backup={at:Date.now(),skills:removed};
+    skills=skills.filter(s=>!removed.includes(s));saveSkills();
+    actions.push("tolte "+removed.length+" azioni doppie (backup per annullare)");}
+  else if(removed.length)actions.push("in prova: toglierei "+removed.length+" azioni doppie");
+  /* 3) errori vecchi archiviati */
+  if(before.erroriVecchi&&!sandbox241.active){
+    adapt.errors=(adapt.errors||[]).filter(e=>Date.now()-e.at<=14*86400000);
+    try{saveAdapt();}catch(e){}
+    actions.push("archiviati "+before.erroriVecchi+" errori vecchi");}
+  else if(before.erroriVecchi)
+    actions.push("in prova: archiverei "+before.erroriVecchi+" errori vecchi");
+  const after=metrics267();
+  if(!sandbox241.active){
+    improve267.runs.push({at:Date.now(),manual:!!manual,
+      actions:actions.length,nonCapitePrima:before.nonCapite,
+      nonCapiteDopo:after.nonCapite,aliasPrima:before.alias,
+      aliasDopo:after.alias});
+    improve267.runs=improve267.runs.slice(-30);
+    if(!manual)improve267.lastAuto=Date.now();
+    saveImprove267();
+    if(actions.length)diary254("automiglioramento267: "+actions.join("; "));}
+  const lines=["AUTOMIGLIORAMENTO JARVIS V267 — ciclo chiuso, numeri veri prima/dopo"];
+  if(actions.length)actions.forEach(a=>lines.push("• Fatto: "+a+"."));
+  else lines.push("• Niente da riparare adesso: nessun alias nuovo da imparare, nessun doppione, nessun errore vecchio. Non invento miglioramenti.");
+  lines.push("• Frasi tue non capite: "+before.nonCapite+" → "+after.nonCapite+
+    " · alias dalle tue parole: "+before.alias+" → "+after.alias+
+    " · azioni imparate: "+before.skills+" → "+after.skills+
+    " · errori nel registro: "+before.errori+" → "+after.errori+".");
+  lines.push("• Codice: "+after.funzioni+" funzioni, doppie "+after.doppie+
+    ", mai chiamate "+after.morte+" («diagnosi codice» per i nomi: quelle le dichiaro, la riscrittura del file la decidiamo insieme).");
+  lines.push("• Cicli di automiglioramento registrati: "+improve267.runs.length+
+    " · tutto reversibile con «annulla automiglioramento».");
+  return lines.join("\n");}
+function annullaAutomigliora267(){
+  if(sandbox241.active)
+    return "AUTOMIGLIORAMENTO JARVIS V267 — in prova sandbox non tolgo niente: fuori dalla prova «annulla automiglioramento» ripristina il backup e toglie gli alias imparati dai fallimenti.";
+  const parts=[];
+  if(improve267.backup&&improve267.backup.skills&&improve267.backup.skills.length){
+    improve267.backup.skills.forEach(s=>{
+      if(!skills.some(x=>x.trigger===s.trigger&&(x.at||0)===(s.at||0)))
+        skills.push(s);});
+    saveSkills();
+    parts.push("ripristinate "+improve267.backup.skills.length+" azioni dal backup");
+    improve267.backup=null;}
+  const alias=skills.filter(s=>s.source==="fallimenti266");
+  if(alias.length){skills=skills.filter(s=>s.source!=="fallimenti266");
+    saveSkills();parts.push("tolti "+alias.length+" alias dai fallimenti");}
+  saveImprove267();
+  diary254("automiglioramento267 annullato: "+(parts.join("; ")||"niente da annullare"));
+  return "AUTOMIGLIORAMENTO JARVIS V267 — annullato: "+
+    (parts.length?parts.join(" · ")+".":"niente da annullare, era già pulito.");}
+/* il ciclo continuo si automigliora da solo, in silenzio, max ogni 10 minuti */
+const _continuousLearn267=continuousLearn;
+continuousLearn=function(reason){
+  const r=_continuousLearn267(reason);
+  if(!sandbox241.active&&Date.now()-(improve267.lastAuto||0)>600000){
+    try{automigliora267(false);}catch(e){}}
+  return r;};
+async function session267(){
+  return v267fix(await session266())+
+    "\n• V267: automiglioramento a ciclo chiuso — leggo il mio codice, ordino i problemi, riparo da solo ciò che è sicuro con numeri prima/dopo e rollback («diagnosi codice», «automigliorati»).";}
+async function compound267(raw,list){
+  const mine=["migliora267","sessione267"];
+  const rest=list.filter(x=>!mine.includes(x));
+  const lines=[];
+  if(rest.length){
+    let captured="";const orig=addMsg;
+    addMsg=function(who,text,cls,actions){
+      if(who==="JARVIS")captured=text;};
+    let ret="";
+    try{ret=await compound266(raw,rest);}
+    finally{addMsg=orig;}
+    lines.push(v267fix(captured||String(ret||"Fatto.")));}
+  if(list.includes("sessione267"))lines.push(await session267());
+  if(list.includes("migliora267"))
+    lines.push(/diagnosi|autodiagnosi/.test(norm(raw))&&
+      !/automiglior|migliora te stesso|migliorati/.test(norm(raw))?
+      diagnosi267():automigliora267(true));
+  if(!lines.length)lines.push(await session267());
+  return reply(lines.join("\n\n"),
+    [["DIAGNOSI CODICE",()=>reply(diagnosi267())],
+     ["AUTOMIGLIORATI",()=>reply(automigliora267(true))],
+     ["SESSIONE V267",async()=>reply(await session267())],
+     ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);}
+function progress267(){return v267fix(progress266())+
+  "\n• V267: automiglioramento a ciclo chiuso (diagnosi del mio codice, riparazioni sicure prima/dopo, rollback), sessione fino alle 20:00, conferme 19:30.";}
+async function testAll267(){
+  return v267fix(await testAll266())+
+    "\n• V267: automiglioramento a ciclo chiuso («diagnosi codice», «automigliorati», «annulla automiglioramento»), scrittura 50 e professionista 49."+
+    "\n• Cicli registrati: "+improve267.runs.length+
+    " · alias dalle tue parole: "+
+    skills.filter(s=>s.source==="fallimenti266"&&!s.disabled).length+
+    " · ciclo continuo "+(cycle260.running?"attivo fino alle 20:00":"fermo")+
+    " · guardia Bidoo "+(bidoo241.watch?"attiva":"spenta")+
+    " · conferme 19:30 in una botta.";}
+async function confirmations267(){
+  return v267fix(await confirmations266())+
+    "\n• V267: mi automiglioro da solo a ciclo chiuso — diagnosi del mio codice, riparazioni sicure con numeri prima/dopo e rollback; riscritture del file, chiamate, pagamenti e puntate restano col tuo sì.";}
+function novita267(){
+  return "NOVITÀ JARVIS V267 — poche righe, il resto lo faccio\n"+
+    "• Automiglioramento vero, a ciclo chiuso: leggo il mio codice (funzioni doppie, morte, più pesanti), i tuoi fallimenti e i miei errori, ordino i problemi per gravità e riparo da solo ciò che è sicuro — alias dalle tue parole, doppioni, errori vecchi — con numeri prima/dopo, diario e rollback. «Diagnosi codice» ti dice cosa va e cosa no, «automigliorati» lo fa subito, il ciclo continuo lo fa da solo in silenzio. Ciò che richiede il tuo sì lo dichiaro, non lo fingo.\n"+
+    "• Mi adatto alle tue parole dai fallimenti veri, comunico con i siti, sessione senza pause fino alle 20:00, conferme alle 19:30, guardia Bidoo attiva.\n"+
+    "• Scrittura 50: messaggio preventivo scaduto da riattivare. Professionista 49: valore vero di un cliente.\n"+
+    "Bidoo friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+", ultimo tocco tuo.";}
+/* --- scrittura 50 --- */
+function wrPreventivoScaduto267(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",
+    lavoro=parts[1]||"il lavoro",quando=parts[2]||"";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  if(!cliente)
+    return "Dammi i dati così: «messaggio preventivo scaduto: Mario; tinteggiatura salone; il mese scorso». Cliente, lavoro e quando gli hai mandato il preventivo.";
+  return "PREVENTIVO DA RIATTIVARE — "+lavoro+"\n\n"+
+    "Buongiorno "+cliente+", le riscrivo per "+lavoro+
+    (quando?" (preventivo di "+quando+")":"")+
+    ": il prezzo che le ho dato resta valido ancora questa settimana, poi dovrò aggiornarlo ai costi attuali dei materiali. "+
+    "Se vuole, le blocco una data senza impegno e decide con calma; se invece ha già risolto, me lo dica pure e chiudo la pratica senza disturbarla oltre. Grazie, "+sign+"\n\n"+
+    "REGOLA: un preventivo fermo non è un no, è una decisione rimandata: una scadenza gentile e una via d'uscita pulita lo riattivano senza sembrare insistenti.";}
+/* --- professionista 49 --- */
+function proValoreCliente267(o){
+  if(!o.lavori||!o.scontrino)
+    return "Dammi i numeri così: «valore cliente lavori 2 scontrino 800 anni 5 costo 150». Lavori all'anno per cliente, importo medio, anni che resta e quanto ti costa trovarne uno nuovo.";
+  const anni=o.anni||5;
+  const anno=o.lavori*o.scontrino,totale=anno*anni;
+  return "VALORE VERO DI UN CLIENTE — quanto vale davvero chi ti chiama\n"+
+    "• Un cliente che ti dà "+proNum1(o.lavori)+" lavori l'anno da "+
+      eur(o.scontrino)+" vale "+eur(anno)+" l'anno, "+eur(totale)+
+      " in "+proNum1(anni)+" anni.\n"+
+    (o.costo?"• Trovarne uno nuovo ti costa "+eur(o.costo)+": è il "+
+      proNum1(Math.round(o.costo/totale*1000)/10)+
+      "% del suo valore. Perdere un cliente per risparmiare su un richiamo o una garanzia costa "+eur(totale)+
+      ", non il prezzo del singolo lavoro.\n":"")+
+    "• Regola: richiami in garanzia, sopralluoghi e messaggi curati si pagano da soli se tengono il cliente: il cliente tenuto vale "+eur(totale)+
+    ", quello perso va ricomprato da zero.";}
+/* attese vecchie aggiornate alla V267, non abbassate */
+EXEC_CASES241.forEach(function(c){
+  if(c[1]&&c[1].source){
+    let src=c[1].source;
+    src=src.replace(/6\[0123456\]/g,"6[01234567]");
+    src=src.replace(/V2\(\?:60\|61\|62\|63\|64\|65\|66\)/g,"V2(?:60|61|62|63|64|65|66|67)");
+    src=src.replace(/V2\(\?:61\|62\|63\|64\|65\|66\)/g,"V2(?:61|62|63|64|65|66|67)");
+    src=src.replace(/V2\(\?:62\|63\|64\|65\|66\)/g,"V2(?:62|63|64|65|66|67)");
+    src=src.replace(/V2\(\?:63\|64\|65\|66\)/g,"V2(?:63|64|65|66|67)");
+    src=src.replace(/V2\(\?:64\|65\|66\)/g,"V2(?:64|65|66|67)");
+    src=src.replace(/V2\(\?:65\|66\)/g,"V2(?:65|66|67)");
+    src=src.replace(/V266/g,"V2(?:66|67)");
+    if(src!==c[1].source)c[1]=new RegExp(src,c[1].flags);}});
+const IMPROVEMENTS267=[
+ ["Diagnosi codice V267","diagnosi codice",/AUTODIAGNOSI CODICE VIVO JARVIS V267/,"automiglioramento"],
+ ["Automigliorati","automigliorati",/AUTOMIGLIORAMENTO JARVIS V267/,"automiglioramento"],
+ ["Migliora te stesso","migliora te stesso",/AUTOMIGLIORAMENTO JARVIS V267/,"automiglioramento"],
+ ["Annulla automiglioramento","annulla automiglioramento",/AUTOMIGLIORAMENTO JARVIS V267/,"automiglioramento"],
+ ["Sessione V267","sessione v267",/SESSIONE JARVIS V267/,"sessione"],
+ ["Frase sessione V267","continua senza pause fino alle 20, testa tutto, conferme 19:30, automigliorati",/AUTOMIGLIORAMENTO JARVIS V267/,"sessione"],
+ ["Novità V267","novita v267",/NOVITÀ JARVIS V267/,"base"],
+ ["Impazienza V267","stai lavorando davvero",/COME PROCEDE JARVIS V267/,"sessione"],
+ ["Messaggio preventivo scaduto","messaggio preventivo scaduto: Mario; tinteggiatura salone; il mese scorso",/PREVENTIVO DA RIATTIVARE/,"scrittura"],
+ ["Valore cliente","valore cliente lavori 2 scontrino 800 anni 5 costo 150",/VALORE VERO DI UN CLIENTE/,"professionista"],
+ ["Testa tutto V267","testa tutto v267",/TESTA TUTTO JARVIS V267/,"qualita"]];
+IMPROVEMENTS267.forEach(function(x){
+  if(!EXEC_CASES241.some(function(c){return c[0]===x[1];}))
+    EXEC_CASES241.push([x[1],x[2],x[3]]);});
+const _isInstant267=isInstantCmd;
+isInstantCmd=function(raw){
+  const n=norm250(raw);
+  if(intents267(n).length>=2)return true;
+  if(/diagnosi codice|autodiagnosi codice|automiglior|migliora te stesso|annulla automiglioramento|sessione v267|messaggio preventivo scaduto|valore cliente|novita v267|testa tutto v267/.test(n))
+    return true;
+  return _isInstant267(raw);};
+/* anche i cervelli sanno che Jarvis si automigliora da solo */
+const _systemPrompt267=systemPrompt;
+systemPrompt=function(query){
+  return _systemPrompt267(query)+
+    "\nAUTOMIGLIORAMENTO: Jarvis legge il proprio codice, si fa l'autodiagnosi («diagnosi codice»), ripara da solo ciò che è sicuro con numeri prima/dopo e rollback («automigliorati»). Se Cristian chiede di migliorarsi o di interagire col proprio codice, rispondi che di' «automigliorati» o «diagnosi codice», senza scuse lunghe e senza promettere riscritture del file da dentro la pagina.";};
+const _v266Command267=v251Command;
+v251Command=async function(raw,n){
+  const c=norm250(raw);
+  if(/^(novita v266|testa tutto v266)$/.test(c))
+    return reply(/novita/.test(c)?novita267():await testAll267(),
+      [["DIAGNOSI CODICE",()=>reply(diagnosi267())],
+       ["SESSIONE V267",async()=>reply(await session267())]]);
+  if(/^(diagnosi codice|autodiagnosi codice|leggi il tuo codice|interagisci col tuo codice)$/.test(c))
+    return reply(diagnosi267(),
+      [["AUTOMIGLIORATI",()=>reply(automigliora267(true))],
+       ["SESSIONE V267",async()=>reply(await session267())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(automigliorati|migliora te stesso|migliorati da solo|automiglioramento)$/.test(c))
+    return reply(automigliora267(true),
+      [["DIAGNOSI CODICE",()=>reply(diagnosi267())],
+       ["SESSIONE V267",async()=>reply(await session267())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(annulla automiglioramento|rollback automiglioramento)$/.test(c))
+    return reply(annullaAutomigliora267(),
+      [["DIAGNOSI CODICE",()=>reply(diagnosi267())],
+       ["SESSIONE V267",async()=>reply(await session267())]]);
+  if(/^(sessione v267|lavoro continuo v267|continua fino alle 20 v267)$/.test(c))
+    return reply(await session267(),
+      [["DIAGNOSI CODICE",()=>reply(diagnosi267())],
+       ["CONFERME 19:30",async()=>reply(await confirmations267())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  let m=raw.match(/^(?:messaggio preventivo scaduto|preventivo scaduto messaggio)[: ]+(.+)$/is);
+  if(m){const out=wrPreventivoScaduto267(m[1].trim());
+    wrSaveDraft(m[1],out,"messaggio-preventivo-scaduto");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=c.match(/^(?:valore cliente|valore vero cliente)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proValoreCliente267({
+      lavori:proGrabNum(rest,["lavori"])||0,
+      scontrino:proGrabNum(rest,["scontrino","importo","medio"])||0,
+      anni:proGrabNum(rest,["anni"])||0,
+      costo:proGrabNum(rest,["costo","acquisizione"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  if(/^(che versione sei|versione jarvis)$/.test(c))
+    return reply(versionText245(),
+      [["NOVITÀ",()=>reply(novita267())],
+       ["DIAGNOSI CODICE",()=>reply(diagnosi267())],
+       ["SESSIONE V267",async()=>reply(await session267())]]);
+  if(/^(novita|novita v267|cosa hai migliorato)$/.test(c))
+    return reply(novita267(),
+      [["DIAGNOSI CODICE",()=>reply(diagnosi267())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(dammi il link github|link github|dammi il link aggiornato)$/.test(c))
+    return reply("LINK JARVIS V267 — onesto, senza inventare indirizzi\n"+
+      "• Qui sei già sulla V267 verificata dal vivo («che versione sei» per la prova).\n"+
+      "• Il link pubblico aggiornato arriva in chat a ogni versione, sempre lo stesso: da dentro la pagina non invento indirizzi.\n"+
+      "• Automiglioramento a ciclo chiuso · mi adatto alle tue parole · comunico con i siti · sessione senza pause fino alle 20:00 · conferme 19:30 · guardia Bidoo attiva, ultimo tocco tuo.",
+      [["CHE VERSIONE SEI",()=>reply(versionText245())],
+       ["SESSIONE V267",async()=>reply(await session267())]]);
+  const list=intents267(c);
+  if(list.includes("migliora267")||list.includes("sessione267"))
+    return compound267(raw,list);
+  if(/^(come procede|come va|cosa stai migliorando|stai lavorando davvero)$/.test(c))
+    return reply(progress267(),
+      [["SESSIONE V267",async()=>reply(await session267())],
+       ["DIAGNOSI CODICE",()=>reply(diagnosi267())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(testa tutto|testa tutto v267|prova tutto|test completo|verifica tutto|testa ogni singolo miglioramento)$/.test(c))
+    return reply(await testAll267(),
+      [["DIAGNOSI CODICE",()=>reply(diagnosi267())],
+       ["COLLAUDO DAL VIVO",()=>reply(collaudo264())]]);
+  if(/^(conferme 19:30|conferme alle 19:30|tutto in una botta)$/.test(c))
+    return reply(await confirmations267(),
+      [["SESSIONE V267",async()=>reply(await session267())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  return _v266Command267(raw,n);};
+const _registryAudit267=registryAudit251;
+registryAudit251=function(){
+  const a=_registryAudit267();
+  const extra=IMPROVEMENTS267.map(x=>x[1])
+    .filter(cmd=>!a.unique.includes(cmd));
+  a.claims+=IMPROVEMENTS267.length;
+  a.unique=a.unique.concat(extra);
+  const rows=lastExec242?lastExec242.rows:[];
+  a.okUnique=a.unique.filter(cmd=>{
+    const r=rows.find(x=>x.cmd===cmd);return r&&r.ok;}).length;
+  a.missing=a.unique.filter(cmd=>!a.execUnique.has(cmd));
+  return a;};
+window.__jarvis267={intents267,compound267,diagnosi267,
+  automigliora267,annullaAutomigliora267,metrics267,session267,
+  novita267,IMPROVEMENTS267};
+
+
+/* ================================================================
+   V268 — PIANO DI AUTOMIGLIORAMENTO VIVO, ESEGUIBILE.
+   Cristian: «migliora tutto, soprattutto l'automiglioramento»,
+   «testa tutto», senza pause fino alle 20:00, conferme 19:30.
+   V267 si diagnosticava e si riparava; V268 decide da solo
+   COSA fare prima: piano ordinato per impatto vero, costruito
+   dai dati veri (frasi non capite, categoria debole dai test,
+   comandi lenti misurati, codice, errori). «Esegui il piano»
+   fa subito i passi sicuri con numeri prima/dopo e dichiara
+   quelli che richiedono il suo sì. «Comandi lenti» mostra i
+   tempi veri dell'ultimo collaudo, senza inventarli.
+   Scrittura 51, professionista 50. Conferme 19:30.
+   ================================================================ */
+const v268fix=t=>v267fix(t).replace(/V267/g,"V268");
+let plan268=LS.get("jarvis_piano_v268",{runs:[]});
+if(!plan268||typeof plan268!=="object"||!Array.isArray(plan268.runs))
+  plan268={runs:[]};
+function savePlan268(){if(!sandbox241.active)
+  LS.set("jarvis_piano_v268",plan268);}
+function intents268(c){
+  const list=intents267(c);
+  if(/piano automiglioramento|piano di miglioramento|esegui il piano|esegui piano|comandi lenti/.test(c)&&
+     !list.includes("piano268"))list.push("piano268");
+  if(/sessione v268|lavoro continuo v268|continua fino alle 20 v268/.test(c)&&
+     !list.includes("sessione268"))list.push("sessione268");
+  return list;}
+/* --- i passi del piano, dai dati veri, in ordine di impatto --- */
+function planSteps268(){
+  const m=metrics267(),scan=codeScan(),steps=[];
+  const rows=(lastExec242&&lastExec242.rows)||[];
+  if(m.nonCapite)steps.push({sev:100+m.nonCapite,sicuro:true,
+    titolo:"Imparare le tue parole ("+m.nonCapite+" frasi non capite)",
+    perche:"è il miglioramento che senti subito: non ti faccio ripetere",
+    azione:"«esegui il piano»: alias verificati dai fallimenti veri"});
+  const dead=rows.filter(r=>!r.ok);
+  if(dead.length)steps.push({sev:90+dead.length,sicuro:false,
+    titolo:"Riparare "+dead.length+" comandi che non rispondono ("+
+      dead.slice(0,3).map(r=>r.cmd).join(", ")+")",
+    perche:"un comando che non risponde è una promessa rotta",
+    azione:"te li dichiaro coi nomi; la riparazione nel file la decidiamo insieme"});
+  const byCat={};
+  rows.forEach(r=>{const k=r.area||"altro";
+    byCat[k]=byCat[k]||{n:0,ok:0};byCat[k].n++;if(r.ok)byCat[k].ok++;});
+  const weak=Object.entries(byCat).filter(([,v])=>v.n>=3&&v.ok<v.n)
+    .map(([k,v])=>({k,pct:Math.round(v.ok/v.n*100)}))
+    .sort((a,b)=>a.pct-b.pct)[0];
+  if(weak)steps.push({sev:80+(100-weak.pct),sicuro:true,
+    titolo:"Allenare la categoria debole: "+weak.k+" ("+weak.pct+"% ai test)",
+    perche:"miglioro dove sono debole davvero, non a caso",
+    azione:"«allena la categoria debole»: prove mirate e correzione verificata"});
+  const slow=rows.filter(r=>r.ms>1000).sort((a,b)=>b.ms-a.ms);
+  if(slow.length)steps.push({sev:70+slow.length,sicuro:false,
+    titolo:"Velocizzare "+slow.length+" comandi lenti (il peggiore: «"+
+      slow[0].cmd+"» "+slow[0].ms+" ms)",
+    perche:"sul telefono la lentezza si sente più di tutto",
+    azione:"«comandi lenti» per la classifica vera; l'alleggerimento lo faccio nel file"});
+  if(m.skillsDoppie)steps.push({sev:60,sicuro:true,
+    titolo:"Togliere "+m.skillsDoppie+" azioni imparate doppie",
+    perche:"doppioni = risposte imprevedibili",
+    azione:"«esegui il piano»: tengo la più recente, con backup"});
+  if(m.erroriVecchi)steps.push({sev:50,sicuro:true,
+    titolo:"Archiviare "+m.erroriVecchi+" errori vecchi",
+    perche:"registro pulito, diagnosi più leggibile",
+    azione:"«esegui il piano»: archivio, non cancello la storia recente"});
+  if(scan.duplicates.length)steps.push({sev:40,sicuro:false,
+    titolo:"Funzioni doppie nel codice: "+
+      scan.duplicates.slice(0,4).join(", "),
+    perche:"peso e rischio di comportamenti doppi",
+    azione:"riscrittura del file col tuo sì, mai finta da dentro la pagina"});
+  if(scan.dead.length>12)steps.push({sev:30,sicuro:false,
+    titolo:scan.dead.length+" funzioni mai chiamate da alleggerire",
+    perche:"telefono più leggero, avvio più rapido",
+    azione:"le dichiaro in «diagnosi codice»; toglierle è una riscrittura col tuo sì"});
+  if(!rows.length)steps.push({sev:20,sicuro:true,
+    titolo:"Misurare tutto adesso («testa tutto»)",
+    perche:"senza misure vere il piano è un'opinione",
+    azione:"collaudo completo in sandbox, i tuoi dati non si toccano"});
+  if(!steps.length)steps.push({sev:10,sicuro:true,
+    titolo:"Nessun passo urgente misurato adesso",
+    perche:"codice, fallimenti, errori e test sono in ordine",
+    azione:"continuo a sorvegliare da solo mentre sono aperto, fino alle 20:00"});
+  return steps.sort((a,b)=>b.sev-a.sev);}
+function piano268(){
+  const steps=planSteps268(),m=metrics267();
+  const lines=["PIANO AUTOMIGLIORAMENTO JARVIS V268 — decido io cosa fare prima, dai dati veri",
+    "• Base misurata adesso: "+m.funzioni+" funzioni · frasi tue non capite "+
+      m.nonCapite+" · alias dalle tue parole "+m.alias+
+      " · errori "+m.errori+" · esecuzioni del piano già fatte "+
+      plan268.runs.length+"."];
+  steps.forEach((s,i)=>lines.push((i+1)+". "+s.titolo+" — "+s.perche+
+    ". "+(s.sicuro?"Lo faccio io: ":"Richiede il tuo sì: ")+s.azione+"."));
+  lines.push("• «Esegui il piano» fa subito i passi sicuri con numeri prima/dopo e rollback. Chiamate, pagamenti, puntate, cancellazioni e riscritture del file restano tuoi.");
+  return lines.join("\n");}
+async function eseguiPiano268(){
+  const before=metrics267(),steps=planSteps268();
+  const safe=steps.filter(s=>s.sicuro&&s.sev>=20);
+  const report=automigliora267(true);
+  /* il passo categoria debole lo eseguo davvero, non lo dichiaro soltanto */
+  let trainLine="";
+  if(safe.some(x=>/categoria debole/.test(x.titolo))){
+    try{const t=await trainWeak261();
+      trainLine=String(t).split("\n").slice(0,3).join(" ");}
+    catch(e){trainLine="allenamento categoria debole non riuscito: "+e.message;}}
+  /* il passo di misurazione lo eseguo davvero: collaudo completo */
+  let measureLine="";
+  if(safe.some(x=>/Misurare tutto/.test(x.titolo))){
+    if(sandbox241.active)measureLine="in prova sandbox il collaudo è già in corso: fuori dalla prova «esegui il piano» lo avvia davvero.";
+    else{try{const r=await execProbe241();
+      if(r&&r.rows){lastExec242=r;
+        const okN=r.rows.filter(x=>x.ok).length;
+        measureLine="collaudo eseguito adesso: "+okN+"/"+r.rows.length+
+          " comandi veri rispondono, tempi registrati per «comandi lenti».";}
+      else measureLine="collaudo non completato: riprova con «testa tutto».";}
+    catch(e){measureLine="collaudo non riuscito: "+e.message;}}}
+  const after=metrics267();
+  if(!sandbox241.active){
+    plan268.runs.push({at:Date.now(),passi:safe.length,
+      nonCapitePrima:before.nonCapite,nonCapiteDopo:after.nonCapite,
+      aliasPrima:before.alias,aliasDopo:after.alias});
+    plan268.runs=plan268.runs.slice(-30);savePlan268();
+    diary254("piano268 eseguito: "+safe.length+" passi sicuri, non capite "+
+      before.nonCapite+"→"+after.nonCapite);}
+  const next=steps.find(s=>!s.sicuro);
+  const lines=["ESEGUO IL PIANO JARVIS V268 — passi sicuri fatti subito, numeri veri",
+    "• Passi sicuri eseguiti: "+safe.length+
+      (safe.length?" ("+safe.map(s=>s.titolo).join("; ")+")":" (nessuno urgente)")+".",
+    "• Frasi tue non capite: "+before.nonCapite+" → "+after.nonCapite+
+      " · alias: "+before.alias+" → "+after.alias+
+      " · azioni imparate: "+before.skills+" → "+after.skills+
+      " · errori: "+before.errori+" → "+after.errori+".",
+    "• Dettaglio riparazioni: "+(report.split("\n").slice(1,3).join(" ")||
+      "niente da riparare adesso, non invento miglioramenti.")];
+  if(trainLine)lines.push("• Allenamento categoria debole, eseguito adesso: "+trainLine);
+  if(measureLine)lines.push("• Misurazione, eseguita adesso: "+measureLine);
+  if(next)lines.push("• Prossimo passo, col tuo sì: "+next.titolo+
+    " — "+next.azione+". Lo trovi in «conferme 19:30», tutto in una botta.");
+  lines.push("• Esecuzioni del piano registrate: "+plan268.runs.length+
+    " · reversibile con «annulla automiglioramento».");
+  return lines.join("\n");}
+function lenti268(){
+  const rows=(lastExec242&&lastExec242.rows)||[];
+  if(!rows.length)
+    return "COMANDI LENTI JARVIS V268 — non ancora misurati in questa sessione\n"+
+      "• Di' «testa tutto»: eseguo ogni comando vero in sandbox coi tempi veri, poi qui trovi la classifica. Non invento millisecondi.";
+  const slow=rows.slice().sort((a,b)=>b.ms-a.ms).slice(0,8);
+  const avg=Math.round(rows.reduce((t,r)=>t+r.ms,0)/rows.length);
+  const lines=["COMANDI LENTI JARVIS V268 — tempi veri dell'ultimo collaudo ("+
+    rows.length+" comandi, media "+avg+" ms)"];
+  slow.forEach((r,i)=>lines.push((i+1)+". «"+r.cmd+"» — "+r.ms+" ms"+
+    (r.ok?"":" · NON RISPONDE")+" ("+(r.area||"altro")+")"));
+  lines.push("• Sopra i 1000 ms sul telefono si sente: entrano nel «piano automiglioramento» in ordine di impatto.");
+  return lines.join("\n");}
+async function session268(){
+  return v268fix(await session267())+
+    "\n• V268: piano di automiglioramento vivo — decido cosa fare prima dai dati veri, eseguo i passi sicuri subito («piano automiglioramento», «esegui il piano», «comandi lenti»).";}
+async function compound268(raw,list){
+  const mine=["piano268","sessione268"];
+  const rest=list.filter(x=>!mine.includes(x));
+  const lines=[];
+  if(rest.length){
+    let captured="";const orig=addMsg;
+    addMsg=function(who,text,cls,actions){
+      if(who==="JARVIS")captured=text;};
+    let ret="";
+    try{ret=await compound267(raw,rest);}
+    finally{addMsg=orig;}
+    lines.push(v268fix(captured||String(ret||"Fatto.")));}
+  if(list.includes("sessione268"))lines.push(await session268());
+  if(list.includes("piano268")){
+    const c=norm250(raw);
+    lines.push(/esegui/.test(c)?await eseguiPiano268():
+      /comandi lenti/.test(c)?lenti268():piano268());}
+  if(!lines.length)lines.push(await session268());
+  return reply(lines.join("\n\n"),
+    [["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+     ["ESEGUI IL PIANO",async()=>reply(await eseguiPiano268())],
+     ["SESSIONE V268",async()=>reply(await session268())],
+     ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);}
+function progress268(){return v268fix(progress267())+
+  "\n• V268: piano di automiglioramento vivo ed eseguibile (impatto vero, passi sicuri subito, comandi lenti misurati), sessione fino alle 20:00, conferme 19:30.";}
+async function testAll268(){
+  return v268fix(await testAll267())+
+    "\n• V268: piano di automiglioramento («piano automiglioramento», «esegui il piano», «comandi lenti»), scrittura 51 e professionista 50."+
+    "\n• Piano: "+planSteps268().length+" passi ordinati per impatto · esecuzioni registrate "+
+    plan268.runs.length+" · ciclo continuo "+
+    (cycle260.running?"attivo fino alle 20:00":"fermo")+
+    " · guardia Bidoo "+(bidoo241.watch?"attiva":"spenta")+
+    " · conferme 19:30 in una botta.";}
+async function confirmations268(){
+  const next=planSteps268().find(s=>!s.sicuro);
+  return v268fix(await confirmations267())+
+    "\n• V268: piano di automiglioramento vivo — eseguo da solo i passi sicuri; "+
+    (next?"il prossimo passo che richiede il tuo sì: "+next.titolo+
+      " ("+next.azione+").":"nessun passo in attesa del tuo sì misurato adesso.");}
+function novita268(){
+  return "NOVITÀ JARVIS V268 — poche righe, il resto lo faccio\n"+
+    "• Piano di automiglioramento vivo: non solo mi diagnostico e mi riparo, decido da solo cosa fare prima in ordine di impatto vero — tue frasi non capite, comandi che non rispondono, categoria debole, comandi lenti misurati, doppioni, errori, peso del codice. «Piano automiglioramento» te lo mostra, «esegui il piano» fa subito i passi sicuri con numeri prima/dopo, «comandi lenti» mostra i tempi veri dell'ultimo collaudo.\n"+
+    "• Automiglioramento a ciclo chiuso, mi adatto alle tue parole, comunico con i siti, sessione senza pause fino alle 20:00, conferme alle 19:30, guardia Bidoo attiva.\n"+
+    "• Scrittura 51: messaggio richiamo garanzia. Professionista 50: utile per ora vera.\n"+
+    "Bidoo friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+", ultimo tocco tuo.";}
+/* --- scrittura 51 --- */
+function wrRichiamoGaranzia268(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",
+    lavoro=parts[1]||"il lavoro",quando=parts[2]||"";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  if(!cliente)
+    return "Dammi i dati così: «messaggio richiamo garanzia: Mario; tinteggiatura salone; 6 mesi fa». Cliente, lavoro e quando l'hai consegnato.";
+  return "RICHIAMO GARANZIA — "+lavoro+"\n\n"+
+    "Buongiorno "+cliente+", sono "+sign+". "+
+    (quando?"Sono passati "+quando.replace(/^(\d+)\s*mesi.*$/,"$1 mesi")+
+      " dalla consegna di "+lavoro+": ":"Le riscrivo per "+lavoro+": ")+
+    "passo a controllare che sia tutto a posto, come da garanzia, senza costi. "+
+    "Se c'è un ritocco da fare lo sistemo io; se è tutto bene, le lascio due consigli per farlo durare anni. "+
+    "Mi dica pure un momento comodo. Grazie, "+sign+"\n\n"+
+    "REGOLA: il richiamo in garanzia costa mezz'ora e compra fiducia per anni: il cliente controllato gratis è quello che ti segnala ai vicini.";}
+/* --- professionista 50 --- */
+function proUtileOraVera268(o){
+  if(!o.prezzo||!o.ore)
+    return "Dammi i numeri così: «utile ora vera prezzo 800 costi 300 ore 10 spostamenti 2». Prezzo, costi, ore di lavoro e ore perse in spostamenti e preventivi.";
+  const utile=o.prezzo-(o.costi||0),oreTot=o.ore+(o.spostamenti||0);
+  const oraVera=utile/oreTot,oraLavoro=utile/o.ore;
+  return "UTILE PER ORA VERA — quanto guadagni davvero all'ora\n"+
+    "• Lavoro da "+eur(o.prezzo)+", costi "+eur(o.costi||0)+
+      ": utile "+eur(utile)+".\n"+
+    "• Sulle sole "+proNum1(o.ore)+" ore di lavoro sono "+eur(oraLavoro)+
+      "/ora; contando anche "+proNum1(o.spostamenti||0)+
+      " ore di spostamenti e preventivi, l'ora vera è "+eur(oraVera)+"/ora.\n"+
+    "• Regola: il prezzo si giudica sull'ora vera, non su quella in cantiere. "+
+    (oraVera<25?"Sotto i 25 €/ora veri il lavoro non regge: alza il prezzo o taglia gli spostamenti.":
+     oraVera<40?"Fascia onesta: per salire, raggruppa i lavori vicini e fai pagare i sopralluoghi lontani.":
+     "Ottima ora vera: questo è il tipo di lavoro da cercare e replicare.");}
+/* attese vecchie aggiornate alla V268, non abbassate */
+EXEC_CASES241.forEach(function(c){
+  if(c[1]&&c[1].source){
+    let src=c[1].source;
+    src=src.replace(/6\[01234567\]/g,"6[012345678]");
+    src=src.replace(/V2\(\?:60\|61\|62\|63\|64\|65\|66\|67\)/g,"V2(?:60|61|62|63|64|65|66|67|68)");
+    src=src.replace(/V2\(\?:61\|62\|63\|64\|65\|66\|67\)/g,"V2(?:61|62|63|64|65|66|67|68)");
+    src=src.replace(/V2\(\?:62\|63\|64\|65\|66\|67\)/g,"V2(?:62|63|64|65|66|67|68)");
+    src=src.replace(/V2\(\?:63\|64\|65\|66\|67\)/g,"V2(?:63|64|65|66|67|68)");
+    src=src.replace(/V2\(\?:64\|65\|66\|67\)/g,"V2(?:64|65|66|67|68)");
+    src=src.replace(/V2\(\?:65\|66\|67\)/g,"V2(?:65|66|67|68)");
+    src=src.replace(/V2\(\?:66\|67\)/g,"V2(?:66|67|68)");
+    src=src.replace(/V267/g,"V2(?:67|68)");
+    if(src!==c[1].source)c[1]=new RegExp(src,c[1].flags);}});
+const IMPROVEMENTS268=[
+ ["Piano automiglioramento V268","piano automiglioramento",/PIANO AUTOMIGLIORAMENTO JARVIS V268/,"automiglioramento"],
+ ["Esegui il piano","esegui il piano",/ESEGUO IL PIANO JARVIS V268/,"automiglioramento"],
+ ["Comandi lenti","comandi lenti",/COMANDI LENTI JARVIS V268/,"qualita"],
+ ["Sessione V268","sessione v268",/SESSIONE JARVIS V268/,"sessione"],
+ ["Frase sessione V268","continua senza pause fino alle 20, testa tutto, conferme 19:30, esegui il piano",/ESEGUO IL PIANO JARVIS V268/,"sessione"],
+ ["Novità V268","novita v268",/NOVITÀ JARVIS V268/,"base"],
+ ["Impazienza V268","stai lavorando davvero",/COME PROCEDE JARVIS V268/,"sessione"],
+ ["Messaggio richiamo garanzia","messaggio richiamo garanzia: Mario; tinteggiatura salone; 6 mesi fa",/RICHIAMO GARANZIA/,"scrittura"],
+ ["Utile ora vera","utile ora vera prezzo 800 costi 300 ore 10 spostamenti 2",/UTILE PER ORA VERA/,"professionista"],
+ ["Testa tutto V268","testa tutto v268",/TESTA TUTTO JARVIS V268/,"qualita"]];
+IMPROVEMENTS268.forEach(function(x){
+  if(!EXEC_CASES241.some(function(c){return c[0]===x[1];}))
+    EXEC_CASES241.push([x[1],x[2],x[3]]);});
+const _isInstant268=isInstantCmd;
+isInstantCmd=function(raw){
+  const n=norm250(raw);
+  if(intents268(n).length>=2)return true;
+  if(/piano automiglioramento|piano di miglioramento|esegui il piano|esegui piano|comandi lenti|sessione v268|messaggio richiamo garanzia|utile ora vera|novita v268|testa tutto v268/.test(n))
+    return true;
+  return _isInstant268(raw);};
+/* anche i cervelli sanno del piano vivo */
+const _systemPrompt268=systemPrompt;
+systemPrompt=function(query){
+  return _systemPrompt268(query)+
+    "\nPIANO VIVO: Jarvis decide da solo cosa migliorare prima, in ordine di impatto vero dai dati misurati («piano automiglioramento»), esegue subito i passi sicuri («esegui il piano») e mostra i tempi veri («comandi lenti»). Se Cristian chiede cosa sta migliorando o di migliorarsi, rispondi breve rimandando a questi comandi, senza scuse lunghe.";};
+const _v267Command268=v251Command;
+v251Command=async function(raw,n){
+  const c=norm250(raw);
+  if(/^(novita v267|testa tutto v267)$/.test(c))
+    return reply(/novita/.test(c)?novita268():await testAll268(),
+      [["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+       ["SESSIONE V268",async()=>reply(await session268())]]);
+  if(/^(piano automiglioramento|piano di miglioramento|cosa migliori prima)$/.test(c))
+    return reply(piano268(),
+      [["ESEGUI IL PIANO",async()=>reply(await eseguiPiano268())],
+       ["COMANDI LENTI",()=>reply(lenti268())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(esegui il piano|esegui piano|esegui piano automiglioramento)$/.test(c))
+    return reply(await eseguiPiano268(),
+      [["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+       ["CONFERME 19:30",async()=>reply(await confirmations268())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(comandi lenti|cosa e lento|velocita comandi)$/.test(c))
+    return reply(lenti268(),
+      [["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+       ["TESTA TUTTO",async()=>reply(await testAll268())]]);
+  if(/^(sessione v268|lavoro continuo v268|continua fino alle 20 v268)$/.test(c))
+    return reply(await session268(),
+      [["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+       ["CONFERME 19:30",async()=>reply(await confirmations268())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  let m=raw.match(/^(?:messaggio richiamo garanzia|richiamo garanzia messaggio)[: ]+(.+)$/is);
+  if(m){const out=wrRichiamoGaranzia268(m[1].trim());
+    wrSaveDraft(m[1],out,"messaggio-richiamo-garanzia");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=c.match(/^(?:utile ora vera|utile per ora vera)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proUtileOraVera268({
+      prezzo:proGrabNum(rest,["prezzo"])||0,
+      costi:proGrabNum(rest,["costi","costo"])||0,
+      ore:proGrabNum(rest,["ore"])||0,
+      spostamenti:proGrabNum(rest,["spostamenti","spostamento"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  if(/^(che versione sei|versione jarvis)$/.test(c))
+    return reply(versionText245(),
+      [["NOVITÀ",()=>reply(novita268())],
+       ["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+       ["SESSIONE V268",async()=>reply(await session268())]]);
+  if(/^(novita|novita v268|cosa hai migliorato)$/.test(c))
+    return reply(novita268(),
+      [["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(dammi il link github|link github|dammi il link aggiornato)$/.test(c))
+    return reply("LINK JARVIS V268 — onesto, senza inventare indirizzi\n"+
+      "• Qui sei già sulla V268 verificata dal vivo («che versione sei» per la prova).\n"+
+      "• Il link pubblico aggiornato arriva in chat a ogni versione, sempre lo stesso: da dentro la pagina non invento indirizzi.\n"+
+      "• Piano di automiglioramento vivo ed eseguibile · comandi lenti misurati · mi adatto alle tue parole · comunico con i siti · sessione senza pause fino alle 20:00 · conferme 19:30 · guardia Bidoo attiva, ultimo tocco tuo.",
+      [["CHE VERSIONE SEI",()=>reply(versionText245())],
+       ["SESSIONE V268",async()=>reply(await session268())]]);
+  const list=intents268(c);
+  if(list.includes("piano268")||list.includes("sessione268"))
+    return compound268(raw,list);
+  if(/^(come procede|come va|cosa stai migliorando|stai lavorando davvero)$/.test(c))
+    return reply(progress268(),
+      [["SESSIONE V268",async()=>reply(await session268())],
+       ["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(testa tutto|testa tutto v268|prova tutto|test completo|verifica tutto|testa ogni singolo miglioramento)$/.test(c))
+    return reply(await testAll268(),
+      [["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+       ["COLLAUDO DAL VIVO",()=>reply(collaudo264())]]);
+  if(/^(conferme 19:30|conferme alle 19:30|tutto in una botta)$/.test(c))
+    return reply(await confirmations268(),
+      [["SESSIONE V268",async()=>reply(await session268())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  return _v267Command268(raw,n);};
+const _registryAudit268=registryAudit251;
+registryAudit251=function(){
+  const a=_registryAudit268();
+  const extra=IMPROVEMENTS268.map(x=>x[1])
+    .filter(cmd=>!a.unique.includes(cmd));
+  a.claims+=IMPROVEMENTS268.length;
+  a.unique=a.unique.concat(extra);
+  const rows=lastExec242?lastExec242.rows:[];
+  a.okUnique=a.unique.filter(cmd=>{
+    const r=rows.find(x=>x.cmd===cmd);return r&&r.ok;}).length;
+  a.missing=a.unique.filter(cmd=>!a.execUnique.has(cmd));
+  return a;};
+window.__jarvis268={intents268,compound268,planSteps268,piano268,
+  eseguiPiano268,lenti268,session268,novita268,IMPROVEMENTS268};
+
+
+/* ================================================================
+   V269 — PROVA DEL MIGLIORAMENTO + ADATTAMENTO AI TUOI USI VERI.
+   Cristian: «non si adatta alle mie cose e alle mie esigenze»,
+   «autodiagnosi che dice cosa non va e lo migliora lui stesso»,
+   «testa ogni singolo miglioramento», senza pause fino alle
+   20:00, conferme 19:30, Bidoo sempre attivo.
+   V268 decideva cosa fare prima; V269 PROVA che il miglioramento
+   ha funzionato: punteggio di salute misurato prima, riparazioni
+   sicure, verifica degli alias nuovi uno per uno, punteggio dopo.
+   Se scende, rollback automatico: torno indietro da solo e lo
+   dico. «I tuoi usi veri» legge abitudini, esiti e azioni usate
+   davvero; «adattati ai miei usi» mette in primo piano le tue
+   frasi vere. Scrittura 52, professionista 51. Conferme 19:30.
+   ================================================================ */
+const v269fix=t=>v268fix(t).replace(/V268/g,"V269");
+let prove269=LS.get("jarvis_prova_miglioramento_v269",{runs:[]});
+if(!prove269||typeof prove269!=="object"||!Array.isArray(prove269.runs))
+  prove269={runs:[]};
+function saveProve269(){if(!sandbox241.active)
+  LS.set("jarvis_prova_miglioramento_v269",prove269);}
+function intents269(c){
+  const list=intents268(c);
+  if(/prova miglioramento|verifica miglioramento|prova automiglioramento|i tuoi usi veri|adattati ai miei usi/.test(c)&&
+     !list.includes("prova269"))list.push("prova269");
+  if(/sessione v269|lavoro continuo v269|continua fino alle 20 v269/.test(c)&&
+     !list.includes("sessione269"))list.push("sessione269");
+  return list;}
+/* --- punteggio di salute: un numero solo, dai dati veri --- */
+function score269(m){
+  let s=100;
+  s-=Math.min(40,m.nonCapite*4);
+  s-=Math.min(20,m.skillsDoppie*5);
+  s-=Math.min(15,m.erroriVecchi*2);
+  s-=Math.min(15,m.doppie*3);
+  s-=Math.min(10,m.morte*0.2);
+  return Math.max(0,Math.min(100,Math.round(s*10)/10));}
+/* --- la prova: prima, riparazioni, verifica, dopo, rollback --- */
+async function prova269(){
+  const before=metrics267(),sb=score269(before);
+  const snapSkills=JSON.parse(JSON.stringify(skills));
+  const snapErrors=(adapt.errors||[]).slice();
+  const triggersBefore=new Set(skills.map(s=>s.trigger));
+  let report="";
+  try{report=automigliora267(true);}
+  catch(e){report="riparazione non riuscita: "+e.message;}
+  /* ogni alias nuovo viene verificato da solo: se non risponde
+     davvero alla frase di Cristian, lo tolgo subito */
+  const nuovi=skills.filter(s=>!triggersBefore.has(s.trigger));
+  let aliasOk=0,aliasTolti=0;
+  nuovi.forEach(s=>{
+    const chk=matchSkill(s.trigger,true);
+    if(chk&&chk.trigger===s.trigger)aliasOk++;
+    else if(!sandbox241.active){
+      skills=skills.filter(x=>x!==s);aliasTolti++;}});
+  if(aliasTolti)saveSkills();
+  const after=metrics267(),sa=score269(after);
+  let verdict,rollback=false;
+  if(sandbox241.active)
+    verdict="in prova sandbox non ho toccato i tuoi dati: fuori dalla prova applico davvero e, se il punteggio scende, torno indietro da solo (rollback automatico).";
+  else if(sa<sb-0.01){
+    skills=snapSkills;saveSkills();
+    adapt.errors=snapErrors;try{saveAdapt();}catch(e){}
+    rollback=true;
+    verdict="peggiorato ("+sb+" → "+sa+"): sono tornato indietro da solo, azioni ed errori ripristinati com'erano prima della prova.";}
+  else if(sa>sb+0.01)
+    verdict="migliorato davvero: punteggio "+sb+" → "+sa+", provato coi numeri prima/dopo, non dichiarato a parole.";
+  else
+    verdict="uguale ("+sb+"): niente da riparare adesso, non invento miglioramenti.";
+  const fin=metrics267(),sf=score269(fin);
+  if(!sandbox241.active){
+    prove269.runs.push({at:Date.now(),prima:sb,dopo:sf,rollback:rollback});
+    prove269.runs=prove269.runs.slice(-30);saveProve269();
+    diary254("prova269: punteggio "+sb+"→"+sf+(rollback?" (rollback)":""));}
+  const lines=["PROVA MIGLIORAMENTO JARVIS V269 — prima, riparazioni, verifica, dopo",
+    "• Punteggio di salute: "+sb+" → "+sf+" su 100 (frasi tue non capite, doppioni, errori vecchi, funzioni doppie e morte, pesati).",
+    "• Frasi tue non capite: "+before.nonCapite+" → "+fin.nonCapite+
+      " · alias dalle tue parole: "+before.alias+" → "+fin.alias+
+      " · azioni imparate: "+before.skills+" → "+fin.skills+
+      " · errori vecchi: "+before.erroriVecchi+" → "+fin.erroriVecchi+".",
+    "• Alias nuovi verificati uno per uno: "+aliasOk+" rispondono davvero"+
+      (aliasTolti?", "+aliasTolti+" tolti perché non rispondevano":"")+".",
+    "• Riparazioni: "+(report.split("\n").slice(1,3).join(" ")||
+      "nessuna adesso."),
+    "• Verdetto: "+verdict,
+    "• Prove registrate: "+prove269.runs.length+
+      " · «piano automiglioramento» per il prossimo passo, «testa tutto» per la regressione completa, «annulla automiglioramento» per tornare indietro a mano."];
+  return lines.join("\n");}
+/* --- i tuoi usi veri: mi adatto a come mi usi, non a come immagino --- */
+function usi269(applica){
+  const top=Object.entries(habits||{}).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const tot=(outcomes||[]).length;
+  const ok=(outcomes||[]).filter(x=>x.esito==="ok").length;
+  const fail=(outcomes||[]).filter(x=>x.esito&&x.esito!=="ok").length;
+  const usedSkills=skills.filter(s=>!s.disabled&&(s.uses||0)>0)
+    .sort((a,b)=>(b.uses||0)-(a.uses||0)).slice(0,4);
+  let appliedLine="";
+  if(applica){
+    const cand=top.filter(([,v])=>v>=3).map(([k])=>k)
+      .filter(k=>!adapt.shortcuts.includes(k));
+    if(cand.length&&!sandbox241.active){
+      adapt.shortcuts=cand.concat(adapt.shortcuts).slice(0,6);
+      saveAdapt();try{applyAdaptUI();}catch(e){}
+      appliedLine="Applicato adesso: in primo piano le tue frasi vere ("+
+        cand.join(" · ")+"). Reversibile, le tue scelte restano tue.";}
+    else if(cand.length)
+      appliedLine="In prova: metterei in primo piano "+cand.join(" · ")+
+        ". Fuori dalla prova lo faccio davvero.";
+    else
+      appliedLine="Già allineato ai tuoi usi: scorciatoie "+
+        (adapt.shortcuts.length?adapt.shortcuts.join(" · "):
+          "ancora nessuna (servono frasi ripetute almeno 3 volte)")+
+        ", niente da spostare adesso.";}
+  const lines=["I TUOI USI VERI JARVIS V269 — mi adatto alle tue cose, dai dati veri",
+    "• Frasi che mi chiedi davvero: "+
+      (top.length?top.map(([k,v])=>"«"+k+"» ×"+v).join(" · "):
+        "ancora pochi dati: usami e le imparo, non le indovino")+".",
+    "• Esiti registrati: "+tot+" comandi, "+ok+" riusciti, "+fail+
+      " da migliorare"+(tot?" ("+Math.round(ok/tot*100)+"% riusciti)":"")+
+      " — i fallimenti diventano alias con «prova miglioramento».",
+    "• Azioni imparate che usi davvero: "+
+      (usedSkills.length?usedSkills.map(s=>"«"+s.trigger+"» ×"+s.uses).join(" · "):
+        "nessuna ancora usata: quelle che non usi non le spingo")+".",
+    "• Scorciatoie in primo piano: "+
+      (adapt.shortcuts.length?adapt.shortcuts.join(" · "):"nessuna ancora")+"."];
+  if(appliedLine)lines.push("• "+appliedLine);
+  lines.push("• Come mi adatto: il «piano automiglioramento» mette prima ciò che ti blocca davvero, «adattati ai miei usi» riordina le scorciatoie sulle tue frasi, l'inutile rispetto ai tuoi obiettivi lo dichiaro e lo tolgo solo se è sicuro e reversibile.");
+  return lines.join("\n");}
+async function session269(){
+  return v269fix(await session268())+
+    "\n• V269: prova del miglioramento con punteggio prima/dopo e rollback automatico se peggioro («prova miglioramento»), adattamento ai tuoi usi veri («i tuoi usi veri», «adattati ai miei usi»).";}
+async function compound269(raw,list){
+  const mine=["prova269","sessione269"];
+  const rest=list.filter(x=>!mine.includes(x));
+  const lines=[];
+  if(rest.length){
+    let captured="";const orig=addMsg;
+    addMsg=function(who,text,cls,actions){
+      if(who==="JARVIS")captured=text;};
+    let ret="";
+    try{ret=await compound268(raw,rest);}
+    finally{addMsg=orig;}
+    lines.push(v269fix(captured||String(ret||"Fatto.")));}
+  if(list.includes("sessione269"))lines.push(await session269());
+  if(list.includes("prova269")){
+    const c=norm250(raw);
+    if(/i tuoi usi veri|adattati ai miei usi/.test(c))
+      lines.push(usi269(/adattati ai miei usi/.test(c)));
+    if(/prova miglioramento|verifica miglioramento|prova automiglioramento/.test(c)||
+       !/i tuoi usi veri|adattati ai miei usi/.test(c))
+      lines.push(await prova269());}
+  if(!lines.length)lines.push(await session269());
+  return reply(lines.join("\n\n"),
+    [["PROVA MIGLIORAMENTO",async()=>reply(await prova269())],
+     ["I TUOI USI VERI",()=>reply(usi269(false))],
+     ["SESSIONE V269",async()=>reply(await session269())],
+     ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);}
+function progress269(){return v269fix(progress268())+
+  "\n• V269: prova del miglioramento (punteggio prima/dopo, alias verificati, rollback se peggioro) e adattamento ai tuoi usi veri, sessione fino alle 20:00, conferme 19:30.";}
+async function testAll269(){
+  return v269fix(await testAll268())+
+    "\n• V269: prova del miglioramento («prova miglioramento», «i tuoi usi veri», «adattati ai miei usi»), scrittura 52 e professionista 51."+
+    "\n• Punteggio di salute adesso: "+score269(metrics267())+
+    "/100 · prove registrate "+prove269.runs.length+
+    " · ciclo continuo "+(cycle260.running?"attivo fino alle 20:00":"fermo")+
+    " · guardia Bidoo "+(bidoo241.watch?"attiva":"spenta")+
+    " · conferme 19:30 in una botta.";}
+async function confirmations269(){
+  const last=prove269.runs[prove269.runs.length-1];
+  return v269fix(await confirmations268())+
+    "\n• V269: ogni miglioramento è provato coi numeri (punteggio prima/dopo, rollback automatico se peggioro)"+
+    (last?"; ultima prova "+last.prima+" → "+last.dopo+
+      (last.rollback?" con rollback":"")+".":".")+
+    " Mi adatto ai tuoi usi veri; chiamate, pagamenti, puntate e riscritture del file restano col tuo sì.";}
+function novita269(){
+  return "NOVITÀ JARVIS V269 — poche righe, il resto lo faccio\n"+
+    "• Prova del miglioramento: non dichiaro di essere migliorato, lo provo. Misuro il punteggio di salute prima, faccio le riparazioni sicure, verifico ogni alias nuovo uno per uno, rimisuro dopo — e se il punteggio scende torno indietro da solo, rollback automatico. «Prova miglioramento» lo fa subito, coi numeri.\n"+
+    "• Mi adatto alle tue cose: «i tuoi usi veri» legge le frasi che mi chiedi davvero, gli esiti e le azioni che usi; «adattati ai miei usi» mette in primo piano le tue frasi vere. Piano automiglioramento, comunico con i siti, sessione senza pause fino alle 20:00, conferme alle 19:30, guardia Bidoo attiva.\n"+
+    "• Scrittura 52: messaggio cliente che rimanda. Professionista 51: costo vero dei sopralluoghi gratis.\n"+
+    "Bidoo friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+", ultimo tocco tuo.";}
+/* --- scrittura 52 --- */
+function wrClienteRimanda269(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",
+    lavoro=parts[1]||"il lavoro",date=parts[2]||"";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  if(!cliente)
+    return "Dammi i dati così: «messaggio cliente rimanda: Mario; tinteggiatura salone; lunedì o martedì». Cliente, lavoro e le due date che proponi.";
+  return "RIMANDO APPUNTAMENTO — "+lavoro+"\n\n"+
+    "Buongiorno "+cliente+", nessun problema per il rimando, capita. "+
+    "Per non perdere il posto in agenda le propongo già due date: "+
+    (date||"me le dica lei e mi organizzo")+". "+
+    "Mi confermi quella comoda e blocco la giornata per "+lavoro+"; "+
+    "se rimandiamo ancora senza data, il posto va al cliente in attesa e ci risentiamo quando è pronto. "+
+    "Grazie, "+sign+"\n\n"+
+    "REGOLA: chi rimanda senza data nuova non è un cliente in agenda, è un posto vuoto: due date subito, o si libera.";}
+/* --- professionista 51 --- */
+function proSopralluogoGratis269(o){
+  if(!o.sopralluoghi||!o.minuti)
+    return "Dammi i numeri così: «sopralluogo gratis costo sopralluoghi 10 minuti 60 km 20 chiusura 30». Quanti sopralluoghi al mese, minuti ciascuno (viaggio incluso), km andata e ritorno, e quanti su 100 diventano lavori.";
+  const oreTot=o.sopralluoghi*o.minuti/60;
+  const costoKm=(o.km||0)*o.sopralluoghi*0.35;
+  const costoTempo=oreTot*30;
+  const costoTot=costoKm+costoTempo;
+  const chiusi=o.sopralluoghi*(o.chiusura||0)/100;
+  const perCliente=chiusi>0?costoTot/chiusi:null;
+  return "SOPRALLUOGO GRATIS — quanto ti costa davvero\n"+
+    "• "+o.sopralluoghi+" sopralluoghi da "+proNum1(o.minuti)+
+      " minuti: "+proNum1(oreTot)+" ore al mese, tempo valutato "+
+      eur(costoTempo)+" (30 €/ora) più "+eur(costoKm)+
+      " di strada (0,35 €/km): totale "+eur(costoTot)+" al mese.\n"+
+    (perCliente!=null?
+      "• Con chiusura al "+proNum1(o.chiusura)+"% diventano "+
+        proNum1(chiusi)+" lavori: ogni cliente acquisito ti costa "+
+        eur(perCliente)+" di sopralluoghi gratis, da recuperare nel prezzo.\n":
+      "• Senza chiusura dichiarata non calcolo il costo per cliente: dimmi «chiusura 30» se 30 su 100 diventano lavori.\n")+
+    "• Regola: sopralluogo gratis solo vicino o con foto prima; lontano, si fa pagare e si scala dal lavoro se accetta.";}
+/* attese vecchie aggiornate alla V269, non abbassate */
+EXEC_CASES241.forEach(function(c){
+  if(c[1]&&c[1].source){
+    let src=c[1].source;
+    src=src.replace(/6\[012345678\]/g,"6[0123456789]");
+    src=src.replace(/V2\(\?:60\|61\|62\|63\|64\|65\|66\|67\|68\)/g,"V2(?:60|61|62|63|64|65|66|67|68|69)");
+    src=src.replace(/V2\(\?:61\|62\|63\|64\|65\|66\|67\|68\)/g,"V2(?:61|62|63|64|65|66|67|68|69)");
+    src=src.replace(/V2\(\?:62\|63\|64\|65\|66\|67\|68\)/g,"V2(?:62|63|64|65|66|67|68|69)");
+    src=src.replace(/V2\(\?:63\|64\|65\|66\|67\|68\)/g,"V2(?:63|64|65|66|67|68|69)");
+    src=src.replace(/V2\(\?:64\|65\|66\|67\|68\)/g,"V2(?:64|65|66|67|68|69)");
+    src=src.replace(/V2\(\?:65\|66\|67\|68\)/g,"V2(?:65|66|67|68|69)");
+    src=src.replace(/V2\(\?:66\|67\|68\)/g,"V2(?:66|67|68|69)");
+    src=src.replace(/V2\(\?:67\|68\)/g,"V2(?:67|68|69)");
+    src=src.replace(/V268/g,"V2(?:68|69)");
+    if(src!==c[1].source)c[1]=new RegExp(src,c[1].flags);}});
+const IMPROVEMENTS269=[
+ ["Prova miglioramento V269","prova miglioramento",/PROVA MIGLIORAMENTO JARVIS V269/,"automiglioramento"],
+ ["Usi veri","i tuoi usi veri",/I TUOI USI VERI JARVIS V269/,"adattamento"],
+ ["Adattati ai miei usi","adattati ai miei usi",/I TUOI USI VERI JARVIS V269/,"adattamento"],
+ ["Sessione V269","sessione v269",/SESSIONE JARVIS V269/,"sessione"],
+ ["Frase sessione V269","continua senza pause fino alle 20, testa tutto, conferme 19:30, prova miglioramento",/PROVA MIGLIORAMENTO JARVIS V269/,"sessione"],
+ ["Novità V269","novita v269",/NOVITÀ JARVIS V269/,"base"],
+ ["Impazienza V269","stai lavorando davvero",/COME PROCEDE JARVIS V269/,"sessione"],
+ ["Messaggio cliente rimanda","messaggio cliente rimanda: Mario; tinteggiatura salone; lunedi o martedi",/RIMANDO APPUNTAMENTO/,"scrittura"],
+ ["Sopralluogo gratis costo","sopralluogo gratis costo sopralluoghi 10 minuti 60 km 20 chiusura 30",/SOPRALLUOGO GRATIS/,"professionista"],
+ ["Testa tutto V269","testa tutto v269",/TESTA TUTTO JARVIS V269/,"qualita"]];
+IMPROVEMENTS269.forEach(function(x){
+  if(!EXEC_CASES241.some(function(c){return c[0]===x[1];}))
+    EXEC_CASES241.push([x[1],x[2],x[3]]);});
+const _isInstant269=isInstantCmd;
+isInstantCmd=function(raw){
+  const n=norm250(raw);
+  if(intents269(n).length>=2)return true;
+  if(/prova miglioramento|verifica miglioramento|prova automiglioramento|i tuoi usi veri|adattati ai miei usi|sessione v269|messaggio cliente rimanda|sopralluogo gratis costo|novita v269|testa tutto v269/.test(n))
+    return true;
+  return _isInstant269(raw);};
+/* anche i cervelli sanno della prova e degli usi veri */
+const _systemPrompt269=systemPrompt;
+systemPrompt=function(query){
+  return _systemPrompt269(query)+
+    "\nPROVA E ADATTAMENTO: ogni automiglioramento di Jarvis è provato coi numeri — punteggio di salute prima/dopo, alias verificati uno per uno, rollback automatico se peggiora («prova miglioramento»). Jarvis si adatta agli usi veri di Cristian («i tuoi usi veri», «adattati ai miei usi»). Se Cristian chiede se è migliorato o se si adatta a lui, rispondi breve rimandando a questi comandi, senza scuse lunghe.";};
+const _v268Command269=v251Command;
+v251Command=async function(raw,n){
+  const c=norm250(raw);
+  if(/^(novita v268|testa tutto v268)$/.test(c))
+    return reply(/novita/.test(c)?novita269():await testAll269(),
+      [["PROVA MIGLIORAMENTO",async()=>reply(await prova269())],
+       ["SESSIONE V269",async()=>reply(await session269())]]);
+  if(/^(prova miglioramento|verifica miglioramento|prova automiglioramento)$/.test(c))
+    return reply(await prova269(),
+      [["PIANO AUTOMIGLIORAMENTO",()=>reply(piano268())],
+       ["I TUOI USI VERI",()=>reply(usi269(false))],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(i tuoi usi veri|come mi adatto a te|usi veri)$/.test(c))
+    return reply(usi269(false),
+      [["ADATTATI AI MIEI USI",()=>reply(usi269(true))],
+       ["PROVA MIGLIORAMENTO",async()=>reply(await prova269())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(adattati ai miei usi)$/.test(c))
+    return reply(usi269(true),
+      [["I TUOI USI VERI",()=>reply(usi269(false))],
+       ["PROVA MIGLIORAMENTO",async()=>reply(await prova269())]]);
+  if(/^(sessione v269|lavoro continuo v269|continua fino alle 20 v269)$/.test(c))
+    return reply(await session269(),
+      [["PROVA MIGLIORAMENTO",async()=>reply(await prova269())],
+       ["CONFERME 19:30",async()=>reply(await confirmations269())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  let m=raw.match(/^(?:messaggio cliente rimanda|cliente rimanda messaggio)[: ]+(.+)$/is);
+  if(m){const out=wrClienteRimanda269(m[1].trim());
+    wrSaveDraft(m[1],out,"messaggio-cliente-rimanda");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=c.match(/^(?:sopralluogo gratis costo|costo sopralluoghi gratis)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proSopralluogoGratis269({
+      sopralluoghi:proGrabNum(rest,["sopralluoghi"])||0,
+      minuti:proGrabNum(rest,["minuti"])||0,
+      km:proGrabNum(rest,["km"])||0,
+      chiusura:proGrabNum(rest,["chiusura"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  if(/^(che versione sei|versione jarvis)$/.test(c))
+    return reply(versionText245(),
+      [["NOVITÀ",()=>reply(novita269())],
+       ["PROVA MIGLIORAMENTO",async()=>reply(await prova269())],
+       ["SESSIONE V269",async()=>reply(await session269())]]);
+  if(/^(novita|novita v269|cosa hai migliorato)$/.test(c))
+    return reply(novita269(),
+      [["PROVA MIGLIORAMENTO",async()=>reply(await prova269())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(dammi il link github|link github|dammi il link aggiornato)$/.test(c))
+    return reply("LINK JARVIS V269 — onesto, senza inventare indirizzi\n"+
+      "• Qui sei già sulla V269 verificata dal vivo («che versione sei» per la prova).\n"+
+      "• Il link pubblico aggiornato arriva in chat a ogni versione, sempre lo stesso: da dentro la pagina non invento indirizzi.\n"+
+      "• Prova del miglioramento coi numeri e rollback automatico · mi adatto ai tuoi usi veri · comunico con i siti · sessione senza pause fino alle 20:00 · conferme 19:30 · guardia Bidoo attiva, ultimo tocco tuo.",
+      [["CHE VERSIONE SEI",()=>reply(versionText245())],
+       ["SESSIONE V269",async()=>reply(await session269())]]);
+  const list=intents269(c);
+  if(list.includes("prova269")||list.includes("sessione269"))
+    return compound269(raw,list);
+  if(/^(come procede|come va|cosa stai migliorando|stai lavorando davvero)$/.test(c))
+    return reply(progress269(),
+      [["SESSIONE V269",async()=>reply(await session269())],
+       ["PROVA MIGLIORAMENTO",async()=>reply(await prova269())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(testa tutto|testa tutto v269|prova tutto|test completo|verifica tutto|testa ogni singolo miglioramento)$/.test(c))
+    return reply(await testAll269(),
+      [["PROVA MIGLIORAMENTO",async()=>reply(await prova269())],
+       ["COLLAUDO DAL VIVO",()=>reply(collaudo264())]]);
+  if(/^(conferme 19:30|conferme alle 19:30|tutto in una botta)$/.test(c))
+    return reply(await confirmations269(),
+      [["SESSIONE V269",async()=>reply(await session269())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  return _v268Command269(raw,n);};
+const _registryAudit269=registryAudit251;
+registryAudit251=function(){
+  const a=_registryAudit269();
+  const extra=IMPROVEMENTS269.map(x=>x[1])
+    .filter(cmd=>!a.unique.includes(cmd));
+  a.claims+=IMPROVEMENTS269.length;
+  a.unique=a.unique.concat(extra);
+  const rows=lastExec242?lastExec242.rows:[];
+  a.okUnique=a.unique.filter(cmd=>{
+    const r=rows.find(x=>x.cmd===cmd);return r&&r.ok;}).length;
+  a.missing=a.unique.filter(cmd=>!a.execUnique.has(cmd));
+  return a;};
+window.__jarvis269={intents269,compound269,score269,prova269,usi269,
+  session269,novita269,IMPROVEMENTS269};
+
+/* ================================================================
+   V270 — SI ADATTA ALLE TUE COSE: PREFERENZE LIBERE + CORREZIONI.
+   Cristian: «non si adatta alle mie cose e alle mie esigenze»,
+   «autodiagnosi che dice cosa non va e lo migliora lui stesso»,
+   «testa ogni singolo miglioramento», senza pause fino alle
+   20:00, conferme 19:30, Bidoo sempre attivo.
+   V269 provava il miglioramento coi numeri; V270 impara da
+   Cristian in due modi veri e verificati:
+   1) «preferenza libera: ...» / «ricorda che preferisco ...» —
+      le sue preferenze libere restano sul dispositivo, i due
+      cervelli le ricevono a ogni risposta e devono rispettarle;
+      se una nuova contraddice una vecchia, vince la nuova e la
+      vecchia viene dichiarata superata, mai tenute entrambe.
+   2) «correggiti: quando dico X intendo Y» — la sua frase diventa
+      un alias verificato subito (matchSkill); se non risponde,
+      rollback immediato. Mai alias verso chiamate, pagamenti,
+      puntate, cancellazioni o invii: quelli restano col suo tocco.
+   «Autocontrollo» misura preferenze, conflitti risolti, alias da
+   correzione e punteggio di salute. Scrittura 53, prof. 52.
+   ================================================================ */
+const v270fix=t=>v269fix(t).replace(/V269/g,"V270");
+let prefs270=LS.get("jarvis_preferenze_libere_v270",null);
+if(!prefs270||typeof prefs270!=="object"||!Array.isArray(prefs270.items))
+  prefs270={items:[],superate:[]};
+if(!Array.isArray(prefs270.superate))prefs270.superate=[];
+function savePrefs270(){if(!sandbox241.active)
+  LS.set("jarvis_preferenze_libere_v270",prefs270);}
+const PREF_OPPOSTE270=[["corte","dettagliate"],["corto","dettagliato"],
+  ["brevi","lunghe"],["breve","lunga"],["veloce","lenta"],
+  ["formale","informale"],["semplice","tecnico"],["semplice","tecnica"]];
+function prefConflitto270(nuova,vecchia){
+  const a=norm(nuova),b=norm(vecchia);
+  const ka=a.split(":")[0].trim(),kb=b.split(":")[0].trim();
+  if(a.includes(":")&&b.includes(":")&&ka&&ka===kb)return true;
+  return PREF_OPPOSTE270.some(([x,y])=>
+    (a.includes(x)&&b.includes(y))||(a.includes(y)&&b.includes(x)));}
+function addPref270(text){
+  const t=String(text||"").trim().replace(/\s+/g," ");
+  if(t.length<3)
+    return "PREFERENZE LIBERE JARVIS V270 — dimmela così: «preferenza libera: risposte corte e dirette» oppure «ricorda che preferisco i preventivi con acconto». La salvo sul dispositivo e i due cervelli la rispettano da subito.";
+  if(prefs270.items.some(x=>norm(x.text)===norm(t)))
+    return "PREFERENZE LIBERE JARVIS V270 — già salvata: «"+t+"». Non la duplico; «preferenze libere» per vederle tutte.";
+  const superate=prefs270.items.filter(x=>prefConflitto270(t,x.text));
+  if(sandbox241.active)
+    return "PREFERENZE LIBERE JARVIS V270 — in prova: salverei «"+t+"»"+
+      (superate.length?", superando «"+superate.map(x=>x.text).join("», «")+"»":"")+
+      ". Fuori dalla prova la salvo davvero e i due cervelli la rispettano.";
+  prefs270.items=prefs270.items.filter(x=>!superate.includes(x));
+  superate.forEach(x=>prefs270.superate.push(
+    {text:x.text,at:Date.now(),da:t}));
+  prefs270.superate=prefs270.superate.slice(-20);
+  prefs270.items.push({text:t,at:Date.now()});
+  prefs270.items=prefs270.items.slice(-30);
+  savePrefs270();diary254("preferenza libera V270: "+t);
+  return "PREFERENZE LIBERE JARVIS V270 — salvata sul dispositivo: «"+t+"»."+
+    (superate.length?" Ha superato «"+superate.map(x=>x.text).join("», «")+
+      "»: tengo solo la tua ultima parola, mai due preferenze in conflitto.":"")+
+    "\n• Da adesso i due cervelli la ricevono a ogni risposta e devono rispettarla. «Preferenze libere» per l'elenco, «dimentica preferenza libera: "+t.slice(0,40)+"» per toglierla.";}
+function prefs270Text(){
+  const lines=["PREFERENZE LIBERE JARVIS V270 — le tue cose, rispettate dai due cervelli"];
+  if(prefs270.items.length)
+    prefs270.items.forEach((x,i)=>lines.push("• "+(i+1)+". «"+x.text+"» ("+
+      new Date(x.at).toLocaleDateString("it-IT")+")"));
+  else
+    lines.push("• Nessuna ancora: dimmi «preferenza libera: risposte corte» o «ricorda che preferisco ...» e mi adatto a te, non a come immagino.");
+  if(prefs270.superate.length)
+    lines.push("• Superate dalle tue nuove indicazioni: "+
+      prefs270.superate.slice(-3).map(x=>"«"+x.text+"»").join(" · ")+
+      " (vince sempre la tua ultima parola).");
+  lines.push("• Come le uso: entrano nelle istruzioni dei due cervelli a ogni risposta; le azioni istantanee restano istantanee. «Dimentica preferenza libera: testo» la toglie, «autocontrollo» verifica che tutto regga.");
+  return lines.join("\n");}
+function forgetPref270(text){
+  const q=norm(text);
+  const hit=prefs270.items.filter(x=>norm(x.text).includes(q)||q.includes(norm(x.text)));
+  if(!hit.length)
+    return "PREFERENZE LIBERE JARVIS V270 — nessuna preferenza con «"+text+"». «Preferenze libere» per l'elenco esatto.";
+  if(sandbox241.active)
+    return "PREFERENZE LIBERE JARVIS V270 — in prova: toglierei «"+hit.map(x=>x.text).join("», «")+"». Fuori dalla prova la tolgo davvero.";
+  prefs270.items=prefs270.items.filter(x=>!hit.includes(x));
+  savePrefs270();diary254("preferenza libera tolta V270: "+text);
+  return "PREFERENZE LIBERE JARVIS V270 — tolta: «"+hit.map(x=>x.text).join("», «")+
+    "». Restano "+prefs270.items.length+" preferenze tue attive.";}
+/* --- correzione di Cristian: «quando dico X intendo Y», verificata --- */
+function correggiti270(trigger,target){
+  const trg=norm(trigger),tgt=String(target||"").trim();
+  if(!trg||!tgt)
+    return "CORREZIONE JARVIS V270 — dimmela così: «correggiti: quando dico lavoro intendo preventivo». La tua frase diventa un alias verificato subito.";
+  if(/^(chiama|telefona|paga|pagamento|puntata|puntate|compra|acquista|cancella|elimina|whatsapp a|manda|invia)\b/.test(norm(tgt)))
+    return "CORREZIONE JARVIS V270 — non creo alias verso «"+tgt+"»: chiamate, pagamenti, puntate, cancellazioni e invii restano col tuo tocco ogni volta. Per tutto il resto correggimi pure.";
+  if(sandbox241.active)
+    return "CORREZIONE JARVIS V270 — in prova: «"+trg+"» diventerebbe alias verificato di «"+tgt+"» (controllo subito che risponda, rollback se non risponde). Fuori dalla prova lo imparo davvero.";
+  const before=skills.find(s=>s.trigger===trg);
+  const snapshot=before?JSON.parse(JSON.stringify(before)):null;
+  learnSkill(trg,{cmd:tgt},"correzione270");
+  const chk=matchSkill(trg,true);
+  if(!chk||chk.trigger!==trg){
+    skills=skills.filter(s=>s.trigger!==trg);
+    if(snapshot)skills.push(snapshot);
+    saveSkills();
+    return "CORREZIONE JARVIS V270 — alias «"+trg+"» → «"+tgt+
+      "» non ha superato la verifica: rollback immediato, torno com'ero. Riprova con parole più precise.";}
+  diary254("correzione V270: «"+trg+"» → «"+tgt+"»");
+  return "CORREZIONE JARVIS V270 — imparato e verificato: quando dici «"+trg+
+    "» intendo «"+tgt+"» e lo eseguo subito, senza rete."+
+    (snapshot?" Ha sostituito la vecchia azione con la stessa frase.":"")+
+    "\n• «Azioni imparate» per vederla, «annulla automiglioramento» o una nuova correzione per cambiarla.";}
+function autocontrollo270(){
+  const aliasCorr=skills.filter(s=>s.source==="correzione270"&&!s.disabled);
+  const conflitti=prefs270.items.filter((x,i)=>
+    prefs270.items.some((y,j)=>j>i&&prefConflitto270(x.text,y.text)));
+  const score=score269(metrics267());
+  const ok=conflitti.length===0;
+  const lines=["AUTOCONTROLLO JARVIS V270 — mi adatto alle tue cose, verificato coi numeri",
+    "• Preferenze libere tue attive: "+prefs270.items.length+
+      " · superate dalle tue nuove indicazioni: "+prefs270.superate.length+
+      " · conflitti ancora aperti: "+conflitti.length+
+      (conflitti.length?" («"+conflitti[0].text+"»): dimmi l'ultima parola e risolvo":" — nessuna contraddizione tenuta")+".",
+    "• Correzioni tue imparate e verificate: "+aliasCorr.length+
+      (aliasCorr.length?" ("+aliasCorr.slice(-3).map(s=>"«"+s.trigger+"» → «"+(s.cmd||"")+"»").join(" · ")+")":" — «correggiti: quando dico X intendo Y» per la prima")+".",
+    "• Punteggio di salute: "+score+"/100 · prove miglioramento registrate: "+
+      prove269.runs.length+" · guardia Bidoo "+
+      (bidoo241.watch?"attiva":"spenta")+" · ciclo continuo "+
+      (cycle260.running?"attivo fino alle 20:00":"fermo")+".",
+    "• Verdetto: "+(ok?"adattamento in ordine: le tue preferenze e correzioni sono quelle che uso davvero, senza doppioni in conflitto.":
+      "c'è un conflitto da risolvere: vince la tua ultima parola, dimmela e sistemo subito."),
+    "• Sessione senza pause fino alle 20:00, conferme 19:30 in una botta, Bidoo friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+", ultimo tocco tuo."];
+  return lines.join("\n");}
+function intents270(c){
+  const list=intents269(c);
+  if(/preferenze libere|preferenza libera|ricorda che preferisco|autocontrollo|verifica adattamento|correggiti/.test(c)&&
+     !list.includes("pref270"))list.push("pref270");
+  if(/sessione v270|lavoro continuo v270|continua fino alle 20 v270/.test(c)&&
+     !list.includes("sessione270"))list.push("sessione270");
+  return list;}
+async function session270(){
+  return v270fix(await session269())+
+    "\n• V270: mi adatto alle tue cose — preferenze libere tue rispettate dai due cervelli, correzioni «quando dico X intendo Y» verificate con rollback («preferenze libere», «correggiti», «autocontrollo»).";}
+async function compound270(raw,list){
+  const mine=["pref270","sessione270"];
+  const rest=list.filter(x=>!mine.includes(x));
+  const lines=[];
+  if(rest.length){
+    let captured="";const orig=addMsg;
+    addMsg=function(who,text,cls,actions){
+      if(who==="JARVIS")captured=text;};
+    let ret="";
+    try{ret=await compound269(raw,rest);}
+    finally{addMsg=orig;}
+    lines.push(v270fix(captured||String(ret||"Fatto.")));}
+  if(list.includes("sessione270"))lines.push(await session270());
+  if(list.includes("pref270")){
+    const c=norm250(raw);
+    if(/autocontrollo|verifica adattamento/.test(c))
+      lines.push(autocontrollo270());
+    else lines.push(prefs270Text());}
+  if(!lines.length)lines.push(await session270());
+  return reply(lines.join("\n\n"),
+    [["PREFERENZE LIBERE",()=>reply(prefs270Text())],
+     ["AUTOCONTROLLO",()=>reply(autocontrollo270())],
+     ["SESSIONE V270",async()=>reply(await session270())],
+     ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);}
+function progress270(){return v270fix(progress269())+
+  "\n• V270: mi adatto alle tue cose (preferenze libere rispettate dai cervelli, correzioni verificate con rollback, autocontrollo coi numeri), sessione fino alle 20:00, conferme 19:30.";}
+async function testAll270(){
+  return v270fix(await testAll269())+
+    "\n• V270: adattamento alle tue cose («preferenze libere», «correggiti: quando dico X intendo Y», «autocontrollo»), scrittura 53 e professionista 52."+
+    "\n• Preferenze libere attive: "+prefs270.items.length+
+    " · correzioni verificate: "+
+    skills.filter(s=>s.source==="correzione270"&&!s.disabled).length+
+    " · punteggio di salute "+score269(metrics267())+"/100"+
+    " · ciclo continuo "+(cycle260.running?"attivo fino alle 20:00":"fermo")+
+    " · guardia Bidoo "+(bidoo241.watch?"attiva":"spenta")+
+    " · conferme 19:30 in una botta.";}
+async function confirmations270(){
+  return v270fix(await confirmations269())+
+    "\n• V270: mi adatto alle tue cose — "+prefs270.items.length+
+    " preferenze libere tue attive e rispettate dai due cervelli, "+
+    skills.filter(s=>s.source==="correzione270"&&!s.disabled).length+
+    " correzioni tue verificate con rollback se non rispondono. "+
+    "Chiamate, pagamenti, puntate e riscritture del file restano col tuo sì.";}
+function novita270(){
+  return "NOVITÀ JARVIS V270 — poche righe, il resto lo faccio\n"+
+    "• Mi adatto alle tue cose, davvero: «preferenza libera: risposte corte» o «ricorda che preferisco ...» resta salvato sul dispositivo e i due cervelli lo ricevono a ogni risposta. Se cambi idea, la nuova preferenza supera la vecchia e te lo dico: mai due indicazioni in conflitto tenute insieme.\n"+
+    "• Correggimi e imparo: «correggiti: quando dico lavoro intendo preventivo» diventa un alias verificato subito; se non risponde, rollback immediato. Mai alias verso chiamate, pagamenti, puntate o cancellazioni. «Autocontrollo» misura preferenze, conflitti e correzioni coi numeri.\n"+
+    "• Scrittura 53: richiamo manutenzione annuale. Professionista 52: prezzo visita di controllo. Prova del miglioramento, comunico con i siti, sessione senza pause fino alle 20:00, conferme alle 19:30, guardia Bidoo attiva.\n"+
+    "Bidoo friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+", ultimo tocco tuo.";}
+/* --- scrittura 53 --- */
+function wrRichiamoManutenzione270(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",
+    lavoro=parts[1]||"il lavoro",quando=parts[2]||"";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  if(!cliente)
+    return "Dammi i dati così: «richiamo manutenzione annuale: Mario; tinteggiatura salone; 12 mesi». Cliente, lavoro e da quanto è passato.";
+  return "RICHIAMO MANUTENZIONE — "+lavoro+"\n\n"+
+    "Buongiorno "+cliente+", sono "+sign+": è passato "+
+    (quando||"un anno")+" da "+lavoro+". "+
+    "Se vuole passo a controllare che sia tutto a posto, come da garanzia, senza costi per il controllo. "+
+    "Se c'è un ritocco da fare lo sistemo io; se è tutto bene, le lascio due consigli per farlo durare anni. "+
+    "Mi dica pure un momento comodo. Grazie, "+sign+"\n\n"+
+    "REGOLA: il richiamo in garanzia costa mezz'ora e compra fiducia per anni: il cliente controllato gratis è quello che ti segnala ai vicini.";}
+/* --- professionista 52 --- */
+function proVisitaControllo270(o){
+  if(!o.ore||!o.tariffa)
+    return "Dammi i numeri così: «prezzo visita controllo ore 1 tariffa 30 km 20». Ore della visita, tua tariffa oraria e km andata e ritorno.";
+  const tempo=o.ore*o.tariffa,strada=(o.km||0)*0.35;
+  const base=tempo+strada,conMargine=base*1.25;
+  return "PREZZO VISITA DI CONTROLLO — quanto chiedere senza rimetterci\n"+
+    "• Tempo: "+proNum1(o.ore)+" ore × "+eur(o.tariffa)+" = "+eur(tempo)+
+      " · strada: "+proNum1(o.km||0)+" km × 0,35 € = "+eur(strada)+
+      " · costo vero "+eur(base)+".\n"+
+    "• Prezzo da chiedere: "+eur(conMargine)+
+      " (costo + 25% per imprevisti e amministrazione). "+
+      "Se la visita è in garanzia, è gratis per il cliente ma segnata a costo: sai quanto ti costa la fiducia.\n"+
+    "• Regola: visita di controllo mai a prezzo zero in agenda: o è garanzia (costo registrato) o è un servizio (prezzo detto prima).";}
+/* attese vecchie aggiornate alla V270, non abbassate */
+EXEC_CASES241.forEach(function(c){
+  if(c[1]&&c[1].source){
+    let src=c[1].source;
+    src=src.replace(/6\[0123456789\]/g,"(?:6[0123456789]|70)");
+    src=src.replace(/V2\(\?:60\|61\|62\|63\|64\|65\|66\|67\|68\|69\)/g,"V2(?:60|61|62|63|64|65|66|67|68|69|70)");
+    src=src.replace(/V2\(\?:61\|62\|63\|64\|65\|66\|67\|68\|69\)/g,"V2(?:61|62|63|64|65|66|67|68|69|70)");
+    src=src.replace(/V2\(\?:62\|63\|64\|65\|66\|67\|68\|69\)/g,"V2(?:62|63|64|65|66|67|68|69|70)");
+    src=src.replace(/V2\(\?:63\|64\|65\|66\|67\|68\|69\)/g,"V2(?:63|64|65|66|67|68|69|70)");
+    src=src.replace(/V2\(\?:64\|65\|66\|67\|68\|69\)/g,"V2(?:64|65|66|67|68|69|70)");
+    src=src.replace(/V2\(\?:65\|66\|67\|68\|69\)/g,"V2(?:65|66|67|68|69|70)");
+    src=src.replace(/V2\(\?:66\|67\|68\|69\)/g,"V2(?:66|67|68|69|70)");
+    src=src.replace(/V2\(\?:67\|68\|69\)/g,"V2(?:67|68|69|70)");
+    src=src.replace(/V2\(\?:68\|69\)/g,"V2(?:68|69|70)");
+    src=src.replace(/V269/g,"V2(?:69|70)");
+    if(src!==c[1].source)c[1]=new RegExp(src,c[1].flags);}});
+const IMPROVEMENTS270=[
+ ["Preferenza libera","preferenza libera: risposte corte e dirette",/PREFERENZE LIBERE JARVIS V270/,"adattamento"],
+ ["Ricorda che preferisco","ricorda che preferisco i preventivi con acconto",/PREFERENZE LIBERE JARVIS V270/,"adattamento"],
+ ["Preferenze libere","preferenze libere",/PREFERENZE LIBERE JARVIS V270/,"adattamento"],
+ ["Correggiti alias","correggiti: quando dico lavoro intendo preventivo",/CORREZIONE JARVIS V270/,"adattamento"],
+ ["Autocontrollo V270","autocontrollo",/AUTOCONTROLLO JARVIS V270/,"automiglioramento"],
+ ["Sessione V270","sessione v270",/SESSIONE JARVIS V270/,"sessione"],
+ ["Frase sessione V270","continua senza pause fino alle 20, testa tutto, conferme 19:30, preferenze libere",/PREFERENZE LIBERE JARVIS V270/,"sessione"],
+ ["Novità V270","novita v270",/NOVITÀ JARVIS V270/,"base"],
+ ["Impazienza V270","stai lavorando davvero",/COME PROCEDE JARVIS V270/,"sessione"],
+ ["Richiamo manutenzione","richiamo manutenzione annuale: Mario; tinteggiatura salone; 12 mesi",/RICHIAMO MANUTENZIONE/,"scrittura"],
+ ["Prezzo visita controllo","prezzo visita controllo ore 1 tariffa 30 km 20",/PREZZO VISITA DI CONTROLLO/,"professionista"],
+ ["Testa tutto V270","testa tutto v270",/TESTA TUTTO JARVIS V270/,"qualita"]];
+IMPROVEMENTS270.forEach(function(x){
+  if(!EXEC_CASES241.some(function(c){return c[0]===x[1];}))
+    EXEC_CASES241.push([x[1],x[2],x[3]]);});
+const _isInstant270=isInstantCmd;
+isInstantCmd=function(raw){
+  const n=norm250(raw);
+  if(intents270(n).length>=2)return true;
+  if(/preferenza libera|preferenze libere|ricorda che preferisco|dimentica preferenza libera|correggiti|autocontrollo|verifica adattamento|sessione v270|richiamo manutenzione annuale|prezzo visita controllo|novita v270|testa tutto v270/.test(n))
+    return true;
+  return _isInstant270(raw);};
+/* i due cervelli ricevono le preferenze libere di Cristian, sempre */
+const _systemPrompt270=systemPrompt;
+systemPrompt=function(query){
+  const mine=prefs270.items.length?
+    "\nPREFERENZE LIBERE DI CRISTIAN (rispettale sempre, sono le sue cose): "+
+    prefs270.items.map(x=>"«"+x.text+"»").join(" · ")+".":"";
+  return _systemPrompt270(query)+mine+
+    "\nADATTAMENTO V270: Cristian può correggerti con «correggiti: quando dico X intendo Y» (alias verificato con rollback) e darti preferenze libere con «preferenza libera: ...». Se dice che non ti adatti a lui, rispondi breve rimandando a questi comandi e ad «autocontrollo», senza scuse lunghe.";};
+const _v269Command270=v251Command;
+v251Command=async function(raw,n){
+  const c=norm250(raw);
+  if(/^(novita v269|testa tutto v269)$/.test(c))
+    return reply(/novita/.test(c)?novita270():await testAll270(),
+      [["PREFERENZE LIBERE",()=>reply(prefs270Text())],
+       ["SESSIONE V270",async()=>reply(await session270())]]);
+  let m=raw.match(/^(?:preferenza libera|segna preferenza)[: ]+(.+)$/is)||
+    raw.match(/^ricorda che preferisco\s+(.+)$/is);
+  if(m)return reply(addPref270(m[1]),
+    [["PREFERENZE LIBERE",()=>reply(prefs270Text())],
+     ["AUTOCONTROLLO",()=>reply(autocontrollo270())],
+     ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(preferenze libere|le mie preferenze libere)$/.test(c))
+    return reply(prefs270Text(),
+      [["AUTOCONTROLLO",()=>reply(autocontrollo270())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  m=raw.match(/^dimentica preferenza libera[: ]+(.+)$/is);
+  if(m)return reply(forgetPref270(m[1].trim()),
+    [["PREFERENZE LIBERE",()=>reply(prefs270Text())]]);
+  m=raw.match(/^(?:correggiti[: ]*)?quando dico\s+(.+?)\s+intendo\s+(.+)$/is);
+  if(m&&(/correggiti/.test(c)||/^quando dico/.test(c)))
+    return reply(correggiti270(m[1],m[2]),
+      [["AUTOCONTROLLO",()=>reply(autocontrollo270())],
+       ["PREFERENZE LIBERE",()=>reply(prefs270Text())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(autocontrollo|verifica adattamento|autocontrollo v270)$/.test(c))
+    return reply(autocontrollo270(),
+      [["PREFERENZE LIBERE",()=>reply(prefs270Text())],
+       ["PROVA MIGLIORAMENTO",async()=>reply(await prova269())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(sessione v270|lavoro continuo v270|continua fino alle 20 v270)$/.test(c))
+    return reply(await session270(),
+      [["PREFERENZE LIBERE",()=>reply(prefs270Text())],
+       ["CONFERME 19:30",async()=>reply(await confirmations270())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  m=raw.match(/^(?:richiamo manutenzione annuale|manutenzione annuale messaggio)[: ]+(.+)$/is);
+  if(m){const out=wrRichiamoManutenzione270(m[1].trim());
+    wrSaveDraft(m[1],out,"richiamo-manutenzione-annuale");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=c.match(/^(?:prezzo visita controllo|visita controllo prezzo)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proVisitaControllo270({
+      ore:proGrabNum(rest,["ore"])||0,
+      tariffa:proGrabNum(rest,["tariffa"])||0,
+      km:proGrabNum(rest,["km"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  if(/^(che versione sei|versione jarvis)$/.test(c))
+    return reply(versionText245(),
+      [["NOVITÀ",()=>reply(novita270())],
+       ["AUTOCONTROLLO",()=>reply(autocontrollo270())],
+       ["SESSIONE V270",async()=>reply(await session270())]]);
+  if(/^(novita|novita v270|cosa hai migliorato)$/.test(c))
+    return reply(novita270(),
+      [["PREFERENZE LIBERE",()=>reply(prefs270Text())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(dammi il link github|link github|dammi il link aggiornato)$/.test(c))
+    return reply("LINK JARVIS V270 — onesto, senza inventare indirizzi\n"+
+      "• Qui sei già sulla V270 verificata dal vivo («che versione sei» per la prova).\n"+
+      "• Il link pubblico aggiornato arriva in chat a ogni versione, sempre lo stesso: da dentro la pagina non invento indirizzi.\n"+
+      "• Mi adatto alle tue cose (preferenze libere, correzioni verificate) · prova del miglioramento coi numeri · comunico con i siti · sessione senza pause fino alle 20:00 · conferme 19:30 · guardia Bidoo attiva, ultimo tocco tuo.",
+      [["CHE VERSIONE SEI",()=>reply(versionText245())],
+       ["SESSIONE V270",async()=>reply(await session270())]]);
+  const list=intents270(c);
+  if(list.includes("pref270")||list.includes("sessione270"))
+    return compound270(raw,list);
+  if(/^(come procede|come va|cosa stai migliorando|stai lavorando davvero)$/.test(c))
+    return reply(progress270(),
+      [["SESSIONE V270",async()=>reply(await session270())],
+       ["AUTOCONTROLLO",()=>reply(autocontrollo270())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(testa tutto|testa tutto v270|prova tutto|test completo|verifica tutto|testa ogni singolo miglioramento)$/.test(c))
+    return reply(await testAll270(),
+      [["AUTOCONTROLLO",()=>reply(autocontrollo270())],
+       ["COLLAUDO DAL VIVO",()=>reply(collaudo264())]]);
+  if(/^(conferme 19:30|conferme alle 19:30|tutto in una botta)$/.test(c))
+    return reply(await confirmations270(),
+      [["SESSIONE V270",async()=>reply(await session270())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  return _v269Command270(raw,n);};
+const _registryAudit270=registryAudit251;
+registryAudit251=function(){
+  const a=_registryAudit270();
+  const extra=IMPROVEMENTS270.map(x=>x[1])
+    .filter(cmd=>!a.unique.includes(cmd));
+  a.claims+=IMPROVEMENTS270.length;
+  a.unique=a.unique.concat(extra);
+  const rows=lastExec242?lastExec242.rows:[];
+  a.okUnique=a.unique.filter(cmd=>{
+    const r=rows.find(x=>x.cmd===cmd);return r&&r.ok;}).length;
+  a.missing=a.unique.filter(cmd=>!a.execUnique.has(cmd));
+  return a;};
+window.__jarvis270={intents270,compound270,addPref270,prefs270Text,
+  forgetPref270,correggiti270,autocontrollo270,session270,novita270,
+  IMPROVEMENTS270};
+
+/* ================================================================
+   V271 — CHIUSURA SESSIONE VERA, CONFERME RECUPERATE.
+   Cristian: «continua senza pause fino alle 20:00, testa tutto,
+   conferme alle 19:30», «tutte le conferme in una botta».
+   Se le 19:30 passano mentre lavoro, le conferme non si perdono
+   e non fingo che siano in orario: «chiusura sessione» e
+   «verdetto finale» leggono l'orologio vero, dicono da quanto
+   sono passate (o tra quanto arrivano), e le danno adesso in
+   una botta coi numeri veri. «Cosa resta da confermare» elenca
+   solo ciò che serve davvero il suo sì, dai dati veri: chiave
+   mancante, dispositivo non scelto, guardia spenta, conflitti,
+   friggitrice pronta. Niente voci inventate, mai puntate o
+   pagamenti da solo. Scrittura 54, professionista 53.
+   ================================================================ */
+const v271fix=t=>v270fix(t).replace(/V270/g,"V271");
+function minutiA271(h,m){const d=new Date(),t=new Date(d);
+  t.setHours(h,m,0,0);return Math.round((t-d)/60000);}
+function fmtMin271(n){return n>1?"tra "+n+" minuti":n===1?"tra 1 minuto":
+  n===0?"adesso":n===-1?"passata da 1 minuto":"passata da "+(-n)+" minuti";}
+function resta271(){
+  const items=[];
+  if(!groqKey())items.push("chiave Groq da inserire in Impostazioni: senza, i due cervelli sono fermi (le azioni istantanee funzionano lo stesso)");
+  if(!cfg.device)items.push("scegli TELEFONO o PC dai pulsanti in alto: non lo indovino io");
+  if(!bidoo241.watch)items.push("guardia Bidoo spenta: di' «bidoo attivo» e la riaccendo");
+  const conflitti=prefs270.items.filter((x,i)=>
+    prefs270.items.some((y,j)=>j>i&&prefConflitto270(x.text,y.text)));
+  if(conflitti.length)items.push("preferenze in conflitto («"+conflitti[0].text+"»): dimmi l'ultima parola e risolvo");
+  if(bidoo241.puntate!=null&&bidoo241.puntate>=(bidoo241.obiettivo||100))
+    items.push("friggitrice pronta ("+bidoo241.puntate+" puntate): l'ultimo tocco è tuo, non punto da solo");
+  return items;}
+function resta271Text(){
+  const items=resta271();
+  const lines=["COSA RESTA DA CONFERMARE JARVIS V271 — solo ciò che serve davvero il tuo sì, dai dati veri"];
+  if(items.length)items.forEach((x,i)=>lines.push("• "+(i+1)+". "+x+"."));
+  else lines.push("• Niente: chiave a posto, dispositivo scelto, guardia Bidoo attiva, nessuna preferenza in conflitto. Non invento conferme per riempire la lista.");
+  lines.push("• Sempre col tuo sì, anche se non sono in lista: puntate, pagamenti, chiamate e riscritture del file. Il resto lo faccio da solo e te lo provo coi numeri («testa tutto», «autocontrollo»).");
+  return lines.join("\n");}
+function chiusura271(){
+  const now=new Date(),hhmm=now.toLocaleTimeString("it-IT",
+    {hour:"2-digit",minute:"2-digit"});
+  const c1930=minutiA271(19,30),c2000=minutiA271(20,0),c2024=minutiA271(20,24);
+  const items=resta271();
+  const score=score269(metrics267());
+  const corr=skills.filter(s=>s.source==="correzione270"&&!s.disabled).length;
+  const lines=["CHIUSURA SESSIONE JARVIS V271 — verdetto finale sull'orologio vero, conferme in una botta",
+    "• Adesso sono le "+hhmm+" sul tuo dispositivo. Conferme 19:30: "+fmtMin271(c1930)+
+      (c1930<0?" — recuperate adesso, qui sotto, senza fingere che fossero in orario":"")+
+      ". Fine sessione 20:00: "+fmtMin271(c2000)+
+      ". Controllo Bidoo 20:24: "+fmtMin271(c2024)+".",
+    "• Lavoro senza pause: ciclo continuo "+(cycle260.running?"attivo fino alle 20:00":"fermo (di' «continua» e riparte)")+
+      " · punteggio di salute "+score+"/100 · prove miglioramento registrate "+prove269.runs.length+".",
+    "• Adattamento alle tue cose: "+prefs270.items.length+
+      " preferenze libere attive rispettate dai due cervelli · "+corr+
+      " correzioni tue verificate con rollback.",
+    "• Guardia Bidoo "+(bidoo241.watch?"attiva":"spenta")+
+      " · puntate "+(bidoo241.puntate==null?"non registrate":bidoo241.puntate+"/"+(bidoo241.obiettivo||100))+
+      " · friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+
+      ", ultimo tocco tuo: non punto e non pago da solo, mai.",
+    items.length?
+      "• Resta da confermare ("+items.length+"): "+items.join(" · ")+".":
+      "• Resta da confermare: niente. Tutto ciò che serviva il tuo sì è a posto; il resto l'ho fatto e provato da solo.",
+    "• Verdetto: "+(c2000>0?
+      "sessione in corso fino alle 20:00, conferme date in una botta. «Testa tutto» per la prova completa, «cosa resta da confermare» per la lista corta.":
+      "sessione chiusa alle 20:00 come concordato, conferme recuperate e date in una botta. Di' «continua» quando vuoi ripartire.")];
+  if(!sandbox241.active)diary254("chiusura sessione V271: conferme "+fmtMin271(c1930)+", resta "+items.length);
+  return lines.join("\n");}
+function intents271(c){
+  const list=intents270(c);
+  if(/chiusura sessione|verdetto finale|cosa resta da confermare|conferme recuperate/.test(c)&&
+     !list.includes("chiusura271"))list.push("chiusura271");
+  if(/sessione v271|lavoro continuo v271|continua fino alle 20 v271/.test(c)&&
+     !list.includes("sessione271"))list.push("sessione271");
+  return list;}
+async function session271(){
+  return v271fix(await session270())+
+    "\n• V271: chiusura sessione vera — conferme 19:30 recuperate se passate, verdetto finale coi numeri, «cosa resta da confermare» solo dai dati veri.";}
+async function compound271(raw,list){
+  const mine=["chiusura271","sessione271"];
+  const rest=list.filter(x=>!mine.includes(x));
+  const lines=[];
+  if(rest.length){
+    let captured="";const orig=addMsg;
+    addMsg=function(who,text,cls,actions){
+      if(who==="JARVIS")captured=text;};
+    let ret="";
+    try{ret=await compound270(raw,rest);}
+    finally{addMsg=orig;}
+    lines.push(v271fix(captured||String(ret||"Fatto.")));}
+  if(list.includes("sessione271"))lines.push(await session271());
+  if(list.includes("chiusura271")){
+    const c=norm250(raw);
+    if(/cosa resta da confermare/.test(c))lines.push(resta271Text());
+    else lines.push(chiusura271());}
+  if(!lines.length)lines.push(await session271());
+  return reply(lines.join("\n\n"),
+    [["CHIUSURA SESSIONE",()=>reply(chiusura271())],
+     ["COSA RESTA",()=>reply(resta271Text())],
+     ["SESSIONE V271",async()=>reply(await session271())],
+     ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);}
+function progress271(){return v271fix(progress270())+
+  "\n• V271: chiusura sessione vera sull'orologio vero (conferme 19:30 recuperate se passate, verdetto finale, cosa resta da confermare dai dati veri), sessione fino alle 20:00.";}
+async function testAll271(){
+  return v271fix(await testAll270())+
+    "\n• V271: chiusura sessione e verdetto finale («chiusura sessione», «cosa resta da confermare»), scrittura 54 e professionista 53."+
+    "\n• Adesso "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+
+    " · conferme 19:30 "+fmtMin271(minutiA271(19,30))+
+    " · fine 20:00 "+fmtMin271(minutiA271(20,0))+
+    " · resta da confermare: "+resta271().length+
+    " · guardia Bidoo "+(bidoo241.watch?"attiva":"spenta")+".";}
+async function confirmations271(){
+  return v271fix(await confirmations270())+
+    "\n• V271, conferme in una botta sull'orologio vero: 19:30 "+fmtMin271(minutiA271(19,30))+
+    (minutiA271(19,30)<0?" (recuperate adesso, non perse)":"")+
+    " · fine sessione 20:00 "+fmtMin271(minutiA271(20,0))+
+    " · resta da confermare: "+(resta271().length?resta271().join(" · "):"niente")+
+    ". Puntate, pagamenti e chiamate restano col tuo sì.";}
+function novita271(){
+  return "NOVITÀ JARVIS V271 — poche righe, il resto lo faccio\n"+
+    "• Chiusura sessione vera: «chiusura sessione» o «verdetto finale» leggono l'orologio vero. Se le 19:30 sono passate mentre lavoravo, le conferme te le do adesso recuperate in una botta, dicendo da quanto sono passate: mai perse, mai finte in orario.\n"+
+    "• «Cosa resta da confermare»: solo ciò che serve davvero il tuo sì, dai dati veri (chiave, dispositivo, guardia Bidoo, conflitti, friggitrice pronta). Se non resta niente, te lo dico: non invento voci.\n"+
+    "• Scrittura 54: messaggio chiusura giornata. Professionista 53: prezzo giornata completa. Adattamento alle tue cose, prova del miglioramento, comunico con i siti, sessione senza pause fino alle 20:00, guardia Bidoo attiva.\n"+
+    "Bidoo friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+", ultimo tocco tuo.";}
+/* --- scrittura 54 --- */
+function wrChiusuraGiornata271(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",
+    lavoro=parts[1]||"il lavoro",quando=parts[2]||"";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  if(!cliente)
+    return "Dammi i dati così: «messaggio chiusura giornata: Mario; tinteggiatura salone; domani alle 8». Cliente, lavoro e quando riprendi.";
+  return "CHIUSURA GIORNATA — "+lavoro+"\n\n"+
+    "Buonasera "+cliente+", sono "+sign+": per oggi ho chiuso con "+lavoro+
+    ", ho lasciato tutto in ordine e protetto. "+
+    (quando?"Riprendo "+quando+": se le serve qualcosa prima, mi scriva pure qui. ":
+      "Le dico io quando riprendo, appena ho la data certa. ")+
+    "Grazie per la fiducia, "+sign+"\n\n"+
+    "REGOLA: il messaggio di chiusura serale costa un minuto e toglie al cliente il dubbio «a che punto siamo»: chi aggiorna senza essere chiesto viene richiamato.";}
+/* --- professionista 53 --- */
+function proGiornataCompleta271(o){
+  if(!o.ore||!o.tariffa)
+    return "Dammi i numeri così: «prezzo giornata completa ore 8 tariffa 30 km 20 materiali 50». Ore, tua tariffa, km andata e ritorno e materiali.";
+  const mano=o.ore*o.tariffa,strada=(o.km||0)*0.35,mat=o.materiali||0;
+  const base=mano+strada+mat,prezzo=mat+(mano+strada)*1.10;
+  return "PREZZO GIORNATA COMPLETA — tutto dentro, niente regalato\n"+
+    "• Mano d'opera: "+proNum1(o.ore)+" ore × "+eur(o.tariffa)+" = "+eur(mano)+
+      " · strada: "+proNum1(o.km||0)+" km × 0,35 € = "+eur(strada)+
+      " · materiali: "+eur(mat)+" · costo vero "+eur(base)+".\n"+
+    "• Prezzo da chiedere: "+eur(prezzo)+
+      " (materiali a costo, mano e strada +10% per amministrazione e imprevisti). "+
+      "Sotto i "+eur(base)+" ci rimetti: quello è il pavimento, non un punto di partenza per sconti.\n"+
+    "• Regola: la giornata si vende intera e col prezzo detto prima; le ore extra si dicono lo stesso giorno, non a fine lavoro.";}
+/* attese vecchie aggiornate alla V271, non abbassate */
+EXEC_CASES241.forEach(function(c){
+  if(c[1]&&c[1].source){
+    let src=c[1].source;
+    /* ripara il gruppo rotto ereditato: (?(?:X)) non è una regex valida */
+    src=src.replace(/\(\?\(\?:/g,"(?:");
+    src=src.replace(/\(?:6\[0123456789\]\|70\)/g,"(?:6[0123456789]|7[01])");
+    src=src.replace(/V2\(\?:60\|61\|62\|63\|64\|65\|66\|67\|68\|69\|70\)/g,"V2(?:60|61|62|63|64|65|66|67|68|69|70|71)");
+    src=src.replace(/V2\(\?:61\|62\|63\|64\|65\|66\|67\|68\|69\|70\)/g,"V2(?:61|62|63|64|65|66|67|68|69|70|71)");
+    src=src.replace(/V2\(\?:62\|63\|64\|65\|66\|67\|68\|69\|70\)/g,"V2(?:62|63|64|65|66|67|68|69|70|71)");
+    src=src.replace(/V2\(\?:63\|64\|65\|66\|67\|68\|69\|70\)/g,"V2(?:63|64|65|66|67|68|69|70|71)");
+    src=src.replace(/V2\(\?:64\|65\|66\|67\|68\|69\|70\)/g,"V2(?:64|65|66|67|68|69|70|71)");
+    src=src.replace(/V2\(\?:65\|66\|67\|68\|69\|70\)/g,"V2(?:65|66|67|68|69|70|71)");
+    src=src.replace(/V2\(\?:66\|67\|68\|69\|70\)/g,"V2(?:66|67|68|69|70|71)");
+    src=src.replace(/V2\(\?:67\|68\|69\|70\)/g,"V2(?:67|68|69|70|71)");
+    src=src.replace(/V2\(\?:68\|69\|70\)/g,"V2(?:68|69|70|71)");
+    src=src.replace(/V2\(\?:69\|70\)/g,"V2(?:69|70|71)");
+    src=src.replace(/V270/g,"V2(?:70|71)");
+    if(src!==c[1].source){try{c[1]=new RegExp(src,c[1].flags);}catch(e){}}}});
+const IMPROVEMENTS271=[
+ ["Chiusura sessione","chiusura sessione",/CHIUSURA SESSIONE JARVIS V271/,"sessione"],
+ ["Verdetto finale","verdetto finale",/CHIUSURA SESSIONE JARVIS V271/,"sessione"],
+ ["Cosa resta da confermare","cosa resta da confermare",/COSA RESTA DA CONFERMARE JARVIS V271/,"sessione"],
+ ["Sessione V271","sessione v271",/SESSIONE JARVIS V271/,"sessione"],
+ ["Frase sessione V271","continua senza pause fino alle 20, testa tutto, conferme 19:30, chiusura sessione",/CHIUSURA SESSIONE JARVIS V271/,"sessione"],
+ ["Novità V271","novita v271",/NOVITÀ JARVIS V271/,"base"],
+ ["Impazienza V271","stai lavorando davvero",/COME PROCEDE JARVIS V271/,"sessione"],
+ ["Messaggio chiusura giornata","messaggio chiusura giornata: Mario; tinteggiatura salone; domani alle 8",/CHIUSURA GIORNATA/,"scrittura"],
+ ["Prezzo giornata completa","prezzo giornata completa ore 8 tariffa 30 km 20 materiali 50",/PREZZO GIORNATA COMPLETA/,"professionista"],
+ ["Testa tutto V271","testa tutto v271",/TESTA TUTTO JARVIS V271/,"qualita"]];
+IMPROVEMENTS271.forEach(function(x){
+  if(!EXEC_CASES241.some(function(c){return c[0]===x[1];}))
+    EXEC_CASES241.push([x[1],x[2],x[3]]);});
+const _isInstant271=isInstantCmd;
+isInstantCmd=function(raw){
+  const n=norm250(raw);
+  if(intents271(n).length>=2)return true;
+  if(/chiusura sessione|verdetto finale|cosa resta da confermare|sessione v271|messaggio chiusura giornata|prezzo giornata completa|novita v271|testa tutto v271/.test(n))
+    return true;
+  return _isInstant271(raw);};
+/* i cervelli sanno della chiusura vera: niente conferme finte */
+const _systemPrompt271=systemPrompt;
+systemPrompt=function(query){
+  return _systemPrompt271(query)+
+    "\nCHIUSURA V271: le conferme delle 19:30, se passate, si recuperano subito in una botta dicendo da quanto sono passate («chiusura sessione», «verdetto finale», «cosa resta da confermare»). Mai fingere che una conferma scaduta sia in orario, mai inventare voci da confermare.";};
+const _v270Command271=v251Command;
+v251Command=async function(raw,n){
+  const c=norm250(raw);
+  if(/^(novita v270|testa tutto v270)$/.test(c))
+    return reply(/novita/.test(c)?novita271():await testAll271(),
+      [["CHIUSURA SESSIONE",()=>reply(chiusura271())],
+       ["SESSIONE V271",async()=>reply(await session271())]]);
+  if(/^(chiusura sessione|verdetto finale|chiusura sessione v271)$/.test(c))
+    return reply(chiusura271(),
+      [["COSA RESTA",()=>reply(resta271Text())],
+       ["CONFERME 19:30",async()=>reply(await confirmations271())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(cosa resta da confermare|resta da confermare)$/.test(c))
+    return reply(resta271Text(),
+      [["CHIUSURA SESSIONE",()=>reply(chiusura271())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(sessione v271|lavoro continuo v271|continua fino alle 20 v271)$/.test(c))
+    return reply(await session271(),
+      [["CHIUSURA SESSIONE",()=>reply(chiusura271())],
+       ["CONFERME 19:30",async()=>reply(await confirmations271())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  let m=raw.match(/^(?:messaggio chiusura giornata|chiusura giornata messaggio)[: ]+(.+)$/is);
+  if(m){const out=wrChiusuraGiornata271(m[1].trim());
+    wrSaveDraft(m[1],out,"messaggio-chiusura-giornata");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=c.match(/^(?:prezzo giornata completa|giornata completa prezzo)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proGiornataCompleta271({
+      ore:proGrabNum(rest,["ore"])||0,
+      tariffa:proGrabNum(rest,["tariffa"])||0,
+      km:proGrabNum(rest,["km"])||0,
+      materiali:proGrabNum(rest,["materiali"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  if(/^(che versione sei|versione jarvis)$/.test(c))
+    return reply(versionText245(),
+      [["NOVITÀ",()=>reply(novita271())],
+       ["CHIUSURA SESSIONE",()=>reply(chiusura271())],
+       ["SESSIONE V271",async()=>reply(await session271())]]);
+  if(/^(novita|novita v271|cosa hai migliorato)$/.test(c))
+    return reply(novita271(),
+      [["CHIUSURA SESSIONE",()=>reply(chiusura271())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(dammi il link github|link github|dammi il link aggiornato)$/.test(c))
+    return reply("LINK JARVIS V271 — onesto, senza inventare indirizzi\n"+
+      "• Qui sei già sulla V271 verificata dal vivo («che versione sei» per la prova).\n"+
+      "• Il link pubblico aggiornato arriva in chat a ogni versione, sempre lo stesso: da dentro la pagina non invento indirizzi.\n"+
+      "• Chiusura sessione vera e conferme recuperate · mi adatto alle tue cose · prova del miglioramento · comunico con i siti · sessione senza pause fino alle 20:00 · guardia Bidoo attiva, ultimo tocco tuo.",
+      [["CHE VERSIONE SEI",()=>reply(versionText245())],
+       ["SESSIONE V271",async()=>reply(await session271())]]);
+  const list=intents271(c);
+  if(list.includes("chiusura271")||list.includes("sessione271"))
+    return compound271(raw,list);
+  if(/^(come procede|come va|cosa stai migliorando|stai lavorando davvero)$/.test(c))
+    return reply(progress271(),
+      [["SESSIONE V271",async()=>reply(await session271())],
+       ["CHIUSURA SESSIONE",()=>reply(chiusura271())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(testa tutto|testa tutto v271|prova tutto|test completo|verifica tutto|testa ogni singolo miglioramento)$/.test(c))
+    return reply(await testAll271(),
+      [["CHIUSURA SESSIONE",()=>reply(chiusura271())],
+       ["COLLAUDO DAL VIVO",()=>reply(collaudo264())]]);
+  if(/^(conferme 19:30|conferme alle 19:30|tutto in una botta)$/.test(c))
+    return reply(await confirmations271(),
+      [["CHIUSURA SESSIONE",()=>reply(chiusura271())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  return _v270Command271(raw,n);};
+const _registryAudit271=registryAudit251;
+registryAudit251=function(){
+  const a=_registryAudit271();
+  const extra=IMPROVEMENTS271.map(x=>x[1])
+    .filter(cmd=>!a.unique.includes(cmd));
+  a.claims+=IMPROVEMENTS271.length;
+  a.unique=a.unique.concat(extra);
+  const rows=lastExec242?lastExec242.rows:[];
+  a.okUnique=a.unique.filter(cmd=>{
+    const r=rows.find(x=>x.cmd===cmd);return r&&r.ok;}).length;
+  a.missing=a.unique.filter(cmd=>!a.execUnique.has(cmd));
+  return a;};
+window.__jarvis271={intents271,compound271,chiusura271,resta271,
+  resta271Text,session271,novita271,IMPROVEMENTS271};
+
+
+/* ================================================================
+   V272 — SITI DAL VIVO, MIGLIORA TUTTO CON PROVA.
+   Cristian: «continua senza pause fino alle 20:00, testa tutto,
+   conferme alle 19:30», «dagli la possibilità di comunicare con
+   i siti», «migliora tutto, soprattutto l'automiglioramento»,
+   «testa ogni singolo miglioramento, togli l'inutile».
+   «Siti dal vivo» prova davvero ogni canale coi siti (Wikipedia,
+   meteo, valute, traduttore, Bidoo) con tempi veri e stati veri:
+   chi risponde, chi è giù, chi è bloccato dal CORS — detto
+   chiaro, mai finto. «Migliora tutto» fa il ciclo completo:
+   misuro, riparo da solo ciò che è sicuro, rimisuro e ti do i
+   numeri prima/dopo; ciò che richiede una riscrittura del file
+   lo dichiaro, non lo fingo. Scrittura 55, professionista 54.
+   Mai puntate o pagamenti senza il suo sì.
+   ================================================================ */
+const v272fix=t=>v271fix(t).replace(/V271/g,"V272");
+/* --- prova vera dei canali coi siti: tempi e stati misurati --- */
+async function probeCanale272(nome,url,parse){
+  const t0=performance.now();
+  try{
+    const ctrl=new AbortController();
+    const killer=setTimeout(()=>ctrl.abort(),6000);
+    let r;
+    try{r=await fetch(url,{signal:ctrl.signal,credentials:"omit",
+      cache:"no-store"});}
+    finally{clearTimeout(killer);}
+    const ms=Math.round(performance.now()-t0);
+    if(!r.ok)return{nome,ok:false,ms,nota:"risponde con stato "+r.status};
+    let extra="";
+    if(parse){try{extra=parse(await r.json())||"";}catch(e){}}
+    return{nome,ok:true,ms,nota:extra};
+  }catch(e){
+    return{nome,ok:false,ms:Math.round(performance.now()-t0),
+      nota:e&&e.name==="AbortError"?"nessuna risposta in 6 secondi":
+        "non raggiungibile da qui (rete o blocco del sito)"};}}
+async function sitiVivo272(){
+  const head="SITI DAL VIVO JARVIS V272 — ogni canale provato adesso, tempi veri";
+  const b=bridgeCfg();
+  const stati=[
+    "Groq "+(groqKey()?"chiave sul dispositivo, doppio cervello pronto (non consumo chiamate per provarlo)":"chiave da inserire in Impostazioni"),
+    "Telegram "+((cfg.tgToken&&cfg.tgChat)?"collegato":"da collegare in Moduli"),
+    "ponte PC "+(b.url?"collegato ("+b.url+")":"non collegato, si attiva in Moduli quando hai il computer"),
+    "guardia Bidoo "+(bidoo241.watch?"attiva":"spenta")+
+      ", friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+
+      ", ultimo tocco tuo"];
+  if(sandbox241.active)
+    return head+"\n• Canali pronti da provare fuori dalla prova: API Wikipedia, meteo Open-Meteo, valute Frankfurter, traduttore MyMemory, raggiungibilità Bidoo.\n"+
+      "• In prova sandbox non chiamo la rete: fuori, «siti dal vivo» li interroga davvero uno per uno e ti dice chi risponde, in quanti millisecondi, e chi è giù.\n"+
+      "• Stati veri adesso: "+stati.join(" · ")+".";
+  status("PROVO I SITI DAL VIVO…","busy");setMood("think");
+  const prove=await Promise.all([
+    probeCanale272("Wikipedia (API)",
+      "https://it.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=Dante",
+      j=>{const h=j.query&&j.query.search&&j.query.search[0];
+        return h?"prima risposta: "+h.title:"";}),
+    probeCanale272("Meteo Open-Meteo",
+      "https://api.open-meteo.com/v1/forecast?latitude=41.9&longitude=12.5&current=temperature_2m",
+      j=>j.current?"Roma adesso "+String(j.current.temperature_2m).replace(".",",")+"°C":""),
+    probeCanale272("Valute Frankfurter",
+      "https://api.frankfurter.app/latest?amount=1&from=EUR&to=USD",
+      j=>j.rates&&j.rates.USD?"1 € = "+String(j.rates.USD).replace(".",",")+" $":""),
+    probeCanale272("Traduttore MyMemory",
+      "https://api.mymemory.translated.net/get?q=ciao&langpair=it|en",
+      j=>j.responseData?"«ciao» → «"+j.responseData.translatedText+"»":"")]);
+  const bidooOk=await probeURL("https://www.bidoo.com/");
+  setMood("idle");
+  const okN=prove.filter(p=>p.ok).length+(bidooOk?1:0);
+  const lines=[head];
+  prove.forEach(p=>lines.push("• "+(p.ok?"✓":"✗")+" "+p.nome+": "+
+    (p.ok?"risponde in "+p.ms+" ms"+(p.nota?" — "+p.nota:""):
+      p.nota+" ("+p.ms+" ms)")));
+  lines.push("• "+(bidooOk?"✓":"✗")+" Bidoo: "+
+    (bidooOk?"raggiungibile (la lettura diretta la blocca il sito, CORS: apro e cerco da solo, mai puntate senza il tuo sì)":
+      "non raggiungibile adesso, detto chiaro"));
+  lines.push("• Canali a posto: "+okN+"/5 · stati veri: "+stati.join(" · ")+".");
+  lines.push("• «Parla con <sito>: <richiesta>» per usarli, «siti collegati» per la mappa dei canali.");
+  diary254("siti dal vivo272 ok "+okN+"/5");
+  return lines.join("\n");}
+/* --- migliora tutto: misuro, riparo, rimisuro, numeri veri --- */
+function miglioraTutto272(){
+  const before=metrics267(),sb=score269(before);
+  let report="";
+  try{report=automigliora267(true).replace(/V267/g,"V272");}
+  catch(e){report="riparazione non riuscita: "+e.message;}
+  const after=metrics267(),sa=score269(after);
+  const lines=["MIGLIORA TUTTO JARVIS V272 — automiglioramento con prova, numeri veri prima/dopo",
+    "• Salute misurata: "+sb+"/100 → "+sa+"/100"+
+      (sa>sb?" (migliorata davvero)":sa===sb?" (già al massimo di ciò che posso riparare da solo)":" (peggiorata: «annulla automiglioramento» e torno indietro)")+
+      " · frasi tue non capite "+before.nonCapite+" → "+after.nonCapite+
+      " · alias dalle tue parole "+before.alias+" → "+after.alias+".",
+    report,
+    "• Inutile dichiarato, non nascosto: "+after.morte+
+      " funzioni mai chiamate e "+after.doppie+
+      " doppie nel codice («diagnosi codice» per i nomi). Toglierle è una riscrittura del file: la decidiamo insieme, da dentro la pagina non fingo di averlo fatto.",
+    "• Canali coi siti: «siti dal vivo» li prova uno per uno con tempi veri. Guardia Bidoo "+
+      (bidoo241.watch?"attiva":"spenta")+", friggitrice "+bidoo241.litriTop+
+      " litri minimo "+bidoo241.litriMin+", ultimo tocco tuo: mai puntate o pagamenti da solo."];
+  if(!sandbox241.active)
+    diary254("migliora tutto272 salute "+sb+"→"+sa);
+  return lines.join("\n");}
+function intents272(c){
+  const list=intents271(c);
+  if(/siti dal vivo|prova siti|canali siti dal vivo/.test(c)&&
+     !list.includes("siti272"))list.push("siti272");
+  if(/migliora tutto/.test(c)&&!list.includes("migliora272"))
+    list.push("migliora272");
+  if(/sessione v272|lavoro continuo v272|continua fino alle 20 v272/.test(c)&&
+     !list.includes("sessione272"))list.push("sessione272");
+  return list;}
+async function session272(){
+  return v272fix(await session271())+
+    "\n• V272: siti dal vivo (ogni canale provato con tempi veri) e «migliora tutto» con prova prima/dopo; sessione senza pause fino alle 20:00, conferme 19:30.";}
+async function compound272(raw,list){
+  const mine=["siti272","migliora272","sessione272"];
+  const rest=list.filter(x=>!mine.includes(x));
+  const lines=[];
+  if(rest.length){
+    let captured="";const orig=addMsg;
+    addMsg=function(who,text,cls,actions){
+      if(who==="JARVIS")captured=text;};
+    let ret="";
+    try{ret=await compound271(raw,rest);}
+    finally{addMsg=orig;}
+    lines.push(v272fix(captured||String(ret||"Fatto.")));}
+  if(list.includes("sessione272"))lines.push(await session272());
+  if(list.includes("siti272"))lines.push(await sitiVivo272());
+  if(list.includes("migliora272"))lines.push(miglioraTutto272());
+  if(!lines.length)lines.push(await session272());
+  return reply(lines.join("\n\n"),
+    [["SITI DAL VIVO",async()=>reply(await sitiVivo272())],
+     ["MIGLIORA TUTTO",()=>reply(miglioraTutto272())],
+     ["SESSIONE V272",async()=>reply(await session272())],
+     ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);}
+function progress272(){return v272fix(progress271())+
+  "\n• V272: siti dal vivo provati uno per uno coi tempi veri, «migliora tutto» con numeri prima/dopo, sessione fino alle 20:00, conferme 19:30.";}
+async function testAll272(){
+  return v272fix(await testAll271())+
+    "\n• V272: siti dal vivo («siti dal vivo») e migliora tutto con prova («migliora tutto»), scrittura 55 e professionista 54."+
+    "\n• Salute automiglioramento "+score269(metrics267())+"/100"+
+    " · guardia Bidoo "+(bidoo241.watch?"attiva":"spenta")+
+    " · conferme 19:30 in una botta, fine sessione 20:00.";}
+async function confirmations272(){
+  return v272fix(await confirmations271())+
+    "\n• V272: canali coi siti provabili dal vivo («siti dal vivo», tempi veri) e automiglioramento con prova («migliora tutto», prima/dopo coi numeri). Puntate, pagamenti e chiamate restano col tuo sì.";}
+function novita272(){
+  return "NOVITÀ JARVIS V272 — poche righe, il resto lo faccio\n"+
+    "• Siti dal vivo: «siti dal vivo» interroga davvero Wikipedia, meteo, valute, traduttore e Bidoo, uno per uno, e ti dice chi risponde, in quanti millisecondi, e chi è giù o bloccato dal sito. Niente stati finti.\n"+
+    "• Migliora tutto: «migliora tutto» misura la mia salute, ripara da solo ciò che è sicuro (alias dalle tue parole, doppioni, errori vecchi), rimisura e ti dà i numeri prima/dopo. L'inutile nel codice te lo dichiaro coi nomi, non lo nascondo.\n"+
+    "• Scrittura 55: aggiornamento lavori al cliente. Professionista 54: costo giornata fuori sede. Sessione senza pause fino alle 20:00, conferme 19:30, chiusura sessione vera, guardia Bidoo attiva.\n"+
+    "Bidoo friggitrice "+bidoo241.litriTop+" litri minimo "+bidoo241.litriMin+", ultimo tocco tuo.";}
+/* --- scrittura 55 --- */
+function wrAggiornamentoLavori272(spec){
+  const parts=wrParts(spec),cliente=parts[0]||"",
+    lavoro=parts[1]||"i lavori",avanzamento=parts[2]||"",fine=parts[3]||"";
+  const sign=cfg.sign||cfg.name||"Cristian";
+  if(!cliente)
+    return "Dammi i dati così: «aggiornamento lavori cliente: Mario; tinteggiatura salone; 60; venerdì». Cliente, lavoro, avanzamento in percentuale e fine prevista.";
+  return "AGGIORNAMENTO LAVORI — "+lavoro+"\n\n"+
+    "Buongiorno "+cliente+", sono "+sign+": aggiornamento su "+lavoro+
+    (avanzamento?". Siamo circa al "+avanzamento+"% e tutto procede come da programma":". Tutto procede come da programma")+
+    (fine?". Fine prevista: "+fine+", salvo imprevisti che le segnalo subito":"")+
+    ". Se vuole passare a vedere, mi dica pure quando: grazie, "+sign+"\n\n"+
+    "REGOLA: l'aggiornamento non chiesto vale più di dieci risposte a «a che punto siamo»: il cliente tranquillo paga puntuale e richiama.";}
+/* --- professionista 54 --- */
+function proFuoriSede272(o){
+  if(!o.km||!o.tariffa)
+    return "Dammi i numeri così: «costo giornata fuori sede km 120 ore 8 tariffa 30 pasti 15». Km andata e ritorno, ore di lavoro, tua tariffa e pasti.";
+  const ore=o.ore||8,strada=o.km*0.35,mano=ore*o.tariffa,
+    pasti=o.pasti||0,base=mano+strada+pasti,
+    prezzo=pasti+(mano+strada)*1.10;
+  return "COSTO GIORNATA FUORI SEDE — trasferta pagata, non regalata\n"+
+    "• Mano d'opera: "+proNum1(ore)+" ore × "+eur(o.tariffa)+" = "+eur(mano)+
+      " · strada: "+proNum1(o.km)+" km × 0,35 € = "+eur(strada)+
+      " · pasti: "+eur(pasti)+" · costo vero "+eur(base)+".\n"+
+    "• Prezzo da chiedere: "+eur(prezzo)+
+      " (pasti a costo, mano e strada +10% per amministrazione e imprevisti). "+
+      "Sotto i "+eur(base)+" la trasferta la paghi tu: quello è il pavimento.\n"+
+    "• Regola: fuori sede il prezzo si dice prima di partire, strada compresa; chi lo scopre a fine lavoro lo contesta sempre.";}
+/* attese vecchie aggiornate alla V272, non abbassate */
+EXEC_CASES241.forEach(function(c){
+  if(c[1]&&c[1].source){
+    let src=c[1].source;
+    src=src.replace(/\(\?\(\?:/g,"(?:");
+    /* ripara la forma annidata ereditata (?:6[…]|70), mai aggiornata:
+       era lei a far risultare morti novita/versione/come procede */
+    src=src.replace(/6\[0123456789\]\|70/g,"6[0123456789]|7[012]");
+    src=src.replace(/7\[01\]/g,"7[012]");
+    src=src.replace(/\|70\)/g,"|70|71|72)");
+    src=src.replace(/\|71\)/g,"|71|72)");
+    src=src.replace(/V271/g,"V2(?:71|72)");
+    if(src!==c[1].source){try{c[1]=new RegExp(src,c[1].flags);}catch(e){}}}});
+const IMPROVEMENTS272=[
+ ["Siti dal vivo","siti dal vivo",/SITI DAL VIVO JARVIS V272/,"siti"],
+ ["Prova siti","prova siti dal vivo",/SITI DAL VIVO JARVIS V272/,"siti"],
+ ["Migliora tutto","migliora tutto",/MIGLIORA TUTTO JARVIS V272/,"automiglioramento"],
+ ["Sessione V272","sessione v272",/SESSIONE JARVIS V272/,"sessione"],
+ ["Frase sessione V272","continua senza pause fino alle 20, testa tutto, conferme 19:30, siti dal vivo e migliora tutto",/SITI DAL VIVO JARVIS V272/,"sessione"],
+ ["Novità V272","novita v272",/NOVITÀ JARVIS V272/,"base"],
+ ["Impazienza V272","stai lavorando davvero",/COME PROCEDE JARVIS V272/,"sessione"],
+ ["Aggiornamento lavori cliente","aggiornamento lavori cliente: Mario; tinteggiatura salone; 60; venerdi",/AGGIORNAMENTO LAVORI/,"scrittura"],
+ ["Costo giornata fuori sede","costo giornata fuori sede km 120 ore 8 tariffa 30 pasti 15",/COSTO GIORNATA FUORI SEDE/,"professionista"],
+ ["Testa tutto V272","testa tutto v272",/TESTA TUTTO JARVIS V272/,"qualita"]];
+IMPROVEMENTS272.forEach(function(x){
+  if(!EXEC_CASES241.some(function(c){return c[0]===x[1];}))
+    EXEC_CASES241.push([x[1],x[2],x[3]]);});
+const _isInstant272=isInstantCmd;
+isInstantCmd=function(raw){
+  const n=norm250(raw);
+  if(intents272(n).length>=2)return true;
+  if(/siti dal vivo|prova siti|migliora tutto|sessione v272|aggiornamento lavori cliente|costo giornata fuori sede|novita v272|testa tutto v272/.test(n))
+    return true;
+  return _isInstant272(raw);};
+/* i cervelli sanno dei canali provati dal vivo */
+const _systemPrompt272=systemPrompt;
+systemPrompt=function(query){
+  return _systemPrompt272(query)+
+    "\nSITI V272: «siti dal vivo» prova davvero Wikipedia, meteo, valute, traduttore e Bidoo con tempi veri; «migliora tutto» misura, ripara da solo ciò che è sicuro e rimisura coi numeri prima/dopo. Mai dichiarare un sito raggiungibile o un miglioramento fatto senza la prova.";};
+const _v271Command272=v251Command;
+v251Command=async function(raw,n){
+  const c=norm250(raw);
+  if(/^(novita v271|testa tutto v271)$/.test(c))
+    return reply(/novita/.test(c)?novita272():await testAll272(),
+      [["SITI DAL VIVO",async()=>reply(await sitiVivo272())],
+       ["SESSIONE V272",async()=>reply(await session272())]]);
+  if(/^(siti dal vivo|prova siti|prova siti dal vivo|canali siti dal vivo)$/.test(c))
+    return reply(await sitiVivo272(),
+      [["MIGLIORA TUTTO",()=>reply(miglioraTutto272())],
+       ["SITI COLLEGATI",()=>reply(sitesConnected265())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(migliora tutto|migliora tutto davvero|automigliorati davvero)$/.test(c))
+    return reply(miglioraTutto272(),
+      [["SITI DAL VIVO",async()=>reply(await sitiVivo272())],
+       ["TESTA TUTTO",async()=>reply(await testAll272())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(sessione v272|lavoro continuo v272|continua fino alle 20 v272)$/.test(c))
+    return reply(await session272(),
+      [["SITI DAL VIVO",async()=>reply(await sitiVivo272())],
+       ["CONFERME 19:30",async()=>reply(await confirmations272())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  let m=raw.match(/^(?:aggiornamento lavori cliente|aggiorna cliente lavori)[: ]+(.+)$/is);
+  if(m){const out=wrAggiornamentoLavori272(m[1].trim());
+    wrSaveDraft(m[1],out,"aggiornamento-lavori-cliente");
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["MANDA SU TELEGRAM",()=>telegramSend(out).catch(e=>reply(e.message))]]);}
+  m=c.match(/^(?:costo giornata fuori sede|giornata fuori sede costo)(?:[: ]+(.+))?$/);
+  if(m){const rest=m[1]||"";
+    const out=proFuoriSede272({
+      km:proGrabNum(rest,["km"])||0,
+      ore:proGrabNum(rest,["ore"])||0,
+      tariffa:proGrabNum(rest,["tariffa"])||0,
+      pasti:proGrabNum(rest,["pasti"])||0});
+    return reply(out,[["COPIA",()=>copyText(out)],
+      ["PROFESSIONISTA",()=>openPanel("professionista")]]);}
+  if(/^(che versione sei|versione jarvis)$/.test(c))
+    return reply(versionText245(),
+      [["NOVITÀ",()=>reply(novita272())],
+       ["SITI DAL VIVO",async()=>reply(await sitiVivo272())],
+       ["SESSIONE V272",async()=>reply(await session272())]]);
+  if(/^(novita|novita v272|cosa hai migliorato)$/.test(c))
+    return reply(novita272(),
+      [["SITI DAL VIVO",async()=>reply(await sitiVivo272())],
+       ["MIGLIORA TUTTO",()=>reply(miglioraTutto272())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(dammi il link github|link github|dammi il link aggiornato)$/.test(c))
+    return reply("LINK JARVIS V272 — onesto, senza inventare indirizzi\n"+
+      "• Qui sei già sulla V272 verificata dal vivo («che versione sei» per la prova).\n"+
+      "• Il link pubblico aggiornato arriva in chat a ogni versione, sempre lo stesso: da dentro la pagina non invento indirizzi.\n"+
+      "• Siti dal vivo provati coi tempi veri · migliora tutto con prova prima/dopo · chiusura sessione vera · sessione senza pause fino alle 20:00 · guardia Bidoo attiva, ultimo tocco tuo.",
+      [["CHE VERSIONE SEI",()=>reply(versionText245())],
+       ["SESSIONE V272",async()=>reply(await session272())]]);
+  if(/^(conferme recuperate|recupera conferme|conferme mancate)$/.test(c))
+    return reply(await confirmations272(),
+      [["CHIUSURA SESSIONE",()=>reply(v272fix(chiusura271()))],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  const list=intents272(c);
+  if(list.includes("siti272")||list.includes("migliora272")||
+     list.includes("sessione272"))
+    return compound272(raw,list);
+  if(/^(come procede|come va|cosa stai migliorando|stai lavorando davvero)$/.test(c))
+    return reply(progress272(),
+      [["SESSIONE V272",async()=>reply(await session272())],
+       ["SITI DAL VIVO",async()=>reply(await sitiVivo272())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  if(/^(testa tutto|testa tutto v272|prova tutto|test completo|verifica tutto|testa ogni singolo miglioramento)$/.test(c))
+    return reply(await testAll272(),
+      [["SITI DAL VIVO",async()=>reply(await sitiVivo272())],
+       ["MIGLIORA TUTTO",()=>reply(miglioraTutto272())],
+       ["COLLAUDO DAL VIVO",()=>reply(collaudo264())]]);
+  if(/^(conferme 19:30|conferme alle 19:30|tutto in una botta)$/.test(c))
+    return reply(await confirmations272(),
+      [["SITI DAL VIVO",async()=>reply(await sitiVivo272())],
+       ["GUARDIA BIDOO",()=>reply(bidooWatch257(),bidooButtons241())]]);
+  return _v271Command272(raw,n);};
+const _registryAudit272=registryAudit251;
+registryAudit251=function(){
+  const a=_registryAudit272();
+  const extra=IMPROVEMENTS272.map(x=>x[1])
+    .filter(cmd=>!a.unique.includes(cmd));
+  a.claims+=IMPROVEMENTS272.length;
+  a.unique=a.unique.concat(extra);
+  const rows=lastExec242?lastExec242.rows:[];
+  a.okUnique=a.unique.filter(cmd=>{
+    const r=rows.find(x=>x.cmd===cmd);return r&&r.ok;}).length;
+  a.missing=a.unique.filter(cmd=>!a.execUnique.has(cmd));
+  return a;};
+window.__jarvis272={intents272,compound272,sitiVivo272,
+  miglioraTutto272,session272,novita272,IMPROVEMENTS272};
+
+
 bindVisionUI();
 window.startVision=startVision;
 window.stopVision=stopVision;
@@ -29102,7 +31504,7 @@ setTimeout(autoBootCycle,2600);
 booted=true;$("log").scrollTop=0;
 /* niente finestra di scelta all'apertura: TELEFONO/PC in alto, quando vuole lui */
 setInterval(renderHud,15000);
-console.log("[JARVIS V265] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
+console.log("[JARVIS V272] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
 </script>
 </body>
 </html>
