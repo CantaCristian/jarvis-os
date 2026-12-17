@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JARVIS V209</title>
+<title>JARVIS V210</title>
 <meta name="theme-color" content="#01050e">
-<meta name="description" content="Jarvis V209 — assistente personale di Cristian. Orbe a 12.900 particelle, cervello Groq unico per sito e WhatsApp (ponte Kapso gratuito), mappa della casa con stanze e TV, guida onesta alle chiamate WhatsApp e ai numeri gratis.">
+<meta name="description" content="Jarvis V210 — assistente personale di Cristian. Orbe a 12.900 particelle, cervello Groq, mappa della casa con stanze e TV, moduli PC, Alexa e Telegram, elementi solidi e ben visibili.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -168,7 +168,7 @@ button.mod:hover{border-color:var(--or);color:#ffd9a0}
   .msg{font-size:14px;margin-bottom:5px}
 }
 @media(prefers-reduced-motion:reduce){.ring{animation:none}.btn.live,#micb.live{animation:none}}
-/* V209 — tutto a 10: stati visivi veri, contrasto, tocchi sicuri */
+/* V210 — tutto a 10: stati visivi veri, contrasto, tocchi sicuri */
 body{touch-action:manipulation}
 :root{--dim:#93c7da}
 #level{width:46%;height:4px;margin:7px auto 0;border-radius:99px;background:rgba(34,211,238,.16);overflow:hidden;opacity:0;transition:opacity .25s}
@@ -191,7 +191,7 @@ body[data-mood="talk"] #core .name{text-shadow:0 0 30px rgba(245,158,11,.95)}
 .diag td:first-child{white-space:normal;width:32%;min-width:96px}
 .score b{white-space:nowrap;text-align:right}
 @media(max-width:640px){.score .row2{grid-template-columns:88px 1fr 52px}}
-/* V209 — la scelta Telefono/PC è di Cristian: pulsanti sempre in alto,
+/* V210 — la scelta Telefono/PC è di Cristian: pulsanti sempre in alto,
    schermata di scelta al primo avvio, zero riconoscimento automatico */
 .devswitch{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:rgba(6,34,54,.72);flex:none}
 .devswitch button{appearance:none;border:none;background:transparent;color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.1em;font-size:12px;padding:9px 13px;cursor:pointer;min-height:40px}
@@ -217,7 +217,7 @@ body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:
 .devcard:hover,.devcard:focus-visible{border-color:var(--or);outline:none}
 .devlater{margin-top:16px;background:none;border:none;color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:600;font-size:14.5px;cursor:pointer;text-decoration:underline;min-height:40px}
 @media(max-width:520px){.devgrid{grid-template-columns:1fr}}
-/* V209 — piantina casa: stanze toccabili, presenza, dispositivi */
+/* V210 — piantina casa: stanze toccabili, presenza, dispositivi */
 .plan{position:relative;height:350px;margin-top:14px;border:1px solid var(--line);border-radius:16px;background:rgba(2,12,24,.65);overflow:hidden}
 .room{position:absolute;border:1px solid rgba(34,211,238,.4);border-radius:10px;background:rgba(6,34,54,.55);padding:6px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
 .room.here{border-color:var(--or);background:rgba(90,52,4,.45);box-shadow:inset 0 0 24px rgba(245,158,11,.25)}
@@ -230,12 +230,99 @@ body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:
 .devchip:hover{border-color:var(--or);color:#ffd9a0}
 .roomempty{color:var(--dim);font-size:12px;font-style:italic}
 @media(max-width:640px){.plan{height:320px}.roomname{font-size:11.5px;letter-spacing:.02em}.devchip{font-size:11px;padding:2px 7px}}
+
+/* V210 — elementi consistenti: bordi spessi, fondi pieni, testo più
+   marcato, tocchi grandi. Stessa identità, ma tutto si vede e si tocca
+   senza sforzo, sul telefono come sul PC. */
+:root{--line:rgba(34,211,238,.62);--line2:rgba(245,158,11,.78);--dim:#a8d4e6;
+  --panel:rgba(3,20,38,.94);--panel2:rgba(4,28,50,.98)}
+.btn{border-width:2px;background:rgba(7,42,68,.95);font-size:15px;font-weight:700;
+  padding:11px 18px;min-height:48px;box-shadow:0 3px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(165,243,252,.18)}
+.btn:hover{background:rgba(10,64,98,.98);border-color:var(--cy)}
+.btn.hot{background:linear-gradient(180deg,rgba(150,90,6,.92),rgba(102,56,3,.95));color:#ffe2b0;
+  box-shadow:0 3px 16px rgba(245,158,11,.28),inset 0 1px 0 rgba(255,217,160,.35)}
+.btn svg{width:19px;height:19px;stroke-width:2.4}
+.devswitch{border-width:2px;background:rgba(7,42,68,.95);box-shadow:0 3px 14px rgba(0,0,0,.45)}
+.devswitch button{font-size:13.5px;padding:11px 15px;min-height:46px;color:#c4e9f5}
+.brand .ver{font-size:13px;padding:4px 12px;border:2px solid rgba(255,217,160,.65)}
+#statusbar{border:2px solid rgba(34,211,238,.42);background:rgba(2,16,32,.92);
+  font-size:13.5px;padding:9px 14px;border-radius:14px}
+#dot{width:11px;height:11px}
+.ring.r1{border-width:2px}
+.ring.r2{border-width:2px;border-color:rgba(34,211,238,.4)}
+#core .name{font-weight:900}
+#moodline{font-weight:700;font-size:15.5px}
+.hud{font-size:12.5px;color:#a8d4e6}
+.chip{border-width:2px;background:rgba(7,42,68,.95);color:#dff6ff;font-size:15px;
+  font-weight:700;padding:9px 17px;min-height:44px;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+#log{border:2px solid rgba(34,211,238,.45);background:var(--panel);
+  box-shadow:0 6px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(165,243,252,.12)}
+.msg{font-size:15.5px;font-weight:600}
+.msg.sys,.msg.done{font-size:14px}
+.msg .act{border-width:2px;background:rgba(110,64,5,.9);color:#ffe2b0;font-size:14px;
+  padding:8px 16px;min-height:42px}
+#cmd{border-width:2px;background:rgba(3,24,44,.97);font-size:18px;font-weight:700;
+  padding:14px 22px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#cmd::placeholder{color:#8fc3d8}
+#send{font-size:16.5px;padding:0 32px;min-height:56px;border:2px solid rgba(255,217,160,.7);
+  box-shadow:0 4px 20px rgba(245,158,11,.35)}
+#micb{width:60px;min-height:56px;border-width:2px;background:rgba(7,42,68,.95);
+  box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#micb svg{width:26px;height:26px}
+footer{font-size:12.5px;color:#7fb6c9;font-weight:600}
+.sheet{border-width:2px;box-shadow:0 0 70px rgba(34,211,238,.3),0 18px 50px rgba(0,0,0,.6)}
+.sheet h2{font-size:19px}
+.sheet h3{font-size:15.5px}
+.sheet p,.sheet li{font-size:16.5px;font-weight:600;color:#dff6ff}
+.sheet label{font-size:14px;color:#a8d4e6}
+.sheet input[type=text],.sheet input[type=password],.sheet select,.sheet textarea{
+  border-width:2px;background:rgba(2,18,34,.97);font-size:15.5px;padding:13px 15px}
+.card{border-width:2px;border-color:rgba(34,211,238,.45);background:rgba(5,32,56,.92);
+  padding:16px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.card .t{font-size:17px}
+.card .d{font-size:15px;color:#bfe6f4;font-weight:600}
+.card .s{font-size:13px}
+table{font-size:15.5px;font-weight:600}
+td{padding:8px 5px;border-bottom:2px solid rgba(34,211,238,.22)}
+td:first-child{font-size:13.5px;color:#a8d4e6}
+.note{border-width:2px;border-color:rgba(34,211,238,.4);background:rgba(4,26,46,.92);padding:13px 15px}
+.mod{font-size:13px;border-width:2px;border-color:rgba(34,211,238,.34);
+  background:rgba(5,32,56,.9);color:#dff6ff;padding:9px 12px;border-radius:11px;font-weight:600}
+.mod i{width:9px;height:9px}
+.switch{font-size:17px;font-weight:700}
+.switch input{width:24px;height:24px}
+.devsheet{border-width:2px}
+.devcard{border-width:2px;background:rgba(5,32,56,.95);padding:26px 16px}
+.devcard span{font-size:16px;color:#bfe6f4}
+.plan{border-width:2px;background:rgba(2,16,32,.9)}
+.room{border-width:2px;border-color:rgba(34,211,238,.55);background:rgba(7,42,68,.78)}
+.room.here{border-color:var(--or);background:rgba(110,64,5,.6)}
+.roomname{font-size:15px;min-height:32px}
+.devchip{border-width:2px;background:rgba(5,32,56,.95);color:#dff6ff;font-size:13.5px;
+  padding:6px 12px;min-height:34px}
+.roomempty{font-size:13px;color:#a8d4e6}
+.score .bar{height:11px}
+.score .row2{font-size:16px}
+@media(max-width:820px){
+  .btn{min-height:46px}
+  body.layout-essential nav .btn{padding:10px 14px;font-size:13.5px}
+  .devswitch button{padding:10px 12px;min-height:44px}
+  #send{padding:0 22px}
+  .msg{font-size:15px}
+}
+@media(max-width:430px){
+  body.layout-essential .brand h1{font-size:14.5px}
+  body.layout-essential nav .btn{padding:9px 11px;font-size:12.5px}
+  .devswitch button{font-size:12px;padding:9px 10px}
+  #cmd{font-size:16.5px;padding:12px 17px}
+  #micb{width:54px}
+}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand"><h1>JARVIS</h1><span class="ver">V209</span><span class="when" id="headwhen"></span></div>
+    <div class="brand"><h1>JARVIS</h1><span class="ver">V210</span><span class="when" id="headwhen"></span></div>
     <nav>
       <div class="devswitch" role="group" aria-label="Dispositivo: lo scegli tu, Telefono o PC">
         <button type="button" id="devTel" aria-pressed="false" title="Modalità Telefono: essenziale e leggera">TELEFONO</button>
@@ -266,7 +353,7 @@ body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:
     <input id="cmd" type="text" autocomplete="off" enterkeyhint="send" aria-label="Comando per Jarvis" placeholder="Scrivi o parla: «meteo», «apri YouTube», «ricorda che…»">
     <button id="send" type="submit">INVIA</button>
   </form>
-  <footer><span>JARVIS <b>V209</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
+  <footer><span>JARVIS <b>V210</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
 </div>
 <div class="overlay" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="devpick" role="dialog" aria-modal="true" aria-labelledby="devpick-t">
@@ -289,24 +376,21 @@ body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:
 <script>
 "use strict";
 /* =====================================================================
-   JARVIS V209 — motore unico (grafica e identità di Cristian).
+   JARVIS V210 — motore unico (grafica e identità di Cristian).
    Prima: 115 script impilati, 2 MB, telefono congelato.
    Ora: un solo motore leggero, orbe WebGL a 12.900 particelle centrato
    esatto, cervello Groq in streaming con azioni reali, cervello locale,
    voce, moduli PC / Alexa / Telegram, scanner, note, segreteria, vault.
-   V209: azioni istantanee senza chiacchiere, contatti sul dispositivo
+   V210: azioni istantanee senza chiacchiere, contatti sul dispositivo
    («chiama mamma» chiama e basta), azioni nuove imparate e ricordate.
-   V209: niente risposte prestabilite dove può pensare Groq, siti e app
+   V210: niente risposte prestabilite dove può pensare Groq, siti e app
    aperti da solo senza chiederti un tocco (nuova scheda se il browser
    la concede, altrimenti qui), link verificati prima di aprirli così
    niente «sito non trovato», autodiagnosi che distingue i guasti veri
    da ciò che va solo collegato e lo fa partire con un pulsante.
-   V209: cervello unico sito ⇄ WhatsApp. Stesso modello Groq, stessa
-   personalità, stessa memoria e stessa casa: il sito genera il ponte
-   gratuito (Cloudflare Worker) che riceve i messaggi Kapso, pensa come
-   il sito e risponde su WhatsApp; dal sito lo provi e gli aggiorni il
-   cervello. Chiamate: la sandbox Kapso non le supporta (regola Meta):
-   serve numero Cloud API dedicato; guida con le strade gratis vere.
+   V210: WhatsApp/Kapso rimosso del tutto (inutile: c'è già Telegram);
+   elementi consistenti ovunque: bordi spessi, fondi pieni, tocchi grandi.
+   «Apri WhatsApp» e «WhatsApp a mamma» restano: sono l'app sul telefono.
    Chiave e dati restano sul dispositivo (stesse chiavi di V123).
    ===================================================================== */
 const $=id=>document.getElementById(id);
@@ -333,8 +417,10 @@ $("micb").innerHTML=ICON.mic;
 
 /* ---------- configurazione (compatibile con V123: cfg.lkey) ---------- */
 let cfg=Object.assign({lkey:"",lmodel:"openai/gpt-oss-120b",voice:true,rate:1,brain:"groq",
-  wake:false,tgToken:"",tgChat:"",name:"Cristian",device:"",openMode:"auto",
-  kapsoKey:"",kapsoPhoneId:"",waMyNumber:"",waBridge:"",waBridgeToken:""},LS.get("cfg",{}));
+  wake:false,tgToken:"",tgChat:"",name:"Cristian",device:"",openMode:"auto"},LS.get("cfg",{}));
+/* V210: WhatsApp/Kapso rimosso — cancello anche chiavi e dati salvati */
+["kapsoKey","kapsoPhoneId","waMyNumber","waBridge","waBridgeToken"].forEach(k=>delete cfg[k]);
+try{localStorage.removeItem("jarvis_wa_convo_"+"v209")}catch(e){}
 /* migrazione dalla vecchia modalità: essenziale→Telefono, completa→PC,
    automatica→nessuna scelta (gliela chiedo, non la indovino) */
 function normalizeDevice(){
@@ -862,7 +948,7 @@ function forgetMatching(query){
 }
 
 
-/* ---------- CASA V209: spazio, stanze, dispositivi, presenza ----------
+/* ---------- CASA V210: spazio, stanze, dispositivi, presenza ----------
    Jarvis non è più cieco sul luogo: ricorda la piantina (cameretta,
    camera di mamma, camera di sorella, salone, ingresso, cucina),
    quali dispositivi stanno in ogni stanza e dove si trova Cristian.
@@ -1502,7 +1588,7 @@ function scheduleTimer(end,label){
     reply("Timer finito"+(label?": "+label:"")+".");
     try{navigator.vibrate&&navigator.vibrate([220,120,220]);}catch(e){}
     if("Notification"in window&&Notification.permission==="granted")
-      new Notification("Jarvis V209",{body:"Timer finito"+(label?": "+label:"")});
+      new Notification("Jarvis V210",{body:"Timer finito"+(label?": "+label:"")});
   },Math.max(0,end-Date.now()));
   timers.push({id,end,label:label||""});saveTimers();
 }
@@ -1588,7 +1674,7 @@ async function bridgeCall(path,body){
   return j;
 }
 const BRIDGE_PY=[
-"# JARVIS V209 - Ponte computer/telefono (terminale)",
+"# JARVIS V210 - Ponte computer/telefono (terminale)",
 "# Avvia:  python jarvis_ponte.py   poi apri sul telefono l'indirizzo mostrato.",
 "import json, os, platform, secrets, socket, subprocess, sys, urllib.parse, webbrowser",
 "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer",
@@ -1609,7 +1695,7 @@ const BRIDGE_PY=[
 "        self.send_header('Access-Control-Allow-Private-Network','true')",
 "        self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)",
 "    def do_OPTIONS(self): self.send_json({'ok':True})",
-"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V209','codice_richiesto':True})",
+"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V210','codice_richiesto':True})",
 "    def do_POST(self):",
 "        if FAILS[0]>=10: return self.send_json({'ok':False,'errore':'troppi tentativi: riavvia il ponte'},429)",
 "        if self.headers.get('X-Jarvis-Token','').upper()!=CODE:",
@@ -1649,7 +1735,7 @@ const BRIDGE_PY=[
 "        except Exception as e: return self.send_json({'ok':False,'errore':str(e)},500)",
 "if __name__=='__main__':",
 "    ip=lan_ip(); port=8765",
-"    print('JARVIS PONTE V209 attivo', flush=True)",
+"    print('JARVIS PONTE V210 attivo', flush=True)",
 "    print('Indirizzo per il telefono: http://%s:%d' % (ip,port), flush=True)",
 "    print('Codice da inserire in Jarvis > Moduli > Ponte PC:', CODE, flush=True)",
 "    print('Lascia questa finestra aperta. Ctrl+C per fermare.', flush=True)",
@@ -1668,293 +1754,6 @@ async function telegramSend(text){
      body:JSON.stringify({chat_id:cfg.tgChat,text})});
   const j=await r.json();if(!j.ok)throw new Error("Telegram: "+(j.description||r.status));
   return act("Telegram inviato");
-}
-
-/* ---------- WHATSAPP ⇄ SITO: cervello unico + ponte gratuito ----------
-   Il problema: il Jarvis su WhatsApp (sandbox Kapso) rispondeva con un
-   cervello suo, diverso dal sito. La soluzione V209: UN cervello solo.
-   Stesso modello Groq, stessa personalità, stessa memoria, stessa casa.
-   Il sito genera un ponte gratuito (Cloudflare Worker, piano free:
-   100.000 richieste/giorno) che riceve il webhook Kapso, chiede a Groq
-   con le istruzioni del sito e risponde su WhatsApp. Dal sito puoi:
-   provare le risposte come su WhatsApp, inviare una prova vera via
-   Kapso, provare il ponte e aggiornargli il cervello (memoria/casa).
-   Le chiavi Kapso/Groq restano sul dispositivo o nei segreti del ponte,
-   mai nel file pubblico. */
-const KAPSO_API="https://api.kapso.ai/meta/whatsapp/v24.0";
-const KAPSO_CALLING_DOCS="https://docs.kapso.ai/docs/whatsapp/calling/overview";
-function waConfigured(){return !!(cfg.kapsoKey&&cfg.kapsoPhoneId);}
-function waBridgeUrl(){return (cfg.waBridge||"").trim().replace(/\/$/,"");}
-/* Le istruzioni del cervello WhatsApp = quelle del sito (systemPrompt:
-   personalità, memoria pertinente, note, attività, casa, contatti)
-   + le regole del canale: su WhatsApp le azioni diventano link toccabili. */
-function waBrainPrompt(query){
-  return systemPrompt(query||"")+"\n"+
-  "CANALE: stai rispondendo su WhatsApp, non sul sito. Stesso Jarvis, stessa testa: "+
-  "rispondi come risponderesti sul sito, ma in stile messaggio: breve, chiaro, "+
-  "niente markdown pesante, al massimo qualche riga. "+
-  "Le azioni che sul sito esegui da solo (aprire siti/app, chiamare) qui diventano "+
-  "link toccabili: usa comunque i tag [[...]] e il ponte li trasforma in link veri "+
-  "nel messaggio. Non scrivere mai i tag a parole e non dire «tocca il pulsante»: "+
-  "il link arriva già nel messaggio. "+
-  "Note, ricordi e attività richiesti su WhatsApp vengono salvati dal ponte. "+
-  "Se ti chiede delle chiamate: la sandbox Kapso non supporta le chiamate WhatsApp "+
-  "(regola di Meta, non un guasto): servono numero Cloud API dedicato con limite di "+
-  "2.000 destinatari al giorno e un server audio WebRTC; le chiamate in arrivo da "+
-  "WhatsApp sono gratis, quelle in uscita le paga il numero business e da un numero "+
-  "USA non si possono fare. Non inventare numeri gratis per sempre: non esistono "+
-  "per la rete telefonica; esistono crediti di prova (Twilio, Plivo) e numeri a "+
-  "circa 1 dollaro al mese (Telnyx, Twilio).";
-}
-/* Tag azione → testo WhatsApp con link toccabili. Stessa logica nel ponte. */
-function waTagToText(text){
-  const labels=[];
-  let out=String(text||"").replace(/\[\[([A-Z_]+):([^\]]+)\]\]/g,(all,kind,arg)=>{
-    arg=arg.trim();
-    if(kind==="APRI"){labels.push(arg);return arg;}
-    if(kind==="SITO"){const s=resolveSite(arg);
-      const u=s?s.url:"https://www.google.com/search?q="+encodeURIComponent(arg);
-      labels.push(u);return u;}
-    if(kind==="CERCA"){const u="https://www.google.com/search?q="+encodeURIComponent(arg);
-      labels.push(u);return u;}
-    if(kind==="CERCA_SU"){const p=arg.split("|");
-      const u=searchURL(p[0],p.slice(1).join("|"))||
-        "https://www.google.com/search?q="+encodeURIComponent(p.slice(1).join("|"));
-      labels.push(u);return u;}
-    if(kind==="CHIAMA"){
-      if(/^[+\d][\d\s]*$/.test(arg)&&cleanNumber(arg).replace(/\D/g,"").length>=6){
-        labels.push("Chiamata: tel:"+cleanNumber(arg));return "tel:"+cleanNumber(arg);}
-      const c=findContact(arg);
-      if(c){labels.push("Chiama "+c.name+": tel:"+c.number);return "tel:"+c.number;}
-      labels.push("Per chiamare "+arg+" dimmi il numero una volta sul sito e lo ricordo.");
-      return "";}
-    if(kind==="MAPPA"){const u="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(arg);
-      labels.push(u);return u;}
-    if(kind==="METEO"){const u="https://www.google.com/search?q="+encodeURIComponent("meteo "+arg);
-      labels.push("Meteo "+arg+": "+u);return u;}
-    if(kind==="NOTA"){labels.push("✓ Nota salvata: "+arg);return "";}
-    if(kind==="RICORDA"){labels.push("✓ Memorizzato: "+arg);return "";}
-    if(kind==="TODO"){labels.push("✓ In lista: "+arg);return "";}
-    if(kind==="TIMER"){const p=arg.split("|");
-      labels.push("✓ Timer "+p[0]+" minuti"+(p[1]?" · "+p[1]:"")+" (sul sito parte davvero)");return "";}
-    if(kind==="STANZA"){labels.push("✓ Sei in "+arg+", lo ricordo.");return "";}
-    if(kind==="DISPOSITIVO"){const p=arg.split("|");
-      labels.push("✓ "+p[0]+" in "+(p[1]||"casa")+" registrato sulla mappa.");return "";}
-    if(kind==="COLLEGA"){labels.push("Per collegarmi alla "+arg+" apri il sito Jarvis e dimmi «collegati alla TV davanti a me»: dalla mappa so quale intendi.");return "";}
-    if(kind==="TELEGRAM"||kind==="PC_APRI"||kind==="PC_CERCA"){
-      labels.push("✓ Fatto dal ponte se il modulo è collegato.");return "";}
-    return "";
-  }).replace(/\n{3,}/g,"\n\n").trim();
-  if(!out&&labels.length)out=labels.join("\n");
-  else if(labels.length&&out.length<40&&!/https?:|tel:/.test(out))
-    out=out+"\n"+labels.join("\n");
-  return out||"✓";
-}
-let waConvo=LS.get("jarvis_wa_convo_v209",[]);
-if(!Array.isArray(waConvo))waConvo=[];
-/* Risposta come su WhatsApp, calcolata qui col cervello del sito:
-   stessa prova che poi fa il ponte, senza mandare niente a nessuno. */
-async function waReply(text){
-  const n=norm(text);
-  if(/^(che ore|ora|orario)\b/.test(n))
-    return "Sono le "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".";
-  if(/^(stato|come va il sistema)$/.test(n)){
-    const mods=moduleRegistry();
-    return "Jarvis V209, cervello unico sito-WhatsApp. Moduli pronti "+
-      mods.filter(x=>x.ok).length+" su "+mods.length+". Casa: "+casa.rooms.length+
-      " stanze, "+casa.devices.length+" dispositivi. Presenza: "+presenceText()+".";}
-  if(/chiamat|sandbox|numero gratis/.test(n))
-    return "Le chiamate non partono dalla sandbox Kapso: è una regola di Meta, non un guasto. "+
-      "Per chiamare e ricevere su WhatsApp serve un numero Cloud API dedicato (limite 2.000 "+
-      "destinatari al giorno) più un server audio WebRTC. Le chiamate che fai tu a Jarvis "+
-      "sono gratis; quelle che Jarvis fa a te si pagano a minuto e da un numero USA non si "+
-      "possono fare. Numero telefonico gratis per sempre non esiste: ci sono crediti di "+
-      "prova (Twilio 15$, Plivo 10$) e numeri da circa 1$ al mese (Telnyx, Twilio). "+
-      "Sul sito, Moduli → WhatsApp, trovi la tabella completa.";
-  if(!groqKey())throw new Error("serve la chiave Groq in Impostazioni per la prova col cervello vero");
-  const msgs=[{role:"system",content:waBrainPrompt(text)}]
-    .concat(waConvo.slice(-10))
-    .concat([{role:"user",content:text}]);
-  const ctrl=new AbortController();const killer=setTimeout(()=>ctrl.abort(),25000);
-  let r;
-  try{r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
-    method:"POST",signal:ctrl.signal,
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+groqKey()},
-    body:JSON.stringify({model:cfg.lmodel||"openai/gpt-oss-120b",messages:msgs,
-      temperature:.65,max_tokens:700})});}
-  finally{clearTimeout(killer);}
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error((j.error&&j.error.message)||("Groq errore "+r.status));
-  const raw=(j.choices&&j.choices[0]&&j.choices[0].message.content||"").trim();
-  const out=waTagToText(raw);
-  waConvo.push({role:"user",content:text},{role:"assistant",content:out});
-  waConvo=waConvo.slice(-20);LS.set("jarvis_wa_convo_v209",waConvo);
-  return out;
-}
-/* Invio vero su WhatsApp via Kapso, dal sito. Chiavi solo sul dispositivo. */
-async function kapsoSend(text,to){
-  if(!waConfigured())
-    throw new Error("Kapso non configurato: Moduli → WhatsApp (chiave API e phone_number_id)");
-  const dest=cleanNumber(to||cfg.waMyNumber||"").replace(/^\+/,"");
-  if(dest.length<8)throw new Error("manca il tuo numero WhatsApp con prefisso (es. 39…): Moduli → WhatsApp");
-  let r;
-  try{r=await fetch(KAPSO_API+"/"+encodeURIComponent(cfg.kapsoPhoneId.trim())+"/messages",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","X-API-Key":cfg.kapsoKey.trim()},
-    body:JSON.stringify({messaging_product:"whatsapp",to:dest,type:"text",
-      text:{body:String(text).slice(0,4000)}})});}
-  catch(e){throw new Error("il browser non riesce a parlare diretto con Kapso ("+e.message+
-    "): è per questo che c'è il ponte gratuito, che invia lui senza blocchi");}
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error("Kapso: "+((j.error&&j.error.message)||j.message||("errore "+r.status)));
-  return act("Messaggio WhatsApp inviato via Kapso");
-}
-async function waBridgeCall(path,body){
-  const base=waBridgeUrl();
-  if(!base)throw new Error("ponte WhatsApp non impostato: Moduli → WhatsApp");
-  const ctrl=new AbortController();const killer=setTimeout(()=>ctrl.abort(),30000);
-  let r;
-  try{r=await fetch(base+path,{method:body?"POST":"GET",signal:ctrl.signal,
-    headers:Object.assign({"Content-Type":"application/json"},
-      cfg.waBridgeToken?{"X-Jarvis-Token":cfg.waBridgeToken.trim()}:{}),
-    body:body?JSON.stringify(body):undefined});}
-  catch(e){throw new Error("ponte irraggiungibile ("+e.message+"): indirizzo giusto e ponte pubblicato?");}
-  finally{clearTimeout(killer);}
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error("ponte: "+(j.errore||j.error||("errore "+r.status)));
-  return j;
-}
-/* Il ponte gratuito: codice pronto da incollare in Cloudflare Workers
-   (piano free) o nelle Functions di Kapso. Cervello e siti del momento
-   in cui lo scarichi sono dentro; poi dal sito aggiorni il cervello. */
-function waBridgeCode(){
-  const sites={};
-  Object.entries(SITES).forEach(([k,v])=>{if(!sites[k])sites[k]=v;});
-  const head="// JARVIS V209 - Ponte WhatsApp <-> sito (gratuito)\n"+
-  "// Dove metterlo: Cloudflare Workers (piano free, 100.000 richieste/giorno)\n"+
-  "// oppure Functions di Kapso. Poi in Kapso crea un webhook sul numero\n"+
-  "// (sandbox o dedicato) che punta a:  https://TUO-PONTE/webhook\n"+
-  "// Segreti da impostare nel ponte (mai nel codice pubblico):\n"+
-  "//   GROQ_API_KEY      la stessa chiave Groq del sito\n"+
-  "//   KAPSO_API_KEY     chiave API del progetto Kapso\n"+
-  "//   PHONE_NUMBER_ID   phone_number_id del numero (sandbox o dedicato)\n"+
-  "//   ALLOWED_NUMBER    il tuo numero con prefisso, es. 39333... (solo tu)\n"+
-  "//   BRIDGE_TOKEN      parola segreta: la stessa che metti sul sito\n"+
-  "//   WEBHOOK_SECRET    (facoltativo) secret_key del webhook Kapso\n"+
-  "// Facoltativo: collega un KV chiamato BRAIN_KV per aggiornare il cervello\n"+
-  "// dal sito senza ripubblicare, e salvare note/ricordi da WhatsApp.\n"+
-  "const MODELLO="+JSON.stringify(cfg.lmodel||"openai/gpt-oss-120b")+";\n"+
-  "const CERVELLO="+JSON.stringify(waBrainPrompt(""))+";\n"+
-  "const SITI="+JSON.stringify(sites)+";\n";
-  const body=[
-"const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type,X-Jarvis-Token','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};",
-"function json(o,c){return new Response(JSON.stringify(o),{status:c||200,headers:Object.assign({'Content-Type':'application/json'},CORS)});}",
-"const visti=new Set();",
-"async function cervello(env){",
-"  if(env.BRAIN_KV){try{const p=await env.BRAIN_KV.get('prompt');if(p)return p;}catch(e){}}",
-"  return CERVELLO;}",
-"function tagInTesto(t){",
-"  const etichette=[];",
-"  let out=String(t||'').replace(/\\[\\[([A-Z_]+):([^\\]]+)\\]\\]/g,function(all,kind,arg){",
-"    arg=arg.trim();",
-"    if(kind==='APRI'){etichette.push(arg);return arg;}",
-"    if(kind==='SITO'){const u=SITI[arg.toLowerCase()]||('https://www.google.com/search?q='+encodeURIComponent(arg));etichette.push(u);return u;}",
-"    if(kind==='CERCA'){const u='https://www.google.com/search?q='+encodeURIComponent(arg);etichette.push(u);return u;}",
-"    if(kind==='CERCA_SU'){const p=arg.split('|');const u='https://www.google.com/search?q='+encodeURIComponent(p.slice(1).join('|')+' site:'+p[0]);etichette.push(u);return u;}",
-"    if(kind==='CHIAMA'){if(/^[+\\d][\\d\\s]*$/.test(arg)){etichette.push('tel:'+arg.replace(/[^\\d+]/g,''));return 'tel:'+arg.replace(/[^\\d+]/g,'');}etichette.push('Per chiamare '+arg+' dimmi il numero una volta sul sito.');return '';}",
-"    if(kind==='MAPPA'){const u='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(arg);etichette.push(u);return u;}",
-"    if(kind==='METEO'){const u='https://www.google.com/search?q='+encodeURIComponent('meteo '+arg);etichette.push('Meteo '+arg+': '+u);return u;}",
-"    if(kind==='NOTA'){etichette.push('✓ Nota salvata: '+arg);return '';}",
-"    if(kind==='RICORDA'){etichette.push('✓ Memorizzato: '+arg);return '';}",
-"    if(kind==='TODO'){etichette.push('✓ In lista: '+arg);return '';}",
-"    if(kind==='TIMER'){etichette.push('✓ Timer '+arg.split('|')[0]+' minuti (sul sito parte davvero)');return '';}",
-"    if(kind==='STANZA'){etichette.push('✓ Sei in '+arg+', lo ricordo.');return '';}",
-"    if(kind==='COLLEGA'){etichette.push('Per collegarmi alla '+arg+' apri il sito Jarvis: dalla mappa so quale intendi.');return '';}",
-"    return '';}).replace(/\\n{3,}/g,'\\n\\n').trim();",
-"  if(!out&&etichette.length)out=etichette.join('\\n');",
-"  return out||'✓';}",
-"async function salvaDaTag(env,raw){",
-"  if(!env.BRAIN_KV)return;",
-"  const cose=[];",
-"  for(const m of String(raw).matchAll(/\\[\\[(NOTA|RICORDA|TODO):([^\\]]+)\\]\\]/g))",
-"    cose.push({tipo:m[1],testo:m[2].trim(),at:new Date().toISOString()});",
-"  if(!cose.length)return;",
-"  try{const vecchie=JSON.parse(await env.BRAIN_KV.get('cose')||'[]');",
-"    await env.BRAIN_KV.put('cose',JSON.stringify(vecchie.concat(cose).slice(-200)));}catch(e){}}",
-"async function pensa(env,testo){",
-"  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',",
-"    headers:{'Content-Type':'application/json','Authorization':'Bearer '+env.GROQ_API_KEY},",
-"    body:JSON.stringify({model:env.GROQ_MODEL||MODELLO,temperature:.65,max_tokens:700,",
-"      messages:[{role:'system',content:(await cervello(env))+'\\nData e ora: '+new Date().toLocaleString('it-IT',{timeZone:'Europe/Rome'})+'.'},",
-"        {role:'user',content:testo}]})});",
-"  const j=await r.json().catch(function(){return{};});",
-"  if(!r.ok)throw new Error((j.error&&j.error.message)||('Groq errore '+r.status));",
-"  const raw=(j.choices&&j.choices[0]&&j.choices[0].message.content||'').trim();",
-"  await salvaDaTag(env,raw);",
-"  return tagInTesto(raw);}",
-"async function inviaWhatsApp(env,a,testo){",
-"  const r=await fetch('https://api.kapso.ai/meta/whatsapp/v24.0/'+env.PHONE_NUMBER_ID+'/messages',{method:'POST',",
-"    headers:{'Content-Type':'application/json','X-API-Key':env.KAPSO_API_KEY},",
-"    body:JSON.stringify({messaging_product:'whatsapp',to:String(a).replace(/\\D/g,''),type:'text',text:{body:String(testo).slice(0,4000)}})});",
-"  if(!r.ok){const j=await r.json().catch(function(){return{};});",
-"    throw new Error('Kapso: '+((j.error&&j.error.message)||j.message||r.status));}}",
-"function estraiMessaggio(p){",
-"  // formato Kapso: {message:{from,type,text:{body},kapso:{content},transcript}}",
-"  if(p&&p.message&&(p.message.from||p.message.text||p.message.kapso)){",
-"    const m=p.message;",
-"    const testo=(m.text&&m.text.body)||m.transcript||(m.kapso&&m.kapso.content)||'';",
-"    return {da:m.from||'',testo:String(testo||''),id:m.id||''};}",
-"  // formato Meta: entry[].changes[].value.messages[]",
-"  try{const v=p.entry[0].changes[0].value;const m=v.messages&&v.messages[0];",
-"    if(m)return {da:m.from||'',testo:String((m.text&&m.text.body)||''),id:m.id||''};}catch(e){}",
-"  return null;}",
-"async function firmaOk(req,raw,secret){",
-"  const firma=req.headers.get('x-webhook-signature')||'';",
-"  if(!firma)return false;",
-"  const chiave=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);",
-"  const mac=await crypto.subtle.sign('HMAC',chiave,new TextEncoder().encode(raw));",
-"  const hex=[...new Uint8Array(mac)].map(function(b){return b.toString(16).padStart(2,'0');}).join('');",
-"  return hex===firma.toLowerCase();}",
-"export default {",
-"  async fetch(req,env,ctx){",
-"    const url=new URL(req.url);",
-"    if(req.method==='OPTIONS')return new Response(null,{headers:CORS});",
-"    if(req.method==='GET')return json({ok:true,servizio:'Jarvis Ponte WhatsApp V209',modello:env.GROQ_MODEL||MODELLO});",
-"    const raw=await req.text();",
-"    let p={};try{p=JSON.parse(raw||'{}');}catch(e){}",
-"    const tokenOk=!!env.BRIDGE_TOKEN&&req.headers.get('x-jarvis-token')===env.BRIDGE_TOKEN;",
-"    if(url.pathname==='/test'){",
-"      if(!tokenOk)return json({ok:false,errore:'token ponte errato'},401);",
-"      try{return json({ok:true,risposta:await pensa(env,String(p.text||'Ciao'))});}",
-"      catch(e){return json({ok:false,errore:e.message},500);}}",
-"    if(url.pathname==='/brain'){",
-"      if(!tokenOk)return json({ok:false,errore:'token ponte errato'},401);",
-"      if(!env.BRAIN_KV)return json({ok:false,errore:'collega un KV BRAIN_KV al ponte, oppure riscarica il ponte dal sito'},501);",
-"      await env.BRAIN_KV.put('prompt',String(p.prompt||''));",
-"      return json({ok:true,aggiornato:true});}",
-"    // webhook Kapso: rispondi 200 subito, pensa e rispondi in sottofondo",
-"    if(env.WEBHOOK_SECRET&&!(await firmaOk(req,raw,env.WEBHOOK_SECRET)))",
-"      return json({ok:false,errore:'firma webhook non valida'},401);",
-"    const msg=estraiMessaggio(p);",
-"    if(!msg||!msg.testo||!msg.da)return json({ok:true,ignorato:true});",
-"    if(!env.ALLOWED_NUMBER||!String(msg.da).replace(/\\D/g,'').endsWith(String(env.ALLOWED_NUMBER).replace(/\\D/g,'')))",
-"      return json({ok:true,ignorato:'numero non autorizzato'});",
-"    if(msg.id){if(visti.has(msg.id))return json({ok:true,doppione:true});visti.add(msg.id);}",
-"    ctx.waitUntil((async function(){",
-"      try{await inviaWhatsApp(env,msg.da,await pensa(env,msg.testo));}",
-"      catch(e){try{await inviaWhatsApp(env,msg.da,'Jarvis: non sono riuscito a rispondere ('+e.message+'). Riprova tra un attimo.');}catch(_){}}",
-"    })());",
-"    return json({ok:true});",
-"  }};",
-""].join("\n");
-  return head+body;
-}
-function downloadWaBridge(){
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([waBridgeCode()],{type:"text/javascript"}));
-  a.download="jarvis-ponte-whatsapp.js";a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  return act("Ponte WhatsApp scaricato · cervello del sito già dentro");
 }
 
 /* ---------- vault accessi (AES-GCM, PIN solo sul dispositivo) ---------- */
@@ -2225,7 +2024,7 @@ async function copyText(t){
 }
 function downloadICS(title,whenISO){
   const dt=new Date(whenISO),fmt=d=>d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V209//IT","BEGIN:VEVENT",
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V210//IT","BEGIN:VEVENT",
     "UID:"+Date.now()+"@jarvis","DTSTAMP:"+fmt(new Date()),"DTSTART:"+fmt(dt),
     "DTEND:"+fmt(new Date(dt.getTime()+3600000)),"SUMMARY:"+title,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");
@@ -2417,7 +2216,7 @@ async function localBrain(raw){
       "Quando vuoi.","Fatto volentieri. Altro?"]));}
   if(/^(chi sei|come ti chiami)/.test(n)){
     if(groqLive)return null;
-    return reply("Sono Jarvis V209, il tuo assistente personale: cervello Groq con azioni reali, memoria sul dispositivo, moduli per computer, Alexa e Telegram.");}
+    return reply("Sono Jarvis V210, il tuo assistente personale: cervello Groq con azioni reali, memoria sul dispositivo, moduli per computer, Alexa e Telegram.");}
   if(/^(aiuto|apri aiuto|guida|cosa sai fare|comandi|manuale)/.test(n)){openPanel("aiuto");
     return act("Guida");}
   m=n.match(/^(?:che giorno (?:sara|e)|che data sara) tra (\d+) giorni/);
@@ -2457,7 +2256,7 @@ async function localBrain(raw){
       ". Cambia dai pulsanti TELEFONO / PC in alto, o di' «modalità PC» / «modalità telefono».");
   if(/^(stato|come va il sistema|diagnostica rapida)$/.test(n)){
     const mods=moduleRegistry();
-    return reply("Jarvis V209 · dispositivo "+deviceName()+" ("+
+    return reply("Jarvis V210 · dispositivo "+deviceName()+" ("+
       (isEssential()?"essenziale":"completo")+") · cervello "+
       (cfg.brain==="groq"?(groqKey()?"Groq collegato ("+cfg.lmodel+")":"Groq senza chiave"):"locale")+
       " · "+mods.filter(x=>x.ok).length+"/"+mods.length+" moduli pronti · orbe "+fps+
@@ -2482,21 +2281,6 @@ async function localBrain(raw){
   if(m){rememberFact("Compleanno: "+m[1].trim());return act("Memorizzato il compleanno: "+m[1].trim());}
   m=raw.match(/^preferisco\s+(.+)$/i);
   if(m){rememberFact("Preferisce "+m[1].trim());return act("Memorizzato: preferisci "+m[1].trim());}
-  /* WHATSAPP ⇄ SITO: cervello unico, ponte Kapso, chiamate */
-  if(/^(whatsapp jarvis|jarvis whatsapp|collega whatsapp|ponte whatsapp|configura whatsapp|apri whatsapp jarvis|kapso|cervello whatsapp)$/.test(n)){
-    openPanel("whatsapp");return act("WhatsApp + chiamate · cervello unico col sito");}
-  m=raw.match(/^prova whatsapp[: ]+(.+)$/i);
-  if(m){const r=await waReply(m[1].trim());
-    return reply("Su WhatsApp risponderei così: "+r);}
-  m=raw.match(/^(?:manda|invia)(?: un messaggio)? su whatsapp jarvis[: ]+(.+)$/i);
-  if(m)return kapsoSend(m[1].trim());
-  if(/^(chiamate whatsapp|chiamate|numero gratis|perche.*chiamate.*sandbox|chiamate sandbox|come.*chiamare.*whatsapp)/.test(n)){
-    openPanel("whatsapp");
-    return reply("Le chiamate non partono dalla sandbox Kapso: regola di Meta, non un guasto. "+
-      "Serve numero Cloud API dedicato (2.000 destinatari al giorno) e server audio WebRTC: "+
-      "le chiamate che fai tu a Jarvis sono gratis, quelle in uscita si pagano e da numero USA "+
-      "non si possono fare. Numero telefonico gratis per sempre non esiste: crediti di prova "+
-      "Twilio 15$ e Plivo 10$, oppure numeri da circa 1$ al mese. Tabella completa qui sopra.");}
   if(/^(moduli|apri moduli)/.test(n)){openPanel("moduli");return act("Moduli");}
   if(/^(telemetria|apri telemetria|stato sistemi)/.test(n)){openPanel("telemetria");return act("Telemetria");}
   if(/^(impostazioni|apri impostazioni)/.test(n)){openPanel("impostazioni");return act("Impostazioni");}
@@ -2572,7 +2356,7 @@ async function localBrain(raw){
       return reply("Batteria al "+Math.round(b.level*100)+"%"+(b.charging?", in carica.":"."));}
     return reply("Questo dispositivo non condivide il livello batteria con i siti (iPhone lo blocca).");}
   if(/^(condividi|invia) (jarvis|questo)/.test(n)){
-    if(navigator.share){navigator.share({title:"Jarvis V209",text:"Il mio Jarvis personale"}).catch(()=>{});
+    if(navigator.share){navigator.share({title:"Jarvis V210",text:"Il mio Jarvis personale"}).catch(()=>{});
       return act("Condivisione");}
     return reply("Condivisione non disponibile in questo browser.");}
   if(/^(controlla la chiave|prova groq|test groq)/.test(n))return testGroq();
@@ -2791,11 +2575,11 @@ async function shareScreen(){
   return groqVision(c.toDataURL("image/jpeg",.82),"Descrivi in italiano cosa c'è sullo schermo e segnala errori o cose importanti.");
 }
 function exportBackup(){
-  const data={versione:"V209",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,casa,
-    segreteria,impostazioni:Object.assign({},cfg,{lkey:"",tgToken:"",kapsoKey:"",waBridgeToken:""})};
+  const data={versione:"V210",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,casa,
+    segreteria,impostazioni:Object.assign({},cfg,{lkey:"",tgToken:""})};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-  a.download="jarvis-v209-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  a.download="jarvis-v210-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
 /* ---------- composizione: azioni mai viste, scoperte da solo ----------
@@ -2850,7 +2634,7 @@ let cmdHistory=[],histIdx=0;
    anche mentre Groq sta ancora pensando o parlando */
 function isInstantCmd(raw){
   const n=norm(raw);
-  if(/^(apri|avvia|lancia|vai su|vai a|portami|cerca|ricerca|chiama|telefona|contatti|rubrica|il numero di|numero di|salva contatto|contatto|che numero|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|scorciatoia|naviga|indicazioni|mappa|mostrami|moduli|telemetria|impostazioni|cervello|scanner|segreteria|prezzo|video|musica|canzone|ricetta|voli|treni|hotel|lavoro|meteo|che tempo|dove sono|vista satellitare|satellite|che ore|ora|che giorno|data|oggi|stato|riepilogo|riassunto|batteria|volume|alza|abbassa|muto|pausa|play|brano|blocca|annulla|cancella|dimentica|fatto|segna|usa|passa|cambia cervello|modalita|schermo|tieni|condividi|backup|notizie|news|voto|pagella|diagnostica|autotest|autodiagnosi|autodiagnostica|fai partire|sistema tutto|test|prova|controlla|verifica|accedi|accessi|vault|alexa|attiva routine|collega|kapso|chiamate|ponte|numero gratis|prova whatsapp|info computer|qr|genera|crea|calcola|quanto|traduci|bussola|pulisci|svuota|importa|esporta|aiuto|guida|comandi|manuale|impara|quando dico|cosa hai imparato|azioni imparate|prenota|riserva|compra|acquista|ordina|scarica|guarda|ascolta|suona|trova|rifai|ripeti|grazie|ciao|buongiorno|buonasera|buonanotte|casa|stanze|collegati|connettiti|accendi|spegni|sono in|sono a casa|in che stanza|dispositivi|descrivi la casa)\b/.test(n))return true;
+  if(/^(apri|avvia|lancia|vai su|vai a|portami|cerca|ricerca|chiama|telefona|contatti|rubrica|il numero di|numero di|salva contatto|contatto|che numero|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|scorciatoia|naviga|indicazioni|mappa|mostrami|moduli|telemetria|impostazioni|cervello|scanner|segreteria|prezzo|video|musica|canzone|ricetta|voli|treni|hotel|lavoro|meteo|che tempo|dove sono|vista satellitare|satellite|che ore|ora|che giorno|data|oggi|stato|riepilogo|riassunto|batteria|volume|alza|abbassa|muto|pausa|play|brano|blocca|annulla|cancella|dimentica|fatto|segna|usa|passa|cambia cervello|modalita|schermo|tieni|condividi|backup|notizie|news|voto|pagella|diagnostica|autotest|autodiagnosi|autodiagnostica|fai partire|sistema tutto|test|prova|controlla|verifica|accedi|accessi|vault|alexa|attiva routine|collega|ponte|info computer|qr|genera|crea|calcola|quanto|traduci|bussola|pulisci|svuota|importa|esporta|aiuto|guida|comandi|manuale|impara|quando dico|cosa hai imparato|azioni imparate|prenota|riserva|compra|acquista|ordina|scarica|guarda|ascolta|suona|trova|rifai|ripeti|grazie|ciao|buongiorno|buonasera|buonanotte|casa|stanze|collegati|connettiti|accendi|spegni|sono in|sono a casa|in che stanza|dispositivi|descrivi la casa)\b/.test(n))return true;
   return !!(resolveSite(n)||APPS[n]||matchSkill(raw,true));
 }
 async function handleCommand(rawIn){
@@ -3005,11 +2789,6 @@ function moduleRegistry(){
    ["Dispositivi",[["Ponte PC dal terminale",!!bridgeCfg().url],["Apri sul computer",!!bridgeCfg().url],
      ["Cerca sul computer",!!bridgeCfg().url],["Media sul computer",!!bridgeCfg().url],
      ["Blocco computer",!!bridgeCfg().url],["Telegram Bot",!!(cfg.tgToken&&cfg.tgChat)],
-     ["Cervello unico sito-WhatsApp",true],
-     ["Ponte WhatsApp gratuito Kapso",!!waBridgeUrl()],
-     ["Invio WhatsApp via Kapso",waConfigured()],
-     ["Prova risposta WhatsApp dal sito",!!groqKey()],
-     ["Guida chiamate e numero gratis",true],
      ["Routine Alexa",!!cfg.alexaUrl],["Scelta Telefono/PC tua, niente automatico",true],
      ["Telefono leggero · PC completo",true],["Dispositivo a voce («modalità PC»)",true],
      ["Download ponte PC",true],["Programmi Windows dal telefono",!!bridgeCfg().url],
@@ -3047,7 +2826,7 @@ function moduleRegistry(){
 }
 let _modCache=null,_modCacheAt=0,_modCacheKey="";
 function moduleRegistryCached(){
-  const key=(groqKey()?1:0)+"|"+(bridgeCfg().url?1:0)+"|"+(cfg.tgToken?1:0)+"|"+(orbOK?1:0)+"|"+(waBridgeUrl()?1:0)+"|"+(waConfigured()?1:0);
+  const key=(groqKey()?1:0)+"|"+(bridgeCfg().url?1:0)+"|"+(cfg.tgToken?1:0)+"|"+(orbOK?1:0);
   if(_modCache&&key===_modCacheKey&&Date.now()-_modCacheAt<10000)return _modCache;
   _modCache=moduleRegistry();_modCacheAt=Date.now();_modCacheKey=key;return _modCache;}
 function moduleStats(){const m=moduleRegistryCached();return{total:m.length,active:m.filter(x=>x.ok).length,mods:m};}
@@ -3064,8 +2843,7 @@ function sheet(title,html){$("sheet").innerHTML=
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openPanel(b.dataset.open));
 
 function openPanel(name,arg){
-  if(name==="moduli")return arg==="whatsapp"?panelWhatsApp():panelModuli(arg);
-  if(name==="whatsapp")return panelWhatsApp();
+  if(name==="moduli")return panelModuli(arg);
   if(name==="casa")return panelCasa();
   if(name==="telemetria")return panelTelemetria();
   if(name==="impostazioni")return panelImpostazioni();
@@ -3105,12 +2883,11 @@ function panelQR(text){
 function panelModuli(focus){
   const b=bridgeCfg();
   sheet("MODULI",`
-  <p>Scegli cosa configurare: <b>PC</b>, <b>Alexa</b>, <b>Telegram</b> o <b>WhatsApp</b> (cervello unico col sito + chiamate). Ogni modulo qui sotto fa qualcosa di vero.</p>
+  <p>Scegli cosa configurare: <b>PC</b>, <b>Alexa</b> o <b>Telegram</b>. Ogni modulo qui sotto fa qualcosa di vero.</p>
   <div class="grid">
     <div class="card"><div class="t">Strumenti rapidi</div><div class="d">Note, scanner, segreteria, cervello, accessi.</div>
       <div class="row">
         <button class="btn hot" onclick="openPanel('casa')">CASA</button>
-        <button class="btn hot" onclick="openPanel('whatsapp')">WHATSAPP + CHIAMATE</button>
         <button class="btn" onclick="openPanel('note')">NOTE</button>
         <button class="btn" onclick="openPanel('scanner')">SCANNER</button>
         <button class="btn" onclick="openPanel('segreteria')">SEGRETERIA</button>
@@ -3155,7 +2932,7 @@ function panelModuli(focus){
   <label>Token del bot</label><input type="password" id="tg-token" value="${esc(cfg.tgToken)}" placeholder="123456:ABC...">
   <label>Chat id</label><input type="text" id="tg-chat" value="${esc(cfg.tgChat)}" placeholder="es. 123456789">
   <div class="row"><button class="btn" onclick="saveTelegramUI()">SALVA TELEGRAM</button>
-  <button class="btn" onclick="telegramSend('Jarvis V209 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
+  <button class="btn" onclick="telegramSend('Jarvis V210 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
   <h3>Alexa</h3>
   <p>Alexa non accetta comandi diretti dai siti: la strada vera è una <b>routine Alexa</b> collegata a un
   pulsante virtuale (es. Voice Monkey o IFTTT). Crea la routine nell'app Alexa, poi incolla qui il suo
@@ -3181,149 +2958,6 @@ window.runAlexa=async()=>{if(!cfg.alexaUrl)return reply("Prima incolla l'indiriz
   try{await fetch(cfg.alexaUrl,{mode:"no-cors"});return act("Routine Alexa");}
   catch(e){return reply("Routine Alexa non riuscita: "+e.message);}};
 
-
-/* ---------- pannello WHATSAPP + CHIAMATE ---------- */
-function panelWhatsApp(){
-  const statoPonte=waBridgeUrl()?'<span class="on">ponte impostato: '+esc(waBridgeUrl())+"</span>"
-    :'<span class="warn">ponte non ancora impostato</span>';
-  const statoKapso=waConfigured()?'<span class="on">Kapso configurato sul dispositivo</span>'
-    :'<span class="warn">chiave Kapso e phone_number_id da incollare qui sotto (una volta)</span>';
-  sheet("WHATSAPP + CHIAMATE",`
-  <p><b>Cervello unico:</b> su WhatsApp Jarvis risponde <b>come sul sito</b> — stesso modello
-  Groq (<b>${esc(cfg.lmodel)}</b>), stessa personalità, stessa memoria, stessa casa
-  (${casa.rooms.length} stanze, ${casa.devices.length} dispositivi, presenza: ${esc(presenceText())}).
-  Il collegamento è un <b>ponte gratuito</b> generato da questo sito: riceve i messaggi Kapso,
-  pensa col cervello del sito e risponde su WhatsApp. Le azioni diventano link toccabili.
-  <b>Attivazione:</b> finché il ponte non è pubblicato e collegato al webhook Kapso, WhatsApp
-  resta col sistema precedente; la prova qui sotto intanto usa già il cervello vero del sito.</p>
-  <table class="diag">
-    <tr><td>Sandbox Kapso</td><td>attiva per i messaggi · piano gratuito: <b>2.000 messaggi/mese</b>,
-      1 numero + sandbox, 30 minuti audio, credito 2$</td></tr>
-    <tr><td>Cervello</td><td>${groqKey()?'<span class="on">Groq collegato, stesso del sito</span>'
-      :'<span class="warn">chiave Groq da inserire in Impostazioni</span>'}</td></tr>
-    <tr><td>Ponte gratuito</td><td>${statoPonte}</td></tr>
-    <tr><td>Invio diretto Kapso</td><td>${statoKapso}</td></tr>
-    <tr><td>Chiamate sandbox</td><td><span class="off">non supportate</span> — regola di Meta, vedi sotto</td></tr>
-  </table>
-
-  <h3>1 · Prova subito: risponde come su WhatsApp</h3>
-  <p>Scrivi un messaggio di prova: lo calcolo qui col cervello del sito, senza inviare niente.</p>
-  <label>Messaggio di prova</label>
-  <input type="text" id="wa-test-in" aria-label="Messaggio di prova" placeholder="es. apri YouTube · dove sono le TV? · che ore sono">
-  <div class="row"><button class="btn hot" onclick="waSimulateUI()">PROVA RISPOSTA WHATSAPP</button></div>
-  <div class="note" id="wa-test-out" style="display:none"></div>
-
-  <h3>2 · Collega il ponte gratuito (una volta sola)</h3>
-  <p>1) Scarica il ponte: dentro c'è già il cervello aggiornato di questo sito.
-  2) Pubblicalo gratis su <b>Cloudflare Workers</b> (piano free: 100.000 richieste al giorno)
-  o nelle <b>Functions di Kapso</b>, impostando i segreti scritti in testa al file
-  (chiave Groq, chiave Kapso, phone_number_id, il tuo numero).
-  3) In Kapso crea un webhook sul numero sandbox che punta a <b>indirizzo-del-ponte/webhook</b>.
-  4) Incolla qui sotto l'indirizzo del ponte: da quel momento sito e WhatsApp si parlano,
-  e con «AGGIORNA CERVELLO SUL PONTE» gli mando memoria e casa aggiornate.</p>
-  <div class="row">
-    <button class="btn hot" onclick="downloadWaBridge()">SCARICA PONTE WHATSAPP GRATUITO</button>
-    <button class="btn" onclick="copyText(waBrainPrompt(''))">COPIA CERVELLO PER KAPSO</button>
-  </div>
-  <label>Indirizzo del ponte (https://…)</label>
-  <input type="text" id="wa-bridge" aria-label="Indirizzo del ponte" placeholder="https://jarvis-ponte.tuonome.workers.dev" value="${esc(cfg.waBridge||"")}">
-  <label>Parola segreta del ponte (BRIDGE_TOKEN)</label>
-  <input type="password" id="wa-bridge-token" aria-label="Parola segreta del ponte" placeholder="la stessa impostata nel ponte" value="${esc(cfg.waBridgeToken||"")}">
-  <div class="row">
-    <button class="btn" onclick="waSaveUI()">SALVA PONTE</button>
-    <button class="btn" onclick="waBridgeTestUI()">PROVA PONTE</button>
-    <button class="btn" onclick="waPushBrainUI()">AGGIORNA CERVELLO SUL PONTE</button>
-  </div>
-  <p class="s" id="wa-bridge-state" style="font-family:'Share Tech Mono',monospace;font-size:12px;margin-top:8px">${statoPonte}</p>
-
-  <h3>3 · Invio vero dal sito via Kapso</h3>
-  <p>Chiave e identificativi restano <b>solo su questo dispositivo</b>, mai nel file pubblico.
-  Il phone_number_id lo trovi in Kapso sotto Phone numbers.</p>
-  <label>Chiave API Kapso</label>
-  <input type="password" id="wa-kapso-key" aria-label="Chiave API Kapso" placeholder="chiave del progetto Kapso" value="${esc(cfg.kapsoKey||"")}">
-  <label>phone_number_id del numero Jarvis</label>
-  <input type="text" id="wa-kapso-id" aria-label="phone_number_id del numero Jarvis" placeholder="es. 123456789012345" value="${esc(cfg.kapsoPhoneId||"")}">
-  <label>Il tuo numero WhatsApp (con prefisso, es. 39…)</label>
-  <input type="text" id="wa-my-number" aria-label="Il tuo numero WhatsApp" placeholder="39333…" value="${esc(cfg.waMyNumber||"")}">
-  <div class="row">
-    <button class="btn" onclick="waSaveUI()">SALVA KAPSO</button>
-    <button class="btn hot" onclick="waSendTestUI()">INVIAMI UNA PROVA SU WHATSAPP</button>
-  </div>
-
-  <h3>Chiamate: perché la sandbox non chiama, e le strade gratis vere</h3>
-  <p>La sandbox Kapso <b>non supporta le chiamate</b>: lo dice la documentazione Kapso ed è una
-  regola di Meta, non un guasto e non una cosa che il codice può aggirare. Per le chiamate
-  WhatsApp servono insieme: <b>numero Cloud API dedicato</b> (non sandbox, non app Business),
-  limite di <b>2.000 destinatari al giorno</b>, webhook HTTPS e un <b>server audio WebRTC</b>
-  che risponda alla chiamata. Le chiamate che fai tu a Jarvis sono <b>gratis</b>; quelle che
-  Jarvis fa a te le paga il numero business a minuto, serve il tuo permesso, e <b>da un numero
-  USA non si possono fare</b> (il numero gratuito Kapso è USA: può ricevere, non chiamare).</p>
-  <table class="diag">
-    <tr><td>Kapso numero dedicato</td><td>Strada più vicina: numero pre-verificato USA gratis nel piano,
-      Calling da attivare sul numero. Ricevi chiamate WhatsApp gratis; per far chiamare Jarvis
-      serve un numero non USA e si paga a minuto. Serve anche il server audio (starter Kapso).</td></tr>
-    <tr><td>Twilio</td><td>Credito di prova <b>15$</b>: numero e chiamate gratis finché dura il credito.
-      Poi numero circa <b>1,15$/mese</b> e chiamate a minuto. Non gratis per sempre.</td></tr>
-    <tr><td>Plivo</td><td>Credito di prova <b>10$</b>, poi a consumo. Non gratis per sempre.</td></tr>
-    <tr><td>Telnyx</td><td>Nessun piano gratuito: numeri da circa <b>1$/mese</b>, minuti economici.
-      È la strada che avevi rimandato per la segreteria.</td></tr>
-    <tr><td>Numero gratis per sempre</td><td><b>Non esiste</b> per la rete telefonica vera: chi lo promette
-      o è una prova a tempo o è un numero USA con limiti. Gratis vero resta: messaggi sandbox,
-      ponte Cloudflare, chiamate WhatsApp in arrivo su numero dedicato.</td></tr>
-    <tr><td>Parlare ora, gratis</td><td>Qui sul sito: tocca l'orbe o il microfono e parli con Jarvis a voce,
-      senza numero e senza costi.</td></tr>
-  </table>
-  <div class="row">
-    <button class="btn" onclick="openURL(KAPSO_CALLING_DOCS,'Chiamate Kapso')">GUIDA CHIAMATE KAPSO</button>
-    <button class="btn hot" onclick="closePanel();toggleListen()">PARLA CON JARVIS ORA</button>
-  </div>
-  <p style="margin-top:10px">A voce: «WhatsApp Jarvis» · «collega WhatsApp» · «prova WhatsApp: apri YouTube» ·
-  «manda su WhatsApp Jarvis: ciao» · «chiamate WhatsApp» · «numero gratis».</p>`);
-}
-window.waSaveUI=()=>{
-  cfg.waBridge=$("wa-bridge").value.trim().replace(/\/$/,"");
-  cfg.waBridgeToken=$("wa-bridge-token").value.trim();
-  cfg.kapsoKey=$("wa-kapso-key").value.trim();
-  cfg.kapsoPhoneId=$("wa-kapso-id").value.trim();
-  cfg.waMyNumber=cleanNumber($("wa-my-number").value.trim());
-  saveCfg();renderHud();
-  act("WhatsApp salvato su questo dispositivo");panelWhatsApp();};
-window.waSimulateUI=async()=>{
-  const inp=$("wa-test-in"),out=$("wa-test-out");
-  const text=(inp.value||"").trim()||"Ciao Jarvis, chi sei e dove sono le TV?";
-  out.style.display="block";out.textContent="Penso col cervello del sito…";
-  try{
-    const replyText=waBridgeUrl()
-      ? (await waBridgeCall("/test",{text})).risposta
-      : await waReply(text);
-    out.innerHTML="<b>Tu su WhatsApp:</b> "+esc(text)+"<br><b>Jarvis risponde:</b> "+esc(replyText);
-  }catch(e){out.innerHTML='<span class="off">'+esc(e.message)+"</span>";}};
-window.waBridgeTestUI=async()=>{
-  window.waSaveUI();
-  const el=$("wa-bridge-state");
-  try{
-    const health=await waBridgeCall("",null);
-    const prova=await waBridgeCall("/test",{text:"Ciao Jarvis, in una frase: chi sei?"});
-    if(el)el.innerHTML='<span class="on">Ponte vivo ('+esc(health.servizio||"ok")+
-      ') · risponde: '+esc(prova.risposta||"")+"</span>";
-    reply("Ponte WhatsApp vivo e cervello collegato. Risposta di prova: "+(prova.risposta||""));
-  }catch(e){
-    if(el)el.innerHTML='<span class="off">'+esc(e.message)+"</span>";
-    reply("Prova ponte non riuscita: "+e.message);}};
-window.waPushBrainUI=async()=>{
-  window.waSaveUI();
-  try{
-    await waBridgeCall("/brain",{prompt:waBrainPrompt(""),model:cfg.lmodel});
-    reply("Cervello aggiornato sul ponte: memoria, casa e personalità del sito sono ora anche su WhatsApp.");
-  }catch(e){reply("Aggiornamento cervello non riuscito: "+e.message+
-    ". Se il ponte non ha il KV, riscarica il ponte da qui: dentro c'è già il cervello aggiornato.");}};
-window.waSendTestUI=async()=>{
-  window.waSaveUI();
-  try{
-    const text=await waReply("Presentati in una frase come Jarvis su WhatsApp.");
-    await kapsoSend(text);
-    reply("Prova inviata su WhatsApp col cervello del sito: "+text);
-  }catch(e){reply("Invio WhatsApp non riuscito: "+e.message);}};
 
 /* ---------- pannello CASA: piantina viva ---------- */
 function panelCasa(){
@@ -3401,7 +3035,7 @@ function panelTelemetria(){
   const b=bridgeCfg(),mods=moduleRegistry(),attivi=mods.filter(m=>m.ok).length;
   sheet("TELEMETRIA",`
   <table>
-    <tr><td>VERSIONE</td><td>Jarvis V209 · motore unico</td></tr>
+    <tr><td>VERSIONE</td><td>Jarvis V210 · motore unico</td></tr>
     <tr><td>DISPOSITIVO</td><td>${deviceName()} (scelto da te, niente automatico) · schermo ${innerWidth}×${innerHeight} · ${isEssential()?"essenziale":"completo"}</td></tr>
     <tr><td>ORBE</td><td>12.900 particelle · ${orbOK?"WebGL attivo":"ripiego 2D"} · centro esatto</td></tr>
     <tr><td>FPS</td><td id="tm-fps">${fps||"misuro…"}</td></tr>
@@ -3472,7 +3106,7 @@ function panelImpostazioni(){
   <label class="switch"><input type="checkbox" id="set-wake" ${cfg.wake?"checked":""}> Rispondi solo se dico «Jarvis» (ascolto continuo)</label>
   <label>Il tuo nome</label><input type="text" id="set-name" value="${esc(cfg.name||"Cristian")}">
   <div class="row"><button class="btn" onclick="saveSettingsUI()">SALVA VOCE</button>
-  <button class="btn" onclick="speak('Prova voce: sono Jarvis V209, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
+  <button class="btn" onclick="speak('Prova voce: sono Jarvis V210, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
   <h3>Dati</h3>
   <div class="row">
     <button class="btn" onclick="exportBackup();reply('Backup scaricato, senza chiave Groq.')">SCARICA BACKUP</button>
@@ -3609,7 +3243,7 @@ const MODULE_CMD={
  "Richiamo semantico ricordi":"cosa ricordi","Note":"note","Lista attività":"lista",
  "Backup esportabile":"backup","Segreteria chiamate":"segreteria",
  "Vault accessi cifrato":"accessi","Evento calendario .ics":"crea evento prova domani alle 10",
- "Generatore QR":"qr: Jarvis V209","Apri siti":"apri youtube",
+ "Generatore QR":"qr: Jarvis V210","Apri siti":"apri youtube",
  "Cerca su Google":"cerca jarvis","Controllo di tutti i siti":"controlla tutti i siti",
  "Meteo reale":"meteo","Mappa dentro Jarvis":"mappa Roma","Vista satellitare":"vista satellitare",
  "Timer e promemoria":"timer attivi","Generatore password":"genera password",
@@ -3642,7 +3276,7 @@ function runModule(i){
   const cmd=MODULE_CMD[m.name];
   if(cmd==="__listen")return toggleListen();
   if(cmd==="__fixall")return fixAll();
-  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V209, pronto ai tuoi ordini.");
+  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V210, pronto ai tuoi ordini.");
   if(cmd==="__layout"){showDevPick();
     return reply("Il dispositivo lo scegli tu, niente automatico. Ora: "+deviceName()+
       ". Tocca TELEFONO o PC, oppure di' «modalità telefono» / «modalità PC».");}
@@ -3756,7 +3390,7 @@ window.vaultOpenUI=async idx=>{const i=(window._vaultItems||[])[idx];if(!i)retur
   if(i.url)openURL(/^https?:/.test(i.url)?i.url:"https://"+i.url,i.name);
   reply("Password di "+i.name+" copiata: incollala nel sito. Utente: "+i.user);};
 function panelAiuto(){
-  sheet("GUIDA JARVIS V209",`
+  sheet("GUIDA JARVIS V210",`
   <h3>Parlare</h3><ul>
     <li>Tocca <b>ASCOLTA</b> in alto e parla: eseguo i comandi e rispondo a voce.</li>
     <li>Comandi in sequenza: «meteo e poi apri YouTube».</li></ul>
@@ -3797,11 +3431,8 @@ function panelAiuto(){
   <h3>Dispositivi</h3><ul>
     <li>«Collega computer» · «Apri YouTube sul computer» · «Volume su» · «Blocca il computer»</li>
     <li>«Manda su Telegram: …» · Moduli per Alexa e segreteria.</li>
-    <li>«WhatsApp Jarvis»: cervello unico sito-WhatsApp, ponte gratuito Kapso, prova risposte e invio vero.</li>
-    <li>«Prova WhatsApp: apri YouTube» · «Manda su WhatsApp Jarvis: ciao» · «Chiamate WhatsApp» · «Numero gratis».</li></ul>
   <h3>Onestà sui limiti del web</h3><ul>
     <li>Non posso rispondere alle chiamate sulla tua SIM né sostituire Siri: servono numero VoIP dedicato e limiti iOS.</li>
-    <li>Chiamate WhatsApp: la sandbox Kapso non le supporta (regola Meta). Servono numero Cloud API dedicato e server audio; in arrivo gratis, in uscita a pagamento e mai da numero USA.</li>
     <li>La chiave Groq e i tuoi dati restano su questo dispositivo.</li></ul>`);
 }
 
@@ -3813,7 +3444,7 @@ function scoreRows(){
   const coreOk=core.filter(m=>m.ok).length;
   const micOk=!!SR||(canRecord()&&!!groqKey());
   const voiceOk="speechSynthesis"in window;
-  const dev=[!!bridgeCfg().url,!!(cfg.tgToken&&cfg.tgChat),!!cfg.alexaUrl,!!(waBridgeUrl()||waConfigured())].filter(Boolean).length;
+  const dev=[!!bridgeCfg().url,!!(cfg.tgToken&&cfg.tgChat),!!cfg.alexaUrl].filter(Boolean).length;
   const rows=[
    ["Grafica e orbe",orbOK?(fps>=18?10:9):8,
      orbOK?"12.900 particelle WebGL centrate, "+(fps||"—")+" fps, stati visivi ascolto/pensiero/voce":"ripiego 2D attivo"],
@@ -3827,8 +3458,8 @@ function scoreRows(){
      coreOk+" moduli core pronti su "+core.length+" · "+mods.length+" totali con siti e ricerche"],
    ["Casa e spazio",casa.devices.some(d=>d.url)?10:casa.devices.length&&presence()?9:casa.devices.length?8:7,
      casa.devices.length?(casa.rooms.length+" stanze, "+casa.devices.length+" dispositivi, presenza: "+presenceText()):"piantina pronta ("+casa.rooms.length+" stanze): registra le TV con «in salone c'è una TV»"],
-   ["Dispositivi",dev===4?10:dev===3?9:dev===2?8:7,
-     dev===4?"PC, Telegram, Alexa e WhatsApp collegati":"collegati "+dev+" su 4 (PC, Telegram, Alexa, WhatsApp) — gli altri si attivano in Moduli"]
+   ["Dispositivi",dev===3?10:dev===2?9:dev===1?8:7,
+     dev===3?"PC, Telegram e Alexa collegati":"collegati "+dev+" su 3 (PC, Telegram, Alexa) — gli altri si attivano in Moduli"]
   ];
   return rows;
 }
@@ -3836,7 +3467,7 @@ function panelVoto(){
   const rows=scoreRows();
   const avg=rows.reduce((a,r)=>a+r[1],0)/rows.length;
   const fmt=v=>v.toFixed(1).replace(".",",").replace(",0","");
-  sheet("PAGELLA JARVIS V209",`
+  sheet("PAGELLA JARVIS V210",`
   <p>Voti <b>misurati adesso su questo dispositivo</b>, non promessi.
   Media attuale: <b style="font-size:19px;color:var(--or)">${fmt(avg)} su 10</b>${avg>=9.95?" — tutto a 10.":". Le voci sotto il 10 salgono da sole appena colleghi ciò che manca: i pulsanti qui sotto ti portano dritto lì."}</p>
   <div class="score">
@@ -3847,7 +3478,6 @@ function panelVoto(){
   <div class="row">
     ${groqKey()?"":'<button class="btn hot" onclick="openPanel(\'impostazioni\')">INSERISCI CHIAVE GROQ</button>'}
     <button class="btn" onclick="openPanel('moduli','pc')">COLLEGA PC / TELEGRAM / ALEXA</button>
-    <button class="btn hot" onclick="openPanel('whatsapp')">WHATSAPP + CHIAMATE</button>
     <button class="btn" onclick="openPanel('diagnostica')">DIAGNOSTICA DAL VIVO</button>
     <button class="btn" onclick="closePanel();voiceMicTest()">PROVA VOCE E MICROFONO</button>
   </div>`);
@@ -3868,7 +3498,7 @@ async function panelDiagnostica(){
   const row=(k,v,cls)=>{const tr=document.createElement("tr");
     tr.innerHTML="<td>"+esc(k)+'</td><td class="'+(cls||"")+'">'+esc(v)+"</td>";tab.appendChild(tr);return tr;};
   const mods=moduleRegistryCached();
-  row("Versione","Jarvis V209 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
+  row("Versione","Jarvis V210 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
   row("Orbe","12.900 particelle · "+(orbOK?"WebGL":"2D")+" · "+(fps||"—")+" fps",orbOK?"on":"warn");
   row("Moduli",mods.filter(m=>m.ok).length+" pronti su "+mods.length,"on");
   row("Rete",navigator.onLine?("online"+(navigator.connection&&navigator.connection.effectiveType?" · "+navigator.connection.effectiveType:"")):"offline",
@@ -3901,11 +3531,6 @@ async function panelDiagnostica(){
   }else row("Ponte PC","non impostato: Moduli → PC (serve il computer acceso col ponte avviato)","warn");
   row("Telegram",(cfg.tgToken&&cfg.tgChat)?"configurato":"non configurato",
       (cfg.tgToken&&cfg.tgChat)?"on":"warn");
-  row("WhatsApp cervello unico","stesso Groq e stessa memoria del sito · sandbox Kapso messaggi ok, chiamate no (regola Meta)","on");
-  row("Ponte WhatsApp",waBridgeUrl()?waBridgeUrl():"non impostato: Moduli → WhatsApp, ponte gratuito scaricabile",
-      waBridgeUrl()?"on":"warn");
-  row("Kapso invio diretto",waConfigured()?"configurato sul dispositivo":"chiave e phone_number_id da incollare in Moduli → WhatsApp",
-      waConfigured()?"on":"warn");
   if(navigator.getBattery){
     try{const b=await navigator.getBattery();
       row("Batteria",Math.round(b.level*100)+"%"+(b.charging?" · in carica":"")+
@@ -3937,8 +3562,8 @@ async function voiceMicTest(){
   closePanel();
   if(!("speechSynthesis"in window))
     return reply("Questo browser non ha la sintesi vocale: la voce in uscita non è disponibile qui.");
-  speak("Prova voce: sono Jarvis V209 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
-  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V209 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
+  speak("Prova voce: sono Jarvis V210 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
+  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V210 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
   setTimeout(()=>{if(!listening&&!(mediaRec&&mediaRec.state==="recording"))toggleListen();},wait);
   return "Prova voce avviata: subito dopo si apre il microfono.";
 }
@@ -3961,13 +3586,11 @@ async function fixAll(){
     return reply(head+"Cervello a posto. Per comandare il computer: scarica jarvis_ponte.py da qui, avvialo nel terminale e incolla indirizzo e codice.");}
   if(!(cfg.tgToken&&cfg.tgChat)){openPanel("moduli");
     return reply(head+"Resta Telegram: token del bot e chat id qui sotto, poi «manda su Telegram: …» funziona.");}
-  if(!waBridgeUrl()&&!waConfigured()){openPanel("whatsapp");
-    return reply(head+"Resta WhatsApp col cervello del sito: scarica il ponte gratuito da qui, pubblicalo e incolla il suo indirizzo. Le chiamate sandbox restano escluse da Meta: nella tabella trovi le strade vere.");}
   return reply(head+"Tutto collegato e avviato. Autodiagnosi per la conferma dal vivo.",
     [["AUTODIAGNOSI",()=>autotest()]]);
 }
 
-/* ---------- AUTODIAGNOSI V209 ----------
+/* ---------- AUTODIAGNOSI V210 ----------
    Prima diceva «45 su 49» e basta: i 4 mancanti non erano guasti, erano
    cose da collegare (chiave, ponte, Telegram, lettore QR su iPhone…)
    contate come errori. Ora tre categorie oneste: ✓ a posto,
@@ -3984,7 +3607,7 @@ async function autotest(){
   const R=[];
   const ok=(n,c,d)=>R.push({s:c?"ok":"ko",n,d});
   const fix=(n,d,label,fn)=>R.push({s:"fix",n,d,fixLabel:label,fixFn:fn});
-  ok("Motore unico V209",true,"un solo file leggero, grafica tua");
+  ok("Motore unico V210",true,"un solo file leggero, grafica tua");
   ok("Orbe 12.900 particelle",orbOK,orbOK?"WebGL, centro esatto":"ripiego 2D attivo");
   const fpsTarget=isEssential()?30:60;
   if(fps>=fpsTarget*.7)ok("FPS orbe",true,fps+" fps (obiettivo "+fpsTarget+" in modalità "+(isEssential()?"Telefono":"PC")+")");
@@ -4081,17 +3704,6 @@ async function autotest(){
   if(cfg.tgToken&&cfg.tgChat)ok("Telegram",true,"configurato");
   else fix("Telegram","non configurato: token del bot e chat id in Moduli",
     "CONFIGURA TELEGRAM",()=>openPanel("moduli"));
-  ok("Cervello unico sito-WhatsApp",
-    waBrainPrompt("").includes("CANALE")&&waTagToText("[[SITO:youtube]]").includes("youtube"),
-    "stesso modello, memoria e casa; azioni WhatsApp come link toccabili");
-  if(waBridgeUrl())ok("Ponte WhatsApp gratuito",true,waBridgeUrl());
-  else fix("Ponte WhatsApp gratuito","non ancora pubblicato: scaricalo da Moduli → WhatsApp, pubblicalo gratis e incolla l'indirizzo",
-    "COLLEGA WHATSAPP",()=>openPanel("whatsapp"));
-  if(waConfigured())ok("Kapso invio diretto",true,"chiave e phone_number_id sul dispositivo");
-  else fix("Kapso invio diretto","chiave API e phone_number_id da incollare una volta in Moduli → WhatsApp",
-    "CONFIGURA KAPSO",()=>openPanel("whatsapp"));
-  ok("Chiamate WhatsApp spiegate",true,
-    "sandbox senza chiamate (regola Meta): numero dedicato per riceverle gratis, uscita a pagamento, mai da USA");
   let meteoOk=false,meteoMs=0,meteoErr="";
   for(let i=0;i<2&&!meteoOk;i++){
     try{const t0=performance.now();
@@ -4157,7 +3769,7 @@ async function autotest(){
         fixN=R.filter(r=>r.s==="fix").length,
         koN=R.filter(r=>r.s==="ko").length;
   const bad=R.filter(r=>r.s!=="ok"),good=R.filter(r=>r.s==="ok");
-  const lines=["Autodiagnosi V209: "+okN+" su "+R.length+" già a posto"+
+  const lines=["Autodiagnosi V210: "+okN+" su "+R.length+" già a posto"+
     (fixN?", "+fixN+" da avviare":"")+(koN?", "+koN+" guasti veri":", zero guasti")+"."];
   if(bad.length){
     lines.push("","DA FAR PARTIRE — non sono guasti, manca un collegamento o un permesso. Pulsanti sotto, o di' «fai partire tutto»:");
@@ -4195,7 +3807,7 @@ $("backuppick").addEventListener("change",async e=>{
       casa=data.casa;saveCasa();}
     if(Array.isArray(data.segreteria)){segreteria=data.segreteria;
       LS.set("jarvis_segreteria_v200",segreteria);}
-    if(data.impostazioni){const keep={lkey:cfg.lkey,tgToken:cfg.tgToken,kapsoKey:cfg.kapsoKey,waBridgeToken:cfg.waBridgeToken};
+    if(data.impostazioni){const keep={lkey:cfg.lkey,tgToken:cfg.tgToken};
       cfg=Object.assign({},cfg,data.impostazioni,keep);normalizeDevice();
       saveCfg();applyLayout();if(cfg.device)hideDevPick();}
     renderChips();renderHud();
@@ -4206,7 +3818,7 @@ $("backuppick").addEventListener("change",async e=>{
 
 /* ---------- chip rapidi (imparano dalle abitudini) ---------- */
 function renderChips(){
-  const base=["Casa","WhatsApp Jarvis","Meteo","Chiama mamma","Apri YouTube","Note","Dove sono","Riepilogo","Autodiagnosi"];
+  const base=["Casa","Moduli","Meteo","Chiama mamma","Apri YouTube","Note","Dove sono","Riepilogo","Autodiagnosi"];
   const fav=Object.entries(habits).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>k);
   const learned=skills.slice(-3).map(sk=>sk.trigger);
   const list=[...new Set(fav.concat(learned).concat(base))].slice(0,9);
@@ -4221,10 +3833,10 @@ function renderHud(){
   $("sb-mod").textContent=attivi+"/"+mods.length;
   $("foot-dev").innerHTML=deviceName()+" · <b>"+mods.length+" moduli · "+attivi+" pronti</b>";
   if(isEssential())return; /* HUD nascosti: niente lavoro inutile sul telefono */
-  $("hud-tl").innerHTML="SISTEMA <b>V209</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
+  $("hud-tl").innerHTML="SISTEMA <b>V210</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
   $("hud-tr").innerHTML="CERVELLO <b>"+(cfg.brain==="groq"?"GROQ":"LOCALE")+"</b><br>MODELLO <b>"+esc(cfg.lmodel)+"</b><br>MODULI <b>"+mods.length+" · "+attivi+" PRONTI</b>";
   $("hud-bl").innerHTML="PARTICELLE <b>12.900</b><br>RENDER <b>WEBGL</b><br>CENTRO <b>ESATTO</b>";
-  $("hud-br").innerHTML="PONTE PC <b>"+(bridgeCfg().url?"COLLEGATO":"—")+"</b><br>WHATSAPP <b>"+(waBridgeUrl()?"PONTE ATTIVO":waConfigured()?"KAPSO":"SANDBOX")+"</b><br>MEMORIA <b>"+memory.length+" FATTI</b>";
+  $("hud-br").innerHTML="PONTE PC <b>"+(bridgeCfg().url?"COLLEGATO":"—")+"</b><br>TELEGRAM <b>"+((cfg.tgToken&&cfg.tgChat)?"COLLEGATO":"—")+"</b><br>MEMORIA <b>"+memory.length+" FATTI</b>";
 }
 addEventListener("online",()=>{renderHud();status("DI NUOVO ONLINE");sysLog("Connessione tornata: Groq, meteo e siti di nuovo attivi.");});
 addEventListener("offline",()=>{renderHud();status("OFFLINE — CERVELLO LOCALE ATTIVO","err");
@@ -4257,17 +3869,12 @@ if(isEssential()){
   if(!groqKey())addMsg("JARVIS","Per le domande libere e la voce su questo browser serve la chiave Groq, una volta sola:","j",
     [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")]]);
 }else{
-  sayLog(greet+", "+(cfg.name||"Cristian")+". "+bootCtx+"Jarvis V209 pronto: orbe a 12.900 particelle centrato, "+
+  sayLog(greet+", "+(cfg.name||"Cristian")+". "+bootCtx+"Jarvis V210 pronto: orbe a 12.900 particelle centrato, "+
     (groqKey()?"Groq collegato.":"azioni attive; chiave Groq da incollare una volta in Impostazioni.")+
     " Tocca ASCOLTA e parla, o scrivi qui sotto.");
   if(!groqKey())addMsg("JARVIS","Tocca per inserire la chiave:","j",
     [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")],["AUTOTEST",()=>autotest()]]);
 }
-if(!waBridgeUrl())addMsg("JARVIS","WhatsApp col cervello di questo sito è predisposto: stesso Groq, stessa memoria, stessa casa. "+
-  "Per attivarlo serve pubblicare una volta il ponte gratuito e collegarlo al webhook Kapso: è pronto da scaricare "+
-  "in Moduli → WhatsApp, con prova risposte già funzionante qui. Finché non lo pubblichi, WhatsApp resta col sistema "+
-  "precedente. Chiamate: la sandbox Kapso non le supporta (regola Meta), lì trovi le strade gratis vere.","j",
-  [["WHATSAPP + CHIAMATE",()=>openPanel("whatsapp")]]);
 if(!casa.devices.length)addMsg("JARVIS","Ho la piantina di casa ("+
   casa.rooms.map(r=>r.name).join(", ")+"), ma non so ancora dove stanno le TV né in che stanza sei. "+
   "Insegnamelo una volta: tocca CASA, oppure dimmi «in salone c'è una TV» e «sono in salone». "+
@@ -4279,7 +3886,7 @@ if(expiredTimers.length)sayLog("Mentre eri via è scaduto "+expiredTimers.length
 booted=true;$("log").scrollTop=0;
 if(!cfg.device)showDevPick(); /* prima volta: sceglie Cristian, non indovino io */
 setInterval(renderHud,15000);
-console.log("[JARVIS V209] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
+console.log("[JARVIS V210] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
 </script>
 </body>
 </html>
