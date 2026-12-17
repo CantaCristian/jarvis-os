@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JARVIS V210</title>
+<title>JARVIS V211</title>
 <meta name="theme-color" content="#01050e">
-<meta name="description" content="Jarvis V210 — assistente personale di Cristian. Orbe a 12.900 particelle, cervello Groq, mappa della casa con stanze e TV, moduli PC, Alexa e Telegram, elementi solidi e ben visibili.">
+<meta name="description" content="Jarvis V211 — assistente personale di Cristian. Doppio cervello: logica Jarvis + Groq si interrogano e si accordano prima di rispondere. Orbe a 12.900 particelle, mappa della casa, moduli PC, Alexa e Telegram.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -168,7 +168,7 @@ button.mod:hover{border-color:var(--or);color:#ffd9a0}
   .msg{font-size:14px;margin-bottom:5px}
 }
 @media(prefers-reduced-motion:reduce){.ring{animation:none}.btn.live,#micb.live{animation:none}}
-/* V210 — tutto a 10: stati visivi veri, contrasto, tocchi sicuri */
+/* V211 — tutto a 10: stati visivi veri, contrasto, tocchi sicuri */
 body{touch-action:manipulation}
 :root{--dim:#93c7da}
 #level{width:46%;height:4px;margin:7px auto 0;border-radius:99px;background:rgba(34,211,238,.16);overflow:hidden;opacity:0;transition:opacity .25s}
@@ -191,7 +191,7 @@ body[data-mood="talk"] #core .name{text-shadow:0 0 30px rgba(245,158,11,.95)}
 .diag td:first-child{white-space:normal;width:32%;min-width:96px}
 .score b{white-space:nowrap;text-align:right}
 @media(max-width:640px){.score .row2{grid-template-columns:88px 1fr 52px}}
-/* V210 — la scelta Telefono/PC è di Cristian: pulsanti sempre in alto,
+/* V211 — la scelta Telefono/PC è di Cristian: pulsanti sempre in alto,
    schermata di scelta al primo avvio, zero riconoscimento automatico */
 .devswitch{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:rgba(6,34,54,.72);flex:none}
 .devswitch button{appearance:none;border:none;background:transparent;color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.1em;font-size:12px;padding:9px 13px;cursor:pointer;min-height:40px}
@@ -217,7 +217,7 @@ body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:
 .devcard:hover,.devcard:focus-visible{border-color:var(--or);outline:none}
 .devlater{margin-top:16px;background:none;border:none;color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:600;font-size:14.5px;cursor:pointer;text-decoration:underline;min-height:40px}
 @media(max-width:520px){.devgrid{grid-template-columns:1fr}}
-/* V210 — piantina casa: stanze toccabili, presenza, dispositivi */
+/* V211 — piantina casa: stanze toccabili, presenza, dispositivi */
 .plan{position:relative;height:350px;margin-top:14px;border:1px solid var(--line);border-radius:16px;background:rgba(2,12,24,.65);overflow:hidden}
 .room{position:absolute;border:1px solid rgba(34,211,238,.4);border-radius:10px;background:rgba(6,34,54,.55);padding:6px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
 .room.here{border-color:var(--or);background:rgba(90,52,4,.45);box-shadow:inset 0 0 24px rgba(245,158,11,.25)}
@@ -231,7 +231,7 @@ body.layout-essential nav .btn{padding:8px 10px;font-size:11.5px;letter-spacing:
 .roomempty{color:var(--dim);font-size:12px;font-style:italic}
 @media(max-width:640px){.plan{height:320px}.roomname{font-size:11.5px;letter-spacing:.02em}.devchip{font-size:11px;padding:2px 7px}}
 
-/* V210 — elementi consistenti: bordi spessi, fondi pieni, testo più
+/* V211 — elementi consistenti: bordi spessi, fondi pieni, testo più
    marcato, tocchi grandi. Stessa identità, ma tutto si vede e si tocca
    senza sforzo, sul telefono come sul PC. */
 :root{--line:rgba(34,211,238,.62);--line2:rgba(245,158,11,.78);--dim:#a8d4e6;
@@ -322,7 +322,7 @@ td:first-child{font-size:13.5px;color:#a8d4e6}
 <body>
 <div id="app">
   <header>
-    <div class="brand"><h1>JARVIS</h1><span class="ver">V210</span><span class="when" id="headwhen"></span></div>
+    <div class="brand"><h1>JARVIS</h1><span class="ver">V211</span><span class="when" id="headwhen"></span></div>
     <nav>
       <div class="devswitch" role="group" aria-label="Dispositivo: lo scegli tu, Telefono o PC">
         <button type="button" id="devTel" aria-pressed="false" title="Modalità Telefono: essenziale e leggera">TELEFONO</button>
@@ -353,7 +353,7 @@ td:first-child{font-size:13.5px;color:#a8d4e6}
     <input id="cmd" type="text" autocomplete="off" enterkeyhint="send" aria-label="Comando per Jarvis" placeholder="Scrivi o parla: «meteo», «apri YouTube», «ricorda che…»">
     <button id="send" type="submit">INVIA</button>
   </form>
-  <footer><span>JARVIS <b>V210</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
+  <footer><span>JARVIS <b>V211</b></span><span>motore unico · niente strati impilati</span><span id="foot-dev"></span><span id="foot-key"></span></footer>
 </div>
 <div class="overlay" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="devpick" role="dialog" aria-modal="true" aria-labelledby="devpick-t">
@@ -376,19 +376,26 @@ td:first-child{font-size:13.5px;color:#a8d4e6}
 <script>
 "use strict";
 /* =====================================================================
-   JARVIS V210 — motore unico (grafica e identità di Cristian).
+   JARVIS V211 — motore unico (grafica e identità di Cristian).
    Prima: 115 script impilati, 2 MB, telefono congelato.
    Ora: un solo motore leggero, orbe WebGL a 12.900 particelle centrato
    esatto, cervello Groq in streaming con azioni reali, cervello locale,
    voce, moduli PC / Alexa / Telegram, scanner, note, segreteria, vault.
-   V210: azioni istantanee senza chiacchiere, contatti sul dispositivo
+   V211: azioni istantanee senza chiacchiere, contatti sul dispositivo
    («chiama mamma» chiama e basta), azioni nuove imparate e ricordate.
-   V210: niente risposte prestabilite dove può pensare Groq, siti e app
+   V211: niente risposte prestabilite dove può pensare Groq, siti e app
    aperti da solo senza chiederti un tocco (nuova scheda se il browser
    la concede, altrimenti qui), link verificati prima di aprirli così
    niente «sito non trovato», autodiagnosi che distingue i guasti veri
    da ciò che va solo collegato e lo fa partire con un pulsante.
-   V210: WhatsApp/Kapso rimosso del tutto (inutile: c'è già Telegram);
+   V211: DOPPIO CERVELLO. La logica dell'agente Jarvis (memoria, casa,
+   azioni istantanee, verifica, piano) vive DENTRO questo sito e sostituisce
+   il vecchio cervello locale e il Groq classico da solo: Cervello 1 Jarvis
+   (modello potente) e Cervello 2 Groq veloce scrivono bozze indipendenti in
+   parallelo, poi si interrogano chiedendosi specifiche e correggendosi, poi
+   un arbitro si accorda e consegna solo il risultato migliore. Le azioni
+   restano istantanee: nessun dibattito per aprire/chiamare/cercare.
+   V211: WhatsApp/Kapso rimosso del tutto (inutile: c'è già Telegram);
    elementi consistenti ovunque: bordi spessi, fondi pieni, tocchi grandi.
    «Apri WhatsApp» e «WhatsApp a mamma» restano: sono l'app sul telefono.
    Chiave e dati restano sul dispositivo (stesse chiavi di V123).
@@ -416,9 +423,9 @@ document.querySelector('[data-open="impostazioni"]').innerHTML=ICON.gear+"<span>
 $("micb").innerHTML=ICON.mic;
 
 /* ---------- configurazione (compatibile con V123: cfg.lkey) ---------- */
-let cfg=Object.assign({lkey:"",lmodel:"openai/gpt-oss-120b",voice:true,rate:1,brain:"groq",
+let cfg=Object.assign({lkey:"",lmodel:"openai/gpt-oss-120b",lmodel2:"llama-3.3-70b-versatile",voice:true,rate:1,brain:"doppio",dualAlways:false,
   wake:false,tgToken:"",tgChat:"",name:"Cristian",device:"",openMode:"auto"},LS.get("cfg",{}));
-/* V210: WhatsApp/Kapso rimosso — cancello anche chiavi e dati salvati */
+/* V211: WhatsApp/Kapso rimosso — cancello anche chiavi e dati salvati */
 ["kapsoKey","kapsoPhoneId","waMyNumber","waBridge","waBridgeToken"].forEach(k=>delete cfg[k]);
 try{localStorage.removeItem("jarvis_wa_convo_"+"v209")}catch(e){}
 /* migrazione dalla vecchia modalità: essenziale→Telefono, completa→PC,
@@ -431,12 +438,20 @@ function normalizeDevice(){
 normalizeDevice();
 if(!cfg.lkey)cfg.lkey=LS.raw("jarvis_groq_key")||"";
 const savedChoice=LS.raw("jarvis_brain_choice_v122");
-if(savedChoice==="locale"||savedChoice==="local")cfg.brain="locale";
+/* V211: il doppio cervello sostituisce locale e Groq classico come
+   predefinito, una volta sola; dopo, la scelta di Cristian resta sua. */
+if(!cfg.dualV211){cfg.brain="doppio";cfg.dualV211=true;}
+else if(savedChoice==="doppio"||savedChoice==="groq"||savedChoice==="locale")cfg.brain=savedChoice;
+if(!cfg.lmodel2)cfg.lmodel2="llama-3.3-70b-versatile";
 function saveCfg(){LS.set("cfg",cfg);try{localStorage.setItem("jarvis_groq_key",cfg.lkey||"");
   localStorage.setItem("jarvis_brain_choice_v122",cfg.brain)}catch(e){}refreshBrainTag();}
 function groqKey(){return (cfg.lkey||"").trim()}
+function brainLabel(){return cfg.brain==="doppio"?"Doppio cervello Jarvis + Groq":
+  cfg.brain==="groq"?"Solo Groq veloce":"Emergenza offline";}
+function brainLive(){return (cfg.brain==="doppio"||cfg.brain==="groq")&&!!groqKey();}
 function refreshBrainTag(){
-  $("sb-brain").textContent=cfg.brain==="groq"?(groqKey()?"GROQ":"GROQ · CHIAVE MANCANTE"):"LOCALE";
+  $("sb-brain").textContent=cfg.brain==="doppio"?(groqKey()?"JARVIS + GROQ":"JARVIS + GROQ · CHIAVE MANCANTE"):
+    cfg.brain==="groq"?(groqKey()?"GROQ":"GROQ · CHIAVE MANCANTE"):"OFFLINE";
   $("foot-key").innerHTML=groqKey()?"chiave Groq <b>sul dispositivo</b>":"chiave Groq <b>da inserire</b> in Impostazioni";
 }
 /* Dispositivo: lo sceglie Cristian. Finché non sceglie resto leggero
@@ -948,7 +963,7 @@ function forgetMatching(query){
 }
 
 
-/* ---------- CASA V210: spazio, stanze, dispositivi, presenza ----------
+/* ---------- CASA V211: spazio, stanze, dispositivi, presenza ----------
    Jarvis non è più cieco sul luogo: ricorda la piantina (cameretta,
    camera di mamma, camera di sorella, salone, ingresso, cucina),
    quali dispositivi stanno in ogni stanza e dove si trova Cristian.
@@ -1588,7 +1603,7 @@ function scheduleTimer(end,label){
     reply("Timer finito"+(label?": "+label:"")+".");
     try{navigator.vibrate&&navigator.vibrate([220,120,220]);}catch(e){}
     if("Notification"in window&&Notification.permission==="granted")
-      new Notification("Jarvis V210",{body:"Timer finito"+(label?": "+label:"")});
+      new Notification("Jarvis V211",{body:"Timer finito"+(label?": "+label:"")});
   },Math.max(0,end-Date.now()));
   timers.push({id,end,label:label||""});saveTimers();
 }
@@ -1674,7 +1689,7 @@ async function bridgeCall(path,body){
   return j;
 }
 const BRIDGE_PY=[
-"# JARVIS V210 - Ponte computer/telefono (terminale)",
+"# JARVIS V211 - Ponte computer/telefono (terminale)",
 "# Avvia:  python jarvis_ponte.py   poi apri sul telefono l'indirizzo mostrato.",
 "import json, os, platform, secrets, socket, subprocess, sys, urllib.parse, webbrowser",
 "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer",
@@ -1695,7 +1710,7 @@ const BRIDGE_PY=[
 "        self.send_header('Access-Control-Allow-Private-Network','true')",
 "        self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)",
 "    def do_OPTIONS(self): self.send_json({'ok':True})",
-"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V210','codice_richiesto':True})",
+"    def do_GET(self): self.send_json({'ok':True,'servizio':'Jarvis Ponte V211','codice_richiesto':True})",
 "    def do_POST(self):",
 "        if FAILS[0]>=10: return self.send_json({'ok':False,'errore':'troppi tentativi: riavvia il ponte'},429)",
 "        if self.headers.get('X-Jarvis-Token','').upper()!=CODE:",
@@ -1735,7 +1750,7 @@ const BRIDGE_PY=[
 "        except Exception as e: return self.send_json({'ok':False,'errore':str(e)},500)",
 "if __name__=='__main__':",
 "    ip=lan_ip(); port=8765",
-"    print('JARVIS PONTE V210 attivo', flush=True)",
+"    print('JARVIS PONTE V211 attivo', flush=True)",
 "    print('Indirizzo per il telefono: http://%s:%d' % (ip,port), flush=True)",
 "    print('Codice da inserire in Jarvis > Moduli > Ponte PC:', CODE, flush=True)",
 "    print('Lascia questa finestra aperta. Ctrl+C per fermare.', flush=True)",
@@ -1791,7 +1806,7 @@ function systemPrompt(query){
   const open=todos.filter(t=>!t.done).slice(0,8).map(t=>"- "+t.t).join("\n");
   const habitsTop=Object.entries(habits).sort((a,b)=>b[1]-a[1]).slice(0,5)
     .map(([k,v])=>k+" ("+v+")").join(", ");
-  return "Sei J.A.R.V.I.S., assistente personale di "+(cfg.name||"Cristian")+". Rispondi in italiano, diretto, competente, caldo, mai servile. "+
+  return "Sei J.A.R.V.I.S., assistente personale di "+(cfg.name||"Cristian")+". La tua logica da agente vive dentro questo sito: conosci Cristian, la sua casa, le sue azioni imparate e le sue regole, e non dipendi da nessuna chat esterna. Rispondi in italiano, diretto, competente, caldo, mai servile. "+
   "Non annunciare mai moduli o specialisti: rispondi e basta. Frasi chiare, niente markdown pesante. "+
   "Niente risposte prestabilite o formule fisse: usa il contesto, la memoria e il momento; saluti e chiacchiere li fai tu, naturali e mai uguali. "+
   "Se non sai una cosa, dillo e proponi come verificarla: mai inventare fatti, prezzi o orari. "+
@@ -1816,11 +1831,12 @@ function systemPrompt(query){
   "[[TELEGRAM:testo]] · [[TODO:testo]] · [[PC_CERCA:query]] · [[PC_APRI:https://sito]] sul computer collegato · "+
   "[[COLLEGA:tv]] o [[COLLEGA:tv|salone]] dispositivo di casa più vicino a Cristian · [[STANZA:salone]] Cristian è lì · [[DISPOSITIVO:tv|cameretta]] registra dispositivo in stanza.";
 }
-let groqAbort=null,groqStopped=false;
-function stopGroq(){groqStopped=true;if(groqAbort)try{groqAbort.abort()}catch(e){}}
-async function groqStream(userText,onToken){
-  groqStopped=false;
-  const models=[(cfg.lmodel||"openai/gpt-oss-120b")].concat(GROQ_FALLBACK.filter(m=>m!==cfg.lmodel));
+let groqAbort=null,groqStopped=false;const groqAborts=new Set();
+function stopGroq(){groqStopped=true;groqAborts.forEach(c=>{try{c.abort()}catch(e){}});if(groqAbort)try{groqAbort.abort()}catch(e){}}
+async function groqStream(userText,onToken,opts){
+  opts=opts||{};groqStopped=false;
+  const first=opts.model||cfg.lmodel||"openai/gpt-oss-120b";
+  const models=[first].concat(GROQ_FALLBACK.filter(m=>m!==first));
   let lastErr=null;
   /* contesto a budget: ultimi scambi finché stanno in ~6000 caratteri,
      così la richiesta resta veloce anche dopo ore di chat */
@@ -1832,10 +1848,10 @@ async function groqStream(userText,onToken){
   for(const model of models){
    for(let attempt=0;attempt<2;attempt++){
     try{
-      const msgs=[{role:"system",content:systemPrompt(userText)}]
+      const msgs=[{role:"system",content:opts.system||systemPrompt(userText)}]
         .concat(ctx)
         .concat([{role:"user",content:userText}]);
-      const ctrl=new AbortController();groqAbort=ctrl;
+      const ctrl=new AbortController();groqAbort=ctrl;groqAborts.add(ctrl);
       /* timeout vivo: 18s per iniziare, poi 15s senza token = blocco vero.
          Prima il timer si spegneva agli header e lo stream poteva
          restare appeso per sempre: ora no. */
@@ -1846,7 +1862,7 @@ async function groqStream(userText,onToken){
         r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
         method:"POST",signal:ctrl.signal,
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+groqKey()},
-        body:JSON.stringify({model,messages:msgs,temperature:.65,max_tokens:900,stream:true})});
+        body:JSON.stringify({model,messages:msgs,temperature:opts.temp!=null?opts.temp:.65,max_tokens:opts.maxTokens||900,stream:true})});
         if(!r.ok){const e=await r.json().catch(()=>({}));
           const err=new Error((e.error&&e.error.message)||("Groq errore "+r.status));
           err.status=r.status;throw err;}
@@ -1861,7 +1877,7 @@ async function groqStream(userText,onToken){
             if(tok){full+=tok;onToken&&onToken(full);}}catch(e){}}}
         if(full.trim())return full.trim();
         throw new Error("risposta vuota");
-      }finally{clearTimeout(killer);if(groqAbort===ctrl)groqAbort=null;}
+      }finally{clearTimeout(killer);groqAborts.delete(ctrl);if(groqAbort===ctrl)groqAbort=null;}
     }catch(e){lastErr=e;
       if(groqStopped){const err=new Error("risposta fermata da te");err.stopped=true;throw err;}
       if(/401|invalid api key|unauthorized/i.test(e.message))throw new Error("chiave Groq non valida: controllala in Impostazioni");
@@ -1916,8 +1932,124 @@ async function executeTag(kind,arg){
     return "";
   }finally{groqActing--;}
 }
-async function askGroq(text){
-  status("PENSO…","busy");setMood("think");
+
+/* ---------- DOPPIO CERVELLO V211: Jarvis + Groq si parlano ----------
+   Cervello 1 JARVIS: logica dell'agente (memoria, casa, azioni, verifica,
+   piano) sul modello potente. Cervello 2 GROQ: modello veloce, seconda
+   opinione indipendente. Protocollo: bozze in parallelo -> si interrogano
+   (specifiche, errori, mancanze) -> arbitro: accordo e risultato migliore.
+   Azioni e comandi istantanei NON passano di qui: partono subito. */
+let lastDual=LS.get("jarvis_last_dual_v211",null);
+async function groqOnce(model,system,userText,maxTokens,temp){
+  const ctx=[];let chars=0;
+  for(let i=convo.length-1;i>=0&&ctx.length<10;i--){
+    chars+=(convo[i].content||"").length;if(chars>4000&&ctx.length>=2)break;ctx.unshift(convo[i]);}
+  const models=[model].concat(GROQ_FALLBACK.filter(m=>m!==model));
+  let lastErr=null;
+  for(const m of models){
+    const ctrl=new AbortController();groqAborts.add(ctrl);
+    const killer=setTimeout(()=>ctrl.abort(),22000);
+    try{
+      const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+        method:"POST",signal:ctrl.signal,
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+groqKey()},
+        body:JSON.stringify({model:m,temperature:temp!=null?temp:.55,
+          max_tokens:maxTokens||500,
+          messages:[{role:"system",content:system}].concat(ctx)
+            .concat([{role:"user",content:userText}])})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error((j.error&&j.error.message)||("Groq errore "+r.status));
+      const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+      if(t&&t.trim())return t.trim();
+      throw new Error("risposta vuota");
+    }catch(e){lastErr=e;
+      if(groqStopped){const err=new Error("risposta fermata da te");err.stopped=true;throw err;}
+      if(/401|invalid api key|unauthorized/i.test(e.message))
+        throw new Error("chiave Groq non valida: controllala in Impostazioni");
+    }finally{clearTimeout(killer);groqAborts.delete(ctrl);}
+  }
+  throw lastErr||new Error("Groq non raggiungibile");
+}
+function needsDual(text){
+  if(cfg.dualAlways)return true;
+  const n=norm(text);
+  if(n.length>=70)return true;
+  return /(perche|come mai|come faccio|come posso|consigli|conviene|vale la pena|meglio|confront|differenza|pro e contro|piano|organizza|strategia|decidi|scegli|cosa ne pensi|spiegami|analizza|idea|progetto|rischi|aiutami|pensaci|ragiona|doppio cervello|due cervelli|secondo te|che ne dici|vorrei|dovrei|posso fare|come si fa)/.test(n);
+}
+function dualPrompts(text){
+  const base=systemPrompt(text);
+  return {
+   jarvis:base+"\nSEI IL CERVELLO 1 · JARVIS in una deliberazione interna con il Cervello 2 (Groq veloce). "+
+     "Scrivi la TUA bozza migliore: ragiona, verifica i fatti che conosci, usa memoria e casa, segnala rischi e passi concreti. "+
+     "Bozza interna, densa e precisa, massimo 220 parole. Niente tag azione in bozza: li decide l'accordo finale.",
+   groq:base+"\nSEI IL CERVELLO 2 · GROQ VELOCE in una deliberazione interna con il Cervello 1 (Jarvis). "+
+     "Scrivi la TUA bozza indipendente: angolo diverso, idee fresche, alternative che Jarvis potrebbe non vedere, punti deboli da evitare. "+
+     "Bozza interna, densa e precisa, massimo 220 parole. Niente tag azione in bozza: li decide l'accordo finale."};
+}
+async function askDual(text){
+  const t0=performance.now();
+  status("DUE CERVELLI: BOZZE…","busy");setMood("think");
+  const sink=makeAnswerSink(text);
+  const P=dualPrompts(text);
+  const mA=cfg.lmodel||"openai/gpt-oss-120b";
+  const mB=(cfg.lmodel2&&cfg.lmodel2!==mA)?cfg.lmodel2:"llama-3.3-70b-versatile";
+  groqStopped=false;
+  const drafts=await Promise.allSettled([
+    groqOnce(mA,P.jarvis,text,560,.5),
+    groqOnce(mB,P.groq,text,560,.8)]);
+  if(groqStopped){const e=new Error("risposta fermata da te");e.stopped=true;throw e;}
+  const dA=drafts[0].status==="fulfilled"?drafts[0].value:"";
+  const dB=drafts[1].status==="fulfilled"?drafts[1].value:"";
+  if(!dA&&!dB)throw (drafts[0].reason||new Error("entrambi i cervelli non hanno risposto"));
+  let critA="",critB="";
+  if(dA&&dB){
+    status("I CERVELLI SI INTERROGANO…","busy");
+    const ask=(mine,other,who)=>"Deliberazione interna su questa richiesta di Cristian: «"+text+"»\n"+
+      "La tua bozza:\n"+mine+"\n\nBozza dell'altro cervello ("+who+"):\n"+other+"\n\n"+
+      "Interrogalo: chiedigli le specifiche che mancano, segnala errori, fatti non verificati e rischi, "+
+      "e dì cosa della sua bozza è migliore della tua e va tenuto. Massimo 140 parole, denso, niente cortesia inutile.";
+    const crits=await Promise.allSettled([
+      groqOnce(mA,P.jarvis,ask(dA,dB,"Groq veloce"),380,.45),
+      groqOnce(mB,P.groq,ask(dB,dA,"Jarvis"),380,.6)]);
+    if(groqStopped){const e=new Error("risposta fermata da te");e.stopped=true;throw e;}
+    critA=crits[0].status==="fulfilled"?crits[0].value:"";
+    critB=crits[1].status==="fulfilled"?crits[1].value:"";
+  }
+  status("ACCORDO RAGGIUNTO: RISPONDO…","busy");
+  const arbiter=systemPrompt(text)+
+    "\nACCORDO DEI DUE CERVELLI (deliberazione interna già fatta, NON raccontarla a Cristian):\n"+
+    (dA?"[Bozza Cervello 1 · Jarvis]\n"+dA+"\n":"")+
+    (dB?"[Bozza Cervello 2 · Groq]\n"+dB+"\n":"")+
+    (critA?"[Jarvis interroga Groq]\n"+critA+"\n":"")+
+    (critB?"[Groq interroga Jarvis]\n"+critB+"\n":"")+
+    "Ora sei l'arbitro: mettiti d'accordo con te stesso, scegli il risultato MIGLIORE, risolvi le divergenze "+
+    "a favore di ciò che è verificato e concreto, scarta errori e doppioni. Consegna a Cristian SOLO la risposta finale, "+
+    "come un unico Jarvis: niente «i due cervelli», niente gestione, niente preamboli. Se serve un'azione, valgono i tag e basta.";
+  const full=await groqStream(text,partial=>sink.feed(partial),
+    {model:mA,system:arbiter,temp:.55,maxTokens:950});
+  lastDual={at:Date.now(),q:text,ms:Math.round(performance.now()-t0),
+    mA,mB,dA:dA.slice(0,900),dB:dB.slice(0,900),
+    critA:critA.slice(0,600),critB:critB.slice(0,600),
+    both:!!(dA&&dB),critiqued:!!(critA||critB)};
+  LS.set("jarvis_last_dual_v211",lastDual);
+  return sink.finish(full);
+}
+function dualReport(){
+  if(!lastDual)return reply("Nessuna deliberazione ancora: fammi una domanda vera (un consiglio, un piano, un perché) e i due cervelli si parlano prima di risponderti. Le azioni restano istantanee.");
+  const d=lastDual;
+  return reply("Ultimo accordo dei due cervelli · "+new Date(d.at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+
+    " · "+(d.ms/1000).toFixed(1).replace(".",",")+" s · Jarvis ("+d.mA+") + Groq ("+d.mB+")"+
+    (d.both?" · bozze di entrambi":" · un cervello solo ha risposto")+
+    (d.critiqued?" · si sono interrogati":"")+
+    "\nDomanda: «"+d.q+"»"+
+    (d.dA?"\n\nCervello 1 · Jarvis:\n"+d.dA:"")+
+    (d.dB?"\n\nCervello 2 · Groq:\n"+d.dB:"")+
+    (d.critA?"\n\nJarvis interroga Groq:\n"+d.critA:"")+
+    (d.critB?"\n\nGroq interroga Jarvis:\n"+d.critB:"")+
+    "\n\nPoi l'arbitro ha scelto il risultato migliore e ti ho dato solo quello.");
+}
+
+function makeAnswerSink(text){
   const bubble=addMsg("JARVIS","…","j");
   const bodyNode=bubble.querySelector(".msgtext");
   let shown="",lastPaint=0;
@@ -1932,8 +2064,8 @@ async function askGroq(text){
         .then(l=>{if(l)labels.push(l);})
         .catch(e=>sysLog("Azione "+kind+" non riuscita: "+e.message)));
     }};
-  const full=await groqStream(text,partial=>{
-    fireTags(partial); /* l'azione parte mentre Groq sta ancora scrivendo */
+  const feed=partial=>{
+    fireTags(partial); /* l'azione parte mentre il cervello sta ancora scrivendo */
     sv.feed(partial);
     const now=performance.now();
     if(now-lastPaint<90)return; /* ridisegno al massimo ~11 volte al secondo */
@@ -1941,7 +2073,8 @@ async function askGroq(text){
     const c=partial.replace(/\[\[[A-Z_]+:[^\]]*$/,"").replace(/\[\[[A-Z_]+:[^\]]+\]\]/g,"").trim();
     const show=c||labels.join(" · ");
     if(show&&show!==shown){shown=show;bodyNode.textContent=show;$("log").scrollTop=$("log").scrollHeight;}
-  });
+  };
+  const finish=async full=>{
   fireTags(full);
   await Promise.all(pending);
   let clean=full.replace(/\[\[[A-Z_]+:[^\]]+\]\]/g,"").replace(/\n{3,}/g,"\n\n").trim();
@@ -1959,6 +2092,17 @@ async function askGroq(text){
   sv.flush(clean);status("COMANDO PRONTO");
   if(mood!=="listen"&&!window._speaking&&!voiceQueue)setMood("idle");
   return clean||labels.join(" · ");
+  };
+  return {feed,finish};
+}
+async function askGroq(text){
+  /* Doppio cervello per le domande vere; singolo e veloce per il resto.
+     Le azioni non arrivano mai qui: le esegue il motore istantaneo. */
+  if(cfg.brain==="doppio"&&needsDual(text))return askDual(text);
+  status(cfg.brain==="doppio"?"JARVIS PENSA…":"PENSO…","busy");setMood("think");
+  const sink=makeAnswerSink(text);
+  const full=await groqStream(text,partial=>sink.feed(partial));
+  return sink.finish(full);
 }
 async function groqVision(dataUrl,question){
   if(!groqKey())throw new Error("serve la chiave Groq in Impostazioni");
@@ -1980,7 +2124,7 @@ async function testGroq(){
   const t0=performance.now();
   const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{"Authorization":"Bearer "+groqKey()}});
   if(!r.ok)throw new Error("chiave rifiutata da Groq ("+r.status+")");
-  return reply("Groq collegato e chiave valida. Risposta in "+Math.round(performance.now()-t0)+" ms. Modello: "+cfg.lmodel+".");
+  return reply("Doppio cervello collegato: Jarvis ("+cfg.lmodel+") + Groq ("+(cfg.lmodel2||"llama-3.3-70b-versatile")+"). Chiave valida, risposta in "+Math.round(performance.now()-t0)+" ms.");
 }
 
 /* ---------- mappa e posizione ---------- */
@@ -2024,7 +2168,7 @@ async function copyText(t){
 }
 function downloadICS(title,whenISO){
   const dt=new Date(whenISO),fmt=d=>d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V210//IT","BEGIN:VEVENT",
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis V211//IT","BEGIN:VEVENT",
     "UID:"+Date.now()+"@jarvis","DTSTAMP:"+fmt(new Date()),"DTSTART:"+fmt(dt),
     "DTEND:"+fmt(new Date(dt.getTime()+3600000)),"SUMMARY:"+title,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");
@@ -2102,8 +2246,8 @@ async function localBrain(raw){
   const n=norm(raw).replace(/^(ehi|hey|ok)?\s*jarvis[, ]*/,"");
   let m;
   /* chiave incollata in chat */
-  if(/^gsk_[A-Za-z0-9]{20,}$/.test(raw.trim())){cfg.lkey=raw.trim();cfg.brain="groq";saveCfg();
-    return act("Chiave Groq salvata · cervello Groq attivo");}
+  if(/^gsk_[A-Za-z0-9]{20,}$/.test(raw.trim())){cfg.lkey=raw.trim();cfg.brain="doppio";cfg.dualV211=true;saveCfg();
+    return act("Chiave salvata · doppio cervello Jarvis + Groq attivo");}
   if(/^(silenzio|basta|fermati|zitto|stop|ferma risposta|annulla risposta)$/.test(n)){
     stopGroq();stopSpeak();
     sayLog("Va bene, mi fermo.");status("COMANDO PRONTO");return "Va bene, mi fermo.";}
@@ -2189,12 +2333,12 @@ async function localBrain(raw){
       ".\nCasa: "+presenceText()+" · "+casa.devices.length+" dispositivi sulla mappa."+
       "\nNote: "+notes.length+" · Memoria: "+memory.length+" fatti · Moduli pronti: "+
       mods.filter(x=>x.ok).length+"/"+mods.length+" · Cervello: "+
-      (cfg.brain==="groq"?(groqKey()?"Groq":"Groq senza chiave"):"locale")+".",
+      (brainLive()?brainLabel():cfg.brain==="locale"?"emergenza offline":brainLabel()+" senza chiave")+".",
       [["METEO DI OGGI",()=>handleCommand("meteo")],["NOTE E LISTA",()=>openPanel("note")]]);}
   /* Saluti e chiacchiere: se Groq c'è li fa lui, naturali e mai uguali.
      Le frasi locali restano solo come ripiego senza rete, e variano
      col contesto vero (attività, timer, azioni imparate). */
-  const groqLive=cfg.brain==="groq"&&!!groqKey();
+  const groqLive=brainLive();
   if(/^(ciao|buongiorno|buonasera|buonanotte|hey|ehi)\b/.test(n)){
     if(groqLive)return null;
     const h=new Date().getHours(),g=h<12?"Buongiorno":h<19?"Buon pomeriggio":"Buonasera";
@@ -2203,7 +2347,7 @@ async function localBrain(raw){
       g+", "+(cfg.name||"Cristian")+". Dimmi pure.",
       g+". "+(openN?"Hai "+openN+(openN===1?" attività aperta":" attività aperte")+". ":"")+"Da dove partiamo?",
       g+", "+(cfg.name||"Cristian")+". "+(timers.length?"Timer attivo in corso. ":"")+"Sono tutto orecchie.",
-      g+". Orbe a 12.900 particelle e cervello locale sveglio: ordina pure."]));}
+      g+". Orbe a 12.900 particelle e doppio cervello sveglio: ordina pure."]));}
   if(/^come stai/.test(n)){
     if(groqLive)return null;
     return reply(variant([
@@ -2216,7 +2360,7 @@ async function localBrain(raw){
       "Quando vuoi.","Fatto volentieri. Altro?"]));}
   if(/^(chi sei|come ti chiami)/.test(n)){
     if(groqLive)return null;
-    return reply("Sono Jarvis V210, il tuo assistente personale: cervello Groq con azioni reali, memoria sul dispositivo, moduli per computer, Alexa e Telegram.");}
+    return reply("Sono Jarvis V211, il tuo assistente personale: doppio cervello Jarvis + Groq che si accorda prima di rispondere, azioni istantanee, memoria sul dispositivo, casa, moduli per computer, Alexa e Telegram.");}
   if(/^(aiuto|apri aiuto|guida|cosa sai fare|comandi|manuale)/.test(n)){openPanel("aiuto");
     return act("Guida");}
   m=n.match(/^(?:che giorno (?:sara|e)|che data sara) tra (\d+) giorni/);
@@ -2232,13 +2376,23 @@ async function localBrain(raw){
       {weekday:"long",day:"numeric",month:"long"})+").");}
   if(/^(che ore|ora|orario)\b/.test(n))return reply("Sono le "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".");
   if(/^(che giorno|data|oggi)/.test(n))return reply("Oggi è "+new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".");
-  if(/^(usa groq|passa a groq|cervello groq)/.test(n)){cfg.brain="groq";saveCfg();
-    return groqKey()?act("Cervello Groq")
+  if(/^(usa (il )?doppio cervello|doppio cervello|due cervelli|usa i due cervelli|unisci i (due )?cervelli|cervello jarvis|usa (il )?cervello jarvis|usa il tuo cervello)/.test(n)){
+    cfg.brain="doppio";cfg.dualV211=true;saveCfg();
+    return groqKey()?act("Doppio cervello: Jarvis + Groq si accordano prima di rispondere")
+      :reply("Doppio cervello selezionato: manca solo la chiave in Impostazioni.");}
+  if(/^(delibera sempre|doppio cervello sempre|pensaci sempre)/.test(n)){cfg.dualAlways=true;cfg.brain="doppio";saveCfg();
+    return act("Deliberazione sempre: i due cervelli si parlano a ogni domanda");}
+  if(/^(delibera solo|doppio cervello solo|deliberazione intelligente)/.test(n)){cfg.dualAlways=false;saveCfg();
+    return act("Deliberazione intelligente: due cervelli sulle domande vere, azioni istantanee");}
+  if(/^(come avete deciso|come hai deciso|mostrami il dibattito|mostra il dibattito|i due cervelli|accordo dei cervelli|ultima deliberazione)/.test(n))
+    return dualReport();
+  if(/^(usa solo groq|usa groq|passa a groq|cervello groq)/.test(n)){cfg.brain="groq";saveCfg();
+    return groqKey()?act("Solo Groq veloce")
       :reply("Groq selezionato: manca solo la chiave in Impostazioni.");}
-  if(/^(usa il mio cervello|usa cervello locale|cervello locale|passa al locale)/.test(n)){cfg.brain="locale";saveCfg();
-    return act("Cervello locale");}
-  if(/^cambia cervello/.test(n)){cfg.brain=cfg.brain==="groq"?"locale":"groq";saveCfg();
-    return act("Cervello "+(cfg.brain==="groq"?"Groq":"locale"));}
+  if(/^(usa il mio cervello|usa cervello locale|cervello locale|passa al locale|emergenza offline)/.test(n)){cfg.brain="locale";saveCfg();
+    return act("Emergenza offline (azioni locali, niente domande libere)");}
+  if(/^cambia cervello/.test(n)){cfg.brain=cfg.brain==="doppio"?"groq":cfg.brain==="groq"?"locale":"doppio";saveCfg();
+    return act(brainLabel());}
   if(/^(modalita telefono|sono sul telefono|telefono semplice|modalita essenziale|schermo semplice)/.test(n))
     return setDevice("telefono");
   if(/^(modalita pc|sono sul pc|sono sul computer|modalita completa|pc completo|schermo completo)/.test(n))
@@ -2256,16 +2410,17 @@ async function localBrain(raw){
       ". Cambia dai pulsanti TELEFONO / PC in alto, o di' «modalità PC» / «modalità telefono».");
   if(/^(stato|come va il sistema|diagnostica rapida)$/.test(n)){
     const mods=moduleRegistry();
-    return reply("Jarvis V210 · dispositivo "+deviceName()+" ("+
+    return reply("Jarvis V211 · dispositivo "+deviceName()+" ("+
       (isEssential()?"essenziale":"completo")+") · cervello "+
-      (cfg.brain==="groq"?(groqKey()?"Groq collegato ("+cfg.lmodel+")":"Groq senza chiave"):"locale")+
+      (brainLive()?brainLabel()+" collegato":cfg.brain==="locale"?"emergenza offline":brainLabel()+" senza chiave")+
       " · "+mods.filter(x=>x.ok).length+"/"+mods.length+" moduli pronti · orbe "+fps+
       " fps · memoria "+memory.length+" fatti, "+notes.length+" note · rete "+
       (navigator.onLine?"online":"offline")+".");}
   if(/^(che modello|quale modello|modello attivo)/.test(n))
-    return reply(cfg.brain==="groq"?"Modello Groq attivo: "+cfg.lmodel+
-      (groqKey()?". Chiave presente sul dispositivo.":". Chiave ancora da inserire in Impostazioni."):
-      "Cervello locale attivo, senza modello in rete. Di' «usa Groq» per il modello "+cfg.lmodel+".");
+    return reply(cfg.brain==="doppio"?"Doppio cervello: Cervello 1 Jarvis ("+cfg.lmodel+") + Cervello 2 Groq ("+(cfg.lmodel2||"llama-3.3-70b-versatile")+"). Si interrogano e si accordano prima di rispondere."+
+      (groqKey()?" Chiave presente sul dispositivo.":" Chiave ancora da inserire in Impostazioni."):
+      cfg.brain==="groq"?"Solo Groq veloce: "+cfg.lmodel+(groqKey()?". Chiave presente.":". Chiave da inserire in Impostazioni."):
+      "Emergenza offline attiva. Di' «usa il doppio cervello» per Jarvis + Groq.");
   if(/^(bussola|verso dove guardo|direzione)/.test(n))return compass();
   m=raw.match(/^(?:crea|aggiungi|metti)?\s*(?:un\s+)?evento[: ]+(.+)$/i);
   if(m){const ev=parseEvent(raw);downloadICS(ev.title,ev.when.toISOString());
@@ -2356,7 +2511,7 @@ async function localBrain(raw){
       return reply("Batteria al "+Math.round(b.level*100)+"%"+(b.charging?", in carica.":"."));}
     return reply("Questo dispositivo non condivide il livello batteria con i siti (iPhone lo blocca).");}
   if(/^(condividi|invia) (jarvis|questo)/.test(n)){
-    if(navigator.share){navigator.share({title:"Jarvis V210",text:"Il mio Jarvis personale"}).catch(()=>{});
+    if(navigator.share){navigator.share({title:"Jarvis V211",text:"Il mio Jarvis personale"}).catch(()=>{});
       return act("Condivisione");}
     return reply("Condivisione non disponibile in questo browser.");}
   if(/^(controlla la chiave|prova groq|test groq)/.test(n))return testGroq();
@@ -2534,7 +2689,7 @@ async function localBrain(raw){
   m=raw.match(/^traduci\s+(.+?)\s+in\s+(\w+)$/i);
   if(m)return translate(m[1],m[2]);
   m=raw.match(/^(?:chi e|chi è|che cos e|che cos è|cos e|cos è|parlami di|spiegami|capitale (?:di|della|del)|dove si trova|quando e nato|quando è nato|quanto e alto|quanto è alto)\s+(.+?)\??$/i);
-  if(m&&cfg.brain!=="groq")return wiki(raw.replace(/\?$/,""));
+  if(m&&!brainLive())return wiki(raw.replace(/\?$/,""));
   if(/^(scanner|apri scanner|scansiona|leggi il codice|qr)/.test(n)){openPanel("scanner");return act("Scanner");}
   if(/^(segreteria|apri segreteria|chiamate perse)/.test(n)){openPanel("segreteria");
     return act("Segreteria");}
@@ -2575,11 +2730,11 @@ async function shareScreen(){
   return groqVision(c.toDataURL("image/jpeg",.82),"Descrivi in italiano cosa c'è sullo schermo e segnala errori o cose importanti.");
 }
 function exportBackup(){
-  const data={versione:"V210",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,casa,
+  const data={versione:"V211",data:new Date().toISOString(),note:notes,lista:todos,memoria:memory,casa,
     segreteria,impostazioni:Object.assign({},cfg,{lkey:"",tgToken:""})};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-  a.download="jarvis-v210-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  a.download="jarvis-v211-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
 /* ---------- composizione: azioni mai viste, scoperte da solo ----------
@@ -2634,7 +2789,7 @@ let cmdHistory=[],histIdx=0;
    anche mentre Groq sta ancora pensando o parlando */
 function isInstantCmd(raw){
   const n=norm(raw);
-  if(/^(apri|avvia|lancia|vai su|vai a|portami|cerca|ricerca|chiama|telefona|contatti|rubrica|il numero di|numero di|salva contatto|contatto|che numero|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|scorciatoia|naviga|indicazioni|mappa|mostrami|moduli|telemetria|impostazioni|cervello|scanner|segreteria|prezzo|video|musica|canzone|ricetta|voli|treni|hotel|lavoro|meteo|che tempo|dove sono|vista satellitare|satellite|che ore|ora|che giorno|data|oggi|stato|riepilogo|riassunto|batteria|volume|alza|abbassa|muto|pausa|play|brano|blocca|annulla|cancella|dimentica|fatto|segna|usa|passa|cambia cervello|modalita|schermo|tieni|condividi|backup|notizie|news|voto|pagella|diagnostica|autotest|autodiagnosi|autodiagnostica|fai partire|sistema tutto|test|prova|controlla|verifica|accedi|accessi|vault|alexa|attiva routine|collega|ponte|info computer|qr|genera|crea|calcola|quanto|traduci|bussola|pulisci|svuota|importa|esporta|aiuto|guida|comandi|manuale|impara|quando dico|cosa hai imparato|azioni imparate|prenota|riserva|compra|acquista|ordina|scarica|guarda|ascolta|suona|trova|rifai|ripeti|grazie|ciao|buongiorno|buonasera|buonanotte|casa|stanze|collegati|connettiti|accendi|spegni|sono in|sono a casa|in che stanza|dispositivi|descrivi la casa)\b/.test(n))return true;
+  if(/^(apri|avvia|lancia|vai su|vai a|portami|cerca|ricerca|chiama|telefona|contatti|rubrica|il numero di|numero di|salva contatto|contatto|che numero|whatsapp|messaggio|sms|email|nota|prendi nota|annota|note|lista|timer|promemoria|sveglia|ricorda|aggiungi|manda|invia|scorciatoia|naviga|indicazioni|mappa|mostrami|moduli|telemetria|impostazioni|cervello|scanner|segreteria|prezzo|video|musica|canzone|ricetta|voli|treni|hotel|lavoro|meteo|che tempo|dove sono|vista satellitare|satellite|che ore|ora|che giorno|data|oggi|stato|riepilogo|riassunto|batteria|volume|alza|abbassa|muto|pausa|play|brano|blocca|annulla|cancella|dimentica|fatto|segna|usa|passa|cambia cervello|doppio cervello|due cervelli|come avete deciso|delibera|modalita|schermo|tieni|condividi|backup|notizie|news|voto|pagella|diagnostica|autotest|autodiagnosi|autodiagnostica|fai partire|sistema tutto|test|prova|controlla|verifica|accedi|accessi|vault|alexa|attiva routine|collega|ponte|info computer|qr|genera|crea|calcola|quanto|traduci|bussola|pulisci|svuota|importa|esporta|aiuto|guida|comandi|manuale|impara|quando dico|cosa hai imparato|azioni imparate|prenota|riserva|compra|acquista|ordina|scarica|guarda|ascolta|suona|trova|rifai|ripeti|grazie|ciao|buongiorno|buonasera|buonanotte|casa|stanze|collegati|connettiti|accendi|spegni|sono in|sono a casa|in che stanza|dispositivi|descrivi la casa)\b/.test(n))return true;
   return !!(resolveSite(n)||APPS[n]||matchSkill(raw,true));
 }
 async function handleCommand(rawIn){
@@ -2688,13 +2843,13 @@ async function handleOne(raw){
   try{
     const local=await localBrain(raw);
     if(local!=null){lastReply=local;return lastReply;}
-    if(cfg.brain==="groq"&&groqKey()){
+    if(brainLive()){
       try{lastReply=await askGroq(raw);return lastReply;}
       catch(e){
         if(e.stopped){
           if(window._silentStop){window._silentStop=false;return lastReply;}
           lastReply=reply("Risposta fermata.");return lastReply;}
-        sysLog("Groq non ha risposto ("+e.message+"). Ci provo da solo.");}
+        sysLog("I cervelli non hanno risposto ("+e.message+"). Ci provo da solo.");}
     }
     /* niente Groq, o Groq caduto: non dico «non posso». Compongo
        l'azione da solo, la faccio e la imparo. */
@@ -2709,7 +2864,7 @@ async function handleOne(raw){
     if(norm(raw).split(" ").length>=3||/\?/.test(raw)){
       openURL("https://www.google.com/search?q="+encodeURIComponent(raw),"Google");
       lastReply=act("Cerco «"+raw.slice(0,60)+"» su Google"+
-        (cfg.brain==="groq"&&!groqKey()?" · con la chiave Groq in Impostazioni ti rispondo io, senza cercare":""));
+        (!groqKey()&&cfg.brain!=="locale"?" · con la chiave in Impostazioni ti rispondo io col doppio cervello, senza cercare":""));
       return lastReply;}
     lastReply=reply(variant([
       "Dimmi un po' di più, oppure insegnamelo: «impara: quando dico "+raw.slice(0,30)+" fai …».",
@@ -2748,7 +2903,7 @@ function moduleRegistry(){
      ["Livello voce sull'orbe",canRecord()],["Sblocco voce iPhone al primo tocco","speechSynthesis"in window],
      ["Prova voce e microfono guidata",true]]],
    ["Linguaggio",[["Comprensione comandi italiani",true],["Sequenze multi-comando",true],
-     ["Streaming risposte Groq",!!groqKey()],["Azioni eseguite dal cervello",!!groqKey()],
+     ["Streaming risposte cervello",brainLive()],["Azioni eseguite dal cervello",brainLive()],
      ["Traduzione",on],["Wikipedia",on],["Calcolatrice",true],["Percentuali e sconti",true],
      ["Conversioni unità",true],["Cambio valuta BCE",on],["Ora e data",true],
      ["Parola di risveglio Jarvis",!!SR],["Sinonimi e nomi siti",true],["Ricerca su tutti i siti",on],
@@ -2795,8 +2950,15 @@ function moduleRegistry(){
      ["Orbe WebGL 12.900 particelle",orbOK],["Telemetria live",true],
      ["Info computer dal ponte",!!bridgeCfg().url],["Cartelle PC dal telefono",!!bridgeCfg().url],
      ["Timeout ponte anti-blocco",true]]],
-   ["Cervello",[["Groq principale",!!groqKey()],["Modelli Groq di riserva",true],
-     ["Cervello locale senza rete",true],["Scambio cervello a voce",true],
+   ["Cervello",[["Doppio cervello Jarvis + Groq",brainLive()],
+     ["Cervello 1 Jarvis (logica agente)",brainLive()],
+     ["Cervello 2 Groq veloce",brainLive()],
+     ["I cervelli si interrogano (specifiche)",brainLive()],
+     ["Arbitro: accordo e risultato migliore",brainLive()],
+     ["Ultima deliberazione («come avete deciso»)",!!lastDual],
+     ["Deliberazione intelligente, azioni istantanee",true],
+     ["Modelli di riserva",true],
+     ["Emergenza offline senza rete",true],["Scambio cervello a voce",true],
      ["Autotest completo",true],["Diagnostica FPS",true],["Qualità orbe adattiva",true],
      ["Pausa a schermo spento",true],["Errori spiegati chiari",true],
      ["Memoria pertinente nel contesto Groq",true],["Timeout anti-blocco Groq",true],
@@ -2806,10 +2968,10 @@ function moduleRegistry(){
      ["Movimento ridotto rispettato",true],["Retry Groq automatico",true],
      ["Timeout stream anti-blocco",true],["Contesto a budget veloce",true],
      ["Diagnostica dal vivo",true],["Pagella dal vivo",true],
-     ["Azioni Groq eseguite mentre scrive",!!groqKey()],
-     ["Impara da Groq e poi fa da solo",true],
+     ["Azioni eseguite mentre scrive",brainLive()],
+     ["Impara dai cervelli e poi fa da solo",true],
      ["Risparmio batteria orbe",true],["Errori globali senza freeze",true],
-     ["Stato rete in tempo reale",true],["Risposte non prestabilite (Groq)",!!groqKey()],
+     ["Stato rete in tempo reale",true],["Risposte non prestabilite (doppio cervello)",brainLive()],
      ["Chip dalle tue abitudini",true]]]];
   const out=[];
   groups.forEach(([g,items])=>items.forEach(([name,ok])=>out.push({g,name,ok:!!ok})));
@@ -2932,7 +3094,7 @@ function panelModuli(focus){
   <label>Token del bot</label><input type="password" id="tg-token" value="${esc(cfg.tgToken)}" placeholder="123456:ABC...">
   <label>Chat id</label><input type="text" id="tg-chat" value="${esc(cfg.tgChat)}" placeholder="es. 123456789">
   <div class="row"><button class="btn" onclick="saveTelegramUI()">SALVA TELEGRAM</button>
-  <button class="btn" onclick="telegramSend('Jarvis V210 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
+  <button class="btn" onclick="telegramSend('Jarvis V211 collegato a Telegram.').catch(e=>reply(e.message))">INVIA PROVA</button></div>
   <h3>Alexa</h3>
   <p>Alexa non accetta comandi diretti dai siti: la strada vera è una <b>routine Alexa</b> collegata a un
   pulsante virtuale (es. Voice Monkey o IFTTT). Crea la routine nell'app Alexa, poi incolla qui il suo
@@ -3035,11 +3197,11 @@ function panelTelemetria(){
   const b=bridgeCfg(),mods=moduleRegistry(),attivi=mods.filter(m=>m.ok).length;
   sheet("TELEMETRIA",`
   <table>
-    <tr><td>VERSIONE</td><td>Jarvis V210 · motore unico</td></tr>
+    <tr><td>VERSIONE</td><td>Jarvis V211 · motore unico</td></tr>
     <tr><td>DISPOSITIVO</td><td>${deviceName()} (scelto da te, niente automatico) · schermo ${innerWidth}×${innerHeight} · ${isEssential()?"essenziale":"completo"}</td></tr>
     <tr><td>ORBE</td><td>12.900 particelle · ${orbOK?"WebGL attivo":"ripiego 2D"} · centro esatto</td></tr>
     <tr><td>FPS</td><td id="tm-fps">${fps||"misuro…"}</td></tr>
-    <tr><td>CERVELLO</td><td>${cfg.brain==="groq"?"Groq ("+esc(cfg.lmodel)+")":"Locale"} · chiave ${groqKey()?"presente sul dispositivo":"mancante"}</td></tr>
+    <tr><td>CERVELLO</td><td>${brainLabel()} · Jarvis ${esc(cfg.lmodel)} + Groq ${esc(cfg.lmodel2||"llama-3.3-70b-versatile")} · chiave ${groqKey()?"presente sul dispositivo":"mancante"}${lastDual?" · ultima deliberazione "+(lastDual.ms/1000).toFixed(1).replace(".",",")+" s":""}</td></tr>
     <tr><td>MODULI</td><td>${attivi} su ${mods.length} pronti ora</td></tr>
     <tr><td>MEMORIA</td><td>${memory.length} fatti · ${notes.length} note · ${todos.filter(t=>!t.done).length} attività aperte</td></tr>
     <tr><td>PONTE PC</td><td>${b.url?esc(b.url):"non impostato"}</td></tr>
@@ -3064,20 +3226,27 @@ function panelTelemetria(){
 }
 function panelImpostazioni(){
   sheet("IMPOSTAZIONI",`
-  <h3>Cervello Groq (principale)</h3>
-  <p>La chiave resta <b>solo su questo dispositivo</b>, mai nel file pubblico. Incollala una volta sola.</p>
+  <h3>Doppio cervello Jarvis + Groq</h3>
+  <p>La logica Jarvis vive qui dentro, non in chat. <b>Cervello 1 Jarvis</b> ragiona e verifica, <b>Cervello 2 Groq</b> dà la seconda opinione: si interrogano, si accordano e ti danno il risultato migliore. La chiave resta <b>solo su questo dispositivo</b>.</p>
   <label>Chiave API Groq</label>
   <input type="password" id="set-key" value="${esc(cfg.lkey)}" placeholder="gsk_..." autocomplete="off">
-  <label>Modello</label>
+  <label>Cervello 1 · Jarvis (ragionamento)</label>
   <select id="set-model">
     ${["openai/gpt-oss-120b","openai/gpt-oss-20b","meta-llama/llama-4-scout-17b-16e-instruct","llama-3.3-70b-versatile"]
       .map(m=>'<option value="'+m+'"'+(cfg.lmodel===m?" selected":"")+">"+m+"</option>").join("")}
   </select>
+  <label>Cervello 2 · Groq veloce (seconda opinione)</label>
+  <select id="set-model2">
+    ${["llama-3.3-70b-versatile","meta-llama/llama-4-scout-17b-16e-instruct","openai/gpt-oss-20b","openai/gpt-oss-120b"]
+      .map(m=>'<option value="'+m+'"'+((cfg.lmodel2||"llama-3.3-70b-versatile")===m?" selected":"")+">"+m+"</option>").join("")}
+  </select>
   <label>Cervello attivo</label>
   <select id="set-brain">
-    <option value="groq"${cfg.brain==="groq"?" selected":""}>Groq (domande libere + azioni)</option>
-    <option value="locale"${cfg.brain==="locale"?" selected":""}>Il mio cervello locale (senza rete)</option>
+    <option value="doppio"${cfg.brain==="doppio"?" selected":""}>Doppio cervello Jarvis + Groq (consigliato)</option>
+    <option value="groq"${cfg.brain==="groq"?" selected":""}>Solo Groq veloce</option>
+    <option value="locale"${cfg.brain==="locale"?" selected":""}>Emergenza offline (solo azioni locali)</option>
   </select>
+  <label class="switch"><input type="checkbox" id="set-dual" ${cfg.dualAlways?"checked":""}> I due cervelli si parlano a ogni domanda (anche quelle brevi)</label>
   <div class="row"><button class="btn hot" onclick="saveSettingsUI()">SALVA</button>
   <button class="btn" onclick="saveSettingsUI();testGroq().catch(e=>reply(e.message))">SALVA E PROVA CHIAVE</button></div>
   <h3>Dispositivo</h3>
@@ -3106,17 +3275,18 @@ function panelImpostazioni(){
   <label class="switch"><input type="checkbox" id="set-wake" ${cfg.wake?"checked":""}> Rispondi solo se dico «Jarvis» (ascolto continuo)</label>
   <label>Il tuo nome</label><input type="text" id="set-name" value="${esc(cfg.name||"Cristian")}">
   <div class="row"><button class="btn" onclick="saveSettingsUI()">SALVA VOCE</button>
-  <button class="btn" onclick="speak('Prova voce: sono Jarvis V210, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
+  <button class="btn" onclick="speak('Prova voce: sono Jarvis V211, pronto ai tuoi ordini.')">PROVA VOCE</button></div>
   <h3>Dati</h3>
   <div class="row">
     <button class="btn" onclick="exportBackup();reply('Backup scaricato, senza chiave Groq.')">SCARICA BACKUP</button>
     <button class="btn" onclick="document.getElementById('backuppick').click()">IMPORTA BACKUP</button>
     <button class="btn" onclick="closePanel();handleCommand('pulisci chat')">PULISCI CHAT</button>
   </div>
-  <p style="margin-top:10px">Comandi a voce: «usa Groq», «usa il mio cervello», «cambia cervello».</p>`);
+  <p style="margin-top:10px">Comandi a voce: «usa il doppio cervello», «come avete deciso», «delibera sempre», «usa solo Groq», «cambia cervello».</p>`);
 }
 window.saveSettingsUI=()=>{
   cfg.lkey=$("set-key").value.trim();cfg.lmodel=$("set-model").value;cfg.brain=$("set-brain").value;
+  if($("set-model2"))cfg.lmodel2=$("set-model2").value;if($("set-dual"))cfg.dualAlways=$("set-dual").checked;cfg.dualV211=true;
   if($("set-device")&&$("set-device").value)cfg.device=$("set-device").value;
   normalizeDevice();
   if($("set-open"))cfg.openMode=$("set-open").value;
@@ -3243,7 +3413,7 @@ const MODULE_CMD={
  "Richiamo semantico ricordi":"cosa ricordi","Note":"note","Lista attività":"lista",
  "Backup esportabile":"backup","Segreteria chiamate":"segreteria",
  "Vault accessi cifrato":"accessi","Evento calendario .ics":"crea evento prova domani alle 10",
- "Generatore QR":"qr: Jarvis V210","Apri siti":"apri youtube",
+ "Generatore QR":"qr: Jarvis V211","Apri siti":"apri youtube",
  "Cerca su Google":"cerca jarvis","Controllo di tutti i siti":"controlla tutti i siti",
  "Meteo reale":"meteo","Mappa dentro Jarvis":"mappa Roma","Vista satellitare":"vista satellitare",
  "Timer e promemoria":"timer attivi","Generatore password":"genera password",
@@ -3251,8 +3421,13 @@ const MODULE_CMD={
  "Ponte PC dal terminale":"collega computer","Telefono leggero · PC completo":"__layout",
  "Dispositivo a voce («modalità PC»)":"__layout",
  "Scelta Telefono/PC tua, niente automatico":"__layout","Download ponte PC":"collega computer",
- "Telemetria live":"telemetria","Groq principale":"prova groq",
- "Cervello locale senza rete":"usa il mio cervello","Autotest completo":"autotest",
+ "Telemetria live":"telemetria","Doppio cervello Jarvis + Groq":"che modello",
+ "Cervello 1 Jarvis (logica agente)":"che modello","Cervello 2 Groq veloce":"che modello",
+ "I cervelli si interrogano (specifiche)":"come avete deciso",
+ "Arbitro: accordo e risultato migliore":"come avete deciso",
+ "Ultima deliberazione («come avete deciso»)":"come avete deciso",
+ "Deliberazione intelligente, azioni istantanee":"aiuto",
+ "Emergenza offline senza rete":"stato","Autotest completo":"autotest",
  "Diagnostica FPS":"stato","Riepilogo su richiesta":"riepilogo",
  "Meteo domani e weekend":"meteo domani","Annulla timer":"timer attivi",
  "Calcoli parlati":"calcola 128 per 46","IVA e mance":"aggiungi iva a 100",
@@ -3262,7 +3437,7 @@ const MODULE_CMD={
  "Timer persistenti":"timer attivi","Tocca orbe per parlare":"__listen",
  "Apertura automatica senza tocco":"apri youtube","Link verificati prima di aprirli":"controlla tutti i siti",
  "WhatsApp app con ripiego HTTPS":"apri whatsapp","Autodiagnosi che ripara":"autodiagnosi",
- "Fai partire tutto":"__fixall","Risposte non prestabilite (Groq)":"ciao jarvis, come va oggi?",
+ "Fai partire tutto":"__fixall","Risposte non prestabilite (doppio cervello)":"ciao jarvis, come va oggi?",
  "Chip dalle tue abitudini":"aiuto"};
 function runModule(i){
   const m=(window._mods||[])[i];if(!m)return;
@@ -3276,7 +3451,7 @@ function runModule(i){
   const cmd=MODULE_CMD[m.name];
   if(cmd==="__listen")return toggleListen();
   if(cmd==="__fixall")return fixAll();
-  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V210, pronto ai tuoi ordini.");
+  if(cmd==="__voice")return speak("Prova voce: sono Jarvis V211, pronto ai tuoi ordini.");
   if(cmd==="__layout"){showDevPick();
     return reply("Il dispositivo lo scegli tu, niente automatico. Ora: "+deviceName()+
       ". Tocca TELEFONO o PC, oppure di' «modalità telefono» / «modalità PC».");}
@@ -3294,10 +3469,15 @@ function panelCervello(){
   <b>ponte PC</b> e <b>Telegram</b> da collegare in Moduli, o permessi del browser (microfono, fotocamera).
   Appena li colleghi, salgono tutti — nessuno è decorativo: ogni sito elencato si apre e si cerca davvero a voce.
   «Pronto» vuol dire installato e configurato; siti, meteo e Groq richiedono ovviamente la connessione.</p>
+  <p><b>Doppio cervello:</b> Cervello 1 <b>Jarvis</b> (${esc(cfg.lmodel)}) — logica dell'agente dentro il sito: memoria, casa, azioni, verifica.
+  Cervello 2 <b>Groq</b> (${esc(cfg.lmodel2||"llama-3.3-70b-versatile")}) — seconda opinione indipendente.
+  Sulle domande vere scrivono bozze in parallelo, <b>si interrogano chiedendosi specifiche</b> e correggendosi, poi l'arbitro si accorda e ti consegna solo il risultato migliore.
+  Le azioni restano istantanee, senza dibattito.${lastDual?" Ultima deliberazione: "+(lastDual.ms/1000).toFixed(1).replace(".",",")+" s — di' «come avete deciso» per vederla.":""}</p>
   <div class="row">
     <button class="btn hot" onclick="closePanel();autotest()">TEST CERVELLO COMPLETO</button>
-    <button class="btn" onclick="closePanel();handleCommand('usa groq')">USA GROQ</button>
-    <button class="btn" onclick="closePanel();handleCommand('usa il mio cervello')">USA IL MIO CERVELLO</button>
+    <button class="btn" onclick="closePanel();handleCommand('usa il doppio cervello')">DOPPIO CERVELLO</button>
+    <button class="btn" onclick="closePanel();handleCommand('come avete deciso')">COME AVETE DECISO</button>
+    <button class="btn" onclick="closePanel();handleCommand('usa solo groq')">SOLO GROQ</button>
   </div>
   <p style="margin-top:8px">Tocca un modulo per eseguirlo subito.</p>
   ${Object.entries(groups).map(([g,items])=>"<h3>"+esc(g)+" · "+items.filter(([m])=>m.ok).length+"/"+items.length+
@@ -3390,7 +3570,7 @@ window.vaultOpenUI=async idx=>{const i=(window._vaultItems||[])[idx];if(!i)retur
   if(i.url)openURL(/^https?:/.test(i.url)?i.url:"https://"+i.url,i.name);
   reply("Password di "+i.name+" copiata: incollala nel sito. Utente: "+i.user);};
 function panelAiuto(){
-  sheet("GUIDA JARVIS V210",`
+  sheet("GUIDA JARVIS V211",`
   <h3>Parlare</h3><ul>
     <li>Tocca <b>ASCOLTA</b> in alto e parla: eseguo i comandi e rispondo a voce.</li>
     <li>Comandi in sequenza: «meteo e poi apri YouTube».</li></ul>
@@ -3416,12 +3596,13 @@ function panelAiuto(){
     <li>«Cancella nota latte» · «Fatto: comprare il latte» · «Stop» ferma la risposta</li>
     <li>«Traduci buongiorno in inglese» · «Chiama mamma» · «Prenota un volo per Roma» · «Scanner» · «Analizza foto»</li></ul>
   <h3>Cervello</h3><ul>
-    <li>«Usa Groq» / «Usa il mio cervello» / «Cambia cervello» · «Test cervello» · «Autotest»</li>
+    <li><b>Doppio cervello Jarvis + Groq</b>: sulle domande vere i due cervelli scrivono bozze, si interrogano sulle specifiche, si accordano e ti danno il risultato migliore. Azioni sempre istantanee.</li>
+    <li>«Usa il doppio cervello» · «Come avete deciso» (vedi l'ultima deliberazione) · «Delibera sempre» · «Usa solo Groq» · «Cambia cervello» · «Test cervello»</li>
     <li>«Voto» pagella dal vivo · «Diagnostica completa» misure reali · «Prova voce e microfono»</li>
     <li>«Autodiagnosi» dice cosa è a posto, cosa va solo collegato e lo fa partire coi pulsanti · «Fai partire tutto» avvia ciò che manca</li>
     <li>Aperture automatiche: apro siti, app e link https da solo, senza chiederti un tocco. «Apri YouTube qui» · «Apri YouTube in una nuova scheda» · «Aperture automatiche»</li>
     <li>«Info computer» · «Apri documenti sul computer» (col ponte PC collegato)</li>
-    <li>Con Groq attivo puoi chiedere qualsiasi cosa: se serve un'azione, la eseguo davvero.</li></ul>
+    <li>Puoi chiedere qualsiasi cosa: se serve un'azione, la eseguo davvero.</li></ul>
   <h3>Casa — spazio e presenza</h3><ul>
     <li>Conosco la piantina: ${casa.rooms.map(r=>esc(r.name)).join(", ")}. Di' «Casa» per la mappa toccabile.</li>
     <li>«Sono in salone» · «In che stanza sono» · «Sono arrivato a casa»: ricordo dove sei.</li>
@@ -3448,8 +3629,8 @@ function scoreRows(){
   const rows=[
    ["Grafica e orbe",orbOK?(fps>=18?10:9):8,
      orbOK?"12.900 particelle WebGL centrate, "+(fps||"—")+" fps, stati visivi ascolto/pensiero/voce":"ripiego 2D attivo"],
-   ["Cervello",groqKey()?10:7,
-     groqKey()?"Groq in streaming, parla frase per frase, retry e modelli di riserva, azioni reali":"manca la chiave Groq in Impostazioni (una volta sola)"],
+   ["Cervello",brainLive()?10:7,
+     brainLive()?"Doppio cervello Jarvis + Groq: bozze, interrogatorio reciproco, accordo dell'arbitro, streaming a voce, azioni reali":"manca la chiave in Impostazioni (una volta sola) per il doppio cervello"],
    ["Voce e microfono",(micOk&&voiceOk)?10:(voiceOk?7:5),
      micOk?(SR?"riconoscimento vocale del browser + voce italiana":"registrazione con stop automatico sul silenzio, livello sull'orbe, trascrizione Whisper"):"serve la chiave Groq per trascrivere su questo browser"],
    ["Telefono leggero",isEssential()?(fps>=18?10:9):9,
@@ -3467,7 +3648,7 @@ function panelVoto(){
   const rows=scoreRows();
   const avg=rows.reduce((a,r)=>a+r[1],0)/rows.length;
   const fmt=v=>v.toFixed(1).replace(".",",").replace(",0","");
-  sheet("PAGELLA JARVIS V210",`
+  sheet("PAGELLA JARVIS V211",`
   <p>Voti <b>misurati adesso su questo dispositivo</b>, non promessi.
   Media attuale: <b style="font-size:19px;color:var(--or)">${fmt(avg)} su 10</b>${avg>=9.95?" — tutto a 10.":". Le voci sotto il 10 salgono da sole appena colleghi ciò che manca: i pulsanti qui sotto ti portano dritto lì."}</p>
   <div class="score">
@@ -3498,7 +3679,7 @@ async function panelDiagnostica(){
   const row=(k,v,cls)=>{const tr=document.createElement("tr");
     tr.innerHTML="<td>"+esc(k)+'</td><td class="'+(cls||"")+'">'+esc(v)+"</td>";tab.appendChild(tr);return tr;};
   const mods=moduleRegistryCached();
-  row("Versione","Jarvis V210 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
+  row("Versione","Jarvis V211 · dispositivo "+deviceName()+" ("+(isEssential()?"essenziale":"completo")+", scelto da te)","on");
   row("Orbe","12.900 particelle · "+(orbOK?"WebGL":"2D")+" · "+(fps||"—")+" fps",orbOK?"on":"warn");
   row("Moduli",mods.filter(m=>m.ok).length+" pronti su "+mods.length,"on");
   row("Rete",navigator.onLine?("online"+(navigator.connection&&navigator.connection.effectiveType?" · "+navigator.connection.effectiveType:"")):"offline",
@@ -3562,8 +3743,8 @@ async function voiceMicTest(){
   closePanel();
   if(!("speechSynthesis"in window))
     return reply("Questo browser non ha la sintesi vocale: la voce in uscita non è disponibile qui.");
-  speak("Prova voce: sono Jarvis V210 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
-  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V210 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
+  speak("Prova voce: sono Jarvis V211 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.");
+  const wait=Math.min(9000,1400+("Prova voce: sono Jarvis V211 e ti parlo in italiano. Ora tocco il microfono: dimmi un comando, per esempio meteo.").length*62);
   setTimeout(()=>{if(!listening&&!(mediaRec&&mediaRec.state==="recording"))toggleListen();},wait);
   return "Prova voce avviata: subito dopo si apre il microfono.";
 }
@@ -3590,7 +3771,7 @@ async function fixAll(){
     [["AUTODIAGNOSI",()=>autotest()]]);
 }
 
-/* ---------- AUTODIAGNOSI V210 ----------
+/* ---------- AUTODIAGNOSI V211 ----------
    Prima diceva «45 su 49» e basta: i 4 mancanti non erano guasti, erano
    cose da collegare (chiave, ponte, Telegram, lettore QR su iPhone…)
    contate come errori. Ora tre categorie oneste: ✓ a posto,
@@ -3607,7 +3788,7 @@ async function autotest(){
   const R=[];
   const ok=(n,c,d)=>R.push({s:c?"ok":"ko",n,d});
   const fix=(n,d,label,fn)=>R.push({s:"fix",n,d,fixLabel:label,fixFn:fn});
-  ok("Motore unico V210",true,"un solo file leggero, grafica tua");
+  ok("Motore unico V211",true,"un solo file leggero, grafica tua");
   ok("Orbe 12.900 particelle",orbOK,orbOK?"WebGL, centro esatto":"ripiego 2D attivo");
   const fpsTarget=isEssential()?30:60;
   if(fps>=fpsTarget*.7)ok("FPS orbe",true,fps+" fps (obiettivo "+fpsTarget+" in modalità "+(isEssential()?"Telefono":"PC")+")");
@@ -3769,7 +3950,7 @@ async function autotest(){
         fixN=R.filter(r=>r.s==="fix").length,
         koN=R.filter(r=>r.s==="ko").length;
   const bad=R.filter(r=>r.s!=="ok"),good=R.filter(r=>r.s==="ok");
-  const lines=["Autodiagnosi V210: "+okN+" su "+R.length+" già a posto"+
+  const lines=["Autodiagnosi V211: "+okN+" su "+R.length+" già a posto"+
     (fixN?", "+fixN+" da avviare":"")+(koN?", "+koN+" guasti veri":", zero guasti")+"."];
   if(bad.length){
     lines.push("","DA FAR PARTIRE — non sono guasti, manca un collegamento o un permesso. Pulsanti sotto, o di' «fai partire tutto»:");
@@ -3818,7 +3999,7 @@ $("backuppick").addEventListener("change",async e=>{
 
 /* ---------- chip rapidi (imparano dalle abitudini) ---------- */
 function renderChips(){
-  const base=["Casa","Moduli","Meteo","Chiama mamma","Apri YouTube","Note","Dove sono","Riepilogo","Autodiagnosi"];
+  const base=["Casa","Come avete deciso","Meteo","Chiama mamma","Apri YouTube","Note","Dove sono","Riepilogo","Autodiagnosi"];
   const fav=Object.entries(habits).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>k);
   const learned=skills.slice(-3).map(sk=>sk.trigger);
   const list=[...new Set(fav.concat(learned).concat(base))].slice(0,9);
@@ -3833,13 +4014,13 @@ function renderHud(){
   $("sb-mod").textContent=attivi+"/"+mods.length;
   $("foot-dev").innerHTML=deviceName()+" · <b>"+mods.length+" moduli · "+attivi+" pronti</b>";
   if(isEssential())return; /* HUD nascosti: niente lavoro inutile sul telefono */
-  $("hud-tl").innerHTML="SISTEMA <b>V210</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
-  $("hud-tr").innerHTML="CERVELLO <b>"+(cfg.brain==="groq"?"GROQ":"LOCALE")+"</b><br>MODELLO <b>"+esc(cfg.lmodel)+"</b><br>MODULI <b>"+mods.length+" · "+attivi+" PRONTI</b>";
+  $("hud-tl").innerHTML="SISTEMA <b>V211</b><br>DISPOSITIVO <b>"+deviceName().toUpperCase()+"</b><br>RETE <b>"+(navigator.onLine?"ONLINE":"OFFLINE")+"</b>";
+  $("hud-tr").innerHTML="CERVELLO <b>"+(cfg.brain==="doppio"?"JARVIS + GROQ":cfg.brain==="groq"?"GROQ":"OFFLINE")+"</b><br>MODELLI <b>"+esc(cfg.lmodel)+" + "+esc(cfg.lmodel2||"llama-3.3-70b-versatile")+"</b><br>MODULI <b>"+mods.length+" · "+attivi+" PRONTI</b>";
   $("hud-bl").innerHTML="PARTICELLE <b>12.900</b><br>RENDER <b>WEBGL</b><br>CENTRO <b>ESATTO</b>";
   $("hud-br").innerHTML="PONTE PC <b>"+(bridgeCfg().url?"COLLEGATO":"—")+"</b><br>TELEGRAM <b>"+((cfg.tgToken&&cfg.tgChat)?"COLLEGATO":"—")+"</b><br>MEMORIA <b>"+memory.length+" FATTI</b>";
 }
 addEventListener("online",()=>{renderHud();status("DI NUOVO ONLINE");sysLog("Connessione tornata: Groq, meteo e siti di nuovo attivi.");});
-addEventListener("offline",()=>{renderHud();status("OFFLINE — CERVELLO LOCALE ATTIVO","err");
+addEventListener("offline",()=>{renderHud();status("OFFLINE — AZIONI LOCALI ATTIVE","err");
   sysLog("Sei offline: azioni locali, note, timer e memoria funzionano; Groq e meteo aspettano la rete.");});
 if(navigator.getBattery)navigator.getBattery().then(bt=>{
   const upd=()=>{window._lowBatt=bt.level<.2&&!bt.charging;};
@@ -3869,8 +4050,8 @@ if(isEssential()){
   if(!groqKey())addMsg("JARVIS","Per le domande libere e la voce su questo browser serve la chiave Groq, una volta sola:","j",
     [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")]]);
 }else{
-  sayLog(greet+", "+(cfg.name||"Cristian")+". "+bootCtx+"Jarvis V210 pronto: orbe a 12.900 particelle centrato, "+
-    (groqKey()?"Groq collegato.":"azioni attive; chiave Groq da incollare una volta in Impostazioni.")+
+  sayLog(greet+", "+(cfg.name||"Cristian")+". "+bootCtx+"Jarvis V211 pronto: orbe a 12.900 particelle centrato, "+
+    (groqKey()?"doppio cervello Jarvis + Groq collegato.":"azioni attive; chiave da incollare una volta in Impostazioni per il doppio cervello.")+
     " Tocca ASCOLTA e parla, o scrivi qui sotto.");
   if(!groqKey())addMsg("JARVIS","Tocca per inserire la chiave:","j",
     [["APRI IMPOSTAZIONI",()=>openPanel("impostazioni")],["AUTOTEST",()=>autotest()]]);
@@ -3886,7 +4067,7 @@ if(expiredTimers.length)sayLog("Mentre eri via è scaduto "+expiredTimers.length
 booted=true;$("log").scrollTop=0;
 if(!cfg.device)showDevPick(); /* prima volta: sceglie Cristian, non indovino io */
 setInterval(renderHud,15000);
-console.log("[JARVIS V210] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
+console.log("[JARVIS V211] motore unico, particelle="+PARTICLES+", dispositivo="+(cfg.device||"da scegliere")+", groq="+(!!groqKey()));
 </script>
 </body>
 </html>
