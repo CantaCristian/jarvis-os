@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="frase-intera-groq-settimana">
+<meta name="jarvis-build" content="settimana-malleabile">
 <meta name="description" content="Jarvis: assistente giornaliero di Cristian. Parla e risponde, routine, promemoria, note, meteo, chiamate e siti. Telefono, PC e Alexa collegati quando il collegamento è vero, automiglioramento con la parola «migliorati». Dichiara cosa può fare davvero e cosa no.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -277,12 +277,12 @@ function orbDraw(t){
 const TRUTH=
 "Te la dico dritta, Cristian.\n\n"+
 "POSSO DAVVERO, da questa pagina:\n"+
-"• assistente giornaliero, più sveglio di Siri nelle conversazioni: «briefing», «routine buongiorno / esco / rientro / buonanotte», promemoria («ricordami alle 18:30 di…»), note, meteo, timer, calcoli, «chiama mamma» col numero dato una volta, SMS già scritto da inviare, aprire siti e app, camera e gesti col tuo permesso\n"+
+"• assistente giornaliero, più sveglio di Siri nelle conversazioni: «briefing», «routine buongiorno / esco / rientro / buonanotte», promemoria («ricordami tra 20 minuti di…»), note, meteo, timer, calcoli, «chiama mamma» col numero dato una volta, SMS già scritto da inviare, aprire siti e app, camera e gesti col tuo permesso\n"+
 "• con la chiave Groq in Impostazioni ragiono libero; senza, converso e faccio le azioni, ma non invento risposte complesse\n"+
 "• «migliorati»: leggo il mio codice da GitHub, Groq prepara una patch piccola con test e rollback, e la tengo in coda pronta per la pubblicazione. Nel tempo libero, con la pagina aperta, posso prepararne una da solo sui tuoi obiettivi\n"+
 "• controllo gli aggiornamenti su GitHub: quando esce una nuova versione, questo dispositivo la ricarica\n"+
 "• leggo TUTTA la frase: un comando locale parte solo se la frase intera è quel comando. Domande, significati e «cerca sul web» vanno a Groq o a una ricerca vera e ti rispondo diretto, mai «ho trovato questo, clicca tu»\n"+
-"• gestisco la tua settimana: orari, palestra alle 18:30, attività da fare; imparo quanto ci metti a farle e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
+"• gestisco la tua settimana in modo malleabile: mi aggiorni giorno per giorno e un cambio vale solo per quel giorno; un orario diventa fisso solo quando dici tu «fisso». Gli esempi che mi fai sono esempi: non li inserisco come tuoi orari. Imparo quanto ci metti a fare le attività e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
 "• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
@@ -1003,7 +1003,7 @@ function systemPrompt(){
   "Non annunciare mai modalità, modelli o specialisti. Non usare elenchi se non servono. "+"Leggi SEMPRE tutta la frase di Cristian: se chiede il significato di «tutto bene» rispondi sul significato, non come se ti avesse chiesto come stai. Rispondi diretto tu: mai «ho trovato questo sul web, clicca tu» come Siri. "+
   "VERITÀ SUI TUOI POTERI: sei il suo assistente giornaliero al posto di Siri nella routine: briefing e routine, promemoria, note, meteo, timer, calcoli, chiamate e SMS preparati, aprire siti/app (lo fa la pagina), camera e gesti col permesso. "+
   "Con «migliorati» prepari patch vere in coda con test e rollback; controlli gli aggiornamenti su GitHub e ricarichi la nuova versione. "+
-  "Telefono, PC e Alexa comunicano solo col collegamento vero configurato (ponte PC, routine/webhook Alexa configurabile dal telefono con app Alexa senza PC): stato in Collegamenti. HomeKit è presente ma non usato. "+"Gestisci la sua settimana: orari salvati, palestra alle 18:30, attività e tempi imparati da quanto ci mette davvero; se un'attività non ci sta prima di un impegno, avvisalo e fai da solo ciò che la pagina può fare. "+"TV e dispositivi li accendi e condividi lo schermo solo tramite Alexa o ponte PC collegati davvero; altrimenti dillo chiaro con la strada vera (routine Alexa, AirPlay dal Centro di Controllo, ponte PC). "+
+  "Telefono, PC e Alexa comunicano solo col collegamento vero configurato (ponte PC, routine/webhook Alexa configurabile dal telefono con app Alexa senza PC): stato in Collegamenti. HomeKit è presente ma non usato. "+"Gestisci la sua settimana in modo malleabile: un impegno vale per il singolo giorno che lui ti dice e diventa fisso solo quando lui dice «fisso»; gli esempi che ti fa in conversazione sono esempi, mai orari suoi da inserire o ricordare come veri. Se un'attività non ci sta prima di un impegno, avvisalo e fai da solo ciò che la pagina può fare. "+weekPromptContext()+"TV e dispositivi li accendi e condividi lo schermo solo tramite Alexa o ponte PC collegati davvero; altrimenti dillo chiaro con la strada vera (routine Alexa, AirPlay dal Centro di Controllo, ponte PC). "+
   "H24 autonomo e pubblicazione automatica su GitHub richiedono un PC/server sempre acceso col token: mai token in questa pagina, il telefono da solo si addormenta. "+
   "Sostituire Siri del tutto è impossibile su iOS: la strada è la scorciatoia iPhone che ti apre. "+
   "NON puoi entrare nei suoi account, cliccare dentro i siti al posto suo, controllare TV/dispositivi senza collegamento vero, rispondere alle chiamate sul suo numero. "+
@@ -1066,7 +1066,7 @@ async function groqVision(dataUrl,question){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="frase-intera-groq-settimana";
+const BUILD_MARK="settimana-malleabile";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1081,14 +1081,33 @@ const saveObjectives=()=>LS.set("jarvis_obiettivi",objectives);
 let improveQ=LS.get("jarvis_miglioramenti",[])||[];
 if(!Array.isArray(improveQ))improveQ=[];
 const saveImprove=()=>LS.set("jarvis_miglioramenti",improveQ.slice(0,20));
-/* Settimana di Cristian: orari, palestra 18:30, attività e tempi imparati.
-   I giorni della palestra non li invento: li dice lui una volta. */
+/* Settimana malleabile di Cristian: nessun orario seminato.
+   week.events = solo orari FISSI, quelli che lui ha detto fissi.
+   week.overrides = giorno per giorno: un impegno o un «niente» che vale
+   solo per quella data e non tocca il fisso. */
 let week=LS.get("jarvis_settimana",null);
-if(!week||!Array.isArray(week.events))week={events:[{id:1,title:"Palestra",time:"18:30",days:[],dur:60}],tasks:[],learned:{},warned:{},gymToday:"",active:null};
+if(!week||!Array.isArray(week.events))week={events:[],overrides:[],tasks:[],learned:{},warned:{},active:null};
 if(!Array.isArray(week.tasks))week.tasks=[];
+if(!Array.isArray(week.overrides))week.overrides=[];
 if(!week.learned||typeof week.learned!=="object")week.learned={};
 if(!week.warned||typeof week.warned!=="object")week.warned={};
 const saveWeek=()=>LS.set("jarvis_settimana",week);
+/* Migrazione: una vecchia versione aveva inserito come dato l'orario di un
+   esempio detto in conversazione. Se è ancora lì identico e mai confermato
+   da Cristian, lo tolgo; se l'aveva segnato per oggi, resta solo per oggi. */
+function migrateWeek(){
+  if(!Array.isArray(week.overrides))week.overrides=[];
+  const seed=week.events.find(e=>e&&e.id===1&&/palestra/i.test(e.title||"")&&e.time==="18:30"&&(!e.days||!e.days.length)&&!e.fixed);
+  if(seed){
+    week.events=week.events.filter(e=>e!==seed);
+    if(week.gymToday===new Date().toDateString())
+      week.overrides.push({id:Date.now(),title:"Palestra",date:isoDay(new Date()),time:seed.time,cancelled:false,dur:seed.dur||60});
+  }
+  week.events.forEach(e=>{if(e&&e.fixed===undefined)e.fixed=!!(e.days&&e.days.length);});
+  delete week.gymToday;
+  saveWeek();
+}
+migrateWeek();
 let bridgeState={ok:null,msg:"mai provato",at:0};
 let alexaState={ok:null,msg:"mai provato",at:0};
 let lastActivity=Date.now();
@@ -1126,13 +1145,13 @@ async function briefing(kind,dry){
     lines.push("Per il meteo nel briefing dimmi una volta «imposta città Roma» con la tua città: poi lo metto sempre qui.");
   const soon=up.filter(r=>r.at<Date.now()+36*3600000).slice(0,4);
   lines.push(soon.length?("Promemoria: "+soon.map(r=>"«"+r.t+"» "+fmtWhen(r.at)).join("; ")+".")
-    :"Nessun promemoria in arrivo. Dì «ricordami alle 18:30 di…» e lo tengo io.");
+    :"Nessun promemoria in arrivo. Dì «ricordami tra 20 minuti di…» e lo tengo io.");
   if(notes.length)lines.push("Note salvate: "+notes.length+". Ultima: «"+notes[notes.length-1].t+"».");
   const here=roomById(casa.presence);
   if(here&&(kind==="rientro"||kind==="briefing"))lines.push("In casa ti ho segnato in "+here.name.toLowerCase()+".");
   if((kind==="buongiorno"||kind==="briefing")&&objectives.length)
     lines.push("Obiettivo in testa: "+objectives[0]+".");
-  weekBriefLines().forEach(l=>lines.push(l));
+  weekBriefLines(kind).forEach(l=>lines.push(l));
   if(kind==="buonanotte")lines.push("Niente sveglia automatica da me: se vuoi, dì «sveglia alle 7:30» e ti avviso finché resto aperto, oppure usa la sveglia iPhone e al risveglio chiamami con la scorciatoia.");
   return lines.join("\n");
 }
@@ -1184,10 +1203,11 @@ async function alexaSend(cmd,dry){
 function linksStatusText(){
   const pc=!bridgeBase()?"PC: ponte non configurato":("PC: "+bridgeState.msg+(bridgeState.at?" (provato alle "+fmtTime(bridgeState.at)+")":""));
   const ax=!String(cfg.alexaHook||"").trim()?"Alexa: webhook non configurato":("Alexa: "+alexaState.msg+(alexaState.at?" (provato alle "+fmtTime(alexaState.at)+")":""));
-  const gym=week.events.find(e=>/palestra/i.test(e.title));
+  const fixedCount=week.events.filter(e=>e.fixed).length;
+  const dayCount=week.overrides.filter(o=>!o.cancelled&&o.date>=isoDay(new Date())).length;
   return "Telefono: questo dispositivo, "+(navigator.onLine?"online":"offline")+", cervello "+(groqKey()?"Groq collegato":"locale (chiave in Impostazioni)")+".\n"+pc+".\n"+ax+(cfg.alexaVerifiedAt?" (confermata da te il "+fmtWhen(cfg.alexaVerifiedAt)+")":"")+".\n"+
     "HomeKit: presente ma non usato, come hai deciso tu: nessun dispositivo comandato da lì.\n"+
-    "Settimana: "+week.events.length+" orari salvati"+(gym?", palestra alle "+gym.time+(gym.days.length?" ("+fmtDays(gym.days)+")":" (giorni da dirmi)"):"")+", "+week.tasks.filter(t=>!t.done).length+" attività da fare.\n"+
+    "Settimana malleabile: "+fixedCount+" orari fissi (solo quelli che hai detto fissi), "+dayCount+" impegni segnati giorno per giorno, "+week.tasks.filter(t=>!t.done).length+" attività da fare.\n"+
     "Stesso Jarvis ovunque: apri lo stesso link su telefono e PC; controllo io gli aggiornamenti su GitHub e ricarico la nuova versione. Note e promemoria restano su ogni dispositivo finché non c'è il ponte/server a sincronizzarli: in Collegamenti puoi esportarli e importarli.";
 }
 function copyText(t){
@@ -1348,7 +1368,7 @@ function showLinks(){
   '<div class="dev"><h3>HOMEKIT <span class="pill warn">PRESENTE · NON USATO</span></h3>'+
   '<p class="dim">Lo tengo, come hai detto tu, ma non viene usato: nessun dispositivo comandato da HomeKit e nessuna spesa. Se un giorno vorrai, serviranno app Casa/Scorciatoie iPhone e un hub in casa.</p></div>'+
   '<div class="dev"><h3>SETTIMANA</h3>'+
-  '<p class="dim">Orari, palestra alle 18:30, attività e tempi imparati: li gestisco io e ti avviso prima degli impegni.</p>'+
+  '<p class="dim">Malleabile: giorno per giorno, fisso solo quando dici «fisso». Attività e tempi imparati li gestisco io e ti avviso prima degli impegni.</p>'+
   '<div class="row"><button class="btn hot" type="button" id="goweek">LA MIA SETTIMANA</button></div></div>'+
   '<div class="dev"><h3>AGGIORNAMENTI E DATI</h3>'+
   '<p class="dim">Controllo GitHub all\'apertura e ogni 15 minuti: nuova versione, ricarico da solo. Note, promemoria e obiettivi stanno su questo dispositivo finché ponte/server non li sincronizza: esportali per portarli su PC o altro telefono (il file contiene anche i numeri salvati: tienilo per te).</p>'+
@@ -1381,7 +1401,7 @@ function showLinks(){
       if(Array.isArray(j.reminders)){reminders=j.reminders;saveReminders();}
       if(Array.isArray(j.objectives)){objectives=j.objectives;saveObjectives();}
       if(j.casa&&Array.isArray(j.casa.rooms)){casa=j.casa;saveCasa();}
-      if(j.week&&Array.isArray(j.week.events)){week=j.week;saveWeek();}
+      if(j.week&&Array.isArray(j.week.events)){week=j.week;migrateWeek();}
       if(j.city){cfg.city=j.city;saveCfg();}
       hideSheet();reply("Dati importati su questo dispositivo, Cristian: note, promemoria, obiettivi e casa aggiornati.");
     }).catch(()=>reply("File non valido, Cristian: importazione annullata, niente è stato toccato."));};
@@ -1444,12 +1464,15 @@ function coreText(text){
     .replace(/^jarvis\s*[,!:.-]?\s*/i,"")
     .replace(/\s+per favore\s*$/i,"").trim();
 }
-const ACTION_VERBS=/^(apri|aprire|chiama|chiamare|accendi|accendere|spegni|spegnere|ricordami|ricordarmi|ricordare|manda|mandare|invia|inviare|nota|annota|imposta|metti|collegati|condividi|condividere|proietta|proiettare|prova|mostrami|vai|alza|abbassa|pausa|riproduci|aggiungi|cancella|chiudi|sveglia|entra|entrare|accedi|accedere|clicca|compra|comprare|ordina)\b/;
+const ACTION_VERBS=/^(apri|aprire|chiama|chiamare|accendi|accendere|spegni|spegnere|ricordami|ricordarmi|ricordare|manda|mandare|invia|inviare|nota|annota|imposta|metti|collegati|condividi|condividere|proietta|proiettare|prova|mostrami|vai|alza|abbassa|pausa|riproduci|aggiungi|aggiungere|cancella|cancellare|segna|segnare|sposta|spostare|anticipa|anticipare|posticipa|posticipare|togli|togliere|chiudi|sveglia|entra|entrare|accedi|accedere|clicca|compra|comprare|ordina)\b/;
 function normalizeAction(core){
   let c=core.replace(/^(puoi|potresti|riesci a|mi puoi|vuoi)\s+/i,"");
   const inf={aprire:"apri",chiamare:"chiama",accendere:"accendi",spegnere:"spegni",
-    condividere:"condividi",proiettare:"proietta",mandare:"manda",inviare:"manda"};
-  c=c.replace(/^(aprire|chiamare|accendere|spegnere|condividere|proiettare|mandare|inviare)\b/i,
+    condividere:"condividi",proiettare:"proietta",mandare:"manda",inviare:"manda",
+    spostare:"sposta",anticipare:"anticipa",posticipare:"posticipa",
+    aggiungere:"aggiungi",cancellare:"cancella",segnare:"segna",togliere:"togli"};
+  c=c.replace(/^(sposta|segna|aggiungi|cancella|togli|metti)mi\b/i,"$1");
+  c=c.replace(/^(aprire|chiamare|accendere|spegnere|condividere|proiettare|mandare|inviare|spostare|anticipare|posticipare|aggiungere|cancellare|segnare|togliere)\b/i,
     m=>inf[m.toLowerCase()]||m);
   c=c.replace(/^ricordarmi\b/i,"ricordami").replace(/[?!.]+$/,"").trim();
   return c;
@@ -1475,12 +1498,13 @@ function isInfoQuestion(core,cn){
   if(/\b(significato|definizione|definisci|cosa significa|che significa|che vuol dire|cosa vuol dire)\b/.test(cn))return true;
   if(/\b(cerca|cercami|cercare|ricerca|informati)\b.*\b(sul web|su internet|online|web)\b/.test(cn))return true;
   if(/^(cerca|cercami|cercare|ricerca)\b/.test(cn)&&!/\bsu (youtube|maps|mappe|amazon)\b/.test(cn))return true;
+  if(looksLikeSchedule(cn))return false;
   if(/^(cosa|che|come|perche|quando|dove|chi|quale|quali|quanto|quanta|quanti|quante)\b/.test(cn))return true;
   if(/^(puoi dirmi|puoi spiegarmi|puoi cercarmi|dimmi|spiegami|raccontami|parlami|descrivi|secondo te|e vero che|esiste|conosci|sai dirmi|sai)\b/.test(cn))return true;
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(apri|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|aggiungi|cancella|imposta|metti|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|palestra|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa)\b/;
+const COMMAND_START=/^(apri|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|aggiungi|cancella|imposta|metti|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -1563,31 +1587,294 @@ async function answerQuestion(core,cn,dry,R){
     [["IMPOSTAZIONI",()=>showSettings()],["APRI LA RICERCA",()=>openURL(searchURL(topic),false)]]);
 }
 
-/* ----- settimana: orari, palestra 18:30, attività, tempi imparati ----- */
+/* ----- settimana malleabile: giorno per giorno, fisso solo se lo dice -----
+   Nessun orario è seminato e nessun esempio diventa un dato: un impegno
+   vale per il singolo giorno detto; diventa fisso (si ripete ogni
+   settimana) solo quando Cristian dice «fisso» (o «ogni…», «sempre…»).
+   «Domani niente X» cancella solo domani e non tocca il fisso. */
 const DAY_NAMES={lunedi:1,martedi:2,mercoledi:3,giovedi:4,venerdi:5,sabato:6,domenica:0};
 const DAY_LABEL=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const DAY_RE="lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica";
 function fmtDays(days){
   if(!days||!days.length)return"giorni da dirmi";
   if(days.length===7)return"ogni giorno";
+  if(days.length===5&&[1,2,3,4,5].every(d=>days.indexOf(d)>=0))return"dal lunedì al venerdì";
   return days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DAY_LABEL[d]).join(", ");
 }
 function parseDays(cn){
   if(/\b(ogni giorno|tutti i giorni|quotidiano)\b/.test(cn))return[0,1,2,3,4,5,6];
   if(/\bgiorni feriali\b/.test(cn))return[1,2,3,4,5];
+  if(/\bfine settimana\b/.test(cn))return[6,0];
+  const range=cn.match(new RegExp("\\bda(?:l|lla)?\\s+("+DAY_RE+")\\s+a(?:l|lla)?\\s+("+DAY_RE+")\\b"));
+  if(range){const a=DAY_NAMES[range[1]],b=DAY_NAMES[range[2]],out=[];let d=a;
+    for(let i=0;i<7;i++){out.push(d);if(d===b)break;d=(d+1)%7;}return out;}
   const out=[];
   for(const k in DAY_NAMES)if(new RegExp("\\b"+k+"\\b").test(cn))out.push(DAY_NAMES[k]);
   return out;
 }
-const todayStr=()=>new Date().toDateString();
-function eventsToday(){
-  const dow=new Date().getDay();
-  return week.events.filter(e=>(e.days&&e.days.indexOf(dow)>=0)||
-    (/palestra/i.test(e.title)&&week.gymToday===todayStr()))
-    .slice().sort((a,b)=>a.time.localeCompare(b.time));
+function isoDay(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dayFromIso(iso){const p=String(iso).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function relDayLabel(d){
+  const today=new Date();today.setHours(0,0,0,0);
+  const diff=Math.round((addDays(d,0)-today)/86400000);
+  const base=DAY_LABEL[d.getDay()]+" "+d.getDate()+" "+d.toLocaleDateString("it-IT",{month:"long"});
+  if(diff===0)return"oggi ("+base+")";
+  if(diff===1)return"domani ("+base+")";
+  if(diff===2)return"dopodomani ("+base+")";
+  return base;
 }
-function eventAt(e,base){
-  const d=new Date(base||Date.now());const p=e.time.split(":");
-  d.setHours(+p[0],+p[1]||0,0,0);return d.getTime();
+function nextWeekday(dow,time){
+  const today=new Date();today.setHours(0,0,0,0);
+  let diff=(dow-today.getDay()+7)%7;
+  if(diff===0&&time){const p=time.split(":");const at=new Date(today);at.setHours(+p[0],+p[1]||0,0,0);
+    if(at.getTime()<=Date.now())diff=7;}
+  return addDays(today,diff);
+}
+const HOUR_WORDS={una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,undici:11,dodici:12};
+function parseClock(cn){
+  let m=cn.match(/\balle\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s+e\s+(mezza|un quarto))?\b/);
+  if(m){let h=+m[1];const min=m[2]?+m[2]:(m[3]==="mezza"?30:m[3]?15:0);
+    if(/\b(di sera|del pomeriggio|di pomeriggio)\b/.test(cn)&&h<12)h+=12;
+    if(h>23||min>59)return null;
+    return String(h).padStart(2,"0")+":"+String(min).padStart(2,"0");}
+  m=cn.match(/\balle\s+(una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici)(?:\s+e\s+(mezza|un quarto))?\b/);
+  if(m){let h=HOUR_WORDS[m[1]];const min=m[2]==="mezza"?30:m[2]?15:0;
+    if(/\b(di sera|del pomeriggio|di pomeriggio)\b/.test(cn)&&h<12)h+=12;
+    return String(h).padStart(2,"0")+":"+String(min).padStart(2,"0");}
+  return null;
+}
+function bareClock(cn){
+  const m=cn.match(/^(\d{1,2})(?:[:.](\d{2}))?$/);
+  if(!m)return parseClock(cn);
+  const h=+m[1],min=+(m[2]||0);
+  if(h>23||min>59)return null;
+  return String(h).padStart(2,"0")+":"+String(min).padStart(2,"0");
+}
+/* Il titolo è ciò che resta togliendo giorno, ora e parole di comando:
+   vale per qualsiasi impegno, non solo per uno già conosciuto. */
+function cleanSchedTitle(cn){
+  let t=" "+cn+" ";
+  t=t.replace(new RegExp("\\bda(?:l|lla)?\\s+(?:"+DAY_RE+")\\s+a(?:l|lla)?\\s+(?:"+DAY_RE+")\\b")," ");
+  t=t.replace(/\balle\s+\d{1,2}(?:[:.]\d{2})?(?:\s+e\s+(?:mezza|un quarto))?\b/g," ");
+  t=t.replace(/\balle\s+(?:una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici)(?:\s+e\s+(?:mezza|un quarto))?\b/g," ");
+  t=t.replace(/\b(di sera|del pomeriggio|di pomeriggio|di mattina|del mattino)\b/g," ");
+  t=t.replace(/\bnon c e\b/g," ");
+  t=t.replace(/\bnon e piu\b/g," ").replace(/\bmai piu\b/g," ").replace(/\bpiu\b/g," ");
+  t=t.replace(/\bnon\s+(?:vado|andiamo)\s+(?:in|a|al|alla)\b/g," ");
+  t=t.replace(/\b(?:vado|andiamo|andare)\s+(?:in|a|al|alla)\b/g," ");
+  t=t.replace(/\b(oggi|domani|dopodomani)\b/g," ");
+  t=t.replace(new RegExp("\\b(?:"+DAY_RE+")\\b","g")," ");
+  t=t.replace(/\bda ora in poi\b/g," ").replace(/\bda ora\b/g," ");
+  t=t.replace(/\b(fisso|fissa|fissi|fisse)\b/g," ");
+  t=t.replace(/\b(ogni|tutti i|tutte le|sempre|niente|salta|saltare)\b/g," ");
+  t=t.replace(/\s+/g," ").trim();
+  let prev="";
+  while(t!==prev){prev=t;
+    t=t.replace(/^(sposta|spostami|anticipa|posticipa|aggiungi|aggiungimi|segna|segnami|metti|mettimi|cancella|cancellami|togli|toglimi|elimina|rendi|rendila|rendilo|fissami|ho|hai|vado|e|di|a|in|per|il|lo|la|i|gli|le|l|un|una|uno|del|della|dei|delle|al|alla|dal|dalla)\b\s*/,"");
+    t=t.replace(/\s+\b(e|di|a|in|per|il|lo|la|i|gli|le|del|della|dei|delle|al|alla|dal|dalla)$/,"");
+    t=t.trim();}
+  return t?cap1(t):"";
+}
+function validSchedTitle(t){
+  if(!t)return false;
+  const k=norm(t);
+  if(k.split(" ").length>7)return false;
+  if(/^(pioggia|sole|vento|neve|tempo|da fare|altro|niente|qualcosa|tutto|niente da fare|promemoria|nota|attivita|obiettivo|timer)\b/.test(k))return false;
+  if(/^(cosa|che|come|quando|dove|chi|perche|quanto)\b/.test(k))return false;
+  return true;
+}
+/* Instradamento: una frase con giorno/ora di un impegno non è una domanda
+   da mandare a Groq, anche se è lunga o comincia con «domani». */
+function looksLikeSchedule(cn){
+  if(/^(ricordami|promemoria|sveglia|timer|nota|annota|devo fare|ho da fare|inizio|comincio|cerca)\b/.test(cn))return false;
+  if(new RegExp("^(che|cosa) (ho|devo fare|c e) (oggi|domani|dopodomani|"+DAY_RE+")\\b").test(cn))return true;
+  if(/^(quando|a che ora) (ho|e|c e)\b/.test(cn))return true;
+  const hasTime=!!parseClock(cn);
+  const hasDate=/\b(oggi|domani|dopodomani)\b/.test(cn)||parseDays(cn).length>0;
+  if(/\b(fisso|fissa|fissi|fisse)\b/.test(cn)&&(hasTime||hasDate))return true;
+  if(hasDate&&/\b(niente|salta|non vado|non c e)\b/.test(cn))return true;
+  if(hasTime&&hasDate)return true;
+  if(hasTime&&/^(sposta|anticipa|posticipa|aggiungi|segna|metti|ho)\b/.test(cn))return true;
+  if(hasTime&&cn.split(" ").length<=6)return true;
+  if(/^(oggi|domani|dopodomani)\b/.test(cn)&&cn.split(" ").length<=5&&!/\b(piove|tempo|meteo)\b/.test(cn))return true;
+  return false;
+}
+/* Gli impegni di un giorno: fissi di quel giorno della settimana, con le
+   eccezioni giorno-per-giorno sopra (spostato, aggiunto o saltato). */
+function eventsOn(d){
+  const iso=isoDay(d),dow=d.getDay(),map={};
+  week.events.filter(e=>e.fixed&&e.days&&e.days.indexOf(dow)>=0).forEach(e=>{
+    map[norm(e.title)]={title:e.title,time:e.time||null,date:iso,dur:e.dur||60,fixed:true};});
+  week.overrides.filter(o=>o.date===iso).forEach(o=>{
+    const k=norm(o.title);
+    if(o.cancelled)delete map[k];
+    else map[k]={title:o.title,time:o.time||null,date:iso,dur:o.dur||60,fixed:false};});
+  return Object.keys(map).map(k=>map[k])
+    .sort((a,b)=>String(a.time||"99:99").localeCompare(String(b.time||"99:99")));
+}
+function eventsToday(){return eventsOn(new Date());}
+function fixedEvent(title){return week.events.find(e=>e.fixed&&norm(e.title)===norm(title))||null;}
+function fixedNote(title){
+  const f=fixedEvent(title);
+  return f?(" Il fisso resta com'è: "+fmtDays(f.days)+" alle "+f.time+"."):"";
+}
+function upsertOverride(title,date,time,cancelled,dry){
+  if(dry)return;
+  const iso=isoDay(date),k=norm(title);
+  week.overrides=week.overrides.filter(o=>!(o.date===iso&&norm(o.title)===k));
+  week.overrides.push({id:Date.now()+Math.floor(Math.random()*1000),title:title,date:iso,
+    time:time||null,cancelled:!!cancelled,dur:60});
+  const cutoff=isoDay(addDays(new Date(),-30));
+  week.overrides=week.overrides.filter(o=>o.date>=cutoff);
+  saveWeek();
+}
+function setFixed(title,time,days,dry){
+  if(!dry){const f=fixedEvent(title);
+    if(f){f.time=time;f.days=days.slice();f.fixed=true;}
+    else week.events.push({id:Date.now(),title:title,time:time,days:days.slice(),dur:60,fixed:true});
+    saveWeek();}
+  return "Segnato fisso, Cristian: "+title+", "+fmtDays(days)+" alle "+time+
+    ". Si ripete ogni settimana finché non mi dici di cambiarlo. Un singolo giorno diverso me lo dici quel giorno: il fisso non si tocca.";
+}
+function setOneOffs(title,dates,time,dry){
+  dates.forEach(d=>upsertOverride(title,d,time,false,dry));
+  return "Segnato solo per "+dates.map(d=>relDayLabel(d)).join(" e ")+", Cristian: "+title+
+    (time?" alle "+time:" (orario da dirmi)")+". Non è fisso: vale solo "+
+    (dates.length>1?"per quei giorni":"per quel giorno")+", gli altri giorni restano come sono."+
+    fixedNote(title)+(time?"":" Dimmi l'ora quando la sai e la aggiungo a quel giorno.");
+}
+function scheduleHandle(text,n,dry,R){
+  if(/^(ricordami|promemoria|sveglia|timer|nota|annota|appunta|devo fare|ho da fare|inizio|comincio|ho finito|finito|aggiungi obiettivo|aggiungi attivita|cerca|meteo)\b/.test(n))return null;
+  if(/\b(significato|definizione|cosa significa|che significa|che vuol dire|cosa vuol dire)\b/.test(n))return null;
+  let m;
+  /* domande sulla settimana */
+  if((m=n.match(/^(?:che|cosa) (?:ho|devo fare|c e) (oggi|domani|dopodomani)$/))||
+     (m=n.match(new RegExp("^(?:che|cosa) (?:ho|devo fare|c e) ("+DAY_RE+")$")))){
+    const d=m[1]==="oggi"?addDays(new Date(),0):m[1]==="domani"?addDays(new Date(),1):
+      m[1]==="dopodomani"?addDays(new Date(),2):nextWeekday(DAY_NAMES[m[1]],null);
+    const ev=eventsOn(d);
+    return R(cap1(relDayLabel(d))+", Cristian: "+(ev.length?
+      ev.map(e=>e.title+(e.time?" alle "+e.time:" (orario da dire)")+(e.fixed?" (fisso)":"")).join("; ")+"."
+      :"niente segnato. Dimmi giorno e ora e lo segno solo per quel giorno; fisso solo se dici «fisso»."));
+  }
+  if(m=n.match(/^(?:quando|a che ora) (?:ho|e|c e) (.+?)(?: (oggi|domani|dopodomani))?$/)){
+    const title=cleanSchedTitle(m[1]);
+    if(validSchedTitle(title)){
+      const find=ev=>ev.find(e=>norm(e.title)===norm(title)||norm(e.title).indexOf(norm(title))>=0);
+      if(m[2]){
+        const d=m[2]==="oggi"?addDays(new Date(),0):m[2]==="domani"?addDays(new Date(),1):addDays(new Date(),2);
+        const ev=find(eventsOn(d));
+        return R(ev?title+" "+relDayLabel(d)+(ev.time?" alle "+ev.time:" (orario da dire)")+", Cristian."+
+            (ev.fixed?" È un orario fisso.":" Vale solo per quel giorno, non è fisso.")
+          :cap1(relDayLabel(d))+" non ho "+title.toLowerCase()+" segnato, Cristian."+fixedNote(title));
+      }
+      for(let i=0;i<21;i++){const d=addDays(new Date(),i),ev=find(eventsOn(d));
+        if(ev)return R(title+": "+relDayLabel(d)+(ev.time?" alle "+ev.time:" (orario da dire)")+", Cristian."+
+          (ev.fixed?" È fisso: "+fmtDays(fixedEvent(ev.title).days)+" alle "+ev.time+"."
+                   :" Vale solo per quel giorno, non è fisso."));}
+      return R("Non ho "+title.toLowerCase()+" segnato nei prossimi giorni, Cristian, e non è un orario fisso. "+
+        "Dimmi giorno e ora e lo segno solo per quel giorno; se si ripete, dimmi «fisso» coi giorni.");
+    }
+  }
+  if(m=n.match(/^ho (.+?) (oggi|domani|dopodomani)$/)){
+    const title=cleanSchedTitle(m[1]);
+    if(validSchedTitle(title)){
+      const d=m[2]==="oggi"?addDays(new Date(),0):m[2]==="domani"?addDays(new Date(),1):addDays(new Date(),2);
+      const ev=eventsOn(d).find(e=>norm(e.title)===norm(title));
+      return R(ev?"Sì, Cristian: "+title.toLowerCase()+" "+relDayLabel(d)+(ev.time?" alle "+ev.time:"")+"."
+        :"No, Cristian: "+relDayLabel(d)+" non ho "+title.toLowerCase()+" segnato."+fixedNote(title));
+    }
+  }
+  const time=parseClock(n),days=parseDays(n);
+  const dateWord=/\bdopodomani\b/.test(n)?2:/\bdomani\b/.test(n)?1:/\boggi\b/.test(n)?0:null;
+  const title=cleanSchedTitle(n);
+  /* togliere il fisso, o tutto */
+  if(/\bnon e piu (fisso|fissa)\b/.test(n)||/\btogli (il )?fisso\b/.test(n)||
+     /^(cancella|togli|elimina) .+ (fisso|fissa)$/.test(n)){
+    if(!validSchedTitle(title))return null;
+    const f=fixedEvent(title);
+    if(!f)return R(title+" non è un orario fisso, Cristian: non c'è un fisso da togliere.");
+    if(!dry){week.events=week.events.filter(e=>e!==f);saveWeek();}
+    return R("Fisso tolto, Cristian: "+title+" non si ripete più da solo. "+
+      "Gli impegni già segnati giorno per giorno restano; gli altri me li dici tu, giorno per giorno.");
+  }
+  if(/\b(non vado|non andiamo|niente)\b.*\bpiu\b/.test(n)||/\bmai piu\b/.test(n)){
+    if(!validSchedTitle(title))return null;
+    if(!dry){week.events=week.events.filter(e=>norm(e.title)!==norm(title));
+      const todayIso=isoDay(new Date());
+      week.overrides=week.overrides.filter(o=>!(norm(o.title)===norm(title)&&o.date>=todayIso));
+      saveWeek();}
+    return R("Tolto del tutto, Cristian: niente più "+title.toLowerCase()+
+      ", né fisso né giorno per giorno. Se cambia qualcosa, me lo risegni tu.");
+  }
+  /* saltare un giorno (o i prossimi giorni nominati): il fisso non si tocca */
+  const isCancel=/\b(niente|salta|saltare|non vado|non andiamo|non c e|non ho)\b/.test(n)||
+    /^(cancella|togli|elimina)\b/.test(n);
+  if(isCancel&&(dateWord!==null||days.length)){
+    if(!validSchedTitle(title))return null;
+    const dates=dateWord!==null?[addDays(new Date(),dateWord)]:days.map(d=>nextWeekday(d,null));
+    dates.forEach(d=>upsertOverride(title,d,null,true,dry));
+    return R("Segnato solo per "+dates.map(d=>relDayLabel(d)).join(" e ")+", Cristian: niente "+
+      title.toLowerCase()+". Gli altri giorni non li tocco."+fixedNote(title));
+  }
+  /* fisso: solo se lo dice lui */
+  const fixedMarker=/\b(fisso|fissa|fissi|fisse)\b/.test(n)||/\bda ora in poi\b/.test(n)||
+    new RegExp("\\bogni ("+DAY_RE+"|giorno)\\b").test(n)||
+    new RegExp("\\btutti i ("+DAY_RE+"|giorni)\\b").test(n)||
+    (/\bsempre\b/.test(n)&&days.length>0);
+  if(fixedMarker&&(time||days.length)){
+    if(!validSchedTitle(title))return null;
+    if(time&&days.length)return R(setFixed(title,time,days,dry));
+    if(!dry)pending={type:"weekFix",title:title,time:time||null,days:days.length?days:null};
+    return R(time?("Fisso, Cristian: "+title+" alle "+time+". Quali giorni? Dimmeli e lo segno fisso solo per quelli.")
+      :("Fisso, Cristian: "+title+", "+fmtDays(days)+". A che ora? Dimmela e lo segno."));
+  }
+  /* un giorno solo (o i prossimi giorni nominati, una volta sola) */
+  if(time&&validSchedTitle(title)){
+    const moveVerb=/^(sposta|anticipa|posticipa)\b/.test(n);
+    const explicit=dateWord!==null||days.length>0||moveVerb||
+      /^(aggiungi|segna|metti|ho)\b/.test(n)||n.split(" ").length<=6;
+    if(explicit){
+      let dates;
+      if(dateWord!==null)dates=[addDays(new Date(),dateWord)];
+      else if(days.length)dates=days.map(d=>nextWeekday(d,time));
+      else{const today=addDays(new Date(),0),p=time.split(":");
+        const at=new Date(today);at.setHours(+p[0],+p[1]||0,0,0);
+        dates=[at.getTime()>Date.now()?today:addDays(today,1)];}
+      const msg=setOneOffs(title,dates,time,dry);
+      return R(moveVerb?msg.replace("Segnato solo per","Spostato solo per"):msg);
+    }
+  }
+  /* giorno detto, ora non ancora */
+  if(!time&&validSchedTitle(title)&&n.split(" ").length<=6&&
+     !/\b(piove|meteo|tempo|compiti)\b/.test(n)){
+    if(dateWord!==null&&(/^(oggi|domani|dopodomani)\b/.test(n)||/\bho\b/.test(n)||
+       /^(aggiungi|segna|metti)\b/.test(n)))
+      return R(setOneOffs(title,[addDays(new Date(),dateWord)],null,dry));
+    if(days.length===1&&new RegExp("^("+DAY_RE+")\\b").test(n))
+      return R(setOneOffs(title,[nextWeekday(days[0],null)],null,dry));
+  }
+  /* «aggiungi X» senza quando: chiedo, non invento un orario */
+  if(/^(aggiungi|segna|metti)\b/.test(n)&&validSchedTitle(title)&&n.split(" ").length<=6&&
+     !/\bin (salone|cucina|ingresso|camera|bagno|corridoio)\b/.test(n))
+    return R("Quando, Cristian? Dimmi giorno e ora e lo segno solo per quel giorno; "+
+      "se deve ripetersi ogni settimana, dimmi «fisso» coi giorni. Non invento io l'orario.");
+  /* cancellare tutto un impegno */
+  if(/^(cancella|togli|elimina)\b/.test(n)&&validSchedTitle(title)&&n.split(" ").length<=5){
+    const f=fixedEvent(title);
+    const future=week.overrides.filter(o=>norm(o.title)===norm(title)&&
+      o.date>=isoDay(new Date())&&!o.cancelled);
+    if(!f&&!future.length)
+      return R("Non ho "+title.toLowerCase()+" segnato, Cristian: niente da cancellare.");
+    if(!dry){week.events=week.events.filter(e=>norm(e.title)!==norm(title));
+      week.overrides=week.overrides.filter(o=>!(norm(o.title)===norm(title)&&o.date>=isoDay(new Date())));
+      saveWeek();}
+    return R("Cancellato, Cristian: "+title+
+      (f?" (era fisso: "+fmtDays(f.days)+" alle "+f.time+")":"")+
+      ". Per saltare solo un giorno, la prossima volta dimmi il giorno e tocco solo quello.");
+  }
+  return null;
 }
 function estimateTask(title){
   const key=norm(title);
@@ -1601,8 +1888,10 @@ function estimateTask(title){
 function pendingTasks(){return week.tasks.filter(t=>!t.done);}
 function nextEvent(){
   const now=Date.now();
-  return eventsToday().map(e=>({e:e,at:eventAt(e)})).filter(x=>x.at>now-5*60000)
-    .sort((a,b)=>a.at-b.at)[0]||null;
+  return eventsToday().filter(e=>e.time).map(e=>{
+      const p=e.time.split(":");const at=new Date();at.setHours(+p[0],+p[1]||0,0,0);
+      return{e:e,at:at.getTime()};})
+    .filter(x=>x.at>now-5*60000).sort((a,b)=>a.at-b.at)[0]||null;
 }
 function fitWarning(){
   const nx=nextEvent();if(!nx)return"";
@@ -1618,14 +1907,14 @@ function fitWarning(){
     ": non ci stai. O la faccio io se posso, o la spostiamo dopo.";
 }
 function weekText(){
-  const today=eventsToday(),gym=week.events.find(e=>/palestra/i.test(e.title));
-  let s="La tua settimana, Cristian.\n";
-  s+="Oggi ("+DAY_LABEL[new Date().getDay()]+"): "+
-    (today.length?today.map(e=>e.title+" alle "+e.time).join("; "):"nessun orario salvato per oggi")+".\n";
-  if(gym)s+="Palestra: alle "+gym.time+", "+fmtDays(gym.days)+
-    (gym.days.length?"":". Dimmi i giorni una volta («palestra lunedì e giovedì alle 18:30») e la tengo io")+".\n";
-  const others=week.events.filter(e=>!/palestra/i.test(e.title));
-  if(others.length)s+="Altri orari: "+others.map(e=>e.title+" "+fmtDays(e.days)+" alle "+e.time).join("; ")+".\n";
+  let s="La tua settimana, Cristian — malleabile: giorno per giorno, fisso solo quello che hai detto fisso.\n";
+  for(let i=0;i<7;i++){const d=addDays(new Date(),i),ev=eventsOn(d);
+    s+=cap1(relDayLabel(d))+": "+(ev.length?
+      ev.map(e=>e.title+(e.time?" alle "+e.time:" (orario da dire)")+(e.fixed?" (fisso)":"")).join("; ")
+      :"niente segnato")+".\n";}
+  const fixed=week.events.filter(e=>e.fixed);
+  s+=fixed.length?("Fissi: "+fixed.map(e=>e.title+" "+fmtDays(e.days)+" alle "+e.time).join("; ")+".\n")
+    :"Nessun orario fisso: finché non dici «fisso», segno giorno per giorno.\n";
   const pend=pendingTasks();
   s+=pend.length?("Da fare:\n"+pend.map((t,i)=>{const est=estimateTask(t.title);
       return(i+1)+". "+t.title+" — circa "+est.min+" min"+(est.known?" (tempo imparato)":" (da misurare: dì «inizio "+t.title+"» e poi «ho finito»)");}).join("\n")+"\n")
@@ -1633,16 +1922,30 @@ function weekText(){
   const learned=Object.keys(week.learned);
   if(learned.length)s+="Tempi imparati: "+learned.map(k=>k+" ~"+week.learned[k].avg+" min").join("; ")+".\n";
   const warn=fitWarning();if(warn)s+=warn+"\n";
-  s+="Finché Jarvis è aperto ti avviso prima degli impegni e faccio da solo ricerche, note e promemoria mentre sei impegnato; a pagina chiusa serve il ponte PC/server sempre acceso, non fingo il contrario.";
+  s+="Aggiornami pure giorno per giorno: un cambio vale solo per quel giorno, il fisso resta finché non dici tu di cambiarlo. Finché Jarvis è aperto ti avviso prima degli impegni.";
   return s;
 }
-function weekBriefLines(){
-  const lines=[],today=eventsToday();
-  if(today.length)lines.push("Oggi in programma: "+today.map(e=>e.title+" alle "+e.time).join("; ")+".");
+function weekBriefLines(kind){
+  const lines=[];
+  const d=kind==="buonanotte"?addDays(new Date(),1):addDays(new Date(),0);
+  const ev=eventsOn(d);
+  if(ev.length)lines.push((kind==="buonanotte"?"Domani":"Oggi")+" in programma: "+
+    ev.map(e=>e.title+(e.time?" alle "+e.time:" (orario da dire)")).join("; ")+".");
   const pend=pendingTasks();
   if(pend.length)lines.push("Da fare: "+pend.slice(0,3).map(t=>t.title+" (~"+estimateTask(t.title).min+" min)").join("; ")+".");
   const warn=fitWarning();if(warn)lines.push(warn);
   return lines;
+}
+/* Contesto vero per Groq: solo orari salvati, mai esempi della conversazione. */
+function weekPromptContext(){
+  const fixed=week.events.filter(e=>e.fixed);
+  const next=[];
+  for(let i=0;i<7;i++){const d=addDays(new Date(),i),ev=eventsOn(d);
+    if(ev.length)next.push(relDayLabel(d)+": "+ev.map(e=>e.title+(e.time?" "+e.time:"")).join(", "));}
+  return "Orari veri salvati adesso — fissi: "+
+    (fixed.length?fixed.map(e=>e.title+" "+fmtDays(e.days)+" "+e.time).join("; "):"nessuno")+
+    "; prossimi giorni: "+(next.length?next.join(" · "):"niente segnato")+
+    ". Se un orario non è in questo elenco non lo sai: non inventarlo e non prendere un esempio detto in conversazione come un suo orario vero. ";
 }
 async function autoDoTask(task){
   const cn=norm(task.title);
@@ -1661,7 +1964,7 @@ async function autoDoTask(task){
 async function checkWeek(){
   const now=Date.now(),nx=nextEvent();if(!nx)return;
   const left=Math.round((nx.at-now)/60000);
-  const key=todayStr()+"|"+nx.e.id;
+  const key=nx.e.date+"|"+norm(nx.e.title)+"|"+nx.e.time;
   if(left<=20&&left>0&&!week.warned[key]){
     week.warned[key]=1;saveWeek();
     let msg="Cristian, tra "+left+" minuti hai "+nx.e.title.toLowerCase()+" alle "+nx.e.time+".";
@@ -1682,18 +1985,34 @@ async function checkWeek(){
   }
 }
 function showWeek(){
-  const today=eventsToday();
+  const fixed=week.events.filter(e=>e.fixed);
+  const loose=week.events.filter(e=>!e.fixed);
+  let daysHtml="";
+  for(let i=0;i<7;i++){const d=addDays(new Date(),i),ev=eventsOn(d);
+    daysHtml+='<div class="note" style="flex-wrap:wrap"><span style="flex:1;min-width:170px">'+esc(cap1(relDayLabel(d)))+" · "+
+      (ev.length?esc(ev.map(e=>e.title+(e.time?" "+e.time:" (orario da dire)")+(e.fixed?" · fisso":"")).join(" · "))
+        :"niente segnato")+"</span>"+
+      (ev.length?'<span class="row" style="margin:0">'+ev.map(e=>
+        '<button class="mini" type="button" data-skipday="'+isoDay(d)+'" data-skiptitle="'+esc(e.title)+'">SALTA '+esc(e.title.toUpperCase())+"</button>").join("")+"</span>":"")+
+      "</div>";}
   showSheet(closeBtn+"<h2>LA MIA SETTIMANA</h2>"+
-  '<p class="dim">Orari, palestra e attività con i tempi che imparo da te. Oggi: '+
-  (today.length?esc(today.map(e=>e.title+" "+e.time).join(" · ")):"nessun orario salvato")+'.</p>'+
-  "<h3>Orari</h3>"+
-  (week.events.length?week.events.map((e,i)=>'<div class="note"><span>'+esc(e.title)+" · "+esc(e.time)+
-      " · "+esc(fmtDays(e.days))+'</span><button class="mini" type="button" data-delev="'+i+'">CANCELLA</button></div>').join("")
-    :'<p class="dim">Nessun orario. Aggiungi palestra, scuola, allenamenti.</p>')+
-  '<div class="row"><input class="field" id="wktitle" placeholder="Es. Palestra" style="flex:2;margin:0">'+
-  '<input class="field" id="wktime" type="time" value="18:30" style="flex:1;margin:0"></div>'+
-  '<div class="row"><input class="field" id="wkdays" placeholder="Giorni: lunedì giovedì (vuoto = da dire)" style="flex:1;margin:0">'+
-  '<button class="btn hot" type="button" id="addwk">AGGIUNGI ORARIO</button></div>'+
+  '<p class="dim">Malleabile, Cristian: un impegno vale solo per il giorno che mi dici, fisso diventa solo quando dici tu «fisso». Gli esempi non li inserisco come tuoi orari.</p>'+
+  "<h3>Prossimi giorni</h3>"+daysHtml+
+  "<h3>Orari fissi</h3>"+
+  (fixed.length?fixed.map(e=>'<div class="note"><span>'+esc(e.title)+" · "+esc(fmtDays(e.days))+" · "+esc(e.time)+
+      '</span><button class="mini" type="button" data-delfixed="'+e.id+'">TOGLI IL FISSO</button></div>').join("")
+    :'<p class="dim">Nessun orario fisso. Finché non dici «fisso», segno giorno per giorno.</p>')+
+  (loose.length?"<h3>Da chiarire</h3>"+loose.map(e=>'<div class="note"><span>'+esc(e.title)+
+      (e.time?" · "+esc(e.time):"")+" · senza giorni: dimmi il giorno, o «fisso» coi giorni"+
+      '</span><button class="mini" type="button" data-delfixed="'+e.id+'">CANCELLA</button></div>').join(""):"")+
+  "<h3>Segna un impegno</h3>"+
+  '<div class="row"><input class="field" id="wktitle" placeholder="Cosa?" style="flex:2;margin:0">'+
+  '<input class="field" id="wktime" type="time" style="flex:1;margin:0"></div>'+
+  '<div class="row"><input class="field" id="wkdate" type="date" value="'+isoDay(new Date())+'" style="flex:1;margin:0">'+
+  '<button class="btn hot" type="button" id="addonce">SOLO QUEL GIORNO</button></div>'+
+  '<div class="row"><input class="field" id="wkdays" placeholder="Giorni fissi: martedì venerdì" style="flex:1;margin:0">'+
+  '<button class="btn hot" type="button" id="addfixed">SEGNA FISSO</button></div>'+
+  '<p class="dim" id="wkmsg"></p>'+
   "<h3>Da fare</h3>"+
   (pendingTasks().length?pendingTasks().map(t=>{const est=estimateTask(t.title);
       return'<div class="note"><span>'+esc(t.title)+" · ~"+est.min+" min"+(est.known?" (imparato)":" (da misurare)")+
@@ -1705,14 +2024,24 @@ function showWeek(){
   '<button class="btn hot" type="button" id="addtask">AGGIUNGI</button></div>'+
   (Object.keys(week.learned).length?"<h3>Tempi imparati</h3><p>"+
     esc(Object.keys(week.learned).map(k=>k+" ~"+week.learned[k].avg+" min ("+week.learned[k].count+"x)").join(" · "))+"</p>":"")+
-  '<p class="dim" style="margin-top:10px">Prima di un impegno controllo se le attività ci stanno coi tempi: se no, ti avviso e faccio da solo ricerche, note e promemoria mentre sei impegnato. Gira finché Jarvis è aperto; H24 a pagina chiusa richiede il ponte PC/server.</p>');
-  $("addwk").onclick=()=>{
-    const title=$("wktitle").value.trim(),time=$("wktime").value||"18:30";
-    if(!title)return;
-    week.events.push({id:Date.now(),title:title,time:time,days:parseDays(norm($("wkdays").value)),dur:60});
-    saveWeek();showWeek();};
-  document.querySelectorAll("[data-delev]").forEach(b=>b.onclick=()=>{
-    week.events.splice(+b.dataset.delev,1);saveWeek();showWeek();});
+  '<p class="dim" style="margin-top:10px">A voce o testo è uguale: un giorno e un\'ora valgono solo per quel giorno, «niente» salta solo quel giorno, «fisso» coi giorni si ripete ogni settimana. Prima di un impegno controllo i tempi delle attività; gira finché Jarvis è aperto.</p>');
+  const wkTitle=()=>$("wktitle").value.trim();
+  $("addonce").onclick=()=>{
+    const title=wkTitle();if(!title){$("wkmsg").textContent="Dimmi cosa segno, Cristian.";return;}
+    const d=$("wkdate").value?dayFromIso($("wkdate").value):new Date();
+    upsertOverride(cap1(title),d,$("wktime").value||null,false,false);
+    showWeek();};
+  $("addfixed").onclick=()=>{
+    const title=wkTitle(),time=$("wktime").value,days=parseDays(norm($("wkdays").value));
+    if(!title||!time||!days.length){
+      $("wkmsg").textContent="Per il fisso servono cosa, ora e giorni: senza, non lo rendo fisso io.";
+      return;}
+    setFixed(cap1(title),time,days,false);showWeek();};
+  document.querySelectorAll("[data-delfixed]").forEach(b=>b.onclick=()=>{
+    week.events=week.events.filter(e=>e.id!==+b.dataset.delfixed);saveWeek();showWeek();});
+  document.querySelectorAll("[data-skipday]").forEach(b=>b.onclick=()=>{
+    upsertOverride(b.dataset.skiptitle,dayFromIso(b.dataset.skipday),null,true,false);
+    showWeek();});
   $("addtask").onclick=()=>{const v=$("wktask").value.trim();if(!v)return;
     week.tasks.push({id:Date.now(),title:v,done:false,at:Date.now()});saveWeek();showWeek();};
   document.querySelectorAll("[data-deltask]").forEach(b=>b.onclick=()=>{
@@ -1825,33 +2154,8 @@ async function dailyHandle(text,n,dry,R){
   }
   if(/^(cosa devo fare oggi|che devo fare oggi|le mie attivita|attivita da fare)$/.test(n))
     return R(weekText());
-  if(m=n.match(/^(?:oggi (?:ho )?|aggiungi )?palestra (?:alle|ore) (\d{1,2})[:.](\d{2})$/)){
-    const time=String(+m[1]).padStart(2,"0")+":"+m[2];
-    if(!dry){let g=week.events.find(e=>/palestra/i.test(e.title));
-      if(!g){g={id:Date.now(),title:"Palestra",time:time,days:[],dur:60};week.events.push(g);}
-      g.time=time;if(/^oggi/.test(n)||!g.days.length)week.gymToday=todayStr();saveWeek();}
-    return R("Palestra segnata alle "+time+", Cristian. Ti avviso prima e controllo che le attività ci stiano coi tempi; dimmi i giorni («palestra lunedì e giovedì alle "+time+"») e la tengo tutta la settimana.");
-  }
-  if((m=n.match(/^(?:aggiungi )?palestra (.+) alle (\d{1,2})[:.](\d{2})$/))&&parseDays(m[1]).length){
-    const time=String(+m[2]).padStart(2,"0")+":"+m[3],days=parseDays(m[1]);
-    if(!dry){let g=week.events.find(e=>/palestra/i.test(e.title));
-      if(!g){g={id:Date.now(),title:"Palestra",time:time,days:days,dur:60};week.events.push(g);}
-      g.time=time;g.days=days;saveWeek();}
-    return R("Palestra segnata: "+fmtDays(days)+" alle "+time+". La tengo io nella settimana: avviso prima e controllo i tempi delle attività.");
-  }
-  if(/^aggiungi\b/.test(n)&&!/^aggiungi obiettivo/.test(n)&&
-     (parseDays(n).length||/\balle \d{1,2}[:.]\d{2}\b/.test(n))&&
-     !/\bin (salone|cucina|ingresso|camera)\b/.test(n)){
-    const tm=n.match(/alle (\d{1,2})[:.](\d{2})/);
-    const days=parseDays(n);
-    let title=text.replace(/^aggiungi\s+(alla settimana\s+|in settimana\s+|all'orario\s+)?[:\s]*/i,"")
-      .replace(/(lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica)/gi,"")
-      .replace(/\balle\s+\d{1,2}[:.]\d{2}\b/i,"").replace(/\s+(e|,)+\s*$/,"").replace(/\s+/g," ").trim();
-    if(!title)return R("Dimmi cosa aggiungo alla settimana, Cristian: per esempio «aggiungi scuola lunedì alle 8:00».");
-    const time=tm?(String(+tm[1]).padStart(2,"0")+":"+tm[2]):"09:00";
-    if(!dry){week.events.push({id:Date.now(),title:cap1(title),time:time,days:days,dur:60});saveWeek();}
-    return R("Segnato in settimana: "+title+", "+fmtDays(days)+" alle "+time+".");
-  }
+  const sched=scheduleHandle(text,n,dry,R);
+  if(sched!==null&&sched!==undefined)return sched;
   if(m=text.match(/^(?:devo fare|ho da fare|aggiungi attività|aggiungi attivita|nuova attività|nuova attivita)[:\s]+(.+)$/i)){
     const title=m[1].trim(),est=estimateTask(title);
     if(!dry){week.tasks.push({id:Date.now(),title:title,done:false,at:Date.now()});saveWeek();}
@@ -1911,7 +2215,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine buongiorno / esco / rientro / buonanotte»\n• «ricordami alle 18:30 di…», «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana», «palestra lunedì e giovedì alle 18:30», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine buongiorno / esco / rientro / buonanotte»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry));
@@ -1936,7 +2240,7 @@ async function dailyHandle(text,n,dry,R){
   if(/\b(i miei promemoria|che promemoria ho|promemoria attivi)\b/.test(n)||n==="promemoria"){
     const up=upcomingReminders();
     return R(up.length?("I tuoi promemoria:\n"+up.map((r,i)=>(i+1)+". «"+r.t+"» — "+fmtWhen(r.at)).join("\n"))
-      :"Nessun promemoria attivo, Cristian. Dì «ricordami alle 18:30 di…» e lo tengo io.");
+      :"Nessun promemoria attivo, Cristian. Dì «ricordami tra 20 minuti di…» e lo tengo io.");
   }
   if(m=n.match(/cancella (?:il )?promemoria (\d+|tutti)/)){
     const up=upcomingReminders();
@@ -2126,6 +2430,13 @@ async function handle(raw,opts){
       return callName(p.name,dry);
     }
     if(/^(annulla|lascia|niente|no)\b/.test(n)){pending=null;return R("Va bene, annullato.");}
+  }
+  if(pending&&pending.type==="weekFix"&&n.split(" ").length<=8){
+    const p=pending,days=parseDays(n),time=bareClock(n);
+    if(/^(annulla|lascia|niente|no)\b/.test(n)){pending=null;return R("Va bene, Cristian: non segno niente di fisso.");}
+    if(p.days&&p.days.length&&time){pending=null;return R(setFixed(p.title,time,p.days,dry));}
+    if(p.time&&days.length){pending=null;return R(setFixed(p.title,p.time,days,dry));}
+    pending=null;
   }
   if(pending&&pending.type==="city"&&!/^(apri|cerca|chiama|nota|casa|camera|timer|cosa|che|tutto|ciao)\b/.test(n)){
     pending=null;
@@ -2429,7 +2740,7 @@ window.__jarvis={build:BUILD_MARK,handle:handle,convo:function(){return convo;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
       "Briefing","Routine buongiorno","Routine esco","Routine buonanotte",
-      "Ricordami tra 20 minuti di bere acqua","Ricordami alle 18:30 di chiamare mamma","I miei promemoria",
+      "Ricordami tra 20 minuti di bere acqua","Ricordami alle 16:20 di chiamare mamma","I miei promemoria",
       "Sveglia alle 7:30","Imposta città Roma","Meteo a Roma","Nota: comprare il latte","Le mie note",
       "Chiama mamma","Manda sms a mamma: arrivo tra dieci minuti","Apri YouTube","Cerca ricette su YouTube",
       "Collegamenti","Prova il PC","Sul PC apri YouTube","Alexa, accendi la luce","Come sostituisci Siri?",
@@ -2440,8 +2751,12 @@ window.__jarvis={build:BUILD_MARK,handle:handle,convo:function(){return convo;},
       "Timer 5 minuti","Dove sono?","Apri camera","Grazie","Chi sei?","Che ore sono?",
       "Jarvis, puoi cercarmi sul web il significato della parola tutto bene?",
       "Cerca sul web chi ha inventato il telefono","Cosa significa resilienza?",
-      "Jarvis, tutto bene?","Puoi ricordarmi alle 18:30 di preparare la borsa della palestra?",
-      "La mia settimana","Palestra alle 18:30","Aggiungi palestra lunedì e giovedì alle 18:30",
+      "Jarvis, tutto bene?","Puoi ricordarmi alle 16:20 di preparare lo zaino?",
+      "La mia settimana","Domani allenamento alle 17","Venerdì niente lezione di piano",
+      "Da ora nuoto fisso martedì e venerdì alle 16:30","Oggi partita di calcetto alle 20:15",
+      "Sposta domani l'allenamento alle 18","Che ho domani?","Quando ho nuoto?",
+      "Allenamento lunedì e giovedì alle 17","Domani ho il dentista alle 15:45",
+      "Non vado a nuoto dopodomani","Puoi spostare domani l'allenamento alle 18:45?",
       "Devo fare i compiti di matematica","Inizio i compiti di matematica","Ho finito i compiti di matematica",
       "Quanto ci metto a fare i compiti di matematica?","Prova Alexa","Alexa va?","HomeKit","Dispositivi",
       "Accendi la TV del salone","Condividi lo schermo del telefono sulla TV del salone",
