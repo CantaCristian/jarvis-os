@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JARVIS V275</title>
+<title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="description" content="Jarvis V275: leggero e onesto. Parla e risponde, apre siti e app, camera e gesti quando dai il permesso, note e casa. Dichiara cosa può fare davvero e cosa no.">
+<meta name="jarvis-build" content="assistente-giornaliero">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian. Parla e risponde, routine, promemoria, note, meteo, chiamate e siti. Telefono, PC e Alexa collegati quando il collegamento è vero, automiglioramento con la parola «migliorati». Dichiara cosa può fare davvero e cosa no.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +81,16 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
 #camhud{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:8px;align-items:center}
 #camlabel{font-family:"Share Tech Mono",monospace;font-size:12.5px;color:#dff6ff;background:rgba(1,10,20,.72);border:1px solid var(--line);border-radius:999px;padding:8px 13px}
 #camhud .btn{margin-left:auto;background:rgba(1,10,20,.8)}
+.dev{border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px;background:rgba(6,34,54,.45)}
+.dev h3{margin:0 0 5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill{font-family:"Share Tech Mono",monospace;font-size:11px;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim);text-transform:none}
+.pill.ok{color:#052e1b;background:var(--ok);border-color:var(--ok);font-weight:700}
+.pill.warn{color:#2b1a00;background:var(--or);border-color:var(--or);font-weight:700}
+.pill.off{color:#ffd9de;border-color:var(--bad)}
+.patch{width:100%;min-height:130px;background:rgba(1,10,20,.92);border:1px solid var(--line);border-radius:12px;color:var(--tx);font-family:"Share Tech Mono",monospace;font-size:12px;line-height:1.45;padding:11px 12px;margin-top:8px;white-space:pre-wrap;word-break:break-word}
+#updbar{display:none;align-items:center;gap:10px;border:1px solid var(--line2);background:rgba(245,158,11,.14);border-radius:14px;padding:9px 13px;font-size:15.5px}
+#updbar.on{display:flex}
+#updbar span{flex:1}
 @media(max-width:620px){.btn span{display:none}.btn{padding:8px 11px}.msg{font-size:16.5px}#log{max-height:30dvh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -87,8 +98,9 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
 <body>
 <div id="app">
   <header>
-    <div class="brand"><h1>JARVIS</h1><span class="ver">V275</span></div>
+    <div class="brand"><h1>JARVIS</h1></div>
     <nav>
+      <button class="btn" id="linkbtn" type="button" aria-label="Collegamenti telefono PC Alexa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>COLLEGAMENTI</span></button>
       <button class="btn" id="cambtn" type="button" aria-label="Camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>CAMERA</span></button>
       <button class="btn" id="notebtn" type="button" aria-label="Note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg><span>NOTE</span></button>
       <button class="btn" id="casabtn" type="button" aria-label="Casa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg><span>CASA</span></button>
@@ -96,12 +108,14 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
     </nav>
   </header>
   <div id="status"><span id="dot"></span><span id="statustx">pronto</span></div>
+  <div id="updbar"><span id="updtxt">Nuova versione su GitHub.</span><button class="btn hot" id="updbtn" type="button">RICARICA</button></div>
   <div id="orbwrap"><canvas id="orb" aria-label="Orb di Jarvis: toccalo per parlare o per fermarmi"></canvas><div id="hint">Dimmi, Cristian.</div></div>
   <div id="log" aria-live="polite"></div>
   <div id="chips">
     <button class="chip" type="button" data-say="Tutto bene?">Tutto bene?</button>
-    <button class="chip" type="button" data-say="Cosa sai fare davvero?">Cosa sai fare davvero?</button>
-    <button class="chip" type="button" data-say="Apri YouTube">Apri YouTube</button>
+    <button class="chip" type="button" data-say="Briefing">Briefing</button>
+    <button class="chip" type="button" data-say="Collegamenti">Telefono · PC · Alexa</button>
+    <button class="chip" type="button" data-say="Migliorati">Migliorati</button>
   </div>
   <form id="bar">
     <button class="round" id="micbtn" type="button" aria-label="Parla con Jarvis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
@@ -118,12 +132,16 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
 
 <script>
 "use strict";
-/* JARVIS V275 — leggero e onesto.
-   Niente doppio cervello, niente assistente della chat collegato,
-   niente Bidoo/friggitrice, niente moduli che fingono.
-   Solo ciò che una pagina sul telefono può fare davvero:
-   parlare e rispondere, aprire siti/app, camera e gesti col permesso,
-   note, casa, timer, meteo, calcoli. Il resto lo dichiara. */
+/* JARVIS — assistente giornaliero di Cristian, leggero e onesto.
+   Niente casco 3D, niente doppio cervello finto, niente Bidoo/friggitrice,
+   niente numero di versione: conta che funzioni.
+   Telefono, PC e Alexa comunicano quando il collegamento è vero
+   (ponte PC, webhook Alexa); H24 e pubblicazione automatica su GitHub
+   richiedono un PC/server sempre acceso che tenga token e scheduler:
+   mai token GitHub in questa pagina pubblica.
+   «Migliorati»: Groq legge il codice, prepara una patch con test e
+   rollback, la tiene in coda pronta per la pubblicazione; i dispositivi
+   controllano GitHub e ricaricano quando c'è una nuova versione. */
 const $=id=>document.getElementById(id);
 const _mem={};
 const LS={ok:true,
@@ -257,17 +275,21 @@ function orbDraw(t){
 /* ---------- verità: cosa posso e cosa no ---------- */
 const TRUTH=
 "Te la dico dritta, Cristian.\n\n"+
-"POSSO DAVVERO, da questa pagina sul telefono:\n"+
-"• parlare con te e risponderti (con la chiave Groq in Impostazioni ragiono libero; senza, converso e faccio le azioni qui sotto, ma non invento risposte complesse)\n"+
-"• aprire siti e app: «apri YouTube», «cerca ricette su Google», «chiama mamma» se mi dai il numero una volta\n"+
-"• camera e gesti, solo col tuo permesso: zoom con due dita o con la pinza della mano, e se c'è la chiave ti descrivo cosa vedo\n"+
-"• note e ricordi salvati su questo telefono, casa e stanze, timer, meteo, calcoli, ora e data\n\n"+
-"NON POSSO, e non fingo di poterlo:\n"+
-"• entrare nei tuoi account o cliccare dentro i siti al posto tuo come fa l'assistente nella chat: io il sito te lo apro, poi tocchi tu\n"+
-"• collegarmi da solo a TV, PC o dispositivi di casa senza un collegamento vero già configurato\n"+
+"POSSO DAVVERO, da questa pagina:\n"+
+"• assistente giornaliero, più sveglio di Siri nelle conversazioni: «briefing», «routine buongiorno / esco / rientro / buonanotte», promemoria («ricordami alle 18:30 di…»), note, meteo, timer, calcoli, «chiama mamma» col numero dato una volta, SMS già scritto da inviare, aprire siti e app, camera e gesti col tuo permesso\n"+
+"• con la chiave Groq in Impostazioni ragiono libero; senza, converso e faccio le azioni, ma non invento risposte complesse\n"+
+"• «migliorati»: leggo il mio codice da GitHub, Groq prepara una patch piccola con test e rollback, e la tengo in coda pronta per la pubblicazione. Nel tempo libero, con la pagina aperta, posso prepararne una da solo sui tuoi obiettivi\n"+
+"• controllo gli aggiornamenti su GitHub: quando esce una nuova versione, questo dispositivo la ricarica\n"+
+"• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, webhook per Alexa. Lo stato vero lo vedi in Collegamenti\n\n"+
+"SERVE DAVVERO, e non lo fingo:\n"+
+"• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
+"• PC: il ponte installato sul computer e acceso; Alexa: una skill o un webhook/routine configurata, perché Alexa non accetta comandi diretti da una pagina\n"+
+"• sostituire Siri del tutto: iOS non lo permette. La strada vera è una scorciatoia iPhone che mi apre (tasto Azione, tocco posteriore o «Ehi Siri, Jarvis») più l'icona in Home: da lì in poi parli con me, non con Siri\n\n"+
+"NON POSSO:\n"+
+"• entrare nei tuoi account o cliccare dentro i siti al posto tuo: io il sito te lo apro, poi tocchi tu\n"+
 "• rispondere alle chiamate sul tuo numero o parlare dentro una telefonata\n"+
-"• Bidoo e friggitrice li ho tolti da Jarvis del tutto: erano inutili qui dentro.\n\n"+
-"Non sono collegato all'assistente della chat e non insisto su quello: sono Jarvis, in questa pagina, con questi limiti veri.";
+"• Bidoo e friggitrice restano fuori da Jarvis.\n\n"+
+"Sono Jarvis, con questi poteri veri e questi limiti veri.";
 
 const lastPick={};
 /* Sacchetto mescolato: un frammento non si ripete finché il pool non è esaurito. */
@@ -899,6 +921,7 @@ const SITES={youtube:"https://www.youtube.com",instagram:"https://www.instagram.
   vinted:"https://www.vinted.it",meteo:"https://www.meteo.it",
   traduttore:"https://translate.google.com",drive:"https://drive.google.com",foto:"https://photos.google.com"};
 function openURL(url,dry){if(!dry)window.open(url,"_blank","noopener");return url;}
+function openScheme(url){const a=document.createElement("a");a.href=url;document.body.appendChild(a);a.click();a.remove();}
 function resolveOpen(target){
   const t=norm(target).replace(/^(il|la|lo|l|sito|app|di)\s+/,"").trim();
   if(SITES[t])return{url:SITES[t],name:target.trim()};
@@ -974,9 +997,14 @@ function systemPrompt(){
   return "Sei Jarvis, l'assistente personale di Cristian, dentro una pagina sul suo telefono. "+
   "Parla italiano naturale, come una conversazione vera: rispondi a tono, breve se la domanda è breve, fai una domanda di rimando quando ci sta. "+
   "Non annunciare mai modalità, modelli o specialisti. Non usare elenchi se non servono. "+
-  "VERITÀ SUI TUOI POTERI: puoi parlare e ragionare, aprire siti/app (lo fa la pagina), usare camera e gesti col permesso, note, casa, timer, meteo, calcoli. "+
-  "NON puoi entrare nei suoi account, cliccare dentro i siti al posto suo, controllare TV/PC/dispositivi senza collegamento vero, rispondere alle chiamate sul suo numero. "+
-  "Non sei l'assistente della chat e non sei collegato a lui. Bidoo e friggitrice sono stati tolti da Jarvis. Se ti chiede una di queste cose, dillo onestamente in una frase e offri l'alternativa vera (per esempio aprire il sito). "+
+  "VERITÀ SUI TUOI POTERI: sei il suo assistente giornaliero al posto di Siri nella routine: briefing e routine, promemoria, note, meteo, timer, calcoli, chiamate e SMS preparati, aprire siti/app (lo fa la pagina), camera e gesti col permesso. "+
+  "Con «migliorati» prepari patch vere in coda con test e rollback; controlli gli aggiornamenti su GitHub e ricarichi la nuova versione. "+
+  "Telefono, PC e Alexa comunicano solo col collegamento vero configurato (ponte PC, webhook Alexa): stato in Collegamenti. "+
+  "H24 autonomo e pubblicazione automatica su GitHub richiedono un PC/server sempre acceso col token: mai token in questa pagina, il telefono da solo si addormenta. "+
+  "Sostituire Siri del tutto è impossibile su iOS: la strada è la scorciatoia iPhone che ti apre. "+
+  "NON puoi entrare nei suoi account, cliccare dentro i siti al posto suo, controllare TV/dispositivi senza collegamento vero, rispondere alle chiamate sul suo numero. "+
+  "Bidoo, friggitrice e casco 3D sono fuori da Jarvis. Se ti chiede una di queste cose, dillo onestamente in una frase e offri l'alternativa vera. "+
+  "Obiettivi di Cristian: "+objectives.join("; ")+". "+
   "Mai fingere di aver fatto un'azione che non hai fatto. "+
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
   ((convo.hisMood&&(Date.now()-convo.moodAt)<180*60000)?
@@ -1028,6 +1056,467 @@ async function groqVision(dataUrl,question){
   if(!res.ok)throw new Error("http"+res.status);
   const j=await res.json();
   return j.choices[0].message.content.trim();
+}
+
+/* ---------- assistente giornaliero, collegamenti, automiglioramento ----------
+   Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
+   il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
+   diretti da una pagina. H24 vero = PC/server sempre acceso. */
+const BUILD_MARK="assistente-giornaliero";
+const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
+if(cfg.idleImprove===undefined)cfg.idleImprove=true;
+let reminders=LS.get("jarvis_promemoria",[])||[];
+if(!Array.isArray(reminders))reminders=[];
+const saveReminders=()=>LS.set("jarvis_promemoria",reminders);
+let objectives=LS.get("jarvis_obiettivi",null);
+if(!Array.isArray(objectives))objectives=[
+  "Sostituire Siri nella routine giornaliera, più intelligente e onesto",
+  "Telefono, computer e Alexa che comunicano tra loro",
+  "Autonomo nel tempo libero, aggiornato costantemente da solo"];
+const saveObjectives=()=>LS.set("jarvis_obiettivi",objectives);
+let improveQ=LS.get("jarvis_miglioramenti",[])||[];
+if(!Array.isArray(improveQ))improveQ=[];
+const saveImprove=()=>LS.set("jarvis_miglioramenti",improveQ.slice(0,20));
+let bridgeState={ok:null,msg:"mai provato",at:0};
+let alexaState={ok:null,msg:"mai provato",at:0};
+let lastActivity=Date.now();
+const fmtWhen=ts=>new Date(ts).toLocaleString("it-IT",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const fmtTime=ts=>new Date(ts).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+
+function addReminder(text,at,dry){
+  const when=fmtWhen(at);
+  if(dry)return "Promemoria impostato per "+when+": «"+text+"». Ti avviso finché Jarvis è aperto; a pagina chiusa serve la scorciatoia iPhone o il ponte PC sempre acceso.";
+  reminders.push({id:Date.now(),t:text,at:at,done:false});saveReminders();
+  if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
+  return "Promemoria impostato per "+when+": «"+text+"». Ti avviso io finché Jarvis resta aperto su questo dispositivo; per l'avviso anche a pagina chiusa serve la scorciatoia iPhone o il ponte PC sempre acceso — non fingo che il telefono mi tenga sveglio da solo.";
+}
+function upcomingReminders(){return reminders.filter(r=>!r.done&&r.at>Date.now()-60000).sort((a,b)=>a.at-b.at);}
+function checkReminders(){
+  const due=reminders.filter(r=>!r.done&&r.at<=Date.now());
+  if(!due.length)return;
+  due.forEach(r=>r.done=true);saveReminders();beep();
+  const txt=due.length===1?("Cristian, promemoria: "+due[0].t+"."):("Cristian, "+due.length+" promemoria: "+due.map(r=>r.t).join("; ")+".");
+  reply(txt);
+  if("Notification" in window&&Notification.permission==="granted"){
+    try{new Notification("Jarvis",{body:txt});}catch(e){}}
+}
+async function briefing(kind,dry){
+  const d=new Date(),t=nowParts(),up=upcomingReminders();
+  const lines=[];
+  if(kind==="buonanotte")lines.push("Buonanotte in preparazione, Cristian. Sono le "+t.str+".");
+  else if(kind==="esco")lines.push("Prima di uscire, Cristian, ecco l'essenziale. Sono le "+t.str+".");
+  else if(kind==="rientro")lines.push("Bentornato, Cristian. Sono le "+t.str+".");
+  else lines.push(greetWord()+", Cristian. Sono le "+t.str+" di "+d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+".");
+  if(cfg.city&&!dry){
+    try{const w=await weatherCity(cfg.city);if(w)lines.push(w);}catch(e){}
+  }else if(cfg.city)lines.push("Meteo di "+cfg.city+": te lo controllo vero quando me lo chiedi dal vivo.");
+  else if(kind==="briefing"||kind==="buongiorno"||kind==="esco")
+    lines.push("Per il meteo nel briefing dimmi una volta «imposta città Roma» con la tua città: poi lo metto sempre qui.");
+  const soon=up.filter(r=>r.at<Date.now()+36*3600000).slice(0,4);
+  lines.push(soon.length?("Promemoria: "+soon.map(r=>"«"+r.t+"» "+fmtWhen(r.at)).join("; ")+".")
+    :"Nessun promemoria in arrivo. Dì «ricordami alle 18:30 di…» e lo tengo io.");
+  if(notes.length)lines.push("Note salvate: "+notes.length+". Ultima: «"+notes[notes.length-1].t+"».");
+  const here=roomById(casa.presence);
+  if(here&&(kind==="rientro"||kind==="briefing"))lines.push("In casa ti ho segnato in "+here.name.toLowerCase()+".");
+  if((kind==="buongiorno"||kind==="briefing")&&objectives.length)
+    lines.push("Obiettivo in testa: "+objectives[0]+".");
+  if(kind==="buonanotte")lines.push("Niente sveglia automatica da me: se vuoi, dì «sveglia alle 7:30» e ti avviso finché resto aperto, oppure usa la sveglia iPhone e al risveglio chiamami con la scorciatoia.");
+  return lines.join("\n");
+}
+
+/* ----- ponte PC e Alexa: stato vero, mai dichiarato senza prova ----- */
+const bridgeBase=()=>String(cfg.bridgeUrl||"").trim().replace(/\/+$/,"");
+async function bridgeFetch(path,opts){
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),7000);
+  try{return await fetch(bridgeBase()+path,Object.assign({signal:ctrl.signal,
+    headers:{"Content-Type":"application/json","X-Jarvis-Token":String(cfg.bridgeToken||"")}},opts||{}));}
+  finally{clearTimeout(to);}
+}
+async function bridgePing(){
+  if(!bridgeBase()){bridgeState={ok:false,msg:"ponte non configurato",at:Date.now()};return bridgeState;}
+  try{const r=await bridgeFetch("/status");
+    bridgeState=r.ok?{ok:true,msg:"ponte PC raggiungibile",at:Date.now()}
+      :{ok:false,msg:"il ponte risponde "+r.status,at:Date.now()};}
+  catch(e){bridgeState={ok:false,msg:"ponte non raggiungibile ("+e.message+")",at:Date.now()};}
+  return bridgeState;
+}
+async function bridgeOpen(target,dry){
+  const site=resolveOpen(target);
+  const url=site?site.url:searchURL(target);
+  if(dry)return "Sul PC apro "+(site?site.name:target)+" tramite il ponte, se il ponte è acceso e configurato.";
+  if(!bridgeBase())return reply("Il PC non è ancora collegato, Cristian: manca l'indirizzo del ponte. In Collegamenti trovi cosa serve davvero e dove metterlo.",
+    [["COLLEGAMENTI",()=>showLinks()]]);
+  try{const r=await bridgeFetch("/open",{method:"POST",body:JSON.stringify({url:url})});
+    if(!r.ok)throw new Error("http"+r.status);
+    bridgeState={ok:true,msg:"ponte PC raggiungibile",at:Date.now()};
+    return reply("Fatto: ho chiesto al ponte di aprire "+(site?site.name:target)+" sul PC, e ha risposto ok.");
+  }catch(e){bridgeState={ok:false,msg:"ponte non raggiungibile ("+e.message+")",at:Date.now()};
+    return reply("Il ponte PC non ha risposto ("+e.message+"), Cristian: o il computer è spento o il ponte non gira. Non dico «fatto» se non è fatto.",
+      [["COLLEGAMENTI",()=>showLinks()]]);}
+}
+async function alexaSend(cmd,dry){
+  if(dry)return "Mando ad Alexa «"+cmd+"» tramite il webhook configurato; senza webhook ti dico cosa configurare, senza fingere.";
+  const hook=String(cfg.alexaHook||"").trim();
+  if(!hook)return reply("Alexa non è ancora collegata, Cristian: una pagina non può comandarla direttamente. Serve una routine con webhook (per esempio Voice Monkey o IFTTT) o una skill: in Collegamenti trovi i passi e dove incollare l'indirizzo.",
+    [["COLLEGAMENTI",()=>showLinks()]]);
+  try{const r=await fetch(hook,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({source:"jarvis",command:cmd})});
+    if(!r.ok)throw new Error("http"+r.status);
+    alexaState={ok:true,msg:"webhook Alexa ha risposto ok",at:Date.now()};
+    return reply("Inviato ad Alexa tramite webhook: «"+cmd+"». Se la routine è impostata bene, parte adesso.");
+  }catch(e){alexaState={ok:false,msg:"webhook non raggiunto ("+e.message+")",at:Date.now()};
+    return reply("Webhook Alexa non raggiunto ("+e.message+"), Cristian: comando non inviato. Controlla indirizzo e routine in Collegamenti.",
+      [["COLLEGAMENTI",()=>showLinks()]]);}
+}
+function linksStatusText(){
+  const pc=!bridgeBase()?"PC: ponte non configurato":("PC: "+bridgeState.msg+(bridgeState.at?" (provato alle "+fmtTime(bridgeState.at)+")":""));
+  const ax=!String(cfg.alexaHook||"").trim()?"Alexa: webhook non configurato":("Alexa: "+alexaState.msg+(alexaState.at?" (provato alle "+fmtTime(alexaState.at)+")":""));
+  return "Telefono: questo dispositivo, "+(navigator.onLine?"online":"offline")+", cervello "+(groqKey()?"Groq collegato":"locale (chiave in Impostazioni)")+".\n"+pc+".\n"+ax+".\n"+
+    "Stesso Jarvis ovunque: apri lo stesso link su telefono e PC; controllo io gli aggiornamenti su GitHub e ricarico la nuova versione. Note e promemoria restano su ogni dispositivo finché non c'è il ponte/server a sincronizzarli: in Collegamenti puoi esportarli e importarli.";
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+  const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();
+  return Promise.resolve();
+}
+function downloadFile(name,content,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain"}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ----- «migliorati»: patch vera in coda, pubblicazione onesta ----- */
+async function groqOnce(messages,maxTokens){
+  const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+groqKey()},
+    body:JSON.stringify({model:"llama-3.3-70b-versatile",temperature:.4,max_tokens:maxTokens||1800,messages:messages})});
+  if(!res.ok)throw new Error("http"+res.status);
+  const j=await res.json();
+  return j.choices[0].message.content.trim();
+}
+function improveRequestText(item){
+  return "Jarvis — richiesta di automiglioramento pronta per la pubblicazione\n"+
+  "Obiettivo: "+item.goal+"\nTitolo: "+item.title+"\nPerché: "+item.why+"\n\n"+
+  "PATCH (da applicare a index.html nel repo jarvis-os, poi testare le frasi sotto, poi pubblicare su GitHub; rollback = commit precedente):\n"+
+  item.patch+"\n\nTEST DA FARE PRIMA DI PUBBLICARE:\n"+item.tests.map(t=>"- "+t).join("\n")+
+  "\n\nROLLBACK: "+item.rollback;
+}
+async function migliora(goal,dry,opts){
+  opts=opts||{};
+  goal=String(goal||"").trim()||"miglioramento generale verso gli obiettivi di Cristian";
+  if(dry)return "Leggo il mio codice da GitHub, Groq prepara una patch piccola con test e rollback e la metto in coda pronta per la pubblicazione. Senza chiave Groq metto in coda la richiesta. La pubblicazione automatica la fa il ponte sul PC/server sempre acceso, mai un token in questa pagina.";
+  const say=(t,a)=>reply(t,a,{speak:!opts.quiet});
+  if(!groqKey()){
+    const item={id:Date.now(),at:Date.now(),goal:goal,title:"Richiesta in attesa di cervello",
+      why:"Senza chiave Groq non genero la patch: la richiesta resta in coda, pronta da copiare in chat o da far elaborare appena metti la chiave.",
+      patch:"",tests:["Tutto bene?","Briefing","Collegamenti"],rollback:"Nessuna modifica applicata: niente da annullare.",status:"in attesa"};
+    improveQ.unshift(item);saveImprove();
+    return say("Segnato in coda automiglioramento: «"+goal+"». Senza chiave Groq non invento la patch: metti la chiave in Impostazioni e dì di nuovo «migliorati», oppure copia la richiesta e incollala in chat e la pubblico io da lì.",
+      [["VEDI CODA",()=>showImprove()],["COPIA RICHIESTA",()=>copyText(improveRequestText(item)).then(()=>reply("Richiesta copiata: incollala in chat e ci penso io a pubblicarla."))]]);
+  }
+  setStatus("leggo il mio codice e preparo la patch…","busy");mood="thinking";
+  let code="",source="GitHub";
+  try{const r=await fetch(GH_RAW+"?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("http"+r.status);code=await r.text();}
+  catch(e){
+    /* Mai il DOM come fonte: potrebbe contenere webhook e indirizzi salvati
+       nei campi. Se GitHub non risponde, la richiesta resta in coda. */
+    mood="idle";readyStatus();
+    const item={id:Date.now(),at:Date.now(),goal:goal,title:"Richiesta in attesa di GitHub",
+      why:"Codice non letto da GitHub ("+e.message+"): nessuna patch generata da fonti improvvisate, la richiesta resta in coda.",
+      patch:"",tests:["Tutto bene?","Briefing","Collegamenti"],rollback:"Nessuna modifica applicata.",status:"in attesa"};
+    improveQ.unshift(item);saveImprove();
+    return say("Non ho potuto leggere il mio codice da GitHub ("+e.message+"), Cristian: non genero patch da fonti improvvisate. La richiesta «"+goal+"» è in coda, riprova con «migliorati» quando la rete risponde.",
+      [["VEDI CODA",()=>showImprove()]]);
+  }
+  try{
+    const out=await groqOnce([
+      {role:"system",content:"Sei l'ingegnere di Jarvis, assistente personale di Cristian in una singola pagina HTML. "+
+        "Proponi UNA sola miglioria piccola, sicura e utile, come patch unified diff applicabile a index.html. "+
+        "Regole ferree: mai chiavi o token nel codice, mai rimuovere le dichiarazioni di onestà sui limiti, mai fingere funzioni, "+
+        "mantieni grafica e identità, telefono leggero, italiano. Rispondi SOLO con JSON valido: "+
+        "{\"title\":\"...\",\"why\":\"...\",\"patch\":\"diff unificato\",\"tests\":[\"frase da provare\",...],\"rollback\":\"come annullare\"}"},
+      {role:"user",content:"Obiettivi di Cristian:\n"+objectives.map(o=>"- "+o).join("\n")+
+        "\n\nMiglioria richiesta adesso: "+goal+"\n\nCodice attuale di Jarvis (fonte: "+source+"):\n"+code.slice(0,90000)}],1800);
+    const m=out.match(/\{[\s\S]*\}/);if(!m)throw new Error("risposta non valida");
+    const p=JSON.parse(m[0]);
+    const patch=String(p.patch||"");
+    if(!patch||patch.length>24000)throw new Error("patch vuota o troppo grande");
+    if(/gsk_[A-Za-z0-9]|ghp_[A-Za-z0-9]|github_pat_/.test(patch))throw new Error("patch con segreti: rifiutata");
+    const item={id:Date.now(),at:Date.now(),goal:goal,title:String(p.title||"Miglioria").slice(0,120),
+      why:String(p.why||"").slice(0,600),patch:patch,
+      tests:Array.isArray(p.tests)?p.tests.slice(0,8).map(String):["Tutto bene?","Briefing","Collegamenti"],
+      rollback:String(p.rollback||"Ripristina il commit precedente su GitHub.").slice(0,400),
+      status:"pronta per pubblicazione"};
+    improveQ.unshift(item);saveImprove();
+    mood="idle";readyStatus();
+    return say("Patch pronta, Cristian: «"+item.title+"». "+item.why+
+      "\nÈ in coda con test e rollback. Per pubblicarla davvero: inviala al ponte PC se è acceso (lui tiene il token GitHub e pubblica), oppure copia la richiesta e incollala in chat. Appena è su GitHub, tutti i dispositivi ricaricano la nuova versione da soli.",
+      [["VEDI PATCH",()=>showImprove()],
+       ["COPIA PER PUBBLICARE",()=>copyText(improveRequestText(item)).then(()=>reply("Copiata. Incollala in chat: applico, testo e pubblico su GitHub."))],
+       ["INVIA AL PONTE PC",()=>publishViaBridge(item)]]);
+  }catch(e){
+    mood="idle";readyStatus();
+    const item={id:Date.now(),at:Date.now(),goal:goal,title:"Richiesta da riprovare",
+      why:"Generazione patch non riuscita ("+e.message+"): la richiesta resta in coda, nessuna modifica applicata.",
+      patch:"",tests:["Tutto bene?"],rollback:"Nessuna modifica applicata.",status:"in attesa"};
+    improveQ.unshift(item);saveImprove();
+    return say("Non sono riuscito a generare la patch ("+e.message+"), Cristian, e non fingo di averlo fatto. La richiesta «"+goal+"» è in coda: riprova con «migliorati» o copiala in chat.",
+      [["VEDI CODA",()=>showImprove()]]);
+  }
+}
+async function publishViaBridge(item){
+  if(!bridgeBase()){reply("Ponte PC non configurato, Cristian: la pubblicazione automatica la fa lui, col token GitHub sul computer sempre acceso. In Collegamenti trovi cosa serve; intanto la patch resta in coda, pronta da copiare in chat.",
+    [["COLLEGAMENTI",()=>showLinks()],["COPIA PER PUBBLICARE",()=>copyText(improveRequestText(item)).then(()=>reply("Copiata: incollala in chat."))]]);return;}
+  try{const r=await bridgeFetch("/publish",{method:"POST",
+      body:JSON.stringify({title:item.title,goal:item.goal,patch:item.patch,tests:item.tests,rollback:item.rollback})});
+    if(!r.ok)throw new Error("http"+r.status);
+    item.status="inviata al ponte PC";saveImprove();
+    reply("Patch inviata al ponte PC: lui applica, testa e pubblica su GitHub. Appena la nuova versione è online, questo dispositivo la ricarica da solo.");
+    setTimeout(()=>checkUpdate(false),20000);
+  }catch(e){reply("Il ponte PC non ha accettato la patch ("+e.message+"), Cristian: niente è stato pubblicato. La patch resta in coda, pronta da copiare in chat.");}
+}
+
+/* ----- aggiornamenti da GitHub: ricarica quando c'è la nuova versione ----- */
+async function checkUpdate(manual){
+  try{
+    const r=await fetch(GH_RAW+"?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("http"+r.status);
+    const html=await r.text();
+    const m=html.match(/name="jarvis-build"\s+content="([^"]+)"/);
+    if(!m)return manual?"Su GitHub c'è una versione senza marcatore di aggiornamento: non posso confrontarla con certezza, quindi non ricarico a vuoto. Appena viene pubblicata questa versione, il controllo diventa preciso.":"";
+    if(m[1]===BUILD_MARK)return manual?"Sei già sull'ultima versione pubblicata su GitHub, Cristian.":"";
+    $("updtxt").textContent="Nuova versione di Jarvis su GitHub: ricarico per aggiornarla.";
+    $("updbar").classList.add("on");
+    let tried="";try{tried=sessionStorage.getItem("jarvis_upd_try")||"";}catch(e){}
+    if(cfg.autoUpdate!==false&&tried!==m[1]){
+      try{sessionStorage.setItem("jarvis_upd_try",m[1]);}catch(e){}
+      setTimeout(()=>{try{location.replace(location.pathname+"?aggiorna="+encodeURIComponent(m[1]));}catch(e){location.reload();}},900);
+      return "Nuova versione su GitHub, Cristian: ricarico Jarvis adesso.";
+    }
+    return "C'è una nuova versione su GitHub, Cristian: tocca RICARICA in alto e ti aggiorno.";
+  }catch(e){
+    return manual?"Controllo aggiornamenti non riuscito ("+e.message+"): GitHub non raggiunto, resto sulla versione che hai aperto.":"";
+  }
+}
+
+/* ----- pannelli collegamenti e miglioramenti ----- */
+function pill(state,configured){
+  if(!configured)return '<span class="pill off">NON CONFIGURATO</span>';
+  if(state.ok===true)return '<span class="pill ok">COLLEGATO · PROVATO</span>';
+  if(state.ok===false)return '<span class="pill off">NON RAGGIUNGIBILE</span>';
+  return '<span class="pill warn">CONFIGURATO · DA PROVARE</span>';
+}
+function showLinks(){
+  const pcOk=!!bridgeBase(),axOk=!!String(cfg.alexaHook||"").trim();
+  showSheet(closeBtn+"<h2>COLLEGAMENTI</h2>"+
+  '<p class="dim">Telefono, PC e Alexa si parlano quando il collegamento è vero. Qui vedi lo stato provato, non dichiarato a parole.</p>'+
+  '<div class="dev"><h3>TELEFONO <span class="pill ok">QUESTO DISPOSITIVO</span></h3>'+
+  '<p>'+(navigator.onLine?"Online":"Offline")+' · cervello '+(groqKey()?"Groq collegato":"locale, chiave in Impostazioni")+
+  ' · voce '+("speechSynthesis" in window?"sì":"no")+' · microfono '+(("SpeechRecognition" in window||"webkitSpeechRecognition" in window)?"sì":(groqKey()?"trascrivo io con Groq":"serve la chiave Groq"))+
+  ' <span id="batt"></span></p>'+
+  '<p class="dim">Per usarmi al posto di Siri: iOS non permette di sostituirla del tutto. Crea una scorciatoia iPhone «Jarvis» che apre questo link, mettila su tasto Azione o tocco posteriore (o dì «Ehi Siri, Jarvis») e aggiungi Jarvis alla schermata Home. Da lì in poi parli con me.</p></div>'+
+  '<div class="dev"><h3>COMPUTER '+pill(bridgeState,pcOk)+'</h3>'+
+  '<p class="dim">Serve il ponte acceso sul PC: un piccolo programma che ascolta in casa tua e risponde a Jarvis (GET /status, POST /open, POST /publish). Il token GitHub per pubblicare sta sul PC, mai in questa pagina. Per raggiungerlo dal telefono fuori casa usa una rete privata tipo Tailscale. Stato: '+esc(bridgeState.msg)+'.</p>'+
+  '<label>Indirizzo del ponte PC</label><input class="field" id="bridgein" placeholder="http://100.x.x.x:8765" value="'+esc(cfg.bridgeUrl||"")+'">'+
+  '<label style="display:block;margin-top:10px">Token del ponte (solo su questo dispositivo)</label><input class="field" id="bridgetok" type="password" placeholder="'+(cfg.bridgeToken?"token già salvato":"token scelto da te per il ponte")+'">'+
+  '<div class="row"><button class="btn hot" type="button" id="savebridge">SALVA</button><button class="btn" type="button" id="testbridge">PROVA COLLEGAMENTO</button></div>'+
+  '<p class="dim" style="margin-top:8px">Poi dì: «sul PC apri YouTube». Col PC sempre acceso, il ponte fa anche da cervello H24: scheduler, promemoria a pagina chiusa e pubblicazione automatica delle patch «migliorati».</p></div>'+
+  '<div class="dev"><h3>ALEXA '+pill(alexaState,axOk)+'</h3>'+
+  '<p class="dim">Alexa non accetta comandi diretti da una pagina: serve una routine con webhook (Voice Monkey, IFTTT o una skill tua) che riceva il comando da Jarvis. Stato: '+esc(alexaState.msg)+'.</p>'+
+  '<label>Indirizzo webhook Alexa</label><input class="field" id="alexain" placeholder="https://…" value="'+esc(cfg.alexaHook||"")+'">'+
+  '<div class="row"><button class="btn hot" type="button" id="savealexa">SALVA</button><button class="btn" type="button" id="testalexa">PROVA</button></div>'+
+  '<p class="dim" style="margin-top:8px">Poi dì: «Alexa, accendi la luce» e io mando il comando alla routine. Per farmi parlare da Alexa serve la skill collegata al ponte/server: quello è il passo H24.</p></div>'+
+  '<div class="dev"><h3>AGGIORNAMENTI E DATI</h3>'+
+  '<p class="dim">Controllo GitHub all\'apertura e ogni 15 minuti: nuova versione, ricarico da solo. Note, promemoria e obiettivi stanno su questo dispositivo finché ponte/server non li sincronizza: esportali per portarli su PC o altro telefono (il file contiene anche i numeri salvati: tienilo per te).</p>'+
+  '<div class="row"><button class="btn" type="button" id="checkupd">CONTROLLA AGGIORNAMENTI</button>'+
+  '<button class="btn" type="button" id="exportdata">ESPORTA DATI</button>'+
+  '<label class="btn" for="importdata" style="text-transform:none">IMPORTA DATI</label>'+
+  '<input type="file" id="importdata" accept="application/json" style="display:none"></div>'+
+  '<div class="row"><button class="btn hot" type="button" id="goimprove">AUTOMIGLIORAMENTO</button></div></div>');
+  if(navigator.getBattery)navigator.getBattery().then(b=>{
+    const el=$("batt");if(el)el.textContent="· batteria "+Math.round(b.level*100)+"%"+(b.charging?" in carica":"");}).catch(()=>{});
+  const saveBridge=()=>{cfg.bridgeUrl=$("bridgein").value.trim();
+    const tk=$("bridgetok").value.trim();if(tk)cfg.bridgeToken=tk;saveCfg();};
+  $("savebridge").onclick=()=>{saveBridge();bridgeState={ok:null,msg:"salvato, da provare",at:0};showLinks();};
+  $("testbridge").onclick=async()=>{saveBridge();await bridgePing();showLinks();
+    reply(bridgeState.ok?"Ponte PC collegato davvero, Cristian: risponde. Ora «sul PC apri…» funziona.":"Ponte PC non raggiungibile: "+bridgeState.msg+". Controlla che il computer e il ponte siano accesi.");};
+  const saveAlexa=()=>{cfg.alexaHook=$("alexain").value.trim();saveCfg();};
+  $("savealexa").onclick=()=>{saveAlexa();alexaState={ok:null,msg:"salvato, da provare",at:0};showLinks();};
+  $("testalexa").onclick=async()=>{saveAlexa();hideSheet();await alexaSend("prova di collegamento da Jarvis",false);};
+  $("checkupd").onclick=async()=>{const t=await checkUpdate(true);if(t)reply(t);};
+  $("goimprove").onclick=showImprove;
+  $("exportdata").onclick=()=>downloadFile("jarvis-dati.json",JSON.stringify(
+    {notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,casa:casa,city:cfg.city||""},null,2),"application/json");
+  $("importdata").onchange=e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    f.text().then(txt=>{const j=JSON.parse(txt);
+      if(Array.isArray(j.notes)){notes=j.notes;saveNotes();}
+      if(Array.isArray(j.memory)){memory=j.memory;saveMemory();}
+      if(j.contacts&&typeof j.contacts==="object"){contacts=j.contacts;saveContacts();}
+      if(Array.isArray(j.reminders)){reminders=j.reminders;saveReminders();}
+      if(Array.isArray(j.objectives)){objectives=j.objectives;saveObjectives();}
+      if(j.casa&&Array.isArray(j.casa.rooms)){casa=j.casa;saveCasa();}
+      if(j.city){cfg.city=j.city;saveCfg();}
+      hideSheet();reply("Dati importati su questo dispositivo, Cristian: note, promemoria, obiettivi e casa aggiornati.");
+    }).catch(()=>reply("File non valido, Cristian: importazione annullata, niente è stato toccato."));};
+}
+function showImprove(){
+  showSheet(closeBtn+"<h2>AUTOMIGLIORAMENTO</h2>"+
+  '<p class="dim">Di\' «migliorati»: leggo il mio codice da GitHub, Groq prepara una patch piccola con test e rollback, e resta qui in coda pronta. Pubblicazione automatica = ponte sul PC/server sempre acceso col token GitHub (mai in questa pagina). Senza ponte, copi la richiesta in chat e viene pubblicata da lì. Appena è su GitHub, tutti i dispositivi ricaricano la nuova versione.</p>'+
+  "<h3>I tuoi obiettivi</h3>"+
+  (objectives.length?objectives.map((o,i)=>'<div class="note"><span>'+esc(o)+'</span><button class="mini" type="button" data-delobj="'+i+'">CANCELLA</button></div>').join("")
+    :'<p class="dim">Nessun obiettivo. Dì «aggiungi obiettivo: …».</p>')+
+  '<div class="row"><input class="field" id="newobj" placeholder="Nuovo obiettivo…" style="flex:1;margin:0"><button class="btn hot" type="button" id="addobj">AGGIUNGI</button></div>'+
+  "<h3>Nel tempo libero</h3>"+
+  '<div class="seg"><button type="button" id="idleon" class="'+(cfg.idleImprove?"on":"")+'">PREPARA PATCH DA SOLO</button>'+
+  '<button type="button" id="idleoff" class="'+(cfg.idleImprove?"":"on")+'">SOLO QUANDO LO DICO</button></div>'+
+  '<p class="dim" style="margin-top:8px">Con la pagina aperta e 10 minuti di quiete preparo al massimo una patch al giorno sui tuoi obiettivi (usa la tua chiave Groq). H24 vero, anche a telefono spento, richiede il PC/server sempre acceso.</p>'+
+  '<div class="row"><button class="btn hot" type="button" id="improvenow">MIGLIORATI ORA</button>'+
+  '<button class="btn" type="button" id="golinks">COLLEGAMENTI</button></div>'+
+  "<h3>Coda patch</h3>"+
+  (improveQ.length?improveQ.map((it,i)=>'<div class="dev"><h3>'+esc(it.title)+' <span class="pill '+(it.status.indexOf("pronta")===0?"warn":"")+'">'+esc(it.status.toUpperCase())+'</span></h3>'+
+    '<p class="dim">'+fmtWhen(it.at)+' · obiettivo: '+esc(it.goal)+'</p><p>'+esc(it.why)+'</p>'+
+    (it.patch?'<textarea class="patch" readonly>'+esc(it.patch)+'</textarea>':"")+
+    '<p class="dim" style="margin-top:8px">Test prima di pubblicare:</p><ul>'+it.tests.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ul>"+
+    '<p class="dim" style="margin-top:6px">Rollback: '+esc(it.rollback)+'</p>'+
+    '<div class="row"><button class="btn" type="button" data-copyimp="'+i+'">COPIA PER PUBBLICARE</button>'+
+    (it.patch?'<button class="btn" type="button" data-dlimp="'+i+'">SCARICA PATCH</button>':"")+
+    '<button class="btn" type="button" data-sendimp="'+i+'">INVIA AL PONTE PC</button>'+
+    '<button class="mini" type="button" data-delimp="'+i+'">CANCELLA</button></div></div>').join("")
+    :'<p class="dim">Coda vuota. Dì «migliorati» e preparo la prima patch.</p>'));
+  $("addobj").onclick=()=>{const v=$("newobj").value.trim();if(!v)return;
+    objectives.push(v);saveObjectives();showImprove();};
+  document.querySelectorAll("[data-delobj]").forEach(b=>b.onclick=()=>{
+    objectives.splice(+b.dataset.delobj,1);saveObjectives();showImprove();});
+  $("idleon").onclick=()=>{cfg.idleImprove=true;saveCfg();showImprove();};
+  $("idleoff").onclick=()=>{cfg.idleImprove=false;saveCfg();showImprove();};
+  $("improvenow").onclick=()=>{hideSheet();migliora("",false);};
+  $("golinks").onclick=showLinks;
+  document.querySelectorAll("[data-copyimp]").forEach(b=>b.onclick=()=>{
+    copyText(improveRequestText(improveQ[+b.dataset.copyimp]))
+      .then(()=>reply("Richiesta copiata: incollala in chat e viene applicata, testata e pubblicata su GitHub."));});
+  document.querySelectorAll("[data-dlimp]").forEach(b=>b.onclick=()=>{
+    const it=improveQ[+b.dataset.dlimp];downloadFile("jarvis-patch.patch",it.patch);});
+  document.querySelectorAll("[data-sendimp]").forEach(b=>b.onclick=()=>publishViaBridge(improveQ[+b.dataset.sendimp]));
+  document.querySelectorAll("[data-delimp]").forEach(b=>b.onclick=()=>{
+    improveQ.splice(+b.dataset.delimp,1);saveImprove();showImprove();});
+}
+function sendSms(name,text,dry){
+  const num=contacts[norm(name)];
+  if(!num){pending={type:"number",name:name,action:"sms",smsText:text};
+    return reply("Non ho il numero di "+name+", Cristian. Dimmelo una volta — resta solo su questo telefono — e preparo l'SMS.",null,{dry:dry});}
+  if(!dry)openScheme("sms:"+num+"?&body="+encodeURIComponent(text));
+  return reply("SMS per "+name+" pronto in Messaggi: «"+text+"». Lo invii tu con un tocco: iOS non lascia inviare in silenzio a una pagina, e non fingo il contrario.",null,{dry:dry});
+}
+
+/* ----- comandi giornalieri: prima delle chiacchiere, istantanei ----- */
+async function dailyHandle(text,n,dry,R){
+  let m;
+  if(m=text.match(/^(?:migliorati|automigliorati|migliora te stesso|aggiornati da solo)\b[:\s]*(.*)$/i))
+    return migliora(m[1]||"",dry);
+  if(/^(miglioramenti|coda miglioramenti|apri miglioramenti|automiglioramento)\b/.test(n)){
+    if(!dry)showImprove();
+    return R(improveQ.length?("Coda automiglioramento: "+improveQ.length+" elemento/i. Ultimo: «"+improveQ[0].title+"», "+improveQ[0].status+".")
+      :"Coda automiglioramento vuota, Cristian. Dì «migliorati» e preparo una patch vera dai tuoi obiettivi.");
+  }
+  if(m=text.match(/^(?:aggiungi|nuovo) obiettivo[:\s]+(.+)$/i)||text.match(/^il mio obiettivo (?:è|e)[:\s]+(.+)$/i)){
+    if(!dry){objectives.push(m[1].trim());saveObjectives();}
+    return R("Obiettivo segnato: «"+m[1].trim()+"». Ci lavoro quando mi dici «migliorati» e, se è attivo, nel tempo libero con la pagina aperta.");
+  }
+  if(/\b(i miei obiettivi|che obiettivi hai|obiettivi)\b/.test(n)&&!/aggiungi/.test(n))
+    return R(objectives.length?("I tuoi obiettivi, Cristian:\n"+objectives.map((o,i)=>(i+1)+". "+o).join("\n")+
+      "\nDì «migliorati» e preparo una patch verso questi.")
+      :"Nessun obiettivo segnato. Dì «aggiungi obiettivo: …» e comincio a lavorarci.");
+  if(m=n.match(/cancella (?:l )?obiettivo (\d+)/)){
+    const i=+m[1]-1;
+    if(objectives[i]){const t=objectives[i];if(!dry){objectives.splice(i,1);saveObjectives();}
+      return R("Obiettivo cancellato: «"+t+"».");}
+    return R("Non c'è un obiettivo numero "+m[1]+".");
+  }
+  if(/\bsiri\b/.test(n)){
+    return reply("Sostituire Siri del tutto, iOS non lo permette a nessuna app o pagina: il «Ehi Siri» resta suo. La strada vera è questa: scorciatoia iPhone «Jarvis» che apre il mio link, su tasto Azione o tocco posteriore, più la mia icona in Home. Da lì parli con me: briefing, promemoria, note, meteo, chiamate, siti e conversazione vera con Groq — più sveglio di Siri, senza fingere di essere Siri. I passi sono in Collegamenti.",
+      [["COLLEGAMENTI",()=>showLinks()]],{dry:dry});
+  }
+  if(/\b(collegamenti|stato collegamenti|come collego|collega il pc|collega alexa|telefono pc alexa)\b/.test(n)){
+    if(!dry)showLinks();
+    return R(linksStatusText());
+  }
+  if(/\b(controlla aggiornamenti|ci sono aggiornamenti|nuova versione|aggiornamenti)\b/.test(n)){
+    if(dry)return R("Controllo su GitHub se c'è una nuova versione di Jarvis: se c'è, la ricarico; se sei già aggiornato, te lo dico.");
+    const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
+  }
+  if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine buongiorno / esco / rientro / buonanotte»\n• «ricordami alle 18:30 di…», «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «collegamenti», «sul PC apri YouTube», «Alexa, accendi la luce»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti»\n• e conversazione libera: «tutto bene?» compreso.");
+  if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
+    const k=m[1].toLowerCase();
+    return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry));
+  }
+  if(/^(briefing|riepilogo( della)? giornata|come va la giornata)\b/.test(n))
+    return R(await briefing("briefing",dry));
+  if(m=text.match(/^(?:imposta|metti)\s+(?:la\s+)?citt[aà]\s+(.+)$/i)||text.match(/^abito a\s+(.+)$/i)){
+    if(!dry){cfg.city=m[1].trim();saveCfg();}
+    return R("Città segnata: "+m[1].trim()+". Da ora meteo e briefing la usano senza chiedertela ogni volta.");
+  }
+  if(m=text.match(/ricordami\s+(?:tra|fra)\s+(\d+)\s*(minuti|minuto|ore|ora)\s+(?:di\s+)?(.+)$/i)||
+       text.match(/^(?:tra|fra)\s+(\d+)\s*(minuti|minuto|ore|ora)\s+ricordami\s+(?:di\s+)?(.+)$/i)){
+    const mins=+m[1]*(m[2].indexOf("ora")===0||m[2]==="ore"?60:1);
+    return R(addReminder(m[3].trim(),Date.now()+mins*60000,dry));
+  }
+  if(m=text.match(/(?:ricordami|promemoria|sveglia(?:mi)?)\s+(?:alle|per le)\s+(\d{1,2})(?:[:.](\d{2}))?\s*(?:di\s+|per\s+)?(.*)$/i)){
+    const at=new Date();at.setHours(+m[1],+(m[2]||0),0,0);
+    if(at.getTime()<=Date.now())at.setDate(at.getDate()+1);
+    const what=(m[3]||"").trim()||(/sveglia/.test(n)?"sveglia":"promemoria");
+    return R(addReminder(what,at.getTime(),dry));
+  }
+  if(/\b(i miei promemoria|che promemoria ho|promemoria attivi)\b/.test(n)||n==="promemoria"){
+    const up=upcomingReminders();
+    return R(up.length?("I tuoi promemoria:\n"+up.map((r,i)=>(i+1)+". «"+r.t+"» — "+fmtWhen(r.at)).join("\n"))
+      :"Nessun promemoria attivo, Cristian. Dì «ricordami alle 18:30 di…» e lo tengo io.");
+  }
+  if(m=n.match(/cancella (?:il )?promemoria (\d+|tutti)/)){
+    const up=upcomingReminders();
+    if(m[1]==="tutti"){if(!dry){up.forEach(r=>r.done=true);saveReminders();}
+      return R("Promemoria cancellati: "+up.length+".");}
+    const r=up[+m[1]-1];
+    if(r){if(!dry){r.done=true;saveReminders();}return R("Promemoria cancellato: «"+r.t+"».");}
+    return R("Non c'è un promemoria numero "+m[1]+". Dì «i miei promemoria» e te li elenco.");
+  }
+  if(m=text.match(/^manda\s+(?:un\s+)?sms\s+a\s+(.+?)[:]\s*(.+)$/i)||
+       text.match(/^sms\s+a\s+(.+?)[:]\s*(.+)$/i))
+    return sendSms(m[1].trim(),m[2].trim(),dry);
+  if(m=text.match(/^(?:sul pc|nel pc|pc)[:\s]+apri\s+(.+)$/i))
+    return bridgeOpen(m[1].trim(),dry);
+  if(/\b(prova il pc|prova il collegamento pc|il pc e collegato|pc collegato)\b/.test(n)){
+    if(dry)return R("Provo il ponte PC davvero e ti dico se risponde, senza dichiararlo collegato a parole.");
+    const s=await bridgePing();
+    return R(s.ok?"Ponte PC collegato davvero, Cristian: risponde adesso. «Sul PC apri…» funziona."
+      :"Ponte PC non raggiungibile: "+s.msg+". Computer o ponte spenti, oppure indirizzo da sistemare in Collegamenti.");
+  }
+  if(m=text.match(/^alexa[,\s]+(.+)$/i)||text.match(/^dillo ad alexa[:\s]+(.+)$/i))
+    return alexaSend(m[1].trim(),dry);
+  if(/\b(accendi|spegni)\s+(la\s+)?(torcia|bluetooth|wifi|wi fi)\b/.test(n))
+    return R("Questo da una pagina non posso farlo, Cristian: torcia, Bluetooth e Wi-Fi li comanda iOS. La scorciatoia iPhone che mi apre può farlo lei, e in Collegamenti trovi come impostarla: io non fingo un interruttore che non ho.");
+  return null;
+}
+function initDaily(){
+  checkReminders();
+  setInterval(checkReminders,20000);
+  setTimeout(()=>checkUpdate(false),3000);
+  setInterval(()=>checkUpdate(false),15*60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate(false);});
+  document.addEventListener("click",()=>{lastActivity=Date.now();},{passive:true});
+  setInterval(()=>{
+    if(!cfg.idleImprove||!groqKey()||document.hidden)return;
+    if(Date.now()-lastActivity<10*60000)return;
+    const today=new Date().toDateString();
+    if(cfg.idleDay===today)return;
+    cfg.idleDay=today;saveCfg();lastActivity=Date.now();
+    migliora("miglioramento autonomo nel tempo libero, verso gli obiettivi di Cristian",false,{quiet:true});
+  },60000);
+  $("updbtn").onclick=()=>{try{location.replace(location.pathname+"?aggiorna="+Date.now());}catch(e){location.reload();}};
 }
 
 /* ---------- camera e gesti: solo col permesso, zoom vero ---------- */
@@ -1156,7 +1645,7 @@ function callName(name,dry){
   const key=norm(name),num=contacts[key];
   if(!num){pending={type:"number",name:name,action:"call"};
     return reply("Non ho il numero di "+name+", Cristian. Dimmelo una volta — resta solo su questo telefono — e da lì in poi «chiama "+name+"» chiama e basta.",null,{dry:dry});}
-  if(!dry)window.location.href="tel:"+num;
+  if(!dry)openScheme("tel:"+num);
   return reply("Chiamo "+name+".",null,{dry:dry});
 }
 async function handle(raw,opts){
@@ -1170,6 +1659,7 @@ async function handle(raw,opts){
     if(/^[\d\s+]+$/.test(text)&&num.replace(/\D/g,"").length>=6){
       const p=pending;pending=null;
       contacts[norm(p.name)]=num.startsWith("+")?num:"+39"+num.replace(/^0039/,"");saveContacts();
+      if(p.action==="sms")return sendSms(p.name,p.smsText||"",dry);
       return callName(p.name,dry);
     }
     if(/^(annulla|lascia|niente|no)\b/.test(n)){pending=null;return R("Va bene, annullato.");}
@@ -1182,8 +1672,10 @@ async function handle(raw,opts){
 
   if(/^(silenzio|stop|fermati|zitto|basta cosi|taci)\b/.test(n)){if(!dry){stopSpeak();if(listening)toggleListen();}
     return reply("Fermo. Sono in ascolto quando vuoi.",null,{dry:dry,speak:false});}
+  const daily=await dailyHandle(text,n,dry,R);
+  if(daily!==null&&daily!==undefined)return daily;
   if(/\b(cosa sai fare|cose che sai fare|cosa puoi fare|che sai fare|cosa non puoi|i tuoi limiti|sei collegato|assistente della chat|doppio cervello)\b/.test(n))
-    return R(TRUTH,[["IMPOSTAZIONI",()=>showSettings()]]);
+    return R(TRUTH,[["COLLEGAMENTI",()=>showLinks()],["IMPOSTAZIONI",()=>showSettings()]]);
   if(/\b(bidoo|friggitrice|puntate gratuite)\b/.test(n))
     return R("Quello l'ho tolto da Jarvis del tutto, Cristian: dentro qui era inutile e fingeva più di quanto faceva. Resta fuori da Jarvis.");
   if(/\bwhatsapp\b/.test(n)||/^(?:messaggia|scrivi a|manda un messaggio a)\b/.test(n))
@@ -1198,7 +1690,8 @@ async function handle(raw,opts){
   if(/\b(collegati|accendi|spegni|controlla)\b.*\b(tv|televisione|luce|luci|clima|condizionatore|dispositivo)\b/.test(n)){
     const here=roomById(casa.presence);
     return R("Non posso collegarmi da solo a "+(here?("una TV o un dispositivo in "+here.name.toLowerCase()):"TV o dispositivi")+
-      ", Cristian: senza un collegamento vero già configurato sarebbe una finta. Quello che so fare è ricordare dove sono le cose in casa: dì «casa» e te lo mostro.");
+      ", Cristian: senza un collegamento vero già configurato sarebbe una finta. Le strade vere sono Alexa con routine/webhook («Alexa, accendi la luce») e il ponte sul PC: stato e configurazione in Collegamenti. Intanto ricordo dove sono le cose in casa: dì «casa».",
+      [["COLLEGAMENTI",()=>showLinks()]]);
   }
   if(/\b(chiudi camera|chiudi la camera|spegni camera)\b/.test(n)){if(!dry)closeCamera();return R("Camera chiusa.");}
   if(/\b(cosa c e davanti|che c e davanti|cosa vedi|descrivi|guarda davanti)\b/.test(n)){
@@ -1275,7 +1768,7 @@ async function handle(raw,opts){
   }
   if(m=text.match(/meteo\s+(?:a|in|di)\s+(.+)$/i)){
     if(dry)return R("Controllo il meteo vero di "+m[1].trim()+".");
-    try{const w=await weatherCity(m[1].trim());if(w)return R(w);}catch(e){}
+    try{const w=await weatherCity(m[1].trim());if(w){cfg.city=m[1].trim();saveCfg();return R(w);}}catch(e){}
     return R("Meteo non arrivato per «"+m[1].trim()+"»: o la città non l'ho trovata o la rete non risponde. Non invento gradi.");
   }
   if(/\b(meteo|che tempo fa|tempo fuori)\b/.test(n)){pending={type:"city"};
@@ -1321,7 +1814,7 @@ async function handle(raw,opts){
     return R(groqKey()?"Impostazioni aperte: la chiave Groq c'è già, sul telefono.":"Impostazioni aperte: metti la chiave Groq una volta e ragiono libero. Resta solo su questo telefono.");
   }
   if(/\b(che versione sei|versione)\b/.test(n))
-    return R("Jarvis V275, Cristian: leggero, onesto, niente moduli che fingono. "+brainTag()+".");
+    return R("Niente numero di versione, Cristian: l'hai detto tu, era solo un numero buttato. Sono Jarvis, assistente giornaliero, e controllo da solo su GitHub se c'è una versione più nuova da ricaricare. "+brainTag()+".");
 
   /* conversazione: con la chiave ragiona Groq, senza rispondo io subito.
      Il motore locale gira solo se serve davvero, così non brucia varianti. */
@@ -1390,6 +1883,11 @@ function showSettings(){
     "<h3>Dispositivo</h3><div class=\"seg\"><button type=\"button\" id=\"dphone\" class=\""+(cfg.device!=="pc"?"on":"")+"\">TELEFONO</button>"+
     "<button type=\"button\" id=\"dpc\" class=\""+(cfg.device==="pc"?"on":"")+"\">PC</button></div>"+
     '<p class="dim" style="margin-top:8px">La scelta è tua, la ricordo su questo dispositivo. Sul telefono resto leggero.</p>'+
+    "<h3>Telefono, PC, Alexa</h3>"+
+    '<div class="row"><button class="btn" type="button" id="golinks2">COLLEGAMENTI</button>'+
+    '<button class="btn" type="button" id="goimprove2">AUTOMIGLIORAMENTO</button></div>'+
+    "<h3>Aggiornamenti da GitHub</h3><div class=\"seg\"><button type=\"button\" id=\"auon\" class=\""+(cfg.autoUpdate!==false?"on":"")+"\">RICARICA DA SOLO</button>"+
+    "<button type=\"button\" id=\"auoff\" class=\""+(cfg.autoUpdate===false?"on":"")+"\">AVVISAMI E BASTA</button></div>"+
     "<h3>La verità, sempre</h3><p>"+esc(TRUTH).replace(/\n/g,"<br>")+"</p>");
   $("savekey").onclick=()=>{const v=$("keyin").value.trim();
     if(!v){$("keymsg").textContent="Incolla prima la chiave, Cristian.";return;}
@@ -1408,11 +1906,16 @@ function showSettings(){
   $("voff").onclick=()=>{cfg.voice=false;saveCfg();stopSpeak();showSettings();};
   $("dphone").onclick=()=>{cfg.device="telefono";saveCfg();orbInit();showSettings();};
   $("dpc").onclick=()=>{cfg.device="pc";saveCfg();orbInit();showSettings();};
+  $("golinks2").onclick=showLinks;
+  $("goimprove2").onclick=showImprove;
+  $("auon").onclick=()=>{cfg.autoUpdate=true;saveCfg();showSettings();};
+  $("auoff").onclick=()=>{cfg.autoUpdate=false;saveCfg();showSettings();};
 }
 
 /* ---------- avvio pulito: solo Jarvis ---------- */
 async function submitText(t){
   const text=String(t||"").trim();if(!text)return;
+  lastActivity=Date.now();
   $("chips").style.display="none";
   addMsg("me",text);
   history.push({role:"user",content:text});if(history.length>24)history=history.slice(-24);
@@ -1424,6 +1927,7 @@ $("bar").addEventListener("submit",e=>{e.preventDefault();
   const v=$("inp").value;$("inp").value="";submitText(v);});
 document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>submitText(b.dataset.say));
 $("micbtn").onclick=toggleListen;
+$("linkbtn").onclick=showLinks;
 $("cambtn").onclick=()=>openCamera();
 $("notebtn").onclick=showNotes;
 $("casabtn").onclick=showCasa;
@@ -1433,19 +1937,24 @@ $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))hideSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideSheet();if(camStream)closeCamera();}});
 orbC.addEventListener("click",()=>{if(mood==="speaking")stopSpeak();else toggleListen();});
 window.addEventListener("resize",orbInit);
-orbInit();requestAnimationFrame(orbDraw);readyStatus();
-console.log("[JARVIS V275] leggero e onesto · groq="+!!groqKey()+" · note="+notes.length);
+orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();
+console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={version:"V275",handle:handle,convo:function(){return convo;},
+window.__jarvis={build:BUILD_MARK,handle:handle,convo:function(){return convo;},
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
-    const phrases=["Tutto bene?","Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Tutto bene?",
-      "Sono stanco","Tutto bene?","Non sto bene","Ciao","Come stai?","Sto bene","Che ore sono?","Apri YouTube",
-      "Cerca ricette su YouTube","Cosa sai fare davvero?","Parla con instagram: entra nel mio profilo",
-      "E la friggitrice Bidoo?","Sono in salone","Cosa c'è in cucina?","Collegati alla TV davanti a me",
-      "Nota: comprare il latte","Le mie note","Chiama mamma","Quanto fa 15% di 900","Meteo a Roma",
-      "Timer 5 minuti","Dove sono?","Apri camera","Grazie","Chi sei?"];
+    const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
+      "Briefing","Routine buongiorno","Routine esco","Routine buonanotte",
+      "Ricordami tra 20 minuti di bere acqua","Ricordami alle 18:30 di chiamare mamma","I miei promemoria",
+      "Sveglia alle 7:30","Imposta città Roma","Meteo a Roma","Nota: comprare il latte","Le mie note",
+      "Chiama mamma","Manda sms a mamma: arrivo tra dieci minuti","Apri YouTube","Cerca ricette su YouTube",
+      "Collegamenti","Prova il PC","Sul PC apri YouTube","Alexa, accendi la luce","Come sostituisci Siri?",
+      "Migliorati","Migliorati: rispondi più in fretta","Miglioramenti","Aggiungi obiettivo: svegliarmi con il briefing",
+      "I miei obiettivi","Controlla aggiornamenti","Che versione sei?","Comandi","Accendi la torcia",
+      "Cosa sai fare davvero?","Parla con instagram: entra nel mio profilo","E la friggitrice Bidoo?",
+      "Sono in salone","Cosa c'è in cucina?","Collegati alla TV davanti a me","Quanto fa 15% di 900",
+      "Timer 5 minuti","Dove sono?","Apri camera","Grazie","Chi sei?","Che ore sono?"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
