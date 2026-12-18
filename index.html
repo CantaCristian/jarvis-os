@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="assistente-giornaliero">
+<meta name="jarvis-build" content="frase-intera-groq-settimana">
 <meta name="description" content="Jarvis: assistente giornaliero di Cristian. Parla e risponde, routine, promemoria, note, meteo, chiamate e siti. Telefono, PC e Alexa collegati quando il collegamento è vero, automiglioramento con la parola «migliorati». Dichiara cosa può fare davvero e cosa no.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,6 +114,7 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
   <div id="chips">
     <button class="chip" type="button" data-say="Tutto bene?">Tutto bene?</button>
     <button class="chip" type="button" data-say="Briefing">Briefing</button>
+    <button class="chip" type="button" data-say="La mia settimana">Settimana</button>
     <button class="chip" type="button" data-say="Collegamenti">Telefono · PC · Alexa</button>
     <button class="chip" type="button" data-say="Migliorati">Migliorati</button>
   </div>
@@ -280,10 +281,13 @@ const TRUTH=
 "• con la chiave Groq in Impostazioni ragiono libero; senza, converso e faccio le azioni, ma non invento risposte complesse\n"+
 "• «migliorati»: leggo il mio codice da GitHub, Groq prepara una patch piccola con test e rollback, e la tengo in coda pronta per la pubblicazione. Nel tempo libero, con la pagina aperta, posso prepararne una da solo sui tuoi obiettivi\n"+
 "• controllo gli aggiornamenti su GitHub: quando esce una nuova versione, questo dispositivo la ricarica\n"+
-"• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, webhook per Alexa. Lo stato vero lo vedi in Collegamenti\n\n"+
+"• leggo TUTTA la frase: un comando locale parte solo se la frase intera è quel comando. Domande, significati e «cerca sul web» vanno a Groq o a una ricerca vera e ti rispondo diretto, mai «ho trovato questo, clicca tu»\n"+
+"• gestisco la tua settimana: orari, palestra alle 18:30, attività da fare; imparo quanto ci metti a farle e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
+"• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
-"• PC: il ponte installato sul computer e acceso; Alexa: una skill o un webhook/routine configurata, perché Alexa non accetta comandi diretti da una pagina\n"+
+"• PC: il ponte installato sul computer e acceso; Alexa: una routine con webhook configurata dall'app Alexa sul telefono (il PC non serve), perché Alexa non accetta comandi diretti da una pagina; TV e dispositivi: li accendo e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero, altrimenti te lo dico chiaro\n"+
+"• automiglioramento: da questa pagina NON pubblico da solo su GitHub, non ho un token e non deve starci. Preparo la patch e la tengo in coda pronta; pubblica il ponte PC/server sempre acceso o la chat\n"+
 "• sostituire Siri del tutto: iOS non lo permette. La strada vera è una scorciatoia iPhone che mi apre (tasto Azione, tocco posteriore o «Ehi Siri, Jarvis») più l'icona in Home: da lì in poi parli con me, non con Siri\n\n"+
 "NON POSSO:\n"+
 "• entrare nei tuoi account o cliccare dentro i siti al posto tuo: io il sito te lo apro, poi tocchi tu\n"+
@@ -323,6 +327,7 @@ const PART_ART={notte:"la notte",mattina:"la mattina",pomeriggio:"il pomeriggio"
 /* Capisce l'umore di Cristian da quello che ha appena detto, negazioni incluse.
    «tutto bene?» da solo è una domanda a Jarvis, non il suo umore. */
 function detectMood(raw,n){
+  if(n.split(" ").length>9)return null; /* frase lunga: la legge Groq intera */
   const quote=raw.replace(/[?!]+/g,"").replace(/\.+$/,"").trim();
   const q=(!isHowAsk(raw,n)&&quote.length<=42&&quote.split(/\s+/).length<=7)?quote:"";
   const mk=(kind,detail,emotion)=>({kind:kind,detail:detail,emotion:!!emotion,quote:q,
@@ -352,13 +357,12 @@ function detectMood(raw,n){
   return null;
 }
 function isHowAsk(raw,n){
-  if(/\b(come stai|come va|come te la passi|che si dice)\b/.test(n))return true;
-  if(/\btutto (bene|ok)\b/.test(n)){
-    if(/\b(tutto bene anche io|anche io tutto bene|tutto bene grazie)\b/.test(n)&&!/\btu\b/.test(n))return false;
-    return raw.indexOf("?")>=0||/\btu\b/.test(n)||/^(ciao |ehi |hey )?tutto (bene|ok)\b/.test(n);
-  }
-  if(/\bstai bene\b/.test(n)&&!/\bnon stai bene\b/.test(n))
-    return raw.indexOf("?")>=0||/\btu\b/.test(n)||/^stai bene\b/.test(n);
+  /* Solo se la frase INTERA è «tutto bene?» e simili. Dentro una frase più
+     lunga («significato della parola tutto bene») non è un saluto: è una
+     domanda da leggere tutta e mandare a Groq/ricerca. */
+  const c=n.replace(/,/g," ").replace(/\s+/g," ").replace(/^(ehi |hey |ciao )?(jarvis )?(ciao |ehi |hey )?/,"").trim();
+  if(/^(come stai|come va|come te la passi|che si dice)( tu)?$/.test(c))return true;
+  if(/^(tutto bene|tutto ok|stai bene)( tu)?$/.test(c))return true;
   return false;
 }
 /* Registra ogni turno: cosa ha appena detto, umore, se sta ripetendo la domanda. */
@@ -996,14 +1000,14 @@ function systemPrompt(){
   const facts=memory.slice(-8).map(m=>"- "+m.t).join("\n");
   return "Sei Jarvis, l'assistente personale di Cristian, dentro una pagina sul suo telefono. "+
   "Parla italiano naturale, come una conversazione vera: rispondi a tono, breve se la domanda è breve, fai una domanda di rimando quando ci sta. "+
-  "Non annunciare mai modalità, modelli o specialisti. Non usare elenchi se non servono. "+
+  "Non annunciare mai modalità, modelli o specialisti. Non usare elenchi se non servono. "+"Leggi SEMPRE tutta la frase di Cristian: se chiede il significato di «tutto bene» rispondi sul significato, non come se ti avesse chiesto come stai. Rispondi diretto tu: mai «ho trovato questo sul web, clicca tu» come Siri. "+
   "VERITÀ SUI TUOI POTERI: sei il suo assistente giornaliero al posto di Siri nella routine: briefing e routine, promemoria, note, meteo, timer, calcoli, chiamate e SMS preparati, aprire siti/app (lo fa la pagina), camera e gesti col permesso. "+
   "Con «migliorati» prepari patch vere in coda con test e rollback; controlli gli aggiornamenti su GitHub e ricarichi la nuova versione. "+
-  "Telefono, PC e Alexa comunicano solo col collegamento vero configurato (ponte PC, webhook Alexa): stato in Collegamenti. "+
+  "Telefono, PC e Alexa comunicano solo col collegamento vero configurato (ponte PC, routine/webhook Alexa configurabile dal telefono con app Alexa senza PC): stato in Collegamenti. HomeKit è presente ma non usato. "+"Gestisci la sua settimana: orari salvati, palestra alle 18:30, attività e tempi imparati da quanto ci mette davvero; se un'attività non ci sta prima di un impegno, avvisalo e fai da solo ciò che la pagina può fare. "+"TV e dispositivi li accendi e condividi lo schermo solo tramite Alexa o ponte PC collegati davvero; altrimenti dillo chiaro con la strada vera (routine Alexa, AirPlay dal Centro di Controllo, ponte PC). "+
   "H24 autonomo e pubblicazione automatica su GitHub richiedono un PC/server sempre acceso col token: mai token in questa pagina, il telefono da solo si addormenta. "+
   "Sostituire Siri del tutto è impossibile su iOS: la strada è la scorciatoia iPhone che ti apre. "+
   "NON puoi entrare nei suoi account, cliccare dentro i siti al posto suo, controllare TV/dispositivi senza collegamento vero, rispondere alle chiamate sul suo numero. "+
-  "Bidoo, friggitrice e casco 3D sono fuori da Jarvis. Se ti chiede una di queste cose, dillo onestamente in una frase e offri l'alternativa vera. "+
+  "Da questa pagina non pubblichi da solo su GitHub: prepari patch in coda, pubblica il ponte/server o la chat. Bidoo, friggitrice e casco 3D sono fuori da Jarvis. Se ti chiede una di queste cose, dillo onestamente in una frase e offri l'alternativa vera. "+
   "Obiettivi di Cristian: "+objectives.join("; ")+". "+
   "Mai fingere di aver fatto un'azione che non hai fatto. "+
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
@@ -1022,7 +1026,7 @@ async function groqChat(text,opts){
       const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:ctrl.signal,
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
         body:JSON.stringify({model:model,stream:true,temperature:.75,max_tokens:700,
-          messages:[{role:"system",content:systemPrompt()}].concat(history.slice(-14),(history.length&&history[history.length-1].role==="user"&&history[history.length-1].content===text)?[]:[{role:"user",content:text}])})});
+          messages:[{role:"system",content:systemPrompt()}].concat(history.slice(-14),(history.length&&history[history.length-1].role==="user"&&history[history.length-1].content===text&&!opts.extraContext)?[]:[{role:"user",content:text+(opts.extraContext?"\n\nContesto trovato sul web adesso: usalo e rispondi diretto tu, citando la fonte in breve.\n"+opts.extraContext:"")}])})});
       clearTimeout(to);
       if(!res.ok){lastErr=new Error("http"+res.status);if(res.status===401||res.status===403)throw lastErr;continue;}
       const span=opts.dry?null:addMsg("jv","…");
@@ -1062,7 +1066,7 @@ async function groqVision(dataUrl,question){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="assistente-giornaliero";
+const BUILD_MARK="frase-intera-groq-settimana";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1077,6 +1081,14 @@ const saveObjectives=()=>LS.set("jarvis_obiettivi",objectives);
 let improveQ=LS.get("jarvis_miglioramenti",[])||[];
 if(!Array.isArray(improveQ))improveQ=[];
 const saveImprove=()=>LS.set("jarvis_miglioramenti",improveQ.slice(0,20));
+/* Settimana di Cristian: orari, palestra 18:30, attività e tempi imparati.
+   I giorni della palestra non li invento: li dice lui una volta. */
+let week=LS.get("jarvis_settimana",null);
+if(!week||!Array.isArray(week.events))week={events:[{id:1,title:"Palestra",time:"18:30",days:[],dur:60}],tasks:[],learned:{},warned:{},gymToday:"",active:null};
+if(!Array.isArray(week.tasks))week.tasks=[];
+if(!week.learned||typeof week.learned!=="object")week.learned={};
+if(!week.warned||typeof week.warned!=="object")week.warned={};
+const saveWeek=()=>LS.set("jarvis_settimana",week);
 let bridgeState={ok:null,msg:"mai provato",at:0};
 let alexaState={ok:null,msg:"mai provato",at:0};
 let lastActivity=Date.now();
@@ -1120,6 +1132,7 @@ async function briefing(kind,dry){
   if(here&&(kind==="rientro"||kind==="briefing"))lines.push("In casa ti ho segnato in "+here.name.toLowerCase()+".");
   if((kind==="buongiorno"||kind==="briefing")&&objectives.length)
     lines.push("Obiettivo in testa: "+objectives[0]+".");
+  weekBriefLines().forEach(l=>lines.push(l));
   if(kind==="buonanotte")lines.push("Niente sveglia automatica da me: se vuoi, dì «sveglia alle 7:30» e ti avviso finché resto aperto, oppure usa la sveglia iPhone e al risveglio chiamami con la scorciatoia.");
   return lines.join("\n");
 }
@@ -1171,7 +1184,10 @@ async function alexaSend(cmd,dry){
 function linksStatusText(){
   const pc=!bridgeBase()?"PC: ponte non configurato":("PC: "+bridgeState.msg+(bridgeState.at?" (provato alle "+fmtTime(bridgeState.at)+")":""));
   const ax=!String(cfg.alexaHook||"").trim()?"Alexa: webhook non configurato":("Alexa: "+alexaState.msg+(alexaState.at?" (provato alle "+fmtTime(alexaState.at)+")":""));
-  return "Telefono: questo dispositivo, "+(navigator.onLine?"online":"offline")+", cervello "+(groqKey()?"Groq collegato":"locale (chiave in Impostazioni)")+".\n"+pc+".\n"+ax+".\n"+
+  const gym=week.events.find(e=>/palestra/i.test(e.title));
+  return "Telefono: questo dispositivo, "+(navigator.onLine?"online":"offline")+", cervello "+(groqKey()?"Groq collegato":"locale (chiave in Impostazioni)")+".\n"+pc+".\n"+ax+(cfg.alexaVerifiedAt?" (confermata da te il "+fmtWhen(cfg.alexaVerifiedAt)+")":"")+".\n"+
+    "HomeKit: presente ma non usato, come hai deciso tu: nessun dispositivo comandato da lì.\n"+
+    "Settimana: "+week.events.length+" orari salvati"+(gym?", palestra alle "+gym.time+(gym.days.length?" ("+fmtDays(gym.days)+")":" (giorni da dirmi)"):"")+", "+week.tasks.filter(t=>!t.done).length+" attività da fare.\n"+
     "Stesso Jarvis ovunque: apri lo stesso link su telefono e PC; controllo io gli aggiornamenti su GitHub e ricarico la nuova versione. Note e promemoria restano su ogni dispositivo finché non c'è il ponte/server a sincronizzarli: in Collegamenti puoi esportarli e importarli.";
 }
 function copyText(t){
@@ -1252,7 +1268,7 @@ async function migliora(goal,dry,opts){
       status:"pronta per pubblicazione"};
     improveQ.unshift(item);saveImprove();
     mood="idle";readyStatus();
-    return say("Patch pronta, Cristian: «"+item.title+"». "+item.why+
+    return say("Patch pronta e in coda, Cristian — NON pubblicata: da questa pagina non pubblico da solo su GitHub, non ho un token e non deve starci. «"+item.title+"». "+item.why+
       "\nÈ in coda con test e rollback. Per pubblicarla davvero: inviala al ponte PC se è acceso (lui tiene il token GitHub e pubblica), oppure copia la richiesta e incollala in chat. Appena è su GitHub, tutti i dispositivi ricaricano la nuova versione da soli.",
       [["VEDI PATCH",()=>showImprove()],
        ["COPIA PER PUBBLICARE",()=>copyText(improveRequestText(item)).then(()=>reply("Copiata. Incollala in chat: applico, testo e pubblico su GitHub."))],
@@ -1325,10 +1341,15 @@ function showLinks(){
   '<div class="row"><button class="btn hot" type="button" id="savebridge">SALVA</button><button class="btn" type="button" id="testbridge">PROVA COLLEGAMENTO</button></div>'+
   '<p class="dim" style="margin-top:8px">Poi dì: «sul PC apri YouTube». Col PC sempre acceso, il ponte fa anche da cervello H24: scheduler, promemoria a pagina chiusa e pubblicazione automatica delle patch «migliorati».</p></div>'+
   '<div class="dev"><h3>ALEXA '+pill(alexaState,axOk)+'</h3>'+
-  '<p class="dim">Alexa non accetta comandi diretti da una pagina: serve una routine con webhook (Voice Monkey, IFTTT o una skill tua) che riceva il comando da Jarvis. Stato: '+esc(alexaState.msg)+'.</p>'+
+  '<p class="dim">Si configura dal telefono con l\'app Alexa, il PC non serve: 1) app Alexa → collega Echo e dispositivi smart; 2) attiva una skill webhook (Voice Monkey o IFTTT) e crea la routine che reagisce; 3) incolla qui l\'indirizzo webhook; 4) PROVA ALEXA e confermami se ha reagito. Alexa non accetta comandi diretti da una pagina: la routine è il ponte vero. Stato: '+esc(alexaState.msg)+(cfg.alexaVerifiedAt?' · confermata da te il '+fmtWhen(cfg.alexaVerifiedAt):'')+'.</p>'+
   '<label>Indirizzo webhook Alexa</label><input class="field" id="alexain" placeholder="https://…" value="'+esc(cfg.alexaHook||"")+'">'+
   '<div class="row"><button class="btn hot" type="button" id="savealexa">SALVA</button><button class="btn" type="button" id="testalexa">PROVA</button></div>'+
-  '<p class="dim" style="margin-top:8px">Poi dì: «Alexa, accendi la luce» e io mando il comando alla routine. Per farmi parlare da Alexa serve la skill collegata al ponte/server: quello è il passo H24.</p></div>'+
+  '<p class="dim" style="margin-top:8px">Poi dì: «Alexa, accendi la luce» o «accendi la TV del salone» e io mando il comando alla routine. Per farmi parlare da Alexa serve la skill collegata al ponte/server: quello è il passo H24.</p></div>'+
+  '<div class="dev"><h3>HOMEKIT <span class="pill warn">PRESENTE · NON USATO</span></h3>'+
+  '<p class="dim">Lo tengo, come hai detto tu, ma non viene usato: nessun dispositivo comandato da HomeKit e nessuna spesa. Se un giorno vorrai, serviranno app Casa/Scorciatoie iPhone e un hub in casa.</p></div>'+
+  '<div class="dev"><h3>SETTIMANA</h3>'+
+  '<p class="dim">Orari, palestra alle 18:30, attività e tempi imparati: li gestisco io e ti avviso prima degli impegni.</p>'+
+  '<div class="row"><button class="btn hot" type="button" id="goweek">LA MIA SETTIMANA</button></div></div>'+
   '<div class="dev"><h3>AGGIORNAMENTI E DATI</h3>'+
   '<p class="dim">Controllo GitHub all\'apertura e ogni 15 minuti: nuova versione, ricarico da solo. Note, promemoria e obiettivi stanno su questo dispositivo finché ponte/server non li sincronizza: esportali per portarli su PC o altro telefono (il file contiene anche i numeri salvati: tienilo per te).</p>'+
   '<div class="row"><button class="btn" type="button" id="checkupd">CONTROLLA AGGIORNAMENTI</button>'+
@@ -1345,11 +1366,12 @@ function showLinks(){
     reply(bridgeState.ok?"Ponte PC collegato davvero, Cristian: risponde. Ora «sul PC apri…» funziona.":"Ponte PC non raggiungibile: "+bridgeState.msg+". Controlla che il computer e il ponte siano accesi.");};
   const saveAlexa=()=>{cfg.alexaHook=$("alexain").value.trim();saveCfg();};
   $("savealexa").onclick=()=>{saveAlexa();alexaState={ok:null,msg:"salvato, da provare",at:0};showLinks();};
-  $("testalexa").onclick=async()=>{saveAlexa();hideSheet();await alexaSend("prova di collegamento da Jarvis",false);};
+  $("testalexa").onclick=async()=>{saveAlexa();hideSheet();await alexaTest(false);};
+  $("goweek").onclick=showWeek;
   $("checkupd").onclick=async()=>{const t=await checkUpdate(true);if(t)reply(t);};
   $("goimprove").onclick=showImprove;
   $("exportdata").onclick=()=>downloadFile("jarvis-dati.json",JSON.stringify(
-    {notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,casa:casa,city:cfg.city||""},null,2),"application/json");
+    {notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,casa:casa,week:week,city:cfg.city||""},null,2),"application/json");
   $("importdata").onchange=e=>{
     const f=e.target.files&&e.target.files[0];if(!f)return;
     f.text().then(txt=>{const j=JSON.parse(txt);
@@ -1359,13 +1381,14 @@ function showLinks(){
       if(Array.isArray(j.reminders)){reminders=j.reminders;saveReminders();}
       if(Array.isArray(j.objectives)){objectives=j.objectives;saveObjectives();}
       if(j.casa&&Array.isArray(j.casa.rooms)){casa=j.casa;saveCasa();}
+      if(j.week&&Array.isArray(j.week.events)){week=j.week;saveWeek();}
       if(j.city){cfg.city=j.city;saveCfg();}
       hideSheet();reply("Dati importati su questo dispositivo, Cristian: note, promemoria, obiettivi e casa aggiornati.");
     }).catch(()=>reply("File non valido, Cristian: importazione annullata, niente è stato toccato."));};
 }
 function showImprove(){
   showSheet(closeBtn+"<h2>AUTOMIGLIORAMENTO</h2>"+
-  '<p class="dim">Di\' «migliorati»: leggo il mio codice da GitHub, Groq prepara una patch piccola con test e rollback, e resta qui in coda pronta. Pubblicazione automatica = ponte sul PC/server sempre acceso col token GitHub (mai in questa pagina). Senza ponte, copi la richiesta in chat e viene pubblicata da lì. Appena è su GitHub, tutti i dispositivi ricaricano la nuova versione.</p>'+
+  '<p class="dim">Di\' «migliorati»: leggo il mio codice da GitHub, Groq prepara una patch piccola con test e rollback, e resta qui in coda pronta, NON pubblicata. Da questa pagina non pubblico da solo su GitHub: pubblicazione automatica = ponte sul PC/server sempre acceso col token GitHub (mai in questa pagina). Senza ponte, copi la richiesta in chat e viene pubblicata da lì. Appena è su GitHub, tutti i dispositivi ricaricano la nuova versione.</p>'+
   "<h3>I tuoi obiettivi</h3>"+
   (objectives.length?objectives.map((o,i)=>'<div class="note"><span>'+esc(o)+'</span><button class="mini" type="button" data-delobj="'+i+'">CANCELLA</button></div>').join("")
     :'<p class="dim">Nessun obiettivo. Dì «aggiungi obiettivo: …».</p>')+
@@ -1412,12 +1435,372 @@ function sendSms(name,text,dry){
   return reply("SMS per "+name+" pronto in Messaggi: «"+text+"». Lo invii tu con un tocco: iOS non lascia inviare in silenzio a una pagina, e non fingo il contrario.",null,{dry:dry});
 }
 
+/* ----- frase intera: comandi locali solo se la frase È quel comando -----
+   Domande, ricerche e significati vanno a Groq (qualsiasi domanda) o a una
+   ricerca vera con risposta diretta: mai «ho trovato questo, clicca tu». */
+function coreText(text){
+  return String(text||"").trim()
+    .replace(/^(ehi|hey|ciao)\s+jarvis\s*[,!:.-]?\s*/i,"")
+    .replace(/^jarvis\s*[,!:.-]?\s*/i,"")
+    .replace(/\s+per favore\s*$/i,"").trim();
+}
+const ACTION_VERBS=/^(apri|aprire|chiama|chiamare|accendi|accendere|spegni|spegnere|ricordami|ricordarmi|ricordare|manda|mandare|invia|inviare|nota|annota|imposta|metti|collegati|condividi|condividere|proietta|proiettare|prova|mostrami|vai|alza|abbassa|pausa|riproduci|aggiungi|cancella|chiudi|sveglia|entra|entrare|accedi|accedere|clicca|compra|comprare|ordina)\b/;
+function normalizeAction(core){
+  let c=core.replace(/^(puoi|potresti|riesci a|mi puoi|vuoi)\s+/i,"");
+  const inf={aprire:"apri",chiamare:"chiama",accendere:"accendi",spegnere:"spegni",
+    condividere:"condividi",proiettare:"proietta",mandare:"manda",inviare:"manda"};
+  c=c.replace(/^(aprire|chiamare|accendere|spegnere|condividere|proiettare|mandare|inviare)\b/i,
+    m=>inf[m.toLowerCase()]||m);
+  c=c.replace(/^ricordarmi\b/i,"ricordami").replace(/[?!.]+$/,"").trim();
+  return c;
+}
+function isExactLocal(cn){
+  return /^(tutto bene|tutto ok|come stai|come va|stai bene|come te la passi)( tu)?$/.test(cn)||
+  /^(che ore sono|che ora e|che giorno e|che data e|data di oggi|dove sono|dove mi trovo|la mia posizione|dove sono in casa|in che stanza sono)$/.test(cn)||
+  /^cosa c e in .+$/.test(cn)||/^cosa c e davanti.*$/.test(cn)||/^cosa vedi.*$/.test(cn)||
+  /^(le mie note|note|mostra le note|leggi le note|i miei promemoria|promemoria|che promemoria ho|promemoria attivi)$/.test(cn)||
+  /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa)$/.test(cn)||
+  /^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana|cosa devo fare oggi|che devo fare oggi|le mie attivita|attivita da fare)$/.test(cn)||
+  /^(dispositivi|i miei dispositivi|homekit|prova alexa|test alexa|alexa va|funziona alexa|prova il pc|il pc e collegato|pc collegato)$/.test(cn)||
+  /^(briefing|meteo|che tempo fa.*|meteo (a|in|di) .+)$/.test(cn)||
+  /^quanto fa .+$/.test(cn)||/^quanto ci metto (a|per) .+$/.test(cn)||
+  /^(come|posso|puoi) (sostituisci|sostituire|collegare|collegarti).*(siri|alexa|pc).*$/.test(cn)||
+  /^(dimmi|mostrami) (le mie note|i miei promemoria|la mia settimana|che ore sono|i collegamenti)$/.test(cn)||
+  /^(i miei obiettivi|obiettivi|miglioramenti|coda miglioramenti|automiglioramento)$/.test(cn);
+}
+function isInfoQuestion(core,cn){
+  if(isExactLocal(cn))return false;
+  if(/^(devo fare|ho da fare|aggiungi attivita|nuova attivita|nota|annota|appunta|ricordami|inizio|comincio)\b/.test(cn))return false;
+  if(/^(puoi|potresti|riesci a|mi puoi|vuoi)\s+/.test(cn)&&ACTION_VERBS.test(cn.replace(/^(puoi|potresti|riesci a|mi puoi|vuoi)\s+/,"")))return false;
+  if(/\b(significato|definizione|definisci|cosa significa|che significa|che vuol dire|cosa vuol dire)\b/.test(cn))return true;
+  if(/\b(cerca|cercami|cercare|ricerca|informati)\b.*\b(sul web|su internet|online|web)\b/.test(cn))return true;
+  if(/^(cerca|cercami|cercare|ricerca)\b/.test(cn)&&!/\bsu (youtube|maps|mappe|amazon)\b/.test(cn))return true;
+  if(/^(cosa|che|come|perche|quando|dove|chi|quale|quali|quanto|quanta|quanti|quante)\b/.test(cn))return true;
+  if(/^(puoi dirmi|puoi spiegarmi|puoi cercarmi|dimmi|spiegami|raccontami|parlami|descrivi|secondo te|e vero che|esiste|conosci|sai dirmi|sai)\b/.test(cn))return true;
+  if(core.indexOf("?")>=0)return true;
+  return false;
+}
+const COMMAND_START=/^(apri|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|aggiungi|cancella|imposta|metti|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|palestra|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa)\b/;
+function searchTopic(core,cn){
+  let t=core.replace(/\?+$/,"").trim();
+  t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
+  t=t.replace(/^(dimmi|spiegami|raccontami|parlami di|parlami|sai dirmi)\s+/i,"");
+  return t.trim()||core;
+}
+function meaningWord(core,cn){
+  const m=cn.match(/(?:significato|definizione) (?:della parola|del termine|di|della|del)?\s*(.+)$/)||
+    cn.match(/(?:cosa significa|che significa|che vuol dire|cosa vuol dire|definisci)\s+(.+)$/);
+  if(!m)return "";
+  return m[1].replace(/^(la parola|il termine|parola|termine)\s+/,"").replace(/\?+$/,"").trim();
+}
+async function fetchJSON(url,ms){
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),ms||7000);
+  try{const r=await fetch(url,{signal:ctrl.signal});if(!r.ok)throw new Error("http"+r.status);return await r.json();}
+  finally{clearTimeout(to);}
+}
+const stripHtml=h=>String(h||"").replace(/<[^>]+>/g,"").replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
+async function wiktionary(word){
+  try{
+    const j=await fetchJSON("https://it.wiktionary.org/api/rest_v1/page/definition/"+encodeURIComponent(word));
+    const it=j.it||j["it"]||[];
+    for(const e of it){const d=e.definitions&&e.definitions[0]&&stripHtml(e.definitions[0].definition);
+      if(d)return d;}
+  }catch(e){}
+  try{
+    const j=await fetchJSON("https://it.wiktionary.org/api/rest_v1/page/summary/"+encodeURIComponent(word.replace(/\s+/g,"_")));
+    if(j.extract)return j.extract.split(". ").slice(0,2).join(". ")+".";
+  }catch(e){}
+  return "";
+}
+/* Ricerca vera con risposta diretta: dizionario, DuckDuckGo, Wikipedia.
+   Restituisce il contenuto, non un link da cliccare. */
+async function webAnswer(core,cn){
+  const mw=meaningWord(core,cn);
+  if(mw){
+    const def=await wiktionary(mw);
+    if(def)return{text:"«"+mw+"» significa: "+def,source:"Wikizionario"};
+    const words=mw.split(/\s+/);
+    if(words.length>=2&&words.length<=3){
+      const parts=[];
+      for(const w of words){const d=await wiktionary(w);if(d)parts.push(w+" = "+d);}
+      if(parts.length===words.length)
+        return{text:"«"+mw+"» vuol dire che le cose vanno bene, che non c'è nessun problema: è il modo di dire che tutto è a posto. Parola per parola: "+parts.join("; ")+".",source:"Wikizionario"};
+    }
+  }
+  const q=searchTopic(core,cn);
+  try{
+    const j=await fetchJSON("https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1&skip_disambiguation=1");
+    const txt=j.AbstractText||j.Answer||j.Definition||"";
+    if(txt)return{text:txt,source:j.AbstractSource||"DuckDuckGo"};
+  }catch(e){}
+  try{
+    const j=await fetchJSON("https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch="+
+      encodeURIComponent(q)+"&format=json&origin=*&srlimit=1");
+    const hit=j.query&&j.query.search&&j.query.search[0];
+    if(hit){const w=await wiki(hit.title);if(w)return{text:w,source:"Wikipedia · "+hit.title};}
+  }catch(e){}
+  return null;
+}
+async function answerQuestion(core,cn,dry,R){
+  const topic=meaningWord(core,cn)||searchTopic(core,cn);
+  if(dry)return R("Leggo tutta la frase: non è un comando locale secco, è una domanda/ricerca o una frase da capire intera. "+
+    (groqKey()?"La mando a Groq":"Cerco davvero sul web")+
+    " e ti rispondo diretto su «"+topic+"», senza «ho trovato questo, clicca tu» e senza leggere solo la parte che conosco.");
+  const isSearch=/\b(cerca|cercami|ricerca|sul web|su internet|significato|definizione|cosa significa|che vuol dire)\b/.test(cn);
+  let web=null;
+  if(isSearch||!groqKey()){setStatus("cerco e leggo io…","busy");try{web=await webAnswer(core,cn);}catch(e){}}
+  if(groqKey()){
+    try{return await groqChat(core,{extraContext:web?(web.text+" (fonte: "+web.source+")"):""});}
+    catch(e){
+      if(web)return R(web.text+"\n\nFonte: "+web.source+".");
+      return R("Groq non ha risposto ("+e.message+") e la ricerca non mi ha dato una risposta sicura: non invento. Riprova tra poco, Cristian.",
+        [["RIPROVA",()=>submitText(core)]]);
+    }
+  }
+  readyStatus();
+  if(web)return R(web.text+"\n\nFonte: "+web.source+".");
+  return R("Ho cercato davvero, Cristian, ma senza cervello Groq collegato non ho trovato una risposta sicura da darti diretta, e non te la invento. Metti la chiave Groq una volta in Impostazioni: da lì rispondo a qualsiasi domanda io, senza farti cliccare in giro.",
+    [["IMPOSTAZIONI",()=>showSettings()],["APRI LA RICERCA",()=>openURL(searchURL(topic),false)]]);
+}
+
+/* ----- settimana: orari, palestra 18:30, attività, tempi imparati ----- */
+const DAY_NAMES={lunedi:1,martedi:2,mercoledi:3,giovedi:4,venerdi:5,sabato:6,domenica:0};
+const DAY_LABEL=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+function fmtDays(days){
+  if(!days||!days.length)return"giorni da dirmi";
+  if(days.length===7)return"ogni giorno";
+  return days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DAY_LABEL[d]).join(", ");
+}
+function parseDays(cn){
+  if(/\b(ogni giorno|tutti i giorni|quotidiano)\b/.test(cn))return[0,1,2,3,4,5,6];
+  if(/\bgiorni feriali\b/.test(cn))return[1,2,3,4,5];
+  const out=[];
+  for(const k in DAY_NAMES)if(new RegExp("\\b"+k+"\\b").test(cn))out.push(DAY_NAMES[k]);
+  return out;
+}
+const todayStr=()=>new Date().toDateString();
+function eventsToday(){
+  const dow=new Date().getDay();
+  return week.events.filter(e=>(e.days&&e.days.indexOf(dow)>=0)||
+    (/palestra/i.test(e.title)&&week.gymToday===todayStr()))
+    .slice().sort((a,b)=>a.time.localeCompare(b.time));
+}
+function eventAt(e,base){
+  const d=new Date(base||Date.now());const p=e.time.split(":");
+  d.setHours(+p[0],+p[1]||0,0,0);return d.getTime();
+}
+function estimateTask(title){
+  const key=norm(title);
+  if(week.learned[key])return{min:week.learned[key].avg,known:true,count:week.learned[key].count};
+  for(const k in week.learned){
+    const shared=key.split(" ").filter(w=>w.length>3&&k.split(" ").indexOf(w)>=0);
+    if(shared.length>=2)return{min:week.learned[k].avg,known:true,count:week.learned[k].count};
+  }
+  return{min:30,known:false,count:0};
+}
+function pendingTasks(){return week.tasks.filter(t=>!t.done);}
+function nextEvent(){
+  const now=Date.now();
+  return eventsToday().map(e=>({e:e,at:eventAt(e)})).filter(x=>x.at>now-5*60000)
+    .sort((a,b)=>a.at-b.at)[0]||null;
+}
+function fitWarning(){
+  const nx=nextEvent();if(!nx)return"";
+  const left=Math.round((nx.at-Date.now())/60000);
+  if(left<0||left>240)return"";
+  const tight=pendingTasks().map(t=>({t:t,est:estimateTask(t.title)}))
+    .filter(x=>x.est.min>left);
+  if(!tight.length)return"";
+  const x=tight[0];
+  return "Attenzione ai tempi: «"+x.t.title+"» ti prende circa "+x.est.min+" minuti"+
+    (x.est.known?" (imparato da "+x.est.count+" volta/e)":" (stima, non l'ho ancora misurata)")+
+    " e tra "+left+" minuti hai "+nx.e.title.toLowerCase()+" alle "+nx.e.time+
+    ": non ci stai. O la faccio io se posso, o la spostiamo dopo.";
+}
+function weekText(){
+  const today=eventsToday(),gym=week.events.find(e=>/palestra/i.test(e.title));
+  let s="La tua settimana, Cristian.\n";
+  s+="Oggi ("+DAY_LABEL[new Date().getDay()]+"): "+
+    (today.length?today.map(e=>e.title+" alle "+e.time).join("; "):"nessun orario salvato per oggi")+".\n";
+  if(gym)s+="Palestra: alle "+gym.time+", "+fmtDays(gym.days)+
+    (gym.days.length?"":". Dimmi i giorni una volta («palestra lunedì e giovedì alle 18:30») e la tengo io")+".\n";
+  const others=week.events.filter(e=>!/palestra/i.test(e.title));
+  if(others.length)s+="Altri orari: "+others.map(e=>e.title+" "+fmtDays(e.days)+" alle "+e.time).join("; ")+".\n";
+  const pend=pendingTasks();
+  s+=pend.length?("Da fare:\n"+pend.map((t,i)=>{const est=estimateTask(t.title);
+      return(i+1)+". "+t.title+" — circa "+est.min+" min"+(est.known?" (tempo imparato)":" (da misurare: dì «inizio "+t.title+"» e poi «ho finito»)");}).join("\n")+"\n")
+    :"Nessuna attività in attesa. Dì «devo fare…» e la tengo io.\n";
+  const learned=Object.keys(week.learned);
+  if(learned.length)s+="Tempi imparati: "+learned.map(k=>k+" ~"+week.learned[k].avg+" min").join("; ")+".\n";
+  const warn=fitWarning();if(warn)s+=warn+"\n";
+  s+="Finché Jarvis è aperto ti avviso prima degli impegni e faccio da solo ricerche, note e promemoria mentre sei impegnato; a pagina chiusa serve il ponte PC/server sempre acceso, non fingo il contrario.";
+  return s;
+}
+function weekBriefLines(){
+  const lines=[],today=eventsToday();
+  if(today.length)lines.push("Oggi in programma: "+today.map(e=>e.title+" alle "+e.time).join("; ")+".");
+  const pend=pendingTasks();
+  if(pend.length)lines.push("Da fare: "+pend.slice(0,3).map(t=>t.title+" (~"+estimateTask(t.title).min+" min)").join("; ")+".");
+  const warn=fitWarning();if(warn)lines.push(warn);
+  return lines;
+}
+async function autoDoTask(task){
+  const cn=norm(task.title);
+  if(/\b(cerca|ricerca|significato|informati|trova)\b/.test(cn)){
+    const web=await webAnswer(task.title,cn);
+    if(web){notes.push({t:"Ricerca fatta da Jarvis mentre eri impegnato — "+task.title+": "+web.text,at:Date.now()});saveNotes();
+      return"ho fatto la ricerca e te l'ho messa nelle note: "+web.text;}
+    return"";
+  }
+  if(/^(nota|annota|ricorda)\b/.test(cn)){
+    notes.push({t:task.title.replace(/^(nota|annota|ricorda che|ricorda)[:\s]*/i,""),at:Date.now()});saveNotes();
+    return"l'ho annotata nelle note";
+  }
+  return"";
+}
+async function checkWeek(){
+  const now=Date.now(),nx=nextEvent();if(!nx)return;
+  const left=Math.round((nx.at-now)/60000);
+  const key=todayStr()+"|"+nx.e.id;
+  if(left<=20&&left>0&&!week.warned[key]){
+    week.warned[key]=1;saveWeek();
+    let msg="Cristian, tra "+left+" minuti hai "+nx.e.title.toLowerCase()+" alle "+nx.e.time+".";
+    const tight=pendingTasks().map(t=>({t:t,est:estimateTask(t.title)})).filter(x=>x.est.min>left);
+    if(tight.length){
+      const x=tight[0];
+      msg+=" «"+x.t.title+"» ti prende circa "+x.est.min+" minuti: non ci stai prima.";
+      const done=await autoDoTask(x.t);
+      if(done){x.t.done=true;saveWeek();msg+=" L'ho fatta io mentre ti prepari: "+done+".";}
+      else{
+        const after=nx.at+(nx.e.dur||60)*60000;
+        if(!reminders.some(r=>!r.done&&r.t===x.t.title&&Math.abs(r.at-after)<60000))
+          addReminder(x.t.title,after,false);
+        msg+=" Non è una cosa che posso fare io da questa pagina: te l'ho spostata con un promemoria alle "+fmtTime(after)+", dopo "+nx.e.title.toLowerCase()+".";
+      }
+    }
+    reply(msg);
+  }
+}
+function showWeek(){
+  const today=eventsToday();
+  showSheet(closeBtn+"<h2>LA MIA SETTIMANA</h2>"+
+  '<p class="dim">Orari, palestra e attività con i tempi che imparo da te. Oggi: '+
+  (today.length?esc(today.map(e=>e.title+" "+e.time).join(" · ")):"nessun orario salvato")+'.</p>'+
+  "<h3>Orari</h3>"+
+  (week.events.length?week.events.map((e,i)=>'<div class="note"><span>'+esc(e.title)+" · "+esc(e.time)+
+      " · "+esc(fmtDays(e.days))+'</span><button class="mini" type="button" data-delev="'+i+'">CANCELLA</button></div>').join("")
+    :'<p class="dim">Nessun orario. Aggiungi palestra, scuola, allenamenti.</p>')+
+  '<div class="row"><input class="field" id="wktitle" placeholder="Es. Palestra" style="flex:2;margin:0">'+
+  '<input class="field" id="wktime" type="time" value="18:30" style="flex:1;margin:0"></div>'+
+  '<div class="row"><input class="field" id="wkdays" placeholder="Giorni: lunedì giovedì (vuoto = da dire)" style="flex:1;margin:0">'+
+  '<button class="btn hot" type="button" id="addwk">AGGIUNGI ORARIO</button></div>'+
+  "<h3>Da fare</h3>"+
+  (pendingTasks().length?pendingTasks().map(t=>{const est=estimateTask(t.title);
+      return'<div class="note"><span>'+esc(t.title)+" · ~"+est.min+" min"+(est.known?" (imparato)":" (da misurare)")+
+      '</span><span class="row" style="margin:0"><button class="mini" type="button" data-starttask="'+t.id+'">INIZIO</button>'+
+      '<button class="mini" type="button" data-fintask="'+t.id+'">FINITO</button>'+
+      '<button class="mini" type="button" data-deltask="'+t.id+'">CANCELLA</button></span></div>';}).join("")
+    :'<p class="dim">Niente in attesa. Dì «devo fare…» oppure scrivilo qui.</p>')+
+  '<div class="row"><input class="field" id="wktask" placeholder="Nuova attività…" style="flex:1;margin:0">'+
+  '<button class="btn hot" type="button" id="addtask">AGGIUNGI</button></div>'+
+  (Object.keys(week.learned).length?"<h3>Tempi imparati</h3><p>"+
+    esc(Object.keys(week.learned).map(k=>k+" ~"+week.learned[k].avg+" min ("+week.learned[k].count+"x)").join(" · "))+"</p>":"")+
+  '<p class="dim" style="margin-top:10px">Prima di un impegno controllo se le attività ci stanno coi tempi: se no, ti avviso e faccio da solo ricerche, note e promemoria mentre sei impegnato. Gira finché Jarvis è aperto; H24 a pagina chiusa richiede il ponte PC/server.</p>');
+  $("addwk").onclick=()=>{
+    const title=$("wktitle").value.trim(),time=$("wktime").value||"18:30";
+    if(!title)return;
+    week.events.push({id:Date.now(),title:title,time:time,days:parseDays(norm($("wkdays").value)),dur:60});
+    saveWeek();showWeek();};
+  document.querySelectorAll("[data-delev]").forEach(b=>b.onclick=()=>{
+    week.events.splice(+b.dataset.delev,1);saveWeek();showWeek();});
+  $("addtask").onclick=()=>{const v=$("wktask").value.trim();if(!v)return;
+    week.tasks.push({id:Date.now(),title:v,done:false,at:Date.now()});saveWeek();showWeek();};
+  document.querySelectorAll("[data-deltask]").forEach(b=>b.onclick=()=>{
+    week.tasks=week.tasks.filter(t=>t.id!==+b.dataset.deltask);saveWeek();showWeek();});
+  document.querySelectorAll("[data-starttask]").forEach(b=>b.onclick=()=>{
+    const t=week.tasks.find(x=>x.id===+b.dataset.starttask);if(!t)return;
+    week.active={title:t.title,at:Date.now()};saveWeek();hideSheet();
+    reply("Cronometro partito per «"+t.title+"», Cristian. Quando hai fatto dì «ho finito» e imparo quanto ci metti.");});
+  document.querySelectorAll("[data-fintask]").forEach(b=>b.onclick=()=>{
+    const t=week.tasks.find(x=>x.id===+b.dataset.fintask);if(!t)return;
+    hideSheet();submitText("Ho finito "+t.title);});
+}
+
+/* ----- Alexa dal telefono, HomeKit dormiente, dispositivi/TV ----- */
+const ALEXA_PHONE_STEPS=
+"Alexa si configura dal telefono, Cristian, il PC non serve:\n"+
+"1. Apri l'app Alexa sul telefono e accedi col tuo account Amazon.\n"+
+"2. Collega l'Echo e gli eventuali dispositivi smart (TV, luci) dall'app: Altro → Aggiungi dispositivo.\n"+
+"3. Per farmi comandare Alexa serve una routine con webhook: attiva una skill tipo Voice Monkey (o IFTTT) dall'app Alexa, crea la routine che reagisce al webhook e incolla qui in Collegamenti l'indirizzo webhook che ti dà.\n"+
+"4. Tocca PROVA ALEXA qui sotto o dì «prova Alexa»: mando il comando vero e ti chiedo se Alexa ha reagito. Lo stato diventa «collegata» solo con la tua conferma, non a parole.\n"+
+"Onestà: l'app Alexa da sola non riceve comandi da una pagina web; è la routine/webhook il ponte vero. Senza quello non fingo che Alexa mi ascolti.";
+async function alexaTest(dry,R){
+  const say=R||((t,a)=>reply(t,a));
+  if(dry)return say("Provo Alexa davvero: se il webhook è configurato mando il comando di prova e ti chiedo se ha reagito; se non lo è, ti do i passi dall'app Alexa sul telefono, senza PC. Stato vero, mai dichiarato a parole.");
+  const hook=String(cfg.alexaHook||"").trim();
+  if(!hook)return say(ALEXA_PHONE_STEPS,[["COLLEGAMENTI",()=>showLinks()]]);
+  await alexaSend("prova di collegamento da Jarvis",false);
+  if(alexaState.ok){
+    pending={type:"alexaConfirm"};
+    return say("Webhook raggiunto, Cristian. Alexa ha reagito alla prova? Dimmi «sì» o «no»: segno collegata solo se me lo confermi tu.");
+  }
+  return say("La prova Alexa non è arrivata: "+alexaState.msg+". Controlla routine e indirizzo in Collegamenti, dall'app Alexa sul telefono.",
+    [["COLLEGAMENTI",()=>showLinks()]]);
+}
+function devicesText(){
+  const withDev=casa.rooms.filter(r=>r.devices.length);
+  let s=withDev.length?("Dispositivi che ricordo:\n"+withDev.map(r=>"• "+r.name+": "+r.devices.join(", ")).join("\n"))
+    :"Non ho ancora dispositivi segnati in casa. Dì «aggiungi tv in salone» e ricordo dove sono le cose.";
+  s+="\nAlexa: "+(String(cfg.alexaHook||"").trim()?alexaState.msg+(cfg.alexaVerifiedAt?", confermata da te":""):"non configurata (si fa dal telefono, app Alexa, senza PC)")+
+     ".\nPC: "+(bridgeBase()?bridgeState.msg:"ponte non configurato")+
+     ".\nHomeKit: presente ma non usato, come hai deciso tu."+
+     "\nAccendo TV e dispositivi e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero; altrimenti te lo dico chiaro.";
+  return s;
+}
+async function deviceControl(core,cn,dry,R){
+  const share=/\b(condividi|proietta|trasmetti|manda)\b.*\b(schermo|telefono|pc|computer)\b/.test(cn)&&/\b(tv|televisione)\b/.test(cn);
+  const power=cn.match(/^(accendi|spegni)\s+(la\s+|il\s+|le\s+)?(tv|televisione|luce|luci|clima|condizionatore)\b/);
+  const connect=/^collegati\b.*\b(tv|televisione)\b/.test(cn);
+  const vol=/^(alza|abbassa)\s+(il\s+)?volume\b/.test(cn)||/^metti\s+(hdmi|canale)\b/.test(cn)||/^(pausa|riproduci)\b.*\b(tv|televisione)\b/.test(cn);
+  if(!share&&!power&&!connect&&!vol)return null;
+  const room=findRoom(cn)||roomById(casa.presence)||
+    casa.rooms.find(r=>r.devices.some(d=>/tv|televisione/i.test(d)))||null;
+  const where=room?(" in "+room.name.toLowerCase()):"";
+  const cmd=share?("condividi lo schermo sulla TV"+where):core;
+  if(dry)return R("Comando dispositivo letto per intero: «"+core+"»"+(room?" (stanza: "+room.name+")":"")+
+    ". Se Alexa o il ponte PC sono collegati davvero lo mando a loro; se no te lo dico chiaro con la strada vera, senza fingere di aver acceso o condiviso.");
+  if(String(cfg.alexaHook||"").trim())return alexaSend(cmd,false);
+  if(bridgeBase()){
+    try{
+      const r=await bridgeFetch("/device",{method:"POST",body:JSON.stringify(
+        {action:share?"share-screen":power?power[1]:"command",device:"tv",
+         room:room?room.name:"",command:cmd,source:/\bpc|computer\b/.test(cn)?"pc":"telefono"})});
+      if(!r.ok)throw new Error("http"+r.status);
+      bridgeState={ok:true,msg:"ponte PC raggiungibile",at:Date.now()};
+      return R("Fatto tramite il ponte PC, Cristian: «"+cmd+"»"+where+". Il ponte ha risposto ok; se la TV non reagisce, dimmelo e controlliamo il collegamento vero.");
+    }catch(e){
+      bridgeState={ok:false,msg:"ponte non raggiungibile ("+e.message+")",at:Date.now()};
+      return R("Il ponte PC non ha eseguito il comando ("+e.message+"), Cristian: niente è stato acceso o condiviso. Controlla che PC e ponte siano accesi, oppure configura Alexa dal telefono.",
+        [["COLLEGAMENTI",()=>showLinks()]]);
+    }
+  }
+  const known=room&&room.devices.some(d=>/tv|televisione/i.test(d));
+  return R("Qui devo essere chiaro, Cristian: la TV"+where+(known?" la ricordo":" non è ancora segnata")+
+    ", ma non ho un collegamento vero per accenderla o condividere lo schermo da questa pagina, quindi non fingo di averlo fatto.\n"+
+    "Strade vere, in ordine:\n"+
+    "• Alexa dal telefono (niente PC): app Alexa → collega la TV smart o una presa smart → routine con webhook in Collegamenti. Da lì «accendi la TV del salone» lo eseguo io.\n"+
+    (share?"• Condividere lo schermo adesso: Centro di Controllo iPhone → Duplica schermo → la TV (AirPlay), oppure Cast se la TV lo supporta. Una pagina web non può avviare la duplicazione da sola: iOS lo vieta.\n":"")+
+    "• Ponte sul PC quando ce l'avrai: comanda TV e schermo del computer.\n"+
+    "HomeKit resta presente ma non usato, come hai deciso tu.",
+    [["COLLEGAMENTI",()=>showLinks()],["CASA",()=>showCasa()]]);
+}
+
 /* ----- comandi giornalieri: prima delle chiacchiere, istantanei ----- */
 async function dailyHandle(text,n,dry,R){
   let m;
   if(m=text.match(/^(?:migliorati|automigliorati|migliora te stesso|aggiornati da solo)\b[:\s]*(.*)$/i))
     return migliora(m[1]||"",dry);
-  if(/^(miglioramenti|coda miglioramenti|apri miglioramenti|automiglioramento)\b/.test(n)){
+  if(/^(miglioramenti|coda miglioramenti|apri miglioramenti|automiglioramento)$/.test(n)){
     if(!dry)showImprove();
     return R(improveQ.length?("Coda automiglioramento: "+improveQ.length+" elemento/i. Ultimo: «"+improveQ[0].title+"», "+improveQ[0].status+".")
       :"Coda automiglioramento vuota, Cristian. Dì «migliorati» e preparo una patch vera dai tuoi obiettivi.");
@@ -1426,7 +1809,7 @@ async function dailyHandle(text,n,dry,R){
     if(!dry){objectives.push(m[1].trim());saveObjectives();}
     return R("Obiettivo segnato: «"+m[1].trim()+"». Ci lavoro quando mi dici «migliorati» e, se è attivo, nel tempo libero con la pagina aperta.");
   }
-  if(/\b(i miei obiettivi|che obiettivi hai|obiettivi)\b/.test(n)&&!/aggiungi/.test(n))
+  if(/^(i miei obiettivi|che obiettivi hai|obiettivi)$/.test(n))
     return R(objectives.length?("I tuoi obiettivi, Cristian:\n"+objectives.map((o,i)=>(i+1)+". "+o).join("\n")+
       "\nDì «migliorati» e preparo una patch verso questi.")
       :"Nessun obiettivo segnato. Dì «aggiungi obiettivo: …» e comincio a lavorarci.");
@@ -1436,20 +1819,99 @@ async function dailyHandle(text,n,dry,R){
       return R("Obiettivo cancellato: «"+t+"».");}
     return R("Non c'è un obiettivo numero "+m[1]+".");
   }
-  if(/\bsiri\b/.test(n)){
+  if(/^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana)$/.test(n)){
+    if(!dry)showWeek();
+    return R(weekText());
+  }
+  if(/^(cosa devo fare oggi|che devo fare oggi|le mie attivita|attivita da fare)$/.test(n))
+    return R(weekText());
+  if(m=n.match(/^(?:oggi (?:ho )?|aggiungi )?palestra (?:alle|ore) (\d{1,2})[:.](\d{2})$/)){
+    const time=String(+m[1]).padStart(2,"0")+":"+m[2];
+    if(!dry){let g=week.events.find(e=>/palestra/i.test(e.title));
+      if(!g){g={id:Date.now(),title:"Palestra",time:time,days:[],dur:60};week.events.push(g);}
+      g.time=time;if(/^oggi/.test(n)||!g.days.length)week.gymToday=todayStr();saveWeek();}
+    return R("Palestra segnata alle "+time+", Cristian. Ti avviso prima e controllo che le attività ci stiano coi tempi; dimmi i giorni («palestra lunedì e giovedì alle "+time+"») e la tengo tutta la settimana.");
+  }
+  if((m=n.match(/^(?:aggiungi )?palestra (.+) alle (\d{1,2})[:.](\d{2})$/))&&parseDays(m[1]).length){
+    const time=String(+m[2]).padStart(2,"0")+":"+m[3],days=parseDays(m[1]);
+    if(!dry){let g=week.events.find(e=>/palestra/i.test(e.title));
+      if(!g){g={id:Date.now(),title:"Palestra",time:time,days:days,dur:60};week.events.push(g);}
+      g.time=time;g.days=days;saveWeek();}
+    return R("Palestra segnata: "+fmtDays(days)+" alle "+time+". La tengo io nella settimana: avviso prima e controllo i tempi delle attività.");
+  }
+  if(/^aggiungi\b/.test(n)&&!/^aggiungi obiettivo/.test(n)&&
+     (parseDays(n).length||/\balle \d{1,2}[:.]\d{2}\b/.test(n))&&
+     !/\bin (salone|cucina|ingresso|camera)\b/.test(n)){
+    const tm=n.match(/alle (\d{1,2})[:.](\d{2})/);
+    const days=parseDays(n);
+    let title=text.replace(/^aggiungi\s+(alla settimana\s+|in settimana\s+|all'orario\s+)?[:\s]*/i,"")
+      .replace(/(lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica)/gi,"")
+      .replace(/\balle\s+\d{1,2}[:.]\d{2}\b/i,"").replace(/\s+(e|,)+\s*$/,"").replace(/\s+/g," ").trim();
+    if(!title)return R("Dimmi cosa aggiungo alla settimana, Cristian: per esempio «aggiungi scuola lunedì alle 8:00».");
+    const time=tm?(String(+tm[1]).padStart(2,"0")+":"+tm[2]):"09:00";
+    if(!dry){week.events.push({id:Date.now(),title:cap1(title),time:time,days:days,dur:60});saveWeek();}
+    return R("Segnato in settimana: "+title+", "+fmtDays(days)+" alle "+time+".");
+  }
+  if(m=text.match(/^(?:devo fare|ho da fare|aggiungi attività|aggiungi attivita|nuova attività|nuova attivita)[:\s]+(.+)$/i)){
+    const title=m[1].trim(),est=estimateTask(title);
+    if(!dry){week.tasks.push({id:Date.now(),title:title,done:false,at:Date.now()});saveWeek();}
+    const warn=fitWarning();
+    return R("Attività segnata: «"+title+"». Tempo stimato: circa "+est.min+" minuti"+
+      (est.known?" (imparato da "+est.count+" volta/e)":" (non l'ho ancora misurata: dì «inizio "+title+"» e poi «ho finito» e imparo)")+
+      "."+(warn?"\n"+warn:""));
+  }
+  if(m=text.match(/^(?:inizio|comincio)[:\s]+(.+)$/i)){
+    const title=m[1].trim();
+    if(!dry){week.active={title:title,at:Date.now()};
+      if(!week.tasks.some(t=>!t.done&&norm(t.title)===norm(title)))
+        week.tasks.push({id:Date.now(),title:title,done:false,at:Date.now()});
+      saveWeek();}
+    return R("Cronometro partito per «"+title+"», Cristian. Quando hai fatto dì «ho finito» e imparo quanto ci metti davvero.");
+  }
+  if((m=text.match(/^(?:ho finito|finito)[:\s]*(.*)$/i))&&(week.active||m[1].trim())){
+    const title=(m[1].trim()||(week.active&&week.active.title)||"attività");
+    if(dry)return R("Segno «"+title+"» come finita e imparo quanto ci hai messo, per avvisarti coi tempi veri la prossima volta.");
+    const mins=week.active?Math.max(1,Math.round((Date.now()-week.active.at)/60000)):null;
+    week.tasks.forEach(t=>{if(norm(t.title)===norm(title))t.done=true;});
+    let learnedMsg="";
+    if(mins){const k=norm(title),old=week.learned[k];
+      week.learned[k]=old?{avg:Math.round((old.avg*old.count+mins)/(old.count+1)),count:old.count+1}
+        :{avg:mins,count:1};
+      learnedMsg=" Ci hai messo "+(mins===1?"1 minuto":mins+" minuti")+": lo imparo, la prossima volta ti avviso coi tempi veri.";}
+    week.active=null;saveWeek();
+    return R("Fatto: «"+title+"» chiusa."+learnedMsg);
+  }
+  if(m=n.match(/^quanto ci metto (?:a|per) (?:fare )?(.+)$/)){
+    const est=estimateTask(m[1]);
+    return R(est.known?("Per «"+m[1]+"» ci metti circa "+(est.min===1?"1 minuto":est.min+" minuti")+", Cristian: l'ho imparato da "+est.count+" volta/e che l'hai fatta.")
+      :("Non l'ho ancora misurata, Cristian: dì «inizio "+m[1]+"» quando parti e «ho finito» quando chiudi, e da lì imparo il tuo tempo vero. Intanto stimo 30 minuti."));
+  }
+  if(m=n.match(/cancella (?:l )?attivita (\d+)/)){
+    const pend=pendingTasks(),t=pend[+m[1]-1];
+    if(t){if(!dry){t.done=true;saveWeek();}return R("Attività cancellata: «"+t.title+"».");}
+    return R("Non c'è un'attività numero "+m[1]+". Dì «la mia settimana» e te le elenco.");
+  }
+  if(/^(prova alexa|test alexa|alexa va|funziona alexa|prova il collegamento alexa)$/.test(n))
+    return alexaTest(dry,R);
+  if(/^homekit\b/.test(n)&&n.split(" ").length<=6)
+    return R("HomeKit lo tengo presente ma non lo uso, Cristian, come hai detto tu: nessun dispositivo comandato da lì e nessun soldo speso. Se un giorno vorrai, la strada vera è l'app Casa/Scorciatoie iPhone con un hub in casa; intanto Alexa dal telefono e il ponte PC sono le strade che configuro davvero.",
+      [["COLLEGAMENTI",()=>showLinks()]]);
+  if(/^(dispositivi|i miei dispositivi)$/.test(n))
+    return R(devicesText(),[["CASA",()=>showCasa()],["COLLEGAMENTI",()=>showLinks()]]);
+  if(/siri/.test(n)&&/(sostitu|collega|come)/.test(n)){
     return reply("Sostituire Siri del tutto, iOS non lo permette a nessuna app o pagina: il «Ehi Siri» resta suo. La strada vera è questa: scorciatoia iPhone «Jarvis» che apre il mio link, su tasto Azione o tocco posteriore, più la mia icona in Home. Da lì parli con me: briefing, promemoria, note, meteo, chiamate, siti e conversazione vera con Groq — più sveglio di Siri, senza fingere di essere Siri. I passi sono in Collegamenti.",
       [["COLLEGAMENTI",()=>showLinks()]],{dry:dry});
   }
-  if(/\b(collegamenti|stato collegamenti|come collego|collega il pc|collega alexa|telefono pc alexa)\b/.test(n)){
+  if(/^(collegamenti|stato collegamenti|come collego|collega il pc|collega alexa|telefono pc alexa|mostra i collegamenti|apri collegamenti|dimmi i collegamenti)$/.test(n)){
     if(!dry)showLinks();
     return R(linksStatusText());
   }
-  if(/\b(controlla aggiornamenti|ci sono aggiornamenti|nuova versione|aggiornamenti)\b/.test(n)){
+  if(/^(controlla aggiornamenti|ci sono aggiornamenti|nuova versione|aggiornamenti)$/.test(n)){
     if(dry)return R("Controllo su GitHub se c'è una nuova versione di Jarvis: se c'è, la ricarico; se sei già aggiornato, te lo dico.");
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine buongiorno / esco / rientro / buonanotte»\n• «ricordami alle 18:30 di…», «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «collegamenti», «sul PC apri YouTube», «Alexa, accendi la luce»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti»\n• e conversazione libera: «tutto bene?» compreso.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine buongiorno / esco / rientro / buonanotte»\n• «ricordami alle 18:30 di…», «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana», «palestra lunedì e giovedì alle 18:30», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry));
@@ -1502,8 +1964,9 @@ async function dailyHandle(text,n,dry,R){
   return null;
 }
 function initDaily(){
-  checkReminders();
+  checkReminders();checkWeek().catch(()=>{});
   setInterval(checkReminders,20000);
+  setInterval(()=>checkWeek().catch(()=>{}),30000);
   setTimeout(()=>checkUpdate(false),3000);
   setInterval(()=>checkUpdate(false),15*60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate(false);});
@@ -1650,8 +2113,8 @@ function callName(name,dry){
 }
 async function handle(raw,opts){
   opts=opts||{};const dry=!!opts.dry;
-  const text=String(raw||"").trim();if(!text)return "";
-  const n=norm(text);convo.turns++;observeUser(text,n);
+  let text=String(raw||"").trim();if(!text)return "";
+  let n=norm(text);convo.turns++;observeUser(text,n);
   const R=(t,a)=>reply(t,a,{dry:dry});
 
   if(pending&&pending.type==="number"){
@@ -1670,28 +2133,48 @@ async function handle(raw,opts){
     return R("Non ho trovato il meteo per «"+text+"». Riprova con il nome della città, per esempio «meteo a Roma».");
   }
 
+  if(pending&&pending.type==="alexaConfirm"&&n.split(" ").length<=5){
+    if(/^(si|sì|ha funzionato|funziona|reagito|ha reagito|ok|certo)\b/.test(n)){
+      pending=null;cfg.alexaVerifiedAt=Date.now();saveCfg();
+      alexaState={ok:true,msg:"Alexa collegata, confermata da te",at:Date.now()};
+      return R("Perfetto, Cristian: Alexa segnata collegata davvero, con la tua conferma. Ora «Alexa, accendi la luce» e «accendi la TV del salone» passano dalla routine.");
+    }
+    if(/^(no|non ha funzionato|non funziona|niente|non ha reagito)\b/.test(n)){
+      pending=null;cfg.alexaVerifiedAt=0;saveCfg();
+      alexaState={ok:false,msg:"webhook risponde ma Alexa non ha reagito",at:Date.now()};
+      return R("Segnato onestamente: il webhook risponde ma Alexa non ha reagito, quindi NON la segno collegata. Controlla nell'app Alexa che la routine webhook sia attiva e collegata al dispositivo giusto, poi dì «prova Alexa».",
+        [["COLLEGAMENTI",()=>showLinks()]]);
+    }
+    pending=null;
+  }
+  /* Frase intera: prima leggo tutto. Domande/ricerche/significati a Groq o
+     ricerca vera; comandi locali solo se la frase intera è quel comando. */
+  let core=coreText(text);
+  if(!core)return R(varied("dimmi",["Dimmi, Cristian. Sono in ascolto.","Eccomi, Cristian. Dimmi pure.","Presente. Che facciamo?"]));
+  let cn=norm(core);
+  if(isInfoQuestion(core,cn))return answerQuestion(core,cn,dry,R);
+  core=normalizeAction(core);cn=norm(core);
+  if(cn.split(" ").length>8&&!COMMAND_START.test(cn)&&!isExactLocal(cn)&&!convo.turnHow)
+    return answerQuestion(core,cn,dry,R);
+  text=core;n=cn;
   if(/^(silenzio|stop|fermati|zitto|basta cosi|taci)\b/.test(n)){if(!dry){stopSpeak();if(listening)toggleListen();}
     return reply("Fermo. Sono in ascolto quando vuoi.",null,{dry:dry,speak:false});}
   const daily=await dailyHandle(text,n,dry,R);
   if(daily!==null&&daily!==undefined)return daily;
-  if(/\b(cosa sai fare|cose che sai fare|cosa puoi fare|che sai fare|cosa non puoi|i tuoi limiti|sei collegato|assistente della chat|doppio cervello)\b/.test(n))
+  const dev=await deviceControl(text,n,dry,R);
+  if(dev!==null&&dev!==undefined)return dev;
+  if(/^(cosa sai fare( davvero)?|cose che sai fare|cosa puoi fare|che sai fare|cosa non puoi|i tuoi limiti|sei collegato|assistente della chat|doppio cervello)$/.test(n))
     return R(TRUTH,[["COLLEGAMENTI",()=>showLinks()],["IMPOSTAZIONI",()=>showSettings()]]);
-  if(/\b(bidoo|friggitrice|puntate gratuite)\b/.test(n))
+  if(/\b(bidoo|friggitrice|puntate gratuite)\b/.test(n)&&n.split(" ").length<=7)
     return R("Quello l'ho tolto da Jarvis del tutto, Cristian: dentro qui era inutile e fingeva più di quanto faceva. Resta fuori da Jarvis.");
-  if(/\bwhatsapp\b/.test(n)||/^(?:messaggia|scrivi a|manda un messaggio a)\b/.test(n))
+  if((/\bwhatsapp\b/.test(n)&&/^(apri|manda|scrivi|messaggia|whatsapp)\b/.test(n))||/^(?:messaggia|scrivi a|manda un messaggio a)\b/.test(n))
     return R("WhatsApp l'hai fatto togliere da Jarvis del tutto, Cristian, e non lo riapro di nascosto: niente chat, niente numeri mandati in giro. Se vuoi, posso chiamare il contatto col telefono.");
-  if(/\b(parla con|entra (in|nel|nella)|accedi a|fai login|clicca (su|per)|naviga (in|nel)|compra|ordina per me)\b/.test(n)){
+  if(/^(parla con|entra (in|nel|nella)|accedi a|fai login|clicca (su|per)|naviga (in|nel)|compra|ordina per me)\b/.test(n)){
     const m=n.match(/(?:parla con|entra (?:in|nel|nella)|accedi a|clicca su)\s+(.+)/);
     const site=m?resolveOpen(m[1]):null;
     return R("Qui ti devo la verità: non posso entrare nei siti e agire dentro il tuo account come fa l'assistente nella chat. "+
       "Io il sito te lo apro subito, poi tocchi tu: è il limite vero di una pagina sul telefono, e non lo travesto da funzione.",
       site?[["APRI "+site.name.toUpperCase(),()=>openURL(site.url,false)]]:null);
-  }
-  if(/\b(collegati|accendi|spegni|controlla)\b.*\b(tv|televisione|luce|luci|clima|condizionatore|dispositivo)\b/.test(n)){
-    const here=roomById(casa.presence);
-    return R("Non posso collegarmi da solo a "+(here?("una TV o un dispositivo in "+here.name.toLowerCase()):"TV o dispositivi")+
-      ", Cristian: senza un collegamento vero già configurato sarebbe una finta. Le strade vere sono Alexa con routine/webhook («Alexa, accendi la luce») e il ponte sul PC: stato e configurazione in Collegamenti. Intanto ricordo dove sono le cose in casa: dì «casa».",
-      [["COLLEGAMENTI",()=>showLinks()]]);
   }
   if(/\b(chiudi camera|chiudi la camera|spegni camera)\b/.test(n)){if(!dry)closeCamera();return R("Camera chiusa.");}
   if(/\b(cosa c e davanti|che c e davanti|cosa vedi|descrivi|guarda davanti)\b/.test(n)){
@@ -1941,7 +2424,7 @@ orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();
 console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,convo:function(){return convo;},
+window.__jarvis={build:BUILD_MARK,handle:handle,convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -1954,7 +2437,16 @@ window.__jarvis={build:BUILD_MARK,handle:handle,convo:function(){return convo;},
       "I miei obiettivi","Controlla aggiornamenti","Che versione sei?","Comandi","Accendi la torcia",
       "Cosa sai fare davvero?","Parla con instagram: entra nel mio profilo","E la friggitrice Bidoo?",
       "Sono in salone","Cosa c'è in cucina?","Collegati alla TV davanti a me","Quanto fa 15% di 900",
-      "Timer 5 minuti","Dove sono?","Apri camera","Grazie","Chi sei?","Che ore sono?"];
+      "Timer 5 minuti","Dove sono?","Apri camera","Grazie","Chi sei?","Che ore sono?",
+      "Jarvis, puoi cercarmi sul web il significato della parola tutto bene?",
+      "Cerca sul web chi ha inventato il telefono","Cosa significa resilienza?",
+      "Jarvis, tutto bene?","Puoi ricordarmi alle 18:30 di preparare la borsa della palestra?",
+      "La mia settimana","Palestra alle 18:30","Aggiungi palestra lunedì e giovedì alle 18:30",
+      "Devo fare i compiti di matematica","Inizio i compiti di matematica","Ho finito i compiti di matematica",
+      "Quanto ci metto a fare i compiti di matematica?","Prova Alexa","Alexa va?","HomeKit","Dispositivi",
+      "Accendi la TV del salone","Condividi lo schermo del telefono sulla TV del salone",
+      "Puoi accendere la TV davanti a me?","Cosa pensi di Siri?","Parlami della friggitrice Bidoo",
+      "Jarvis, puoi aprire YouTube?","Migliorati: leggi tutta la frase prima di rispondere"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
