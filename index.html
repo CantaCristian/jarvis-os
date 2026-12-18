@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="settimana-malleabile">
+<meta name="jarvis-build" content="groq-gpt-oss">
 <meta name="description" content="Jarvis: assistente giornaliero di Cristian. Parla e risponde, routine, promemoria, note, meteo, chiamate e siti. Telefono, PC e Alexa collegati quando il collegamento è vero, automiglioramento con la parola «migliorati». Dichiara cosa può fare davvero e cosa no.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -339,7 +339,7 @@ function detectMood(raw,n){
   if(/\b(sto|mi sento) (uno |da )?schifo\b/.test(n)||/\bsono a pezzi\b/.test(n))return mk("male","sei a pezzi");
   if(/\b(sono|mi sento) (un po )?giu\b/.test(n))return mk("male","sei giù");
   if(/\bcosi cosi\b/.test(n)||/^(insomma|male|malissimo|non tanto bene)[. ]*$/.test(n))return mk("male","stai così così");
-  if(m=n.match(/\b(triste|arrabbiato|nervoso|ansioso|preoccupato|stressato)\b/))return mk("male","sei "+m[1],true);
+  if(m=n.match(/\b(triste|arrabbiat[oa]|nervos[oa]|ansios[oa]|preoccupat[oa]|stressat[oa])\b/))return mk("male","sei "+m[1].replace(/a$/,"o"),true);
   const negStanco=/\bnon (sono|sto|mi sento) (molto |un po |troppo )?stanc[oa]\b/.test(n);
   if(!negStanco){
     if(/\bnon ho dormito\b/.test(n))return mk("stanco","non hai dormito");
@@ -351,7 +351,7 @@ function detectMood(raw,n){
   if(/\bsto (molto |davvero |abbastanza )?bene\b/.test(n)||/\bbenissimo\b/.test(n)||/\balla grande\b/.test(n)||/\bmi sento bene\b/.test(n))return mk("bene","stai bene");
   if(/\b(tutto bene anche io|anche io tutto bene|io tutto bene|io sto bene)\b/.test(n))return mk("bene","stai bene");
   if(/^(bene|bene grazie|tutto bene grazie|abbastanza bene|molto bene)[. ]*$/.test(n))return mk("bene","stai bene");
-  if(m=n.match(/\b(felice|contento|gasato|carico|motivato)\b/))return mk("bene","sei "+m[1],true);
+  if(m=n.match(/\b(felice|content[oa]|gasat[oa]|caric[oa]|motivat[oa])\b/))return mk("bene","sei "+m[1].replace(/a$/,"o"),true);
   if(/\bnon (sto|mi sento) male\b/.test(n))return mk("bene","non stai male");
   if(negStanco)return mk("bene","non sei stanco");
   return null;
@@ -857,6 +857,16 @@ function localChat(raw,n,dry){
       "Carica registrata, Cristian. La usiamo per qualcosa di bello?",
       "Bene così. Io sono acceso, tu sei in forma: che apriamo o che facciamo?"]));
   }
+  if(convo.turnMood&&convo.turnMood.kind==="male"&&/\bstacchiamo\b|\bstressat[oa]\b|\bstress\b/.test(n)){
+    convo.lastQ="followMale";convo.lastQTurn=convo.turns;
+    return uniqueReply(()=>varied("stacca",[
+      "Stacchiamo, Cristian. Sei un po' stressato: niente pensieri pesanti per un po'. Vuoi musica, un video leggero o chiacchiere?",
+      "Va bene, stacchiamo la testa: lo stress lo lasciamo fuori dalla porta: preferisci distrarti o parlarne piano?",
+      "Ci sta, Cristian: sei stressato, rallentiamo insieme: ti apro qualcosa di leggero o restiamo in chiacchiere?",
+      "Stacchiamo davvero. Sei stressato e non serve aggiungere altro: musica, video o silenzio in compagnia?",
+      "Ok, stacchiamo: pausa mentale dallo stress. Dimmi tu il ritmo: distrazione leggera o due chiacchiere senza pensieri?",
+      "Stacchiamo la testa, Cristian. Io resto qui con te: che ti farebbe staccare meglio adesso?"]));
+  }
   if(convo.turnMood&&convo.turnMood.kind==="male"){
     convo.lastQ="followMale";convo.lastQTurn=convo.turns;
     return uniqueReply(()=>varied("down",[
@@ -1016,57 +1026,160 @@ function systemPrompt(){
   (here?"Cristian è in "+here.name.toLowerCase()+". ":"")+
   (facts?"Cose che ti ha detto di ricordare:\n"+facts:"");
 }
+/* Modelli Groq attuali self-serve: gpt-oss-120b principale, gpt-oss-20b
+   riserva. I vecchi modelli di testo sono stati ritirati per le chiavi
+   free/developer: se Groq risponde che un modello non esiste più (404),
+   riprovo da solo col modello di riserva e, se serve, leggo la lista dei
+   modelli della chiave e scelgo un modello di testo disponibile.
+   A Cristian non mostro mai codici http: o rispondo, o dico in italiano
+   cosa è successo. */
+const GROQ_TEXT_MODELS=["openai/gpt-oss-120b","openai/gpt-oss-20b"];
+const GROQ_RETIRED=/llama-3[.-]/i;
+function groqErr(status,detail){
+  const e=new Error("groq");e.status=status||0;e.detail=String(detail||"");
+  e.isModel=status===404||/model_not_found|decommission|model[^.]{0,60}(not found|does not exist|not available|retired)/i.test(e.detail);
+  return e;
+}
+async function groqErrFromRes(res){
+  let detail="";try{detail=await res.text();}catch(e){}
+  try{const j=JSON.parse(detail);if(j.error)detail=(j.error.code||"")+" "+(j.error.message||detail);}catch(e){}
+  return groqErr(res.status,detail.slice(0,500));
+}
+function groqFriendly(e){
+  const st=e&&e.status;
+  if(st===401||st===403)return "La chiave Groq non viene accettata: controllala in Impostazioni";
+  if(st===429)return "Ho raggiunto per un attimo il limite gratuito di Groq: aspetta qualche secondo e riprova";
+  if(e&&e.message&&e.message!=="groq"&&!/^http\d+$/.test(e.message)&&!st)return e.message;
+  return "Il cervello Groq non ha risposto, forse la rete";
+}
+function groqQueue(saved){
+  const extra=String(saved||"").trim();
+  const q=[];
+  const add=m=>{if(m&&!GROQ_RETIRED.test(m)&&q.indexOf(m)<0)q.push(m);};
+  /* Un modello scoperto dalla lista della chiave va per primo: era stato
+     scelto proprio perché quelli noti non rispondevano più. */
+  if(extra&&GROQ_TEXT_MODELS.indexOf(extra)<0)add(extra);
+  GROQ_TEXT_MODELS.forEach(add);
+  return q;
+}
+function rememberGroqModel(field,model){
+  if(model&&cfg[field]!==model){cfg[field]=model;saveCfg();}
+}
+async function groqDiscover(key,kind,tried){
+  try{
+    const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),10000);
+    let res;
+    try{res=await fetch("https://api.groq.com/openai/v1/models",{signal:ctrl.signal,
+      headers:{"Authorization":"Bearer "+key}});}
+    finally{clearTimeout(to);}
+    if(!res.ok)return[];
+    const j=await res.json();
+    const ids=(Array.isArray(j.data)?j.data:[]).map(m=>m&&m.id).filter(id=>
+      typeof id==="string"&&id&&!GROQ_RETIRED.test(id)&&tried.indexOf(id)<0);
+    const rank=id=>/gpt-oss-120b/.test(id)?0:/gpt-oss-20b/.test(id)?1:/gpt-oss/.test(id)?2:
+      /compound/.test(id)?3:/qwen/.test(id)?4:/kimi/.test(id)?5:/llama-4/.test(id)?6:7;
+    const picked=kind==="vision"
+      ?ids.filter(id=>/scout|vision|multimodal|llama-4|qwen[^ ]*vl|[-/]vl[-/]/i.test(id))
+      :ids.filter(id=>!/whisper|tts|playai|orpheus|guard|embed|scout|vision|multimodal/i.test(id));
+    return picked.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b)).slice(0,4);
+  }catch(e){return[];}
+}
+function groqBody(model,extra){
+  const body=Object.assign({model:model},extra);
+  if(/gpt-oss/.test(model)){body.reasoning_effort=extra.stream?"low":"medium";body.include_reasoning=false;}
+  return body;
+}
 async function groqChat(text,opts){
+  opts=opts||{};
   const key=groqKey();if(!key)throw new Error("nokey");
-  const models=["llama-3.3-70b-versatile","llama-3.1-8b-instant"];
-  let lastErr=null;
-  for(const model of models){
+  const messages=[{role:"system",content:systemPrompt()}].concat(history.slice(-14),
+    (history.length&&history[history.length-1].role==="user"&&history[history.length-1].content===text&&!opts.extraContext)?[]:
+    [{role:"user",content:text+(opts.extraContext?"\n\nContesto trovato sul web adesso: usalo e rispondi diretto tu, citando la fonte in breve.\n"+opts.extraContext:"")}]);
+  let queue=groqQueue(cfg.groqModel),tried=[],discovered=false,lastErr=null;
+  while(queue.length){
+    const model=queue.shift();tried.push(model);
+    let span=null;
     try{
-      const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),30000);
-      const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:ctrl.signal,
-        headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-        body:JSON.stringify({model:model,stream:true,temperature:.75,max_tokens:700,
-          messages:[{role:"system",content:systemPrompt()}].concat(history.slice(-14),(history.length&&history[history.length-1].role==="user"&&history[history.length-1].content===text&&!opts.extraContext)?[]:[{role:"user",content:text+(opts.extraContext?"\n\nContesto trovato sul web adesso: usalo e rispondi diretto tu, citando la fonte in breve.\n"+opts.extraContext:"")}])})});
-      clearTimeout(to);
-      if(!res.ok){lastErr=new Error("http"+res.status);if(res.status===401||res.status===403)throw lastErr;continue;}
-      const span=opts.dry?null:addMsg("jv","…");
-      const reader=res.body.getReader(),dec=new TextDecoder();let buf="",full="",spoken=0;
-      mood="thinking";setStatus("penso…","busy");
-      while(true){const{done,value}=await reader.read();if(done)break;
-        buf+=dec.decode(value,{stream:true});
-        const lines=buf.split("\n");buf=lines.pop();
-        for(const line of lines){const t=line.trim();if(!t.startsWith("data:"))continue;
-          const data=t.slice(5).trim();if(data==="[DONE]")continue;
-          try{const j=JSON.parse(data);const d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
-            if(d){full+=d;if(span){span.textContent=full;$("log").scrollTop=$("log").scrollHeight;}}}catch(e){}}}
+      const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
+      let full="";
+      try{
+        const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:ctrl.signal,
+          headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+          body:JSON.stringify(groqBody(model,{stream:true,temperature:.75,
+            max_tokens:/gpt-oss/.test(model)?1400:700,messages:messages}))});
+        if(!res.ok)throw await groqErrFromRes(res);
+        span=opts.dry?null:addMsg("jv","…");
+        const reader=res.body.getReader(),dec=new TextDecoder();let buf="";
+        mood="thinking";setStatus("penso…","busy");
+        while(true){const{done,value}=await reader.read();if(done)break;
+          buf+=dec.decode(value,{stream:true});
+          const lines=buf.split("\n");buf=lines.pop();
+          for(const line of lines){const t=line.trim();if(!t.startsWith("data:"))continue;
+            const data=t.slice(5).trim();if(data==="[DONE]")continue;
+            try{const j=JSON.parse(data);const d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+              if(d){full+=d;if(span){span.textContent=full;$("log").scrollTop=$("log").scrollHeight;}}}catch(e){}}}
+      }catch(e){if(!full.trim())throw e;/* risposta già arrivata: la tengo */}
+      finally{clearTimeout(to);}
       full=full.trim();
-      if(!full)throw new Error("empty");
+      if(!full)throw groqErr(0,"empty");
+      rememberGroqModel("groqModel",model);
       if(span)span.textContent=full;
       history.push({role:"assistant",content:full});if(history.length>24)history=history.slice(-24);
       if(!opts.dry)speak(full);
       mood="idle";readyStatus();
       return full;
-    }catch(e){lastErr=e;if(String(e.message).startsWith("http401")||String(e.message).startsWith("http403"))break;}
+    }catch(e){
+      lastErr=e;
+      if(span&&span.parentNode)span.parentNode.remove();
+      if(e.status===401||e.status===403)break;
+      /* Modello ritirato, limite raggiunto o servizio giù: passo al
+         modello di riserva; finiti quelli noti, chiedo la lista alla
+         chiave e riprovo con un modello di testo disponibile. */
+      if(!queue.length&&!discovered){discovered=true;
+        queue=queue.concat(await groqDiscover(key,"text",tried));}
+    }
   }
   mood="idle";readyStatus();
-  throw lastErr||new Error("groq");
+  throw lastErr||groqErr(0,"groq");
 }
 async function groqVision(dataUrl,question){
-  const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+groqKey()},
-    body:JSON.stringify({model:"meta-llama/llama-4-scout-17b-16e-instruct",temperature:.4,max_tokens:400,
-      messages:[{role:"user",content:[{type:"text",text:question+" Rispondi in italiano, breve e concreto. Se non si capisce, dillo."},
-        {type:"image_url",image_url:{url:dataUrl}}]}]})});
-  if(!res.ok)throw new Error("http"+res.status);
-  const j=await res.json();
-  return j.choices[0].message.content.trim();
+  const key=groqKey();if(!key)throw new Error("nokey");
+  const saved=String(cfg.groqVisionModel||"").trim();
+  let queue=(saved&&!GROQ_RETIRED.test(saved))?[saved]:[],tried=[],discovered=false,lastErr=null;
+  if(!queue.length){discovered=true;queue=await groqDiscover(key,"vision",tried);}
+  while(queue.length){
+    const model=queue.shift();tried.push(model);
+    try{
+      const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
+      let res;
+      try{res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:ctrl.signal,
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+        body:JSON.stringify({model:model,temperature:.4,max_tokens:400,
+          messages:[{role:"user",content:[{type:"text",text:question+" Rispondi in italiano, breve e concreto. Se non si capisce, dillo."},
+            {type:"image_url",image_url:{url:dataUrl}}]}]})});}
+      finally{clearTimeout(to);}
+      if(!res.ok)throw await groqErrFromRes(res);
+      const j=await res.json();
+      const out=String(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();
+      if(!out)throw groqErr(0,"empty");
+      rememberGroqModel("groqVisionModel",model);
+      return out;
+    }catch(e){
+      lastErr=e;
+      if(e.status===401||e.status===403)break;
+      if(!queue.length&&!discovered){discovered=true;
+        queue=queue.concat(await groqDiscover(key,"vision",tried));}
+    }
+  }
+  if(!tried.length){const e=groqErr(0,"no-vision-model");e.noVision=true;throw e;}
+  throw lastErr||groqErr(0,"groq");
 }
 
 /* ---------- assistente giornaliero, collegamenti, automiglioramento ----------
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="settimana-malleabile";
+const BUILD_MARK="groq-gpt-oss";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1225,12 +1338,32 @@ function downloadFile(name,content,type){
 
 /* ----- «migliorati»: patch vera in coda, pubblicazione onesta ----- */
 async function groqOnce(messages,maxTokens){
-  const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+groqKey()},
-    body:JSON.stringify({model:"llama-3.3-70b-versatile",temperature:.4,max_tokens:maxTokens||1800,messages:messages})});
-  if(!res.ok)throw new Error("http"+res.status);
-  const j=await res.json();
-  return j.choices[0].message.content.trim();
+  const key=groqKey();if(!key)throw new Error("nokey");
+  let queue=groqQueue(cfg.groqModel),tried=[],discovered=false,lastErr=null;
+  while(queue.length){
+    const model=queue.shift();tried.push(model);
+    try{
+      const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),90000);
+      let res;
+      try{res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:ctrl.signal,
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+        body:JSON.stringify(groqBody(model,{temperature:.4,
+          max_tokens:(maxTokens||1800)+(/gpt-oss/.test(model)?1500:0),messages:messages}))});}
+      finally{clearTimeout(to);}
+      if(!res.ok)throw await groqErrFromRes(res);
+      const j=await res.json();
+      const out=String(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();
+      if(!out)throw groqErr(0,"empty");
+      rememberGroqModel("groqModel",model);
+      return out;
+    }catch(e){
+      lastErr=e;
+      if(e.status===401||e.status===403)break;
+      if(!queue.length&&!discovered){discovered=true;
+        queue=queue.concat(await groqDiscover(key,"text",tried));}
+    }
+  }
+  throw lastErr||groqErr(0,"groq");
 }
 function improveRequestText(item){
   return "Jarvis — richiesta di automiglioramento pronta per la pubblicazione\n"+
@@ -1296,10 +1429,10 @@ async function migliora(goal,dry,opts){
   }catch(e){
     mood="idle";readyStatus();
     const item={id:Date.now(),at:Date.now(),goal:goal,title:"Richiesta da riprovare",
-      why:"Generazione patch non riuscita ("+e.message+"): la richiesta resta in coda, nessuna modifica applicata.",
+      why:"Generazione patch non riuscita ("+groqFriendly(e)+"): la richiesta resta in coda, nessuna modifica applicata.",
       patch:"",tests:["Tutto bene?"],rollback:"Nessuna modifica applicata.",status:"in attesa"};
     improveQ.unshift(item);saveImprove();
-    return say("Non sono riuscito a generare la patch ("+e.message+"), Cristian, e non fingo di averlo fatto. La richiesta «"+goal+"» è in coda: riprova con «migliorati» o copiala in chat.",
+    return say("Non sono riuscito a generare la patch, Cristian ("+groqFriendly(e)+"), e non fingo di averlo fatto. La richiesta «"+goal+"» è in coda: riprova con «migliorati» o copiala in chat.",
       [["VEDI CODA",()=>showImprove()]]);
   }
 }
@@ -1571,14 +1704,22 @@ async function answerQuestion(core,cn,dry,R){
     (groqKey()?"La mando a Groq":"Cerco davvero sul web")+
     " e ti rispondo diretto su «"+topic+"», senza «ho trovato questo, clicca tu» e senza leggere solo la parte che conosco.");
   const isSearch=/\b(cerca|cercami|ricerca|sul web|su internet|significato|definizione|cosa significa|che vuol dire)\b/.test(cn);
+  /* Frase di conversazione/umore (es. «stacchiamo un po' la testa, sono
+     stressato»): senza cervello rispondo io subito, niente ricerca web. */
+  if(!isSearch&&!groqKey()&&(convo.turnMood||convo.turnHow)){
+    const chat=localChat(core,cn,dry);if(chat)return R(chat);}
   let web=null;
   if(isSearch||!groqKey()){setStatus("cerco e leggo io…","busy");try{web=await webAnswer(core,cn);}catch(e){}}
   if(groqKey()){
     try{return await groqChat(core,{extraContext:web?(web.text+" (fonte: "+web.source+")"):""});}
     catch(e){
       if(web)return R(web.text+"\n\nFonte: "+web.source+".");
-      return R("Groq non ha risposto ("+e.message+") e la ricerca non mi ha dato una risposta sicura: non invento. Riprova tra poco, Cristian.",
-        [["RIPROVA",()=>submitText(core)]]);
+      if(!isSearch&&e.status!==401&&e.status!==403&&(convo.turnMood||convo.turnHow)){
+        const chat=localChat(core,cn,dry);if(chat)return R(chat);}
+      return R(groqFriendly(e)+". La ricerca non mi ha dato una risposta sicura, Cristian: non invento.",
+        (e.status===401||e.status===403)
+          ?[["IMPOSTAZIONI",()=>showSettings()],["RIPROVA",()=>submitText(core)]]
+          :[["RIPROVA",()=>submitText(core)]]);
     }
   }
   readyStatus();
@@ -2354,7 +2495,9 @@ async function describeView(question){
   cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
   try{const txt=await groqVision(cv.toDataURL("image/jpeg",.72),question||"Cosa c'è davanti a me?");
     return reply(txt);}
-  catch(e){return reply("Ho provato a guardare ma la descrizione non è arrivata ("+e.message+"). La camera resta aperta: quello che vedi tu è quello che c'è.");}
+  catch(e){return reply(e.noVision
+    ?"Camera aperta, Cristian, ma con la tua chiave adesso non c'è un modello che guardi le immagini: non invento cosa c'è davanti a te. Quello che vedi tu è quello che c'è."
+    :"Ho provato a guardare ma la descrizione non è arrivata, Cristian ("+groqFriendly(e)+"). La camera resta aperta: quello che vedi tu è quello che c'è.");}
 }
 
 /* ---------- microfono: riconoscimento del browser o Whisper con la sua chiave ---------- */
@@ -2396,11 +2539,11 @@ async function recordWhisper(){
         fd.append("model","whisper-large-v3-turbo");fd.append("language","it");
         const res=await fetch("https://api.groq.com/openai/v1/audio/transcriptions",
           {method:"POST",headers:{"Authorization":"Bearer "+groqKey()},body:fd});
-        if(!res.ok)throw new Error("http"+res.status);
+        if(!res.ok)throw await groqErrFromRes(res);
         const j=await res.json();readyStatus();
         if(j.text&&j.text.trim())submitText(j.text.trim());
         else reply("Non ho capito la registrazione, Cristian. Riprova o scrivimi.");
-      }catch(e){readyStatus();reply("Trascrizione non riuscita ("+e.message+"). Scrivimi pure, rispondo lo stesso.");}};
+      }catch(e){readyStatus();reply("Trascrizione non riuscita, Cristian ("+groqFriendly(e)+"). Scrivimi pure, rispondo lo stesso.");}};
     recorder.start();setListening(true);
     setStatus("registro… tocca il microfono per finire","listen");
   }catch(e){reply("Microfono non aperto: permesso negato o non disponibile. Scrivimi qui sotto.");}
@@ -2618,10 +2761,10 @@ async function handle(raw,opts){
     catch(e){
       const chat=localChat(text,n,dry);
       if(chat)return R(chat);
-      if(String(e.message).includes("401")||String(e.message).includes("403"))
+      if(e.status===401||e.status===403)
         return R("La chiave Groq non viene accettata, Cristian: controllala in Impostazioni. Intanto non resto muto: azioni, note, casa e chiacchiere semplici funzionano lo stesso.",
           [["IMPOSTAZIONI",()=>showSettings()]]);
-      return R("Il cervello Groq non ha risposto ("+e.message+"), forse la rete. Non invento la risposta: riprova tra poco, intanto posso aprire, annotare e chiacchierare.",
+      return R(groqFriendly(e)+". Non invento la risposta, Cristian: intanto posso aprire, annotare e chiacchierare.",
         [["RIPROVA",()=>submitText(text)]]);
     }
   }
@@ -2693,8 +2836,8 @@ function showSettings(){
     if(!v){$("keymsg").textContent="Nessuna chiave da provare.";return;}
     $("keymsg").textContent="Provo…";
     try{const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{"Authorization":"Bearer "+v}});
-      $("keymsg").textContent=r.ok?"Chiave valida: Groq risponde. Salvala e parliamo.":"Groq rifiuta questa chiave ("+r.status+"). Controllala e riprova.";
-    }catch(e){$("keymsg").textContent="Rete non raggiungibile per la prova ("+e.message+"). La chiave potrebbe anche andare: salvala e chiedimi qualcosa.";}};
+      $("keymsg").textContent=r.ok?"Chiave valida: Groq risponde. Salvala e parliamo.":"Groq rifiuta questa chiave. Controllala e riprova.";
+    }catch(e){$("keymsg").textContent="Rete non raggiungibile per la prova. La chiave potrebbe anche andare: salvala e chiedimi qualcosa.";}};
   const dk=$("delkey");if(dk)dk.onclick=()=>{cfg.lkey="";saveCfg();LS.del("jarvis_groq_key");readyStatus();showSettings();};
   $("von").onclick=()=>{cfg.voice=true;saveCfg();showSettings();speak("Voce attiva, Cristian.");};
   $("voff").onclick=()=>{cfg.voice=false;saveCfg();stopSpeak();showSettings();};
@@ -2714,7 +2857,7 @@ async function submitText(t){
   addMsg("me",text);
   history.push({role:"user",content:text});if(history.length>24)history=history.slice(-24);
   try{await handle(text);}
-  catch(e){reply("Qualcosa si è inceppato ("+e.message+"), Cristian. Non resto muto: riprova, o dimmelo in un altro modo.");}
+  catch(e){reply("Qualcosa si è inceppato, Cristian. Non resto muto: riprova, o dimmelo in un altro modo.");}
   if(mood!=="speaking"&&mood!=="listening")readyStatus();
 }
 $("bar").addEventListener("submit",e=>{e.preventDefault();
@@ -2761,7 +2904,8 @@ window.__jarvis={build:BUILD_MARK,handle:handle,convo:function(){return convo;},
       "Quanto ci metto a fare i compiti di matematica?","Prova Alexa","Alexa va?","HomeKit","Dispositivi",
       "Accendi la TV del salone","Condividi lo schermo del telefono sulla TV del salone",
       "Puoi accendere la TV davanti a me?","Cosa pensi di Siri?","Parlami della friggitrice Bidoo",
-      "Jarvis, puoi aprire YouTube?","Migliorati: leggi tutta la frase prima di rispondere"];
+      "Jarvis, puoi aprire YouTube?","Migliorati: leggi tutta la frase prima di rispondere",
+      "Stacchiamo un po' la testa sono un po' stressata"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
