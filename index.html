@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="groq-gpt-oss">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian. Parla e risponde, routine, promemoria, note, meteo, chiamate e siti. Telefono, PC e Alexa collegati quando il collegamento è vero, automiglioramento con la parola «migliorati». Dichiara cosa può fare davvero e cosa no.">
+<meta name="jarvis-build" content="2026-12-19-voce-studio">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian. Parla e risponde, studio, routine, promemoria, note, liste, meteo, chiamate e siti. Telefono, PC e Alexa collegati quando il collegamento è vero, automiglioramento con la parola «migliorati». Dichiara cosa può fare davvero e cosa no.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,6 +186,7 @@ const greetWord=()=>{const h=new Date().getHours();return h<6?"Buonanotte":h<13?
 
 /* ---------- stato, chat, voce ---------- */
 let mood="idle",history=[],pending=null;
+let speakToken=0,micGranted=false,voiceNoteMode=false,currentAbort=null,bargeRecog=null,spokenNow="";
 function freshConvo(){return{lastQ:"",lastQTurn:-9,askedBefore:"",hisMood:"",moodAt:0,moodDetail:"",moodIntensity:"",moodQuote:"",moodBefore:"",
   turns:0,howStreak:0,lastHowAt:0,prevIntent:"",curIntent:"",prevUser:"",lastUser:"",turnMood:null,turnHow:false,
   prevMoodKind:"",followDepth:0,storyCount:0,usedReplies:[]};}
@@ -208,15 +209,57 @@ function addMsg(role,text,actions){
 let voiceIt=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();voiceIt=vs.find(v=>/^it/i.test(v.lang)&&/female|elsa|alice|federica/i.test(v.name))||vs.find(v=>/^it/i.test(v.lang))||null;}catch(e){}}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
-function stopSpeak(){try{speechSynthesis.cancel();}catch(e){}if(mood==="speaking"){mood="idle";readyStatus();}}
+function stopBarge(){if(bargeRecog){const r=bargeRecog;bargeRecog=null;try{r.onresult=null;r.onend=null;r.onerror=null;r.abort();}catch(e){}}}
+function stopSpeak(){speakToken++;spokenNow="";stopBarge();
+  try{speechSynthesis.cancel();}catch(e){}
+  if(mood==="speaking"){mood="idle";readyStatus();}}
+/* Interrompere parlando: mentre parlo, se il microfono è già stato concesso
+   una volta, ascolto «silenzio» e le frasi nuove. L'eco della mia voce lo
+   scarto confrontando le parole con quello che sto dicendo. */
+function startBarge(token){
+  if(cfg.bargeIn===false||!micGranted||listening||bargeRecog)return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return;
+  try{
+    const r=new SR();r.lang="it-IT";r.interimResults=true;r.continuous=true;
+    bargeRecog=r;
+    r.onresult=e=>{
+      if(token!==speakToken)return;
+      let interim="",final="";
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal)final+=e.results[i][0].transcript;
+        else interim+=e.results[i][0].transcript;}
+      const heard=norm(final||interim),spoken=norm(spokenNow);
+      if(/^(silenzio|stop|fermati|basta|zitto|taci)\b/.test(heard)&&spoken.indexOf(heard.split(" ")[0])<0){
+        stopSpeak();setStatus("fermo · dimmi pure","");return;}
+      if(final){
+        const words=heard.split(" ").filter(w=>w.length>2);
+        if(words.length<2)return;
+        const spokenWords=spoken.split(" ");
+        const overlap=words.filter(w=>spokenWords.indexOf(w)>=0).length/words.length;
+        if(overlap<0.55){const t=final.trim();stopSpeak();submitText(t);}
+      }
+    };
+    r.onerror=()=>{};
+    r.onend=()=>{if(bargeRecog===r)bargeRecog=null;
+      if(token===speakToken&&mood==="speaking")setTimeout(()=>startBarge(token),300);};
+    r.start();
+  }catch(e){bargeRecog=null;}
+}
 function speak(text){
   if(!cfg.voice||!("speechSynthesis" in window))return;
   const clean=String(text||"").replace(/[*_#`>]/g,"").trim();if(!clean)return;
   stopSpeak();
+  const token=++speakToken;spokenNow=clean;
   const parts=clean.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)||[clean];
-  mood="speaking";setStatus("parlo · «silenzio» per fermarmi","busy");
+  mood="speaking";setStatus("parlo · dì «silenzio» o toccami per fermarmi","busy");
+  const watchdog=setInterval(()=>{if(token!==speakToken){clearInterval(watchdog);return;}
+    try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}},4000);
+  setTimeout(()=>{if(token===speakToken)startBarge(token);},450);
   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang="it-IT";if(voiceIt)u.voice=voiceIt;u.rate=1.02;u.pitch=.92;
-    if(i===parts.length-1)u.onend=()=>{if(mood==="speaking"){mood="idle";readyStatus();}};
+    if(i===parts.length-1)u.onend=()=>{clearInterval(watchdog);
+      if(token===speakToken){spokenNow="";stopBarge();
+        if(mood==="speaking"){mood="idle";readyStatus();}}};
     speechSynthesis.speak(u);});
 }
 function reply(text,actions,opts){
@@ -283,6 +326,8 @@ const TRUTH=
 "• controllo gli aggiornamenti su GitHub: quando esce una nuova versione, questo dispositivo la ricarica\n"+
 "• leggo TUTTA la frase: un comando locale parte solo se la frase intera è quel comando. Domande, significati e «cerca sul web» vanno a Groq o a una ricerca vera e ti rispondo diretto, mai «ho trovato questo, clicca tu»\n"+
 "• gestisco la tua settimana in modo malleabile: mi aggiorni giorno per giorno e un cambio vale solo per quel giorno; un orario diventa fisso solo quando dici tu «fisso». Gli esempi che mi fai sono esempi: non li inserisco come tuoi orari. Imparo quanto ci metti a fare le attività e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
+"• aiuto studio da primo superiore: «spiegami semplice…», «interrogami su…» una domanda alla volta con correzione e punteggio, «riassumi: …», compiti passo passo, schema e flashcard; traduttore, calcoli e conversioni, liste («aggiungi … alla lista della spesa»), nota vocale trascritta e riordinata, timer e pomodoro, «cosa devo fare oggi/domani», promemoria legati alla settimana («ricordami prima di… di…»), meteo di oggi e domani, briefing solo quando me lo chiedi tu\n"+
+"• voce: mi interrompi parlando o toccando l'orb, «silenzio» mi ferma subito; se mi inceppo, riprovo da solo invece di restare muto\n"+
 "• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
@@ -981,22 +1026,45 @@ function beep(){try{const AC=window.AudioContext||window.webkitAudioContext;cons
     g.gain.setValueAtTime(.25,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3);
     o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.32);});}catch(e){}}
 function setTimer(sec,label,dry){
-  if(dry)return "Timer di "+Math.round(sec/60*10)/10+" minuti impostato.";
+  if(dry)return "Timer di "+Math.round(sec/60*10)/10+" minuti impostato"+(label?" per "+label:"")+".";
   const id=setTimeout(()=>{timers=timers.filter(t=>t.id!==id);beep();
-    reply("Cristian, timer finito"+(label?": "+label:"")+".");},sec*1000);
+    if(/pomodoro|studio/.test(label||""))
+      reply("Cristian, sessione di studio finita. Pausa meritata: 5 minuti, poi se vuoi un altro pomodoro.",
+        [["PAUSA 5 MINUTI",()=>reply(setTimer(5*60,"pausa",false))],
+         ["ALTRO POMODORO",()=>reply(setTimer(25*60,"studio (pomodoro)",false))]]);
+    else reply("Cristian, timer finito"+(label?": "+label:"")+".");},sec*1000);
   timers.push({id,at:Date.now()+sec*1000,label});
   const m=Math.floor(sec/60),s2=sec%60;
   return "Timer impostato: "+(m?m+" minut"+(m===1?"o":"i"):"")+(m&&s2?" e ":"")+(s2?s2+" secondi":"")+(label?" per "+label:"")+". Ti avviso io.";
 }
 
 /* ---------- meteo e wikipedia: dati veri, senza chiave ---------- */
-async function weatherCity(city){
+async function weatherCity(city,when){
   const g=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name="+encodeURIComponent(city)).then(r=>r.json());
   if(!g.results||!g.results.length)return null;
   const p=g.results[0];
-  const w=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.latitude+"&longitude="+p.longitude+"&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1").then(r=>r.json());
+  const w=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.latitude+"&longitude="+p.longitude+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&forecast_days=2").then(r=>r.json());
   const codes={0:"sereno",1:"quasi sereno",2:"parzialmente nuvoloso",3:"coperto",45:"nebbia",48:"nebbia",51:"pioviggine",53:"pioviggine",55:"pioviggine",61:"pioggia debole",63:"pioggia",65:"pioggia forte",71:"neve debole",73:"neve",75:"neve forte",80:"rovesci",81:"rovesci",82:"rovesci forti",95:"temporale",96:"temporale",99:"temporale"};
-  return "A "+p.name+" adesso: "+Math.round(w.current.temperature_2m)+"°, "+(codes[w.current.weather_code]||"cielo variabile")+", vento "+Math.round(w.current.wind_speed_10m)+" km/h. Oggi tra "+Math.round(w.daily.temperature_2m_min[0])+"° e "+Math.round(w.daily.temperature_2m_max[0])+"°.";
+  const advice=(code,rain,tmax)=>{
+    let a="";
+    if(rain>=50||[61,63,65,80,81,82,95,96,99].indexOf(code)>=0)a+=" Ombrello in zaino, Cristian.";
+    else if(rain>=30)a+=" Un ombrello pieghevole non guasta.";
+    if(tmax<=8)a+=" Giacca pesante.";
+    else if(tmax<=15)a+=" Giacca leggera.";
+    else if(tmax>=28)a+=" Acqua e cappello se stai fuori.";
+    return a;};
+  if(when==="domani"&&w.daily&&w.daily.temperature_2m_max.length>1){
+    const code=w.daily.weather_code[1],rain=w.daily.precipitation_probability_max[1]||0;
+    return "Domani a "+p.name+": "+(codes[code]||"cielo variabile")+", tra "+
+      Math.round(w.daily.temperature_2m_min[1])+"° e "+Math.round(w.daily.temperature_2m_max[1])+
+      "°, probabilità di pioggia "+Math.round(rain)+"%."+advice(code,rain,w.daily.temperature_2m_max[1]);
+  }
+  const rain=(w.daily.precipitation_probability_max&&w.daily.precipitation_probability_max[0])||0;
+  return "A "+p.name+" adesso: "+Math.round(w.current.temperature_2m)+"° (percepiti "+
+    Math.round(w.current.apparent_temperature)+"°), "+(codes[w.current.weather_code]||"cielo variabile")+
+    ", vento "+Math.round(w.current.wind_speed_10m)+" km/h. Oggi tra "+
+    Math.round(w.daily.temperature_2m_min[0])+"° e "+Math.round(w.daily.temperature_2m_max[0])+
+    "°, pioggia "+Math.round(rain)+"%."+advice(w.current.weather_code,rain,w.daily.temperature_2m_max[0]);
 }
 async function wiki(q){
   const r=await fetch("https://it.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(q.replace(/\s+/g,"_")));
@@ -1023,7 +1091,7 @@ function systemPrompt(){
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
   ((convo.hisMood&&(Date.now()-convo.moodAt)<180*60000)?
     "Cristian ti ha detto "+agoText(convo.moodAt)+" che "+convo.moodDetail+": tienine conto e non chiedergli come sta come se non lo sapessi. ":"")+
-  (here?"Cristian è in "+here.name.toLowerCase()+". ":"")+
+  studyPromptContext()+(here?"Cristian è in "+here.name.toLowerCase()+". ":"")+
   (facts?"Cose che ti ha detto di ricordare:\n"+facts:"");
 }
 /* Modelli Groq attuali self-serve: gpt-oss-120b principale, gpt-oss-20b
@@ -1100,7 +1168,8 @@ async function groqChat(text,opts){
     const model=queue.shift();tried.push(model);
     let span=null;
     try{
-      const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
+      const ctrl=new AbortController();currentAbort=ctrl;
+      const to=setTimeout(()=>ctrl.abort(),45000);
       let full="";
       try{
         const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:ctrl.signal,
@@ -1119,7 +1188,7 @@ async function groqChat(text,opts){
             try{const j=JSON.parse(data);const d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
               if(d){full+=d;if(span){span.textContent=full;$("log").scrollTop=$("log").scrollHeight;}}}catch(e){}}}
       }catch(e){if(!full.trim())throw e;/* risposta già arrivata: la tengo */}
-      finally{clearTimeout(to);}
+      finally{clearTimeout(to);if(currentAbort===ctrl)currentAbort=null;}
       full=full.trim();
       if(!full)throw groqErr(0,"empty");
       rememberGroqModel("groqModel",model);
@@ -1157,7 +1226,7 @@ async function groqVision(dataUrl,question){
         body:JSON.stringify({model:model,temperature:.4,max_tokens:400,
           messages:[{role:"user",content:[{type:"text",text:question+" Rispondi in italiano, breve e concreto. Se non si capisce, dillo."},
             {type:"image_url",image_url:{url:dataUrl}}]}]})});}
-      finally{clearTimeout(to);}
+      finally{clearTimeout(to);if(currentAbort===ctrl)currentAbort=null;}
       if(!res.ok)throw await groqErrFromRes(res);
       const j=await res.json();
       const out=String(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();
@@ -1179,7 +1248,7 @@ async function groqVision(dataUrl,question){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="groq-gpt-oss";
+const BUILD_MARK="2026-12-19-voce-studio";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1265,6 +1334,11 @@ async function briefing(kind,dry){
   if((kind==="buongiorno"||kind==="briefing")&&objectives.length)
     lines.push("Obiettivo in testa: "+objectives[0]+".");
   weekBriefLines(kind).forEach(l=>lines.push(l));
+  const openLists=Object.keys(lists).map(k=>({k:k,n:lists[k].filter(x=>!x.done).length})).filter(x=>x.n);
+  if(openLists.length)lines.push("Liste aperte: "+openLists.map(x=>x.k+" ("+x.n+" da fare)").join(", ")+".");
+  if(study.topic&&(kind==="briefing"||kind==="buongiorno"))
+    lines.push("Studio in corso: "+study.topic+". Dì «interrogami» e ti faccio le domande.");
+  if(kind==="buonanotte")lines.push(dayPlan(1).split("\n").slice(0,3).join(" "));
   if(kind==="buonanotte")lines.push("Niente sveglia automatica da me: se vuoi, dì «sveglia alle 7:30» e ti avviso finché resto aperto, oppure usa la sveglia iPhone e al risveglio chiamami con la scorciatoia.");
   return lines.join("\n");
 }
@@ -1304,11 +1378,15 @@ async function alexaSend(cmd,dry){
   const hook=String(cfg.alexaHook||"").trim();
   if(!hook)return reply("Alexa non è ancora collegata, Cristian: una pagina non può comandarla direttamente. Serve una routine con webhook (per esempio Voice Monkey o IFTTT) o una skill: in Collegamenti trovi i passi e dove incollare l'indirizzo.",
     [["COLLEGAMENTI",()=>showLinks()]]);
-  try{const r=await fetch(hook,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({source:"jarvis",command:cmd})});
+  try{const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),9000);
+    let r;
+    try{r=await fetch(hook,{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({source:"jarvis",command:cmd})});}
+    finally{clearTimeout(to);}
     if(!r.ok)throw new Error("http"+r.status);
-    alexaState={ok:true,msg:"webhook Alexa ha risposto ok",at:Date.now()};
-    return reply("Inviato ad Alexa tramite webhook: «"+cmd+"». Se la routine è impostata bene, parte adesso.");
+    alexaState={ok:true,msg:cfg.alexaVerifiedAt?"Alexa collegata, confermata da te":"webhook ha risposto, reazione di Alexa da confermare",at:Date.now()};
+    return reply("Comando inviato al webhook Alexa: «"+cmd+"». Il webhook ha risposto ok"+
+      (cfg.alexaVerifiedAt?"; Alexa era già confermata da te.":", ma Alexa la segno collegata solo quando mi confermi tu che ha reagito (dì «prova Alexa»)."));
   }catch(e){alexaState={ok:false,msg:"webhook non raggiunto ("+e.message+")",at:Date.now()};
     return reply("Webhook Alexa non raggiunto ("+e.message+"), Cristian: comando non inviato. Controlla indirizzo e routine in Collegamenti.",
       [["COLLEGAMENTI",()=>showLinks()]]);}
@@ -1343,7 +1421,8 @@ async function groqOnce(messages,maxTokens){
   while(queue.length){
     const model=queue.shift();tried.push(model);
     try{
-      const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),90000);
+      const ctrl=new AbortController();currentAbort=ctrl;
+      const to=setTimeout(()=>ctrl.abort(),90000);
       let res;
       try{res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:ctrl.signal,
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
@@ -1457,6 +1536,8 @@ async function checkUpdate(manual){
     const m=html.match(/name="jarvis-build"\s+content="([^"]+)"/);
     if(!m)return manual?"Su GitHub c'è una versione senza marcatore di aggiornamento: non posso confrontarla con certezza, quindi non ricarico a vuoto. Appena viene pubblicata questa versione, il controllo diventa preciso.":"";
     if(m[1]===BUILD_MARK)return manual?"Sei già sull'ultima versione pubblicata su GitHub, Cristian.":"";
+    const newer=/^\d{4}-\d{2}-\d{2}/.test(m[1])&&m[1]>BUILD_MARK;
+    if(!newer)return manual?"Su GitHub c'è una versione diversa ma non più nuova di questa, Cristian: non ricarico all'indietro. Appena pubblico questa, il controllo torna preciso.":"";
     $("updtxt").textContent="Nuova versione di Jarvis su GitHub: ricarico per aggiornarla.";
     $("updbar").classList.add("on");
     let tried="";try{tried=sessionStorage.getItem("jarvis_upd_try")||"";}catch(e){}
@@ -1524,7 +1605,7 @@ function showLinks(){
   $("checkupd").onclick=async()=>{const t=await checkUpdate(true);if(t)reply(t);};
   $("goimprove").onclick=showImprove;
   $("exportdata").onclick=()=>downloadFile("jarvis-dati.json",JSON.stringify(
-    {notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,casa:casa,week:week,city:cfg.city||""},null,2),"application/json");
+    {notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,casa:casa,week:week,lists:lists,study:study,city:cfg.city||""},null,2),"application/json");
   $("importdata").onchange=e=>{
     const f=e.target.files&&e.target.files[0];if(!f)return;
     f.text().then(txt=>{const j=JSON.parse(txt);
@@ -1535,6 +1616,8 @@ function showLinks(){
       if(Array.isArray(j.objectives)){objectives=j.objectives;saveObjectives();}
       if(j.casa&&Array.isArray(j.casa.rooms)){casa=j.casa;saveCasa();}
       if(j.week&&Array.isArray(j.week.events)){week=j.week;migrateWeek();}
+      if(j.lists&&typeof j.lists==="object"&&!Array.isArray(j.lists)){lists=j.lists;saveLists();}
+      if(j.study&&typeof j.study==="object")study=j.study;
       if(j.city){cfg.city=j.city;saveCfg();}
       hideSheet();reply("Dati importati su questo dispositivo, Cristian: note, promemoria, obiettivi e casa aggiornati.");
     }).catch(()=>reply("File non valido, Cristian: importazione annullata, niente è stato toccato."));};
@@ -1616,7 +1699,7 @@ function isExactLocal(cn){
   /^cosa c e in .+$/.test(cn)||/^cosa c e davanti.*$/.test(cn)||/^cosa vedi.*$/.test(cn)||
   /^(le mie note|note|mostra le note|leggi le note|i miei promemoria|promemoria|che promemoria ho|promemoria attivi)$/.test(cn)||
   /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa)$/.test(cn)||
-  /^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana|cosa devo fare oggi|che devo fare oggi|le mie attivita|attivita da fare)$/.test(cn)||
+  /^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana|cosa devo fare oggi|che devo fare oggi|cosa devo fare domani|che devo fare domani|le mie attivita|attivita da fare|le mie liste|liste|pomodoro|timer studio|nota vocale|interrogami|quanto manca al timer)$/.test(cn)||
   /^(dispositivi|i miei dispositivi|homekit|prova alexa|test alexa|alexa va|funziona alexa|prova il pc|il pc e collegato|pc collegato)$/.test(cn)||
   /^(briefing|meteo|che tempo fa.*|meteo (a|in|di) .+)$/.test(cn)||
   /^quanto fa .+$/.test(cn)||/^quanto ci metto (a|per) .+$/.test(cn)||
@@ -1637,7 +1720,7 @@ function isInfoQuestion(core,cn){
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(apri|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|aggiungi|cancella|imposta|metti|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa)\b/;
+const COMMAND_START=/^(apri|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|aggiungi|cancella|imposta|metti|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|schema|flashcard|aiutami|quanto manca)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -2265,6 +2348,504 @@ async function deviceControl(core,cn,dry,R){
     [["COLLEGAMENTI",()=>showLinks()],["CASA",()=>showCasa()]]);
 }
 
+
+/* ----- studio, liste, traduttore, conversioni, promemoria intelligenti -----
+   Funzioni giornaliere vere per Cristian (primo superiore, scienze
+   applicate): con la chiave ragiona Groq leggendo tutta la frase; senza,
+   uso fonti vere (Wikipedia, dizionario, traduttore, meteo) e calcoli
+   locali, e dico chiaro dove arrivo. Nessun dato seminato: liste, studio
+   e promemoria partono vuoti e si riempiono solo con quello che dice lui. */
+let lists=LS.get("jarvis_liste",{})||{};
+if(typeof lists!=="object"||Array.isArray(lists))lists={};
+Object.keys(lists).forEach(k=>{if(!Array.isArray(lists[k]))lists[k]=[];
+  lists[k]=lists[k].map(x=>typeof x==="string"?{t:x,done:false}:x).filter(x=>x&&x.t);});
+const saveLists=()=>LS.set("jarvis_liste",lists);
+let study=LS.get("jarvis_studio",{})||{};
+if(typeof study!=="object"||Array.isArray(study))study={};
+const saveStudy=()=>LS.set("jarvis_studio",study);
+function studyPromptContext(){
+  return (study.topic?"Argomento di studio in corso: "+study.topic+". ":"")+
+    (Object.keys(lists).length?"Liste sue: "+Object.keys(lists).map(k=>k+" ("+lists[k].filter(x=>!x.done).length+" da fare)").join(", ")+". ":"");
+}
+const fmtNum=v=>{const r=Math.round(v*10000)/10000;
+  return String(r).replace(".",",");};
+
+/* conversioni vere, locali e istantanee */
+const UNITS={
+  km:{g:"lunghezza",f:1000,label:"chilometri"},chilometri:{g:"lunghezza",f:1000,label:"chilometri"},chilometro:{g:"lunghezza",f:1000,label:"chilometri"},
+  m:{g:"lunghezza",f:1,label:"metri"},metri:{g:"lunghezza",f:1,label:"metri"},metro:{g:"lunghezza",f:1,label:"metri"},
+  cm:{g:"lunghezza",f:.01,label:"centimetri"},centimetri:{g:"lunghezza",f:.01,label:"centimetri"},
+  mm:{g:"lunghezza",f:.001,label:"millimetri"},millimetri:{g:"lunghezza",f:.001,label:"millimetri"},
+  miglia:{g:"lunghezza",f:1609.344,label:"miglia"},miglio:{g:"lunghezza",f:1609.344,label:"miglia"},
+  kg:{g:"peso",f:1000,label:"chilogrammi"},chilogrammi:{g:"peso",f:1000,label:"chilogrammi"},chili:{g:"peso",f:1000,label:"chilogrammi"},
+  g:{g:"peso",f:1,label:"grammi"},grammi:{g:"peso",f:1,label:"grammi"},grammo:{g:"peso",f:1,label:"grammi"},
+  etti:{g:"peso",f:100,label:"etti"},etto:{g:"peso",f:100,label:"etti"},
+  l:{g:"volume",f:1000,label:"litri"},litri:{g:"volume",f:1000,label:"litri"},litro:{g:"volume",f:1000,label:"litri"},
+  ml:{g:"volume",f:1,label:"millilitri"},millilitri:{g:"volume",f:1,label:"millilitri"},
+  ore:{g:"tempo",f:3600,label:"ore"},ora:{g:"tempo",f:3600,label:"ore"},
+  minuti:{g:"tempo",f:60,label:"minuti"},minuto:{g:"tempo",f:60,label:"minuti"},
+  secondi:{g:"tempo",f:1,label:"secondi"},secondo:{g:"tempo",f:1,label:"secondi"},
+  giorni:{g:"tempo",f:86400,label:"giorni"},giorno:{g:"tempo",f:86400,label:"giorni"},
+  mb:{g:"dati",f:1,label:"MB"},gb:{g:"dati",f:1024,label:"GB"},tb:{g:"dati",f:1048576,label:"TB"},
+  kb:{g:"dati",f:1/1024,label:"KB"}};
+function convertHandle(n,dry,R){
+  let m=n.match(/(-?\d+(?:[.,]\d+)?)\s*(?:gradi\s+)?(celsius|centigradi|fahrenheit)\s+(?:in|a|sono|equivalgono a)\s*(?:gradi\s+)?(celsius|centigradi|fahrenheit)/);
+  if(m){const v=parseFloat(m[1].replace(",","."));
+    const fromF=/fahrenheit/.test(m[2]),toF=/fahrenheit/.test(m[3]);
+    const out=fromF===toF?v:fromF?(v-32)*5/9:v*9/5+32;
+    return R(fmtNum(v)+" gradi "+(fromF?"Fahrenheit":"Celsius")+" sono "+fmtNum(out)+" gradi "+(toF?"Fahrenheit":"Celsius")+".");}
+  m=n.match(/(-?\d+(?:[.,]\d+)?)\s*(km\/h|chilometri orari|chilometri all ora|m\/s|metri al secondo)\b.*\b(?:in|a|sono)\s*(km\/h|chilometri orari|chilometri all ora|m\/s|metri al secondo)\b/);
+  if(m){const v=parseFloat(m[1].replace(",","."));
+    const fromKmh=/km|chilometri/.test(m[2]),toKmh=/km|chilometri/.test(m[3]);
+    const out=fromKmh===toKmh?v:fromKmh?v/3.6:v*3.6;
+    return R(fmtNum(v)+" "+(fromKmh?"km/h":"m/s")+" sono "+fmtNum(out)+" "+(toKmh?"km/h":"m/s")+".");}
+  m=n.match(/(?:converti|trasforma|quanti|quante|quanto e|quanto fa)?\s*(-?\d+(?:[.,]\d+)?)\s*([a-z]+)\s+(?:in|a|sono|equivalgono a|quanti|quante)\s*([a-z]+)\b/)||
+    n.match(/quanti\s+([a-z]+)\s+sono\s+(-?\d+(?:[.,]\d+)?)\s*([a-z]+)\b/);
+  if(!m)return null;
+  let val,from,to;
+  if(/quanti\s+[a-z]+\s+sono/.test(n)&&m[2]&&/\d/.test(m[2])){to=m[1];val=parseFloat(m[2].replace(",","."));from=m[3];}
+  else{val=parseFloat(m[1].replace(",","."));from=m[2];to=m[3];}
+  const a=UNITS[from],b=UNITS[to];
+  if(!a||!b||a.g!==b.g)return null;
+  return R(fmtNum(val)+" "+a.label+" sono "+fmtNum(val*a.f/b.f)+" "+b.label+".");
+}
+const WORD_NUM={zero:0,uno:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,
+  undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,diciassette:17,diciotto:18,diciannove:19,venti:20,
+  trenta:30,quaranta:40,cinquanta:50,sessanta:60,settanta:70,ottanta:80,novanta:90,cento:100,mille:1000};
+function calcHandle(text,n,dry,R){
+  let m=n.match(/radice quadrata di\s+(\d+(?:[.,]\d+)?)/);
+  if(m)return R("La radice quadrata di "+m[1]+" è "+fmtNum(Math.sqrt(parseFloat(m[1].replace(",","."))))+".");
+  m=n.match(/(-?\d+(?:[.,]\d+)?)\s+(?:alla|elevato alla|elevato a)\s+(-?\d+(?:[.,]\d+)?)/);
+  if(m)return R(fmtNum(parseFloat(m[1].replace(",",".")))+" alla "+m[2]+" fa "+
+    fmtNum(Math.pow(parseFloat(m[1].replace(",",".")),parseFloat(m[2].replace(",","."))))+".");
+  m=n.match(/(\d+)\s*\/\s*(\d+)\s+di\s+(\d+(?:[.,]\d+)?)/);
+  if(m&&+m[2])return R(m[1]+"/"+m[2]+" di "+m[3]+" è "+fmtNum(+m[1]/+m[2]*parseFloat(m[3].replace(",",".")))+".");
+  if(/^(quanto fa|calcola|calcolo)\b/.test(n)){
+    let expr=n.replace(/^(quanto fa|calcola|calcolo)[:\s]+/,"");
+    Object.keys(WORD_NUM).sort((a,b)=>b.length-a.length).forEach(w=>{
+      expr=expr.replace(new RegExp("\\b"+w+"\\b","g"),String(WORD_NUM[w]));});
+    expr=expr.replace(/\bper\b/g,"*").replace(/\bdiviso\b/g,"/").replace(/\bpiu\b/g,"+")
+      .replace(/\bmeno\b/g,"-").replace(/\bvolte\b/g,"*");
+    if(/^[\d\s+\-*\/x().,%]+$/.test(expr)&&/[+\-*\/x]/.test(expr)){
+      try{return R(expr.trim()+" = "+fmtNum(calcExpr(expr))+".");}catch(e){}
+    }
+  }
+  return null;
+}
+
+/* traduttore: Groq se c'è, altrimenti un traduttore vero senza chiave */
+const LANGS={inglese:"en",spagnolo:"es",francese:"fr",tedesco:"de",portoghese:"pt",
+  olandese:"nl",russo:"ru",cinese:"zh",giapponese:"ja",coreano:"ko",arabo:"ar",
+  italiano:"it",greco:"el",polacco:"pl",svedese:"sv",turco:"tr"};
+async function translateHandle(text,n,dry,R){
+  let m=text.match(/^(?:traduci|traducimi|come si dice)\s+(.+?)\s+in\s+(inglese|spagnolo|francese|tedesco|portoghese|olandese|russo|cinese|giapponese|coreano|arabo|greco|polacco|svedese|turco|italiano)\s*\??$/i);
+  let src="it",dst=null,phrase="";
+  if(m){phrase=m[1].replace(/^["«]|["»]$/g,"").trim();dst=LANGS[norm(m[2])];}
+  else if(m=text.match(/^traduci\s+(?:dall['’]|dal\s+|dallo\s+)(inglese|spagnolo|francese|tedesco|portoghese)\s*[:]\s*(.+)$/i)){
+    src=LANGS[norm(m[1])];dst="it";phrase=m[2].trim();}
+  else if(m=text.match(/^traduci\s+in\s+(inglese|spagnolo|francese|tedesco|portoghese|olandese|russo|cinese|giapponese|coreano|arabo|greco|polacco|svedese|turco)\s*[:]\s*(.+)$/i)){
+    dst=LANGS[norm(m[1])];phrase=m[2].trim();}
+  if(!dst||!phrase)return null;
+  const langName=Object.keys(LANGS).find(k=>LANGS[k]===dst);
+  if(dry)return R("Traduco «"+phrase+"» in "+langName+" davvero: con la chiave Groq in modo naturale, altrimenti col traduttore online. Te la dico io, senza aprirti un sito da leggere.");
+  if(groqKey()){
+    try{const out=await groqOnce([
+      {role:"system",content:"Sei il traduttore di Cristian, studente italiano. Traduci fedelmente e in modo naturale. Rispondi SOLO con la traduzione, senza spiegazioni. Se è una parola o frase breve in inglese, aggiungi tra parentesi come si pronuncia, in modo semplice."},
+      {role:"user",content:"Traduci da "+src+" a "+dst+": "+phrase}],300);
+      return R("In "+langName+": "+out);}catch(e){/* passo al traduttore online */}
+  }
+  try{const j=await fetchJSON("https://api.mymemory.translated.net/get?q="+
+      encodeURIComponent(phrase)+"&langpair="+src+"|"+dst,9000);
+    const t=j&&j.responseData&&j.responseData.translatedText;
+    if(t&&!/INVALID|QUERY LENGTH|MYMEMORY WARNING/i.test(t))
+      return R("In "+langName+": "+t);}
+  catch(e){}
+  return R("Traduzione non arrivata, Cristian: rete o traduttore non rispondono, e non la invento. Riprova tra un attimo.",[["RIPROVA",()=>submitText(text)]]);
+}
+
+/* liste vere: spesa, libri, cose da portare… partono vuote */
+function listName(raw){
+  return norm(raw).replace(/^(la|il|lo|le|gli|di|della|del|dei|delle)\s+/,"")
+    .replace(/^(lista|elenco)\s+(di\s+|della\s+|del\s+|dei\s+|delle\s+)?/,"").trim()||"spesa";
+}
+function listText(name){
+  const items=lists[name]||[];
+  if(!items.length)return "La lista "+name+" è vuota, Cristian. Dì «aggiungi … alla lista "+name+"» e comincio a tenerla.";
+  return "Lista "+name+":\n"+items.map((x,i)=>(i+1)+". "+(x.done?"[fatto] ":"")+x.t).join("\n")+
+    "\n"+items.filter(x=>!x.done).length+" da fare su "+items.length+".";
+}
+function listsHandle(text,n,dry,R){
+  let m=text.match(/^(?:aggiungi|metti|segna)\s+(.+?)\s+(?:alla|nella|in)\s+lista(?:\s+(?:della|del|di|dei|delle))?\s*(.*?)\s*$/i);
+  if(m){const name=listName(m[2]||"spesa"),item=m[1].trim();
+    if(!dry){lists[name]=lists[name]||[];
+      if(!lists[name].some(x=>norm(x.t)===norm(item)&&!x.done))lists[name].push({t:item,done:false});
+      saveLists();}
+    return R("Segnato in lista "+name+": «"+item+"». Ora sono "+((lists[name]||[]).filter(x=>!x.done).length||1)+" da fare.");}
+  if(m=text.match(/^(?:togli|cancella|rimuovi)\s+(.+?)\s+dalla\s+lista(?:\s+(?:della|del|di))?\s*(.*?)\s*$/i)){
+    const name=listName(m[2]||"spesa"),items=lists[name]||[];
+    const i=items.findIndex(x=>norm(x.t)===norm(m[1])||norm(x.t).indexOf(norm(m[1]))>=0);
+    if(i<0)return R("In lista "+name+" non trovo «"+m[1].trim()+"», Cristian.");
+    const t=items[i].t;if(!dry){items.splice(i,1);saveLists();}
+    return R("Tolti dalla lista "+name+": «"+t+"».");}
+  if(m=text.match(/^(?:segna|marca)\s+(.+?)\s+(?:come\s+)?(?:fatto|preso|comprato)(?:\s+nella\s+lista(?:\s+(?:della|del|di))?\s*(.*?))?\s*$/i)){
+    const name=listName(m[2]||"spesa"),items=lists[name]||[];
+    const x=items.find(y=>norm(y.t)===norm(m[1])||norm(y.t).indexOf(norm(m[1]))>=0);
+    if(!x)return R("In lista "+name+" non trovo «"+m[1].trim()+"», Cristian.");
+    if(!dry){x.done=true;saveLists();}
+    return R("Fatto: «"+x.t+"» segnato in lista "+name+". Restano "+items.filter(y=>!y.done).length+" da fare.");}
+  if(m=n.match(/^svuota (?:la )?lista(?: (?:della|del|di))? ?(.*)$/)){
+    const name=listName(m[1]||"spesa");
+    if(!dry){delete lists[name];saveLists();}
+    return R("Lista "+name+" svuotata, Cristian.");}
+  if(/^(le mie liste|che liste ho|liste)$/.test(n)){
+    const names=Object.keys(lists).filter(k=>lists[k].length);
+    return R(names.length?("Le tue liste:\n"+names.map(k=>"• "+k+": "+lists[k].filter(x=>!x.done).length+" da fare su "+lists[k].length).join("\n"))
+      :"Nessuna lista ancora, Cristian. Dì «aggiungi latte alla lista della spesa» e la creo io.");
+  }
+  if(m=n.match(/^(?:la )?(?:lista|elenco)(?: (?:della|del|di|dei|delle))? (.+)$/)&&
+     !/^(della settimana|dei comandi)/.test(n)){
+    return R(listText(listName(m[1])));
+  }
+  return null;
+}
+
+/* riassunto locale vero: frasi più importanti del testo suo, in ordine */
+function localSummary(txt,maxSent){
+  const sents=String(txt).replace(/\s+/g," ").match(/[^.!?…]+[.!?…]+/g)||[txt];
+  if(sents.length<=(maxSent||3))return sents.join(" ").trim();
+  const freq={};
+  norm(txt).split(" ").forEach(w=>{if(w.length>3)freq[w]=(freq[w]||0)+1;});
+  const scored=sents.map((s,i)=>({s:s.trim(),i:i,
+    score:norm(s).split(" ").reduce((a,w)=>a+(freq[w]||0),0)/Math.max(1,s.split(" ").length)}));
+  return scored.sort((a,b)=>b.score-a.score).slice(0,maxSent||3)
+    .sort((a,b)=>a.i-b.i).map(x=>x.s).join(" ");
+}
+function cleanTranscript(txt){
+  let t=String(txt||"").replace(/\s+/g," ").trim();
+  t=t.replace(/\b(ehm|eh|mmm|cioe cioe|allora allora)\b/gi,"").replace(/\s+/g," ");
+  t=t.charAt(0).toUpperCase()+t.slice(1);
+  if(t&&!/[.!?…]$/.test(t))t+=".";
+  return t;
+}
+async function reorganizeNote(raw,dry){
+  const clean=cleanTranscript(raw);
+  if(dry||!groqKey()||clean.length<60)return clean;
+  try{return await groqOnce([
+    {role:"system",content:"Riordina la nota dettata da Cristian, studente italiano: titolo breve, poi punti chiari. Non aggiungere fatti che non ha detto. Italiano."},
+    {role:"user",content:clean}],500);}
+  catch(e){return clean;}
+}
+async function saveVoiceNote(txt){
+  voiceNoteMode=false;
+  const clean=await reorganizeNote(txt,false);
+  notes.push({t:clean,at:Date.now(),voice:true});saveNotes();
+  return reply("Nota vocale salvata e riordinata, Cristian:\n"+clean+"\nLa trovi in Note, resta su questo telefono.");
+}
+
+/* studio: spiega semplice, interroga, riassume, compiti passo passo */
+const STUDY_SYS="Sei Jarvis, assistente di studio di Cristian, primo anno di liceo scientifico scienze applicate. "+
+  "Italiano chiaro e concreto, esempi della vita vera, niente paroloni senza spiegarli. "+
+  "Non fare i compiti al posto suo senza fargli capire: guida passo passo, poi lascia a lui l'ultimo passo o una verifica. "+
+  "Breve ma completo: lui ti ascolta a voce, quindi frasi corte e niente muri di testo.";
+async function studyGroq(user,maxTokens){
+  return groqOnce([{role:"system",content:STUDY_SYS},{role:"user",content:user}],maxTokens||700);
+}
+function quizClozeFrom(sentences,topic){
+  const usable=sentences.filter(s=>s.split(" ").length>=7);
+  if(!usable.length)return null;
+  const s=usable[Math.floor(Math.random()*usable.length)];
+  const words=s.replace(/[.,;:()«»"]/g,"").split(" ")
+    .filter(w=>w.length>6&&!/^(perche|quindi|quando|mentre|invece|anche|questo|questa|quello|essere|avere)$/i.test(norm(w)));
+  if(!words.length)return null;
+  const expected=words.sort((a,b)=>b.length-a.length)[0];
+  return{question:"Completa, Cristian: "+s.replace(new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")),"____"),
+    expected:expected,topic:topic};
+}
+async function nextQuizQuestion(p,dry,R){
+  if(dry)return R("Ti interrogo davvero su «"+p.topic+"»: una domanda alla volta, aspetto la tua risposta, te la correggo e tengo il punteggio. Dì «basta interrogazione» per fermarti.");
+  if(groqKey()){
+    try{const out=await studyGroq("Interroga Cristian su: "+p.topic+". Fai UNA sola domanda, adatta al primo superiore, diversa dalle solite. "+
+        "Rispondi SOLO in questo formato:\nDOMANDA: ...\nRISPOSTA: i punti chiave della risposta giusta, in breve",350);
+      const qm=out.match(/DOMANDA:\s*([\s\S]*?)\nRISPOSTA:\s*([\s\S]*)/i);
+      if(qm){pending={type:"quiz",topic:p.topic,question:qm[1].trim(),expected:qm[2].trim(),
+          score:p.score||0,asked:p.asked||0};
+        return R("Interrogazione su "+p.topic+" — domanda "+((p.asked||0)+1)+":\n"+qm[1].trim()+"\nRispondi tu, Cristian. «Non lo so» se vuoi che te la spieghi.");}
+    }catch(e){/* passo alla fonte vera */}
+  }
+  let sentences=p.sentences||null;
+  if(!sentences){
+    const web=await webAnswer(p.topic,norm(p.topic)).catch(()=>null);
+    if(web)sentences=web.text.match(/[^.!?…]+[.!?…]+/g)||[];
+  }
+  const cloze=sentences&&quizClozeFrom(sentences,p.topic);
+  if(cloze){pending={type:"quiz",topic:p.topic,question:cloze.question,expected:cloze.expected,
+      score:p.score||0,asked:p.asked||0,sentences:sentences};
+    return R("Interrogazione su "+p.topic+" — domanda "+((p.asked||0)+1)+":\n"+cloze.question+
+      "\nRispondi tu, Cristian. «Non lo so» se vuoi la risposta.");}
+  return R("Su «"+p.topic+"» non riesco a prepararti domande vere adesso, Cristian: senza chiave Groq mi serve una fonte, e la ricerca non mi ha dato materiale sicuro. Metti la chiave in Impostazioni oppure incollami il testo da studiare e ti interrogo su quello, parola per parola.",
+    [["IMPOSTAZIONI",()=>showSettings()]]);
+}
+async function quizAnswer(text,n,dry,R){
+  const p=pending;
+  if(/^(basta|stop|silenzio|fermati|fine|basta interrogazione|chiudi interrogazione)\b/.test(n)){
+    pending=null;
+    return R("Interrogazione chiusa, Cristian. Punteggio: "+(p.score||0)+" su "+(p.asked||0)+
+      ". Quando vuoi riprendiamo: «interrogami su "+p.topic+"».",null);}
+  if(/^(non lo so|non so|boh|passo|aiuto|dimmi tu)\b/.test(n)){
+    const np={topic:p.topic,score:p.score||0,asked:(p.asked||0)+1,sentences:p.sentences};
+    const head="Nessun problema, te la dico io: "+p.expected+"\nSegnatela, Cristian: è il punto chiave.\n";
+    const next=await nextQuizQuestion(np,dry,R);
+    return dry?next:R(head+String(next).replace(/^Interrogazione su [^—]+— /,"Prossima — "));
+  }
+  if(/^(altra domanda|prossima|avanti|continua)\b/.test(n))
+    return nextQuizQuestion({topic:p.topic,score:p.score||0,asked:p.asked||0,sentences:p.sentences},dry,R);
+  if(dry)return R("Correggo la tua risposta su «"+p.topic+"», ti dico cosa va e cosa manca, aggiorno il punteggio e ti faccio la prossima domanda.");
+  let verdict=null,ok=false;
+  if(groqKey()){
+    try{const out=await studyGroq("Domanda: "+p.question+"\nPunti chiave della risposta giusta: "+p.expected+
+        "\nRisposta di Cristian: "+text+"\nCorreggila in massimo 3 frasi: prima cosa ha detto bene, poi cosa manca o è sbagliato, con la spiegazione giusta. "+
+        "Ultima riga esattamente: ESITO: giusto / quasi / sbagliato",400);
+      ok=/ESITO:\s*giusto/i.test(out);
+      verdict=out.replace(/ESITO:.*$/im,"").trim();
+    }catch(e){}
+  }
+  if(!verdict){
+    const exp=norm(p.expected).split(" ").filter(w=>w.length>3);
+    const got=norm(text);
+    const hit=exp.filter(w=>got.indexOf(w)>=0).length;
+    ok=exp.length?hit>=Math.max(1,Math.ceil(exp.length/2)):got.indexOf(norm(p.expected))>=0;
+    verdict=ok?("Giusto, Cristian: c'è il punto chiave («"+p.expected+"»).")
+      :("Non ci siamo ancora: il punto chiave è «"+p.expected+"». Rileggilo un attimo e fissalo.");
+  }
+  const np={topic:p.topic,score:(p.score||0)+(ok?1:0),asked:(p.asked||0)+1,sentences:p.sentences};
+  const next=await nextQuizQuestion(np,false,R);
+  return R(verdict+"\nPunteggio: "+np.score+" su "+np.asked+".\n"+
+    String(next).replace(/^Interrogazione su [^—]+— /,"Prossima — "));
+}
+async function studyHandle(text,n,dry,R){
+  let m;
+  if(m=text.match(/^(?:interrogami|fammi (?:delle )?domande|quiz)(?:\s+(?:su|in|di|sulla|sullo|sulle|sugli|nell['’]|nella|nel))?\s+(.+)$/i)||
+       text.match(/^interrogazione\s+(?:su|in|di)\s+(.+)$/i)){
+    const topic=m[1].replace(/[?.!]+$/,"").trim();
+    if(!dry){study.topic=topic;saveStudy();}
+    return nextQuizQuestion({topic:topic,score:0,asked:0},dry,R);
+  }
+  if(/^(interrogami|quiz|continua interrogazione|riprendi interrogazione)$/.test(n)){
+    if(study.topic)return nextQuizQuestion({topic:study.topic,score:0,asked:0},dry,R);
+    return R("Su cosa ti interrogo, Cristian? Dì «interrogami su…» con l'argomento, per esempio la materia e il capitolo che stai studiando.");
+  }
+  if(m=text.match(/^(?:spiegami|spiega|spiegami semplice|spiega semplice|aiutami a capire|non ho capito|fai capire)\s+(?:semplice\s+|in modo semplice\s+|come se avessi (?:dieci|10) anni\s+)?(.+)$/i)||
+       text.match(/^(?:puoi\s+)?spiegarmi\s+(?:semplice\s+)?(.+)$/i)){
+    const topic=m[1].replace(/[?.!]+$/,"").trim();
+    if(topic.length<2)return null;
+    if(dry)return R("Te lo spiego semplice e concreto, Cristian: «"+topic+"» con un esempio vero e il punto chiave alla fine, leggendo tutta la frase.");
+    if(!dry){study.topic=topic;saveStudy();}
+    if(groqKey()){
+      try{return R(await studyGroq("Spiega in modo semplice a Cristian: "+topic+
+        ". Struttura: 1) l'idea in una frase, 2) un esempio concreto, 3) perché conta o dove si usa, 4) una domanda breve per verificare se ha capito.",700));}
+      catch(e){}
+    }
+    const web=await webAnswer(topic,norm(topic)).catch(()=>null);
+    if(web)return R("Te lo dico con la fonte vera, Cristian:\n"+localSummary(web.text,3)+
+      "\nFonte: "+web.source+". Con la chiave Groq te lo spiego ancora più semplice, con esempi tuoi.");
+    return R("Su «"+topic+"» senza chiave Groq e senza una fonte sicura non invento la spiegazione, Cristian. Metti la chiave in Impostazioni e te la spiego semplice subito.",
+      [["IMPOSTAZIONI",()=>showSettings()]]);
+  }
+  if(m=text.match(/^(?:aiutami a studiare|studiamo|ripassiamo|ripasso di|schema di|schema su|mappa concettuale di|flashcard su|flashcard di)\s+(.+)$/i)){
+    const topic=m[1].replace(/[?.!]+$/,"").trim();
+    const kind=/schema|mappa/.test(n)?"schema":/flashcard/.test(n)?"flashcard":"ripasso";
+    if(dry)return R("Preparo "+(kind==="schema"?"uno schema":kind==="flashcard"?"le flashcard":"un ripasso guidato")+
+      " su «"+topic+"», Cristian, e poi posso interrogarti su quello.");
+    if(!dry){study.topic=topic;saveStudy();}
+    if(groqKey()){
+      try{const ask=kind==="schema"?"Fai uno schema a punti su: "+topic+". Titolo, rami principali, sotto-punti brevi. Niente tabella."
+          :kind==="flashcard"?"Crea 6 flashcard su: "+topic+". Formato: D: domanda / R: risposta breve."
+          :"Ripasso guidato su: "+topic+". Punti chiave in ordine, un esempio, e alla fine dimmi «ora ti interrogo» con la prima domanda.";
+        const out=await studyGroq(ask,800);
+        return R(out,[["INTERROGAMI",()=>submitText("Interrogami su "+topic)],
+          ["SALVA NELLE NOTE",()=>{notes.push({t:out,at:Date.now()});saveNotes();reply("Salvato nelle note, Cristian.");}]]);}
+      catch(e){}
+    }
+    const web=await webAnswer(topic,norm(topic)).catch(()=>null);
+    if(web)return R("Punti chiave da fonte vera su "+topic+":\n"+localSummary(web.text,4)+
+      "\nFonte: "+web.source+". Dì «interrogami su "+topic+"» e ti faccio le domande su questo.");
+    return R("Materiale sicuro su «"+topic+"» non trovato, Cristian: non invento lo schema. Chiave Groq in Impostazioni, oppure incollami il testo e lavoro su quello.",
+      [["IMPOSTAZIONI",()=>showSettings()]]);
+  }
+  if(m=text.match(/^riassumi(?:\s+questo(?:\s+testo)?)?\s*[:]\s*([\s\S]+)$/i)||
+       text.match(/^riassunto\s+di\s*[:]\s*([\s\S]+)$/i)){
+    const src=m[1].trim();
+    if(dry)return R("Riassumo il testo che mi hai dato, Cristian: punti chiave in ordine, senza aggiungere fatti che non ci sono.");
+    if(groqKey()&&src.length>120){
+      try{return R(await studyGroq("Riassumi questo testo per Cristian: prima l'idea centrale in una frase, poi i punti chiave a elenco breve. Non aggiungere fatti assenti dal testo.\n\n"+src.slice(0,8000),600));}
+      catch(e){}
+    }
+    return R("Riassunto, Cristian:\n"+localSummary(src,4));
+  }
+  if(/^(riassumi|riassumi questo|riassumi questo testo|fammi un riassunto)$/.test(n)){
+    if(!dry)pending={type:"summarize"};
+    return R("Incollami il testo, Cristian, e te lo riassumo subito: idea centrale e punti chiave, senza inventare niente.");
+  }
+  if(m=text.match(/^(?:aiutami (?:con|a fare|nei|coi)|facciamo insieme|risolvi(?:mi)? passo passo|compiti(?: di [a-zàèéìòù]+)?)\s*[:]\s*([\s\S]+)$/i)||
+       text.match(/^aiutami (?:con|a fare|nei|coi) (?:i )?compiti(?: di ([a-zàèéìòù]+))?\s*[:]\s*([\s\S]+)$/i)){
+    const task=(m[2]||m[1]||"").trim();
+    if(dry)return R("Compiti insieme, Cristian: leggo tutta la consegna, ti guido passo passo e ti lascio verificare il risultato, senza spararti solo la risposta.");
+    if(groqKey()){
+      try{return R(await studyGroq("Aiuta Cristian con questo compito, passo passo: prima cosa chiede la consegna, poi il ragionamento in passi brevi, poi il risultato e come verificarlo. Se è un esercizio da svolgere, fagli fare l'ultimo passo o chiedigli una verifica.\n\nCompito: "+task.slice(0,4000),800));}
+      catch(e){}
+    }
+    const calc=calcHandle(task,norm(task),dry,R);
+    if(calc)return calc;
+    return R("Senza chiave Groq questo compito non te lo risolvo inventando, Cristian. Metti la chiave in Impostazioni e lo facciamo passo passo; intanto posso calcolarti i conti, tradurti le parole e interrogarti sull'argomento.",
+      [["IMPOSTAZIONI",()=>showSettings()]]);
+  }
+  if(m=text.match(/^aiutami (?:con|a fare|nei|coi) (?:i )?compiti(?: di ([a-zàèéìòù]+))?\s*$/i)){
+    if(!dry)pending={type:"homework",subject:m[1]||""};
+    return R("Dimmi la consegna intera, Cristian"+(m[1]?" di "+m[1]:"")+", e la facciamo passo passo: ragionamento prima, risultato dopo.");
+  }
+  return null;
+}
+
+/* promemoria intelligenti: legati alla settimana e ai giorni veri */
+function nextEventNamed(title){
+  const k=norm(title);
+  for(let i=0;i<14;i++){const d=addDays(new Date(),i);
+    const ev=eventsOn(d).find(e=>e.time&&(norm(e.title)===k||norm(e.title).indexOf(k)>=0||k.indexOf(norm(e.title))>=0));
+    if(ev){const p=ev.time.split(":");const at=new Date(d);at.setHours(+p[0],+p[1]||0,0,0);
+      if(at.getTime()>Date.now())return{ev:ev,at:at.getTime(),date:d};}}
+  return null;
+}
+function smartReminderHandle(text,n,dry,R){
+  let m=text.match(/ricordami\s+(?:(\d+)\s*(minuti|minuto|ore|ora)\s+)?prima\s+(?:di|del|della|dell['’])\s+(.+?)\s+di\s+(.+)$/i);
+  if(m){
+    const off=m[1]?+m[1]*((m[2].indexOf("ora")===0||m[2]==="ore")?60:1):30;
+    const evName=m[3].trim(),what=m[4].trim();
+    const found=nextEventNamed(evName);
+    if(dry)return R("Cerco «"+evName+"» nella tua settimana vera e ti metto il promemoria «"+what+"» "+off+
+      " minuti prima. Se non è segnato, te lo dico e non invento un orario.");
+    if(!found)return R("«"+evName+"» non è segnato nella tua settimana nei prossimi giorni, Cristian, quindi non invento quando ricordartelo. "+
+      "Segnalo prima (giorno e ora, fisso solo se lo dici tu) e poi «ricordami prima di "+evName+" di "+what+"» funziona da solo.",
+      [["LA MIA SETTIMANA",()=>showWeek()]]);
+    const at=found.at-off*60000;
+    if(at<=Date.now())return R("Troppo tardi per avvisarti "+off+" minuti prima di "+found.ev.title+" ("+
+      relDayLabel(found.date)+" alle "+found.ev.time+"), Cristian: quel momento è già passato o è adesso.");
+    return R(addReminder(what+" (prima di "+found.ev.title+")",at,dry)+
+      " Calcolato sul tuo impegno vero: "+found.ev.title+" "+relDayLabel(found.date)+" alle "+found.ev.time+".");
+  }
+  m=text.match(/ricordami\s+(domani|dopodomani|lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica)\s+alle\s+(\d{1,2})(?:[:.](\d{2}))?\s+(?:di\s+)?(.+)$/i);
+  if(m){
+    const dw=norm(m[1]);
+    const d=dw==="domani"?addDays(new Date(),1):dw==="dopodomani"?addDays(new Date(),2)
+      :nextWeekday(DAY_NAMES[dw],m[2]+":"+(m[3]||"00"));
+    const at=new Date(d);at.setHours(+m[2],+(m[3]||0),0,0);
+    return R(addReminder(m[4].trim(),at.getTime(),dry));
+  }
+  m=text.match(/ricordami\s+tra\s+(\d+)\s+giorni\s+(?:di\s+)?(.+)$/i);
+  if(m)return R(addReminder(m[2].trim(),Date.now()+ +m[1]*86400000,dry));
+  return null;
+}
+
+/* «cosa devo fare oggi/domani»: impegni, promemoria, attività, liste */
+function dayPlan(offset){
+  const d=addDays(new Date(),offset),ev=eventsOn(d);
+  const iso=isoDay(d);
+  const rems=upcomingReminders().filter(r=>isoDay(new Date(r.at))===iso);
+  const pend=pendingTasks();
+  const openLists=Object.keys(lists).map(k=>({k:k,n:lists[k].filter(x=>!x.done).length})).filter(x=>x.n);
+  let s=cap1(relDayLabel(d))+", Cristian:\n";
+  s+=ev.length?("Impegni: "+ev.map(e=>e.title+(e.time?" alle "+e.time:" (orario da dire)")+(e.fixed?" (fisso)":"")).join("; ")+".\n")
+    :"Impegni: niente segnato. Se c'è qualcosa, dimmi giorno e ora e lo segno solo per quel giorno.\n";
+  if(rems.length)s+="Promemoria: "+rems.map(r=>"«"+r.t+"» alle "+fmtTime(r.at)).join("; ")+".\n";
+  if(pend.length)s+="Da fare: "+pend.slice(0,5).map(t=>t.title+" (~"+estimateTask(t.title).min+" min)").join("; ")+".\n";
+  if(openLists.length)s+="Liste aperte: "+openLists.map(x=>x.k+" ("+x.n+")").join(", ")+".\n";
+  if(offset===0){const warn=fitWarning();if(warn)s+=warn+"\n";}
+  if(!ev.length&&!rems.length&&!pend.length)s+="Giornata libera, almeno sulla carta: vuoi che la usiamo per studiare, riordinare o staccare la testa?";
+  return s.trim();
+}
+function dayPlanHandle(text,n,dry,R){
+  let m=n.match(/^(?:cosa|che) devo fare (oggi|domani|dopodomani)$/)||
+        n.match(/^(?:programma|agenda|impegni) (?:di )?(oggi|domani|dopodomani)$/)||
+        n.match(/^(?:cosa|che) ho in programma (oggi|domani|dopodomani)$/);
+  if(!m)return null;
+  const off=m[1]==="oggi"?0:m[1]==="domani"?1:2;
+  return R(dayPlan(off));
+}
+
+/* timer con nome, pomodoro, quanto manca */
+function timerHandle(text,n,dry,R){
+  let m;
+  if(/^(pomodoro|timer studio|studio pomodoro|sessione di studio)$/.test(n))
+    return R(setTimer(25*60,"studio (pomodoro)",dry)+
+      " Quando finisce ti propongo 5 minuti di pausa. Telefono lontano, Cristian: ci penso io al tempo.");
+  if(m=n.match(/timer (?:di )?(\d+) (minuti|minuto|secondi|secondo|ora|ore)(?: per| di)?\s*(.*)$/)){
+    const sec=+m[1]*(m[2].indexOf("ora")===0||m[2]==="ore"?3600:m[2].indexOf("second")===0?1:60);
+    return R(setTimer(sec,(m[3]||"").trim(),dry));
+  }
+  if(/^(quanto manca al timer|quanto manca|timer attivi|i miei timer)$/.test(n)){
+    const act=timers.filter(t=>t.at>Date.now()).sort((a,b)=>a.at-b.at);
+    if(!act.length)return R("Nessun timer attivo, Cristian. Dì «timer 10 minuti» o «pomodoro» per studiare.");
+    return R(act.map(t=>{const s=Math.max(0,Math.round((t.at-Date.now())/1000));
+      return "Timer"+(t.label?" «"+t.label+"»":"")+": mancano "+Math.floor(s/60)+" minuti e "+(s%60)+" secondi.";}).join("\n"));
+  }
+  return null;
+}
+
+/* nota vocale: detta, trascritta, riordinata */
+async function voiceNoteHandle(text,n,dry,R){
+  if(/^(nota vocale|registra una nota|detta una nota|nota dettata)$/.test(n)){
+    if(dry)return R("Apro il microfono, trascrivo quello che detti e lo salvo nelle note riordinato. Se il microfono non c'è, te lo dico chiaro e puoi scrivermela.");
+    voiceNoteMode=true;
+    reply("Dimmi pure, Cristian: registro, trascrivo e riordino nelle note.",null,{speak:false});
+    toggleListen("note");
+    if(!listening)voiceNoteMode=false;
+    return "";
+  }
+  if(/^(riordina (?:le note|l ultima nota|la nota)|riordina le mie note)$/.test(n)){
+    if(!notes.length)return R("Nessuna nota da riordinare, Cristian.");
+    const last=notes[notes.length-1];
+    if(dry)return R("Riordino l'ultima nota senza aggiungere fatti, e tengo anche l'originale.");
+    const clean=await reorganizeNote(last.t,false);
+    notes.push({t:clean,at:Date.now()});saveNotes();
+    return R("Nota riordinata, Cristian (originale conservata):\n"+clean);
+  }
+  return null;
+}
+
+/* meteo di domani, con consiglio vero dai dati */
+async function weatherHandle(text,n,dry,R){
+  const tomorrow=/\b(domani|piovera|pioverà)\b/.test(n);
+  let m=text.match(/meteo\s+(?:di\s+)?(?:domani\s+)?(?:a|in|di)\s+(.+)$/i)||
+        text.match(/(?:che tempo fa|pioverà|piovera)(?:\s+domani)?\s+(?:a|in)\s+(.+)$/i);
+  let city=m?m[1].replace(/\bdomani\b/i,"").trim():"";
+  if(!city&&/^(meteo( domani)?|che tempo fa( domani)?|piovera( domani)?)\??$/.test(n)){
+    if(cfg.city)city=cfg.city;
+    else{if(!dry)pending={type:"city"};
+      return R("Di che città, Cristian? Dimmela una volta con «imposta città» e il nome della tua, e poi meteo e briefing la usano da soli.");}
+  }
+  if(!city)return null;
+  if(dry)return R("Controllo il meteo vero di "+city+(tomorrow?" per domani":"")+", con pioggia e temperature, e ti dico anche se serve l'ombrello.");
+  try{const w=await weatherCity(city,tomorrow?"domani":"oggi");
+    if(w){cfg.city=city;saveCfg();return R(w);}}catch(e){}
+  return R("Meteo non arrivato per «"+city+"», Cristian: non invento gradi né pioggia.");
+}
+
+/* instradamento delle funzioni nuove: frase intera, prima dei comandi vecchi
+   che potrebbero leggere solo un pezzo (liste, studio, traduzioni…) */
+async function newHandle(text,n,dry,R){
+  const plan=dayPlanHandle(text,n,dry,R);if(plan!==null&&plan!==undefined)return plan;
+  const smart=smartReminderHandle(text,n,dry,R);if(smart!==null&&smart!==undefined)return smart;
+  const vn=await voiceNoteHandle(text,n,dry,R);if(vn!==null&&vn!==undefined)return vn;
+  const st=await studyHandle(text,n,dry,R);if(st!==null&&st!==undefined)return st;
+  const tr=await translateHandle(text,n,dry,R);if(tr!==null&&tr!==undefined)return tr;
+  const li=listsHandle(text,n,dry,R);if(li!==null&&li!==undefined)return li;
+  const cv=convertHandle(n,dry,R);if(cv!==null&&cv!==undefined)return cv;
+  const ca=calcHandle(text,n,dry,R);if(ca!==null&&ca!==undefined)return ca;
+  const ti=timerHandle(text,n,dry,R);if(ti!==null&&ti!==undefined)return ti;
+  const we=await weatherHandle(text,n,dry,R);if(we!==null&&we!==undefined)return we;
+  return null;
+}
+
+
 /* ----- comandi giornalieri: prima delle chiacchiere, istantanei ----- */
 async function dailyHandle(text,n,dry,R){
   let m;
@@ -2293,7 +2874,9 @@ async function dailyHandle(text,n,dry,R){
     if(!dry)showWeek();
     return R(weekText());
   }
-  if(/^(cosa devo fare oggi|che devo fare oggi|le mie attivita|attivita da fare)$/.test(n))
+  if(/^(cosa devo fare oggi|che devo fare oggi)$/.test(n))
+    return R(dayPlan(0));
+  if(/^(le mie attivita|attivita da fare)$/.test(n))
     return R(weekText());
   const sched=scheduleHandle(text,n,dry,R);
   if(sched!==null&&sched!==undefined)return sched;
@@ -2356,7 +2939,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine buongiorno / esco / rientro / buonanotte»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine buongiorno / esco / rientro / buonanotte»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti»\n• studio: «spiegami semplice…», «interrogami su…», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry));
@@ -2500,36 +3083,106 @@ async function describeView(question){
     :"Ho provato a guardare ma la descrizione non è arrivata, Cristian ("+groqFriendly(e)+"). La camera resta aperta: quello che vedi tu è quello che c'è.");}
 }
 
-/* ---------- microfono: riconoscimento del browser o Whisper con la sua chiave ---------- */
+/* ---------- microfono: capire al primo colpo, non bloccarsi ----------
+   Riconoscimento continuo con alternative, attesa della fine frase,
+   riavvio automatico se il browser chiude (no-speech/rete), «silenzio»
+   ferma tutto. Senza riconoscimento del browser: registro e trascrivo
+   con Groq, con stop automatico quando smetti di parlare. */
 let recog=null,recorder=null,recChunks=[],listening=false;
+let recogWant=false,recogFinal="",recogTimer=null,recogRestarts=0,recogDone=false;
 function setListening(on){listening=on;$("micbtn").classList.toggle("live",on);
   mood=on?"listening":"idle";
-  if(on)setStatus("ti ascolto…","listen");else readyStatus();}
-function toggleListen(){
-  if(listening){if(recog)try{recog.stop();}catch(e){}if(recorder&&recorder.state!=="inactive")recorder.stop();return;}
+  if(on)setStatus(voiceNoteMode?"nota vocale: ti ascolto…":"ti ascolto… dì «silenzio» per fermarmi","listen");
+  else readyStatus();}
+function finishRecog(submit){
+  if(recogDone)return;recogDone=true;recogWant=false;
+  clearTimeout(recogTimer);
+  const text=(recogFinal||$("inp").value||"").trim();
+  if(recog){try{recog.onresult=null;recog.onend=null;recog.onerror=null;recog.abort();}catch(e){}recog=null;}
+  setListening(false);
+  if(submit&&text){$("inp").value="";submitText(text);}
+  else if(submit&&!text&&voiceNoteMode){voiceNoteMode=false;
+    reply("Non ho sentito la nota, Cristian. Riprova con «nota vocale» o scrivimela: la riordino lo stesso.");}
+}
+function scheduleRecogFinish(ms){
+  clearTimeout(recogTimer);
+  recogTimer=setTimeout(()=>finishRecog(true),ms);
+}
+function pickAlternative(result){
+  let best=result[0],bestScore=-1;
+  for(let i=0;i<result.length;i++){
+    const t=result[i].transcript||"",n=norm(t);
+    let score=(result[i].confidence||0.5)*2+Math.min(t.length,60)/60;
+    if(COMMAND_START.test(n))score+=1.2;
+    if(/\b(silenzio|jarvis|ricordami|interrogami|spiegami|traduci|briefing)\b/.test(n))score+=0.8;
+    if(score>bestScore){bestScore=score;best=result[i];}
+  }
+  return best?best.transcript:"";
+}
+function startRecog(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recog=new SR();recog.lang="it-IT";recog.interimResults=true;
+  recog.continuous=true;recog.maxAlternatives=3;
+  recog.onstart=()=>{micGranted=true;};
+  recog.onresult=e=>{
+    let interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const t=pickAlternative(e.results[i]);
+      if(e.results[i].isFinal)recogFinal=(recogFinal+" "+t).trim();
+      else interim+=t;
+    }
+    $("inp").value=(recogFinal+" "+interim).trim();
+    const heard=norm(recogFinal||interim);
+    if(/^(silenzio|stop|fermati|zitto|taci)$/.test(heard)){finishRecog(false);stopSpeak();
+      setStatus("fermo · dimmi pure","");return;}
+    /* fine frase: aspetto un attimo che tu finisca, poi parto subito */
+    if(recogFinal&&!interim)scheduleRecogFinish(1400);
+    else if(interim)scheduleRecogFinish(3200);
+  };
+  recog.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      recogWant=false;recogDone=true;setListening(false);voiceNoteMode=false;
+      reply("Microfono negato dal browser, Cristian. Concedi il permesso e riprova: senza, non ti sento e non fingo di sentirti.");
+    }
+    /* no-speech / network / aborted: onend riavvia da solo, non mi blocco */
+  };
+  recog.onend=()=>{
+    if(recogDone||!recogWant)return;
+    if(recogFinal){finishRecog(true);return;}
+    if(recogRestarts<5){recogRestarts++;
+      setTimeout(()=>{if(recogWant&&!recogDone)try{recog.start();}catch(e){startRecog();}},280);}
+    else finishRecog(true);
+  };
+  try{recog.start();setListening(true);}
+  catch(e){setTimeout(()=>{try{recog.start();setListening(true);}catch(e2){
+    setListening(false);reply("Microfono non partito, Cristian: riprova tra un attimo o scrivimi.");}},350);}
+}
+function toggleListen(mode){
+  if(listening){
+    if(recog){finishRecog(true);return;}
+    if(recorder&&recorder.state!=="inactive"){recorder.stop();return;}
+    setListening(false);return;
+  }
   stopSpeak();
+  if(currentAbort)try{currentAbort.abort();}catch(e){}
+  voiceNoteMode=(mode==="note");
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){
-    recog=new SR();recog.lang="it-IT";recog.interimResults=true;recog.continuous=false;
-    let final="";
-    recog.onresult=e=>{let interim="";for(const r of e.results){if(r.isFinal)final+=r[0].transcript;else interim+=r[0].transcript;}
-      $("inp").value=final||interim;};
-    recog.onend=()=>{setListening(false);const t=$("inp").value.trim();if(t){$("inp").value="";submitText(t);}};
-    recog.onerror=e=>{setListening(false);
-      if(e.error==="not-allowed"||e.error==="service-not-allowed")
-        reply("Microfono negato dal browser, Cristian. Concedi il permesso e riprova: senza, non ti sento e non fingo di sentirti.");
-      else if(e.error!=="aborted"&&e.error!=="no-speech")
-        reply("Non ti ho sentito bene ("+e.error+"). Riprova o scrivimi.");};
-    try{recog.start();setListening(true);}catch(e){reply("Microfono non partito: riprova tra un attimo o scrivimi.");}
+    recogFinal="";recogRestarts=0;recogDone=false;recogWant=true;
+    $("inp").value="";
+    startRecog();
+    scheduleRecogFinish(20000); /* mai appeso: dopo 20s chiudo e uso quello che ho */
     return;
   }
   if(groqKey()&&navigator.mediaDevices&&window.MediaRecorder){recordWhisper();return;}
+  voiceNoteMode=false;
   reply("Su questo browser il riconoscimento vocale non c'è"+(groqKey()?"":" e senza chiave Groq non posso trascrivere io")+
     ". Scrivimi qui sotto: rispondo lo stesso, subito."+(groqKey()?"":" Con la chiave in Impostazioni posso anche trascrivere la tua voce."));
 }
 async function recordWhisper(){
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    micGranted=true;
     recChunks=[];recorder=new MediaRecorder(stream);
     recorder.ondataavailable=e=>recChunks.push(e.data);
     recorder.onstop=async()=>{setListening(false);stream.getTracks().forEach(t=>t.stop());
@@ -2537,17 +3190,41 @@ async function recordWhisper(){
       try{const fd=new FormData();
         fd.append("file",new Blob(recChunks,{type:recorder.mimeType||"audio/webm"}),"voce.webm");
         fd.append("model","whisper-large-v3-turbo");fd.append("language","it");
+        fd.append("prompt","Jarvis, Cristian, briefing, interrogami, spiegami semplice, lista della spesa, promemoria.");
         const res=await fetch("https://api.groq.com/openai/v1/audio/transcriptions",
           {method:"POST",headers:{"Authorization":"Bearer "+groqKey()},body:fd});
         if(!res.ok)throw await groqErrFromRes(res);
         const j=await res.json();readyStatus();
         if(j.text&&j.text.trim())submitText(j.text.trim());
-        else reply("Non ho capito la registrazione, Cristian. Riprova o scrivimi.");
-      }catch(e){readyStatus();reply("Trascrizione non riuscita, Cristian ("+groqFriendly(e)+"). Scrivimi pure, rispondo lo stesso.");}};
+        else{voiceNoteMode=false;reply("Non ho capito la registrazione, Cristian. Riprova o scrivimi.");}
+      }catch(e){readyStatus();voiceNoteMode=false;
+        reply("Trascrizione non riuscita, Cristian ("+groqFriendly(e)+"). Scrivimi pure, rispondo lo stesso.");}};
     recorder.start();setListening(true);
-    setStatus("registro… tocca il microfono per finire","listen");
-  }catch(e){reply("Microfono non aperto: permesso negato o non disponibile. Scrivimi qui sotto.");}
+    setStatus(voiceNoteMode?"nota vocale: registro…":"registro… smetti di parlare e parto io","listen");
+    /* stop automatico dopo il silenzio, massimo 90 secondi */
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      const ac=new AC(),src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();
+      an.fftSize=512;src.connect(an);
+      const data=new Uint8Array(an.frequencyBinCount);
+      let heard=false,quietSince=0;const started=Date.now();
+      const tick=setInterval(()=>{
+        if(!recorder||recorder.state==="inactive"){clearInterval(tick);try{ac.close();}catch(e){}return;}
+        an.getByteTimeDomainData(data);
+        let sum=0;for(let i=0;i<data.length;i++){const v=(data[i]-128)/128;sum+=v*v;}
+        const rms=Math.sqrt(sum/data.length);
+        if(rms>0.045){heard=true;quietSince=0;}
+        else if(heard&&!quietSince)quietSince=Date.now();
+        if((heard&&quietSince&&Date.now()-quietSince>1700)||Date.now()-started>90000){
+          clearInterval(tick);try{ac.close();}catch(e){}
+          if(recorder.state!=="inactive")recorder.stop();
+        }
+      },160);
+    }catch(e){setTimeout(()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();},30000);}
+  }catch(e){voiceNoteMode=false;
+    reply("Microfono non aperto: permesso negato o non disponibile. Scrivimi qui sotto.");}
 }
+
 
 /* ---------- cervello delle azioni: istantanee, vere, senza chiacchiere ---------- */
 const cleanNum=s=>String(s||"").replace(/[^\d+]/g,"").replace(/(?!^)\+/g,"");
@@ -2601,17 +3278,30 @@ async function handle(raw,opts){
     }
     pending=null;
   }
+  /* Interrogazione in corso: la risposta è sua, la leggo intera. */
+  if(pending&&pending.type==="quiz"&&!/^(apri|chiama|collegamenti|impostazioni|camera|briefing|la mia settimana)\b/.test(n))
+    return quizAnswer(coreText(text)||text,norm(coreText(text)||text),dry,R);
+  if(pending&&pending.type==="summarize"&&text.length>40){
+    pending=null;
+    return studyHandle("Riassumi: "+text,n,dry,R);
+  }
+  if(pending&&pending.type==="homework"&&text.length>3&&!/^(annulla|lascia|niente)$/.test(n)){
+    const subj=pending.subject;pending=null;
+    return studyHandle("Aiutami coi compiti"+(subj?" di "+subj:"")+": "+text,n,dry,R);
+  }
   /* Frase intera: prima leggo tutto. Domande/ricerche/significati a Groq o
      ricerca vera; comandi locali solo se la frase intera è quel comando. */
   let core=coreText(text);
   if(!core)return R(varied("dimmi",["Dimmi, Cristian. Sono in ascolto.","Eccomi, Cristian. Dimmi pure.","Presente. Che facciamo?"]));
   let cn=norm(core);
+  const fresh=await newHandle(core,cn,dry,R);
+  if(fresh!==null&&fresh!==undefined)return fresh;
   if(isInfoQuestion(core,cn))return answerQuestion(core,cn,dry,R);
   core=normalizeAction(core);cn=norm(core);
   if(cn.split(" ").length>8&&!COMMAND_START.test(cn)&&!isExactLocal(cn)&&!convo.turnHow)
     return answerQuestion(core,cn,dry,R);
   text=core;n=cn;
-  if(/^(silenzio|stop|fermati|zitto|basta cosi|taci)\b/.test(n)){if(!dry){stopSpeak();if(listening)toggleListen();}
+  if(/^(silenzio|stop|fermati|zitto|basta cosi|taci)\b/.test(n)){if(!dry){stopSpeak();if(currentAbort)try{currentAbort.abort();}catch(e){}if(listening)toggleListen();}
     return reply("Fermo. Sono in ascolto quando vuoi.",null,{dry:dry,speak:false});}
   const daily=await dailyHandle(text,n,dry,R);
   if(daily!==null&&daily!==undefined)return daily;
@@ -2708,7 +3398,7 @@ async function handle(raw,opts){
     try{const w=await weatherCity(m[1].trim());if(w){cfg.city=m[1].trim();saveCfg();return R(w);}}catch(e){}
     return R("Meteo non arrivato per «"+m[1].trim()+"»: o la città non l'ho trovata o la rete non risponde. Non invento gradi.");
   }
-  if(/\b(meteo|che tempo fa|tempo fuori)\b/.test(n)){pending={type:"city"};
+  if(/\b(meteo|che tempo fa|tempo fuori)\b/.test(n)){if(!dry)pending={type:"city"};
     return R("Di che città, Cristian? Dimmela e ti do il meteo vero, non a sensazione.");}
   if(/\b(dove sono in casa|in che stanza sono)\b/.test(n)||n==="casa"||/\b(mostra|apri) (la )?casa\b/.test(n)){
     if(n!=="casa"&&!/\b(mostra|apri)\b/.test(n))return R(casaText());
@@ -2787,8 +3477,17 @@ function showNotes(){
     (notes.length?notes.map((x,i)=>'<div class="note"><span>'+esc(x.t)+'</span><button class="mini" type="button" data-delnote="'+i+'">CANCELLA</button></div>').join("")
       :'<p class="dim">Nessuna nota. Scrivila qui o dì «nota: …».</p>')+
     '<div class="row"><input class="field" id="newnote" placeholder="Nuova nota…" style="flex:1;margin:0">'+
-    '<button class="btn hot" type="button" id="addnote">AGGIUNGI</button></div>'+
-    '<p class="dim" style="margin-top:12px">Le note restano su questo telefono.</p>');
+    '<button class="btn hot" type="button" id="addnote">AGGIUNGI</button>'+
+    '<button class="btn" type="button" id="voicenote">NOTA VOCALE</button></div>'+
+    "<h3>Liste</h3>"+
+    (Object.keys(lists).filter(k=>lists[k].length).length
+      ?Object.keys(lists).filter(k=>lists[k].length).map(k=>
+        '<div class="note"><span>'+esc(k)+": "+lists[k].filter(x=>!x.done).length+" da fare"+
+        (lists[k].filter(x=>!x.done).length?" — "+esc(lists[k].filter(x=>!x.done).map(x=>x.t).join(", ")):"")+
+        '</span></div>').join("")
+      :'<p class="dim">Nessuna lista. Dì «aggiungi latte alla lista della spesa».</p>')+
+    '<p class="dim" style="margin-top:12px">Note e liste restano su questo telefono.</p>');
+  $("voicenote").onclick=()=>{hideSheet();submitText("Nota vocale");};
   $("addnote").onclick=()=>{const v=$("newnote").value.trim();if(!v)return;
     notes.push({t:v,at:Date.now()});saveNotes();showNotes();};
   document.querySelectorAll("[data-delnote]").forEach(b=>b.onclick=()=>{
@@ -2817,6 +3516,9 @@ function showSettings(){
     '<p class="dim" style="margin-top:10px" id="keymsg">La chiave resta solo su questo dispositivo: mai nel file, mai in chat. Senza chiave converso e faccio le azioni; con la chiave ragiono libero.</p>'+
     "<h3>Voce</h3><div class=\"seg\"><button type=\"button\" id=\"von\" class=\""+(cfg.voice?"on":"")+"\">PARLA</button>"+
     "<button type=\"button\" id=\"voff\" class=\""+(cfg.voice?"":"on")+"\">SILENZIOSO</button></div>"+
+    "<h3>Interrompimi parlando</h3><div class=\"seg\"><button type=\"button\" id=\"bon\" class=\""+(cfg.bargeIn!==false?"on":"")+"\">ASCOLTA «SILENZIO»</button>"+
+    "<button type=\"button\" id=\"boff\" class=\""+(cfg.bargeIn===false?"on":"")+"\">SOLO TOCCO</button></div>"+
+    '<p class="dim" style="margin-top:8px">Mentre parlo ascolto «silenzio» e le frasi nuove, dopo che mi hai concesso il microfono una volta. Toccare l\'orb o il microfono mi ferma sempre.</p>'+
     "<h3>Dispositivo</h3><div class=\"seg\"><button type=\"button\" id=\"dphone\" class=\""+(cfg.device!=="pc"?"on":"")+"\">TELEFONO</button>"+
     "<button type=\"button\" id=\"dpc\" class=\""+(cfg.device==="pc"?"on":"")+"\">PC</button></div>"+
     '<p class="dim" style="margin-top:8px">La scelta è tua, la ricordo su questo dispositivo. Sul telefono resto leggero.</p>'+
@@ -2839,6 +3541,8 @@ function showSettings(){
       $("keymsg").textContent=r.ok?"Chiave valida: Groq risponde. Salvala e parliamo.":"Groq rifiuta questa chiave. Controllala e riprova.";
     }catch(e){$("keymsg").textContent="Rete non raggiungibile per la prova. La chiave potrebbe anche andare: salvala e chiedimi qualcosa.";}};
   const dk=$("delkey");if(dk)dk.onclick=()=>{cfg.lkey="";saveCfg();LS.del("jarvis_groq_key");readyStatus();showSettings();};
+  $("bon").onclick=()=>{cfg.bargeIn=true;saveCfg();showSettings();};
+  $("boff").onclick=()=>{cfg.bargeIn=false;saveCfg();stopBarge();showSettings();};
   $("von").onclick=()=>{cfg.voice=true;saveCfg();showSettings();speak("Voce attiva, Cristian.");};
   $("voff").onclick=()=>{cfg.voice=false;saveCfg();stopSpeak();showSettings();};
   $("dphone").onclick=()=>{cfg.device="telefono";saveCfg();orbInit();showSettings();};
@@ -2853,6 +3557,9 @@ function showSettings(){
 async function submitText(t){
   const text=String(t||"").trim();if(!text)return;
   lastActivity=Date.now();
+  if(voiceNoteMode){addMsg("me",text);return saveVoiceNote(text);}
+  stopSpeak();
+  if(currentAbort)try{currentAbort.abort();}catch(e){}
   $("chips").style.display="none";
   addMsg("me",text);
   history.push({role:"user",content:text});if(history.length>24)history=history.slice(-24);
@@ -2878,7 +3585,7 @@ orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();
 console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
+window.__jarvis={build:BUILD_MARK,handle:handle,lists:function(){return lists;},study:function(){return study;},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -2905,7 +3612,17 @@ window.__jarvis={build:BUILD_MARK,handle:handle,convo:function(){return convo;},
       "Accendi la TV del salone","Condividi lo schermo del telefono sulla TV del salone",
       "Puoi accendere la TV davanti a me?","Cosa pensi di Siri?","Parlami della friggitrice Bidoo",
       "Jarvis, puoi aprire YouTube?","Migliorati: leggi tutta la frase prima di rispondere",
-      "Stacchiamo un po' la testa sono un po' stressata"];
+      "Stacchiamo un po' la testa sono un po' stressata",
+      "Silenzio","Cosa devo fare domani?","Cosa devo fare oggi?","Spiegami semplice la fotosintesi",
+      "Interrogami su la rivoluzione francese","Riassumi: Roma fu fondata secondo la tradizione nel 753 avanti Cristo. La città crebbe sul Tevere e divenne una repubblica. Poi Augusto fondò l'impero.",
+      "Aiutami coi compiti di matematica: risolvi 3x più 5 uguale 20","Traduci grazie mille in inglese",
+      "Come si dice zaino in spagnolo?","Converti 5 km in metri","Quanti grammi sono 2 chili?",
+      "Converti 100 gradi fahrenheit in celsius","Quanto fa dodici per sette","Radice quadrata di 144",
+      "2 alla 10","Aggiungi latte alla lista della spesa","Lista della spesa","Le mie liste",
+      "Nota vocale","Riordina l'ultima nota","Pomodoro","Quanto manca al timer?",
+      "Timer 10 minuti per la pasta","Meteo domani a Roma","Pioverà domani?",
+      "Ricordami domani alle 7 di preparare lo zaino","Ricordami prima di nuoto di prendere la cuffia",
+      "Schema di la cellula","Flashcard su i verbi irregolari inglesi","Cerca sul web chi ha scritto i Promessi Sposi"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
