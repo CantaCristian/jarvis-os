@@ -126,6 +126,7 @@
   h2.sec{font-size:15px;margin:26px 0 10px;letter-spacing:.01em}
   h2.sec .hint{color:var(--muted);font-weight:400;font-size:12.5px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .grid>*{min-width:0}
   .tile{
     background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
     padding:14px 8px 11px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;
@@ -258,7 +259,7 @@
     .tabbar{display:none}
     .bottombar{display:flex}
     .navrow .hide-phone{display:none}
-    .grid{grid-template-columns:repeat(4,1fr)}
+    .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
     .tile{min-height:96px;padding:12px 4px 9px}
     .tile .tname{font-size:12px}
   }
@@ -290,6 +291,37 @@
   .tile .lockbadge{position:absolute;top:8px;right:8px;color:var(--good);display:flex}
   .tile .lockbadge svg{width:15px;height:15px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  /* ---------- App e siti personali ---------- */
+  .home-sub{color:var(--muted);font-size:14.5px;line-height:1.55;margin:-8px 0 16px;max-width:620px}
+  .home-sub b{color:var(--ink)}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:28px 0 10px}
+  .sec-head h2{flex:1;font-size:16px;margin:0;letter-spacing:-.01em}
+  .sec-head .hint{display:block;color:var(--muted);font-weight:400;font-size:12.5px;margin-top:2px;line-height:1.4}
+  .sec-btn{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-weight:700;font-size:13px;border-radius:999px;padding:8px 13px;min-height:38px}
+  .app-tile{min-width:0;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 7px 9px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:118px;position:relative;box-shadow:0 2px 10px rgba(16,38,56,.06)}
+  .app-tile:hover{border-color:var(--accent)}
+  .tile-main{min-width:0;background:none;border:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);width:100%;flex:1}
+  .tile-main .avatar{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:19px;flex:none;box-shadow:inset 0 -8px 14px rgba(0,0,0,.18),0 4px 10px rgba(16,38,56,.18)}
+  .tile-main .tname{font-size:12.5px;font-weight:650;line-height:1.25;word-break:break-word}
+  .tile-main .tdom{font-size:10.5px;color:var(--muted);width:100%;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile-access{margin-top:8px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:750;border-radius:999px;padding:6px 10px;min-height:32px;text-decoration:none}
+  .tile-access svg{width:13px;height:13px}
+  .tile-remove{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);background:var(--bad);color:#fff;font-size:15px;line-height:1;z-index:2;box-shadow:var(--shadow)}
+  .tile-add{border:1.5px dashed var(--line);background:transparent;color:var(--accent);border-radius:16px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:13px;padding:10px 6px}
+  .tile-add .plus{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+  .tile-add .plus svg{width:22px;height:22px}
+  .tile-plus{position:absolute;top:7px;right:7px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-size:17px;line-height:1;z-index:2}
+  .tile-plus.added{color:var(--good);background:#e2f3e9}
+  .catalog-filter{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:0 15px;height:44px;margin-bottom:12px;color:var(--muted)}
+  .catalog-filter:focus-within{border-color:var(--accent)}
+  .catalog-filter svg{width:18px;height:18px;flex:none}
+  .catalog-filter input{flex:1;min-width:0;border:none;background:none;outline:none;color:var(--ink);font-size:14.5px;height:100%}
+  .add-form{display:grid;gap:10px;margin:6px 0 4px}
+  .add-form label{font-size:13px;font-weight:650}
+  .add-form input{width:100%;background:var(--surface2);border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;min-height:48px;color:var(--ink)}
+  .add-form input:focus{border-color:var(--accent);outline:none}
+  .catalog-row .add-state{flex:none}
+  @media (max-width:759px){.app-tile,.tile-add{min-height:112px}.tile-access{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -307,7 +339,7 @@
     <form class="omnibox" id="omniForm" autocomplete="off">
       <span class="lock" id="omniLock"></span>
       <input id="omniInput" type="text" inputmode="url" enterkeyhint="go"
-             placeholder="Cerca o scrivi un indirizzo" aria-label="Barra degli indirizzi e ricerca">
+             placeholder="Cerca su Google, scrivi un sito o «Spotify accesso»" aria-label="Barra degli indirizzi e ricerca">
       <button class="go" type="submit">Vai</button>
       <div class="suggest" id="suggest" role="listbox"></div>
     </form>
@@ -319,7 +351,7 @@
     <span class="orb" id="orb" aria-hidden="true"></span>
     <form class="jwrap" id="jarvisForm" autocomplete="off">
       <input id="jarvisInput" type="text" enterkeyhint="send"
-             placeholder="Chiedi a Jarvis: «apri YouTube», «cerca…», «metti la nostra playlist»"
+             placeholder="Chiedi a Jarvis: «accedi a Spotify», «apri YouTube», «cerca…»"
              aria-label="Comando per Jarvis">
       <button class="iconbtn small" type="button" data-action="voice" id="btnMic" aria-label="Comando vocale"></button>
       <button class="iconbtn small" type="submit" aria-label="Invia comando" id="btnSend"></button>
@@ -332,7 +364,6 @@
 
 <main id="stage">
   <section class="scrollview" id="homeView" aria-label="Pagina iniziale"></section>
-  <section class="scrollview" id="searchView" aria-label="Risultati di ricerca"></section>
   <section class="scrollview" id="blockedView" aria-label="Sito da aprire fuori"></section>
   <div class="banner" id="banner">
     <p><b>Pagina bianca?</b> Questo sito potrebbe bloccare l'apertura dentro altri browser. Aprilo fuori con un tocco.</p>
@@ -426,6 +457,11 @@ var KNOWN={
  "ansa":"https://www.ansa.it","notizie":"https://www.ansa.it","meteo":"https://www.meteo.it",
  "raiplay":"https://www.raiplay.it","mediaset":"https://mediasetinfinity.mediaset.it",
  "icloud":"https://www.icloud.com","outlook":"https://outlook.live.com","paypal":"https://www.paypal.com",
+ "snapchat":"https://www.snapchat.com","pinterest":"https://www.pinterest.it","ebay":"https://www.ebay.it",
+ "disney+":"https://www.disneyplus.com","prime video":"https://www.primevideo.com","apple music":"https://music.apple.com/it/",
+ "drive":"https://drive.google.com","classroom":"https://classroom.google.com","teams":"https://teams.microsoft.com",
+ "zoom":"https://zoom.us","canva":"https://www.canva.com","duolingo":"https://www.duolingo.com",
+ "notion":"https://www.notion.so","zalando":"https://www.zalando.it","shein":"https://it.shein.com",
  "la nostra playlist":PLAYLIST_URL,"nostra playlist":PLAYLIST_URL,"playlist":PLAYLIST_URL
 };
 /* Siti ufficiali: pagina principale + pagina di accesso verificata (19/12/2026) */
@@ -479,7 +515,41 @@ var SITES=[
  {name:"Reddit",aliases:["reddit"],home:"https://www.reddit.com",login:"https://www.reddit.com/login/",color:"#ff4500",letter:"R",
   desc:"Community e discussioni su Reddit.",loginDesc:"Accedi al tuo account Reddit sul sito ufficiale."},
  {name:"LinkedIn",aliases:["linkedin","linked in"],home:"https://www.linkedin.com",login:"https://www.linkedin.com/login",color:"#0a66c2",letter:"in",
-  desc:"Profilo professionale su LinkedIn.",loginDesc:"Accedi al tuo account LinkedIn sul sito ufficiale."}
+  desc:"Profilo professionale su LinkedIn.",loginDesc:"Accedi al tuo account LinkedIn sul sito ufficiale."},
+ {name:"Snapchat",aliases:["snapchat","snap"],home:"https://www.snapchat.com",login:"https://accounts.snapchat.com/accounts/v2/login",color:"#c9a800",letter:"S",
+  desc:"Snap e storie su Snapchat.",loginDesc:"Accedi al tuo account Snapchat sul sito ufficiale."},
+ {name:"Pinterest",aliases:["pinterest"],home:"https://www.pinterest.it",login:"https://www.pinterest.it/login/",color:"#bd081c",letter:"P",
+  desc:"Idee e bacheche su Pinterest.",loginDesc:"Accedi al tuo account Pinterest sul sito ufficiale."},
+ {name:"eBay",aliases:["ebay"],home:"https://www.ebay.it",login:"https://www.ebay.it",color:"#0064d2",letter:"e",
+  desc:"Acquisti e aste su eBay.",loginDesc:"Apri eBay ufficiale e tocca Accedi in alto."},
+ {name:"Disney+",aliases:["disney+","disney plus","disney"],home:"https://www.disneyplus.com",login:"https://www.disneyplus.com/login",color:"#113ccf",letter:"D",
+  desc:"Film e serie Disney+.",loginDesc:"Accedi al tuo account Disney+ sul sito ufficiale."},
+ {name:"Prime Video",aliases:["prime video","amazon prime video"],home:"https://www.primevideo.com",login:"https://www.primevideo.com",color:"#00a8e1",letter:"P",
+  desc:"Film e serie su Prime Video.",loginDesc:"Apri Prime Video ufficiale e accedi con il tuo account Amazon."},
+ {name:"Apple Music",aliases:["apple music"],home:"https://music.apple.com/it/",login:"https://music.apple.com/it/",color:"#fa243c",letter:"♪",
+  desc:"Musica su Apple Music.",loginDesc:"Apri Apple Music ufficiale e accedi con il tuo account Apple."},
+ {name:"Google Drive",aliases:["google drive","drive"],home:"https://drive.google.com",login:"https://accounts.google.com/signin",color:"#34a853",letter:"D",
+  desc:"I tuoi file su Google Drive.",loginDesc:"Accedi con il tuo Account Google per i tuoi file."},
+ {name:"Google Foto",aliases:["google foto","google photos","foto google"],home:"https://photos.google.com",login:"https://accounts.google.com/signin",color:"#f9ab00",letter:"F",
+  desc:"Le tue foto su Google Foto.",loginDesc:"Accedi con il tuo Account Google per le tue foto."},
+ {name:"Google Calendar",aliases:["google calendar","calendario google"],home:"https://calendar.google.com",login:"https://accounts.google.com/signin",color:"#4285f4",letter:"C",
+  desc:"Il tuo calendario Google.",loginDesc:"Accedi con il tuo Account Google per il tuo calendario."},
+ {name:"Google Classroom",aliases:["google classroom","classroom"],home:"https://classroom.google.com",login:"https://accounts.google.com/signin",color:"#137a4b",letter:"C",
+  desc:"Classi e compiti su Google Classroom.",loginDesc:"Accedi con il tuo account della scuola o Google."},
+ {name:"Microsoft Teams",aliases:["microsoft teams","teams"],home:"https://teams.microsoft.com",login:"https://teams.microsoft.com",color:"#5059c9",letter:"T",
+  desc:"Lezioni e riunioni su Microsoft Teams.",loginDesc:"Apri Teams ufficiale e accedi con il tuo account Microsoft o della scuola."},
+ {name:"Zoom",aliases:["zoom"],home:"https://zoom.us",login:"https://zoom.us/signin",color:"#2d8cff",letter:"Z",
+  desc:"Videochiamate su Zoom.",loginDesc:"Accedi al tuo account Zoom sul sito ufficiale."},
+ {name:"Canva",aliases:["canva"],home:"https://www.canva.com",login:"https://www.canva.com/login",color:"#7d2ae8",letter:"C",
+  desc:"Grafica e presentazioni su Canva.",loginDesc:"Accedi al tuo account Canva sul sito ufficiale."},
+ {name:"Duolingo",aliases:["duolingo"],home:"https://www.duolingo.com",login:"https://www.duolingo.com",color:"#58cc02",letter:"D",
+  desc:"Lingue su Duolingo.",loginDesc:"Apri Duolingo ufficiale e tocca Accedi."},
+ {name:"Notion",aliases:["notion"],home:"https://www.notion.so",login:"https://www.notion.so/login",color:"#37352f",letter:"N",
+  desc:"Note e pagine su Notion.",loginDesc:"Accedi al tuo account Notion sul sito ufficiale."},
+ {name:"Zalando",aliases:["zalando"],home:"https://www.zalando.it",login:"https://www.zalando.it/myaccount/",color:"#ff6900",letter:"Z",
+  desc:"Moda su Zalando.",loginDesc:"Accedi al tuo account Zalando sul sito ufficiale."},
+ {name:"SHEIN",aliases:["shein"],home:"https://it.shein.com",login:"https://it.shein.com",color:"#222222",letter:"S",
+  desc:"Moda su SHEIN.",loginDesc:"Apri SHEIN ufficiale e accedi con il tuo account."}
 ];
 function normQ(q){return " "+String(q||"").toLowerCase().replace(/[^a-zà-ÿ0-9]+/g," ").replace(/\s+/g," ").trim()+" "}
 var LOGIN_RE=/\b(accesso|accedi|accedere|login|log in|sign in|entra|entrare|account|profilo|collegati|collegare)\b/;
@@ -499,7 +569,23 @@ function siteByName(name){
   }
   return matchSite(name);
 }
-/* Risultati ufficiali in cima, come su Google: accesso prima se la ricerca lo chiede */
+/* App e siti personali di Cristian: aggiungibili e rimovibili, salvati sul telefono */
+function appFromSite(site){return {name:site.name,url:site.home,login:site.login,color:site.color,letter:site.letter}}
+function defaultApps(){
+  var names=["Spotify","Gmail","Instagram","YouTube","TikTok","WhatsApp","Bidoo","Vinted","GitHub"];
+  var apps=[{name:"La nostra playlist",url:PLAYLIST_URL,login:"https://accounts.spotify.com/it/login",color:"#1db954",letter:"♪"}];
+  names.forEach(function(n){var site=siteByName(n);if(site)apps.push(appFromSite(site))});
+  return apps;
+}
+function personalAppByName(name){
+  var n=normQ(name).trim();
+  if(!store||!Array.isArray(store.apps)) return null;
+  for(var i=0;i<store.apps.length;i++){
+    if(store.apps[i].name.toLowerCase()===n) return store.apps[i];
+  }
+  return null;
+}
+/* Suggerimenti ufficiali: accesso prima se la ricerca lo chiede */
 function officialResults(q){
   var site=matchSite(q); if(!site) return [];
   var loginIntent=LOGIN_RE.test(normQ(q));
@@ -517,19 +603,17 @@ var BLOCKED_HOSTS=[
  "icloud.com","outlook.live.com","live.com","paypal.com","raiplay.it","mediaset.it",
  "translate.google.it","translate.google.com","vinted.it","vinted.com","bidoo.com",
  "duckduckgo.com","bing.com","ecosia.org","search.brave.com","startpage.com",
- "accounts.spotify.com","login.live.com","myaccount.google.com","auth.openai.com","accounts.youtube.com"
+ "accounts.spotify.com","login.live.com","myaccount.google.com","auth.openai.com","accounts.youtube.com",
+ "snapchat.com","pinterest.it","pinterest.com","ebay.it","ebay.com","disneyplus.com","primevideo.com",
+ "teams.microsoft.com","zoom.us","canva.com","duolingo.com","zalando.it","shein.com","apple.com","notion.so"
 ];
-var ENGINES={
- jarvis:{label:"Jarvis + Google (consigliata)"},
- duckduckgo:{label:"DuckDuckGo",url:function(q){return "https://duckduckgo.com/?q="+encodeURIComponent(q)+"&kl=it-it"}},
- bing:{label:"Bing",url:function(q){return "https://www.bing.com/search?q="+encodeURIComponent(q)+"&setlang=it"}},
- google:{label:"Google",url:function(q){return "https://www.google.com/search?q="+encodeURIComponent(q)+"&hl=it"}},
- ecosia:{label:"Ecosia",url:function(q){return "https://www.ecosia.org/search?q="+encodeURIComponent(q)}}
-};
+/* Le ricerche vanno su Google, come negli assistenti vocali.
+   Dentro Jarvis Browser ci sono soltanto app e siti. */
+function googleSearchUrl(q){return "https://www.google.com/search?q="+encodeURIComponent(q)+"&hl=it"}
 
 /* ================= Stato + salvataggio locale ================= */
 var LS_KEY="jarvisBrowser.v1";
-var store={bookmarks:null,history:[],settings:{engine:"jarvis",theme:"auto",voiceReply:false,restore:true},session:null};
+var store={bookmarks:null,apps:null,history:[],settings:{theme:"auto",voiceReply:false,restore:true},session:null};
 try{
   var raw=localStorage.getItem(LS_KEY);
   if(raw){var parsed=JSON.parse(raw); if(parsed&&typeof parsed==="object") store=Object.assign(store,parsed);}
@@ -543,10 +627,11 @@ if(!Array.isArray(store.bookmarks)){
   ];
 }
 if(!Array.isArray(store.history)) store.history=[];
-store.settings=Object.assign({engine:"jarvis",theme:"auto",voiceReply:false,restore:true},store.settings||{});
+if(!Array.isArray(store.apps)) store.apps=defaultApps();
+store.settings=Object.assign({theme:"auto",voiceReply:false,restore:true},store.settings||{});
 function save(){
   try{
-    var data={bookmarks:store.bookmarks,history:store.history.slice(0,300),settings:store.settings,session:null};
+    var data={bookmarks:store.bookmarks,apps:store.apps,history:store.history.slice(0,300),settings:store.settings,session:null};
     if(store.settings.restore){
       data.session={
         activeId:activeId,
@@ -561,17 +646,30 @@ function save(){
 
 var tabs=[],activeId=null,tabSeq=0,searchToken=0,lastViaVoice=false;
 var $=function(id){return document.getElementById(id)};
-var stage=$("stage"),homeView=$("homeView"),searchView=$("searchView"),blockedView=$("blockedView");
+var stage=$("stage"),homeView=$("homeView"),blockedView=$("blockedView");
+var editingApps=false;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function hostOf(url){try{return new URL(url).hostname.replace(/^www\./,"")}catch(e){return url}}
 function titleOf(url){
   if(!url) return "Nuova scheda";
   if(url.indexOf("jarvis:home")===0) return "Pagina iniziale";
-  if(url.indexOf("jarvis:search:")===0) return "Cerca: "+decodeURIComponent(url.slice(14));
+  if(url.indexOf("jarvis:search:")===0) return "Google: "+decodeURIComponent(url.slice(14));
+  try{
+    var gu=new URL(url);
+    if(/(^|\.)google\.(com|it)$/.test(gu.hostname)&&gu.pathname==="/search"){
+      return "Google: "+(gu.searchParams.get("q")||"ricerca");
+    }
+  }catch(e){}
   for(var si=0;si<SITES.length;si++){
     if(SITES[si].login===url&&SITES[si].login!==SITES[si].home) return "Accedi a "+SITES[si].name;
     if(SITES[si].home===url) return SITES[si].name;
+  }
+  if(typeof store!=="undefined"&&store&&Array.isArray(store.apps)){
+    for(var ai=0;ai<store.apps.length;ai++){
+      if(store.apps[ai].login===url&&store.apps[ai].login!==store.apps[ai].url) return "Accedi a "+store.apps[ai].name;
+      if(store.apps[ai].url===url) return store.apps[ai].name;
+    }
   }
   var h=hostOf(url);
   var NAMES={youtube:"YouTube",whatsapp:"WhatsApp",tiktok:"TikTok",github:"GitHub",chatgpt:"ChatGPT",bidoo:"Bidoo",vinted:"Vinted",gmail:"Gmail",ansa:"ANSA",raiplay:"RaiPlay",icloud:"iCloud","google maps":"Google Maps","la nostra playlist":"La nostra playlist","nostra playlist":"La nostra playlist"};
@@ -582,11 +680,16 @@ function titleOf(url){
 }
 var PALETTE=["#0078c8","#1db954","#e62117","#c13584","#e47911","#6d4fc2","#007782","#b3261e","#00579b","#137a4b"];
 function colorOf(url){
+  if(isGoogleSearch(url)) return "#4285f4";
+  for(var si=0;si<SITES.length;si++) if(SITES[si].home===url||SITES[si].login===url) return SITES[si].color;
+  if(store&&Array.isArray(store.apps)) for(var ai=0;ai<store.apps.length;ai++) if(store.apps[ai].url===url||store.apps[ai].login===url) return store.apps[ai].color||"#0078c8";
   for(var i=0;i<SHORTCUTS.length;i++) if(SHORTCUTS[i].url===url) return SHORTCUTS[i].color;
   var h=hostOf(url||""),n=0; for(var j=0;j<h.length;j++) n+=h.charCodeAt(j);
   return PALETTE[n%PALETTE.length];
 }
 function letterOf(title,url){
+  for(var si=0;si<SITES.length;si++) if(SITES[si].home===url||SITES[si].login===url) return SITES[si].letter;
+  if(store&&Array.isArray(store.apps)) for(var ai=0;ai<store.apps.length;ai++) if(store.apps[ai].url===url||store.apps[ai].login===url) return store.apps[ai].letter||store.apps[ai].name.charAt(0).toUpperCase();
   for(var i=0;i<SHORTCUTS.length;i++) if(SHORTCUTS[i].url===url) return SHORTCUTS[i].letter;
   return (title||"?").trim().charAt(0).toUpperCase()||"?";
 }
@@ -667,7 +770,7 @@ function isLoginPage(url){
 }
 function classify(url,forceInside){
   if(url.indexOf("jarvis:home")===0) return {mode:"home"};
-  if(url.indexOf("jarvis:search:")===0) return {mode:"search",query:decodeURIComponent(url.slice(14))};
+  if(url.indexOf("jarvis:search:")===0) url=googleSearchUrl(decodeURIComponent(url.slice(14)));
   var emb=embedVersion(url);
   if(emb) return {mode:"web",display:emb,trusted:true};
   if(!forceInside&&(isBlocked(url)||isLoginPage(url))) return {mode:"blocked",login:isLoginPage(url)};
@@ -692,17 +795,31 @@ function looksLikeUrl(s){
 function resolveInput(raw){
   var s=normalizeSpoken(raw||"");
   if(!s) return null;
-  var low=s.toLowerCase().replace(/[.!?]+$/,"");
-  /* Come su Google: scrivere "YouTube" o "Spotify accesso" mostra i risultati
-     con l'ufficiale in cima; solo la playlist si apre dritta. */
+  var low=s.toLowerCase().replace(/[.!?]+$/,"").trim();
   if(low==="la nostra playlist"||low==="nostra playlist"||low==="playlist") return {url:PLAYLIST_URL};
   if(looksLikeUrl(s)) return {url:/^https?:\/\//i.test(s)?s:"https://"+s};
+  /* "Spotify accesso" e simili: dritto all'accesso ufficiale del sito */
+  var site=matchSite(s);
+  if(site&&LOGIN_RE.test(normQ(s))) return {url:site.login};
+  var app=personalAppByName(s);
+  if(!app&&LOGIN_RE.test(normQ(s))&&store&&Array.isArray(store.apps)){
+    app=store.apps.filter(function(a){return normQ(s).indexOf(" "+a.name.toLowerCase()+" ")>=0})[0]||null;
+    if(app) return {url:app.login||app.url};
+  }
+  if(app&&LOGIN_RE.test(normQ(s))) return {url:app.login||app.url};
+  /* Nome esatto di un'app o di un sito: si apre quello, è roba del browser */
+  if(site&&site.aliases.indexOf(low)>=0) return {url:site.home};
+  if(app) return {url:app.url};
+  /* Tutto il resto è una ricerca: va su Google, normalmente */
   return {search:s};
 }
 function searchDestination(q){
-  var eng=store.settings.engine;
-  if(eng==="jarvis"||!ENGINES[eng]||!ENGINES[eng].url) return "jarvis:search:"+encodeURIComponent(q);
-  return ENGINES[eng].url(q);
+  var r=resolveInput(q);
+  if(r&&r.url) return r.url;
+  return googleSearchUrl(String(q||"").trim());
+}
+function isGoogleSearch(url){
+  try{var u=new URL(url);return /(^|\.)google\.(com|it)$/.test(u.hostname)&&u.pathname==="/search"}catch(e){return false}
 }
 
 /* ================= Schede ================= */
@@ -728,6 +845,7 @@ function closeTab(id){
 function switchTab(id){activeId=id;renderAll();save()}
 function navigate(t,url,opts){
   opts=opts||{};
+  if(url.indexOf("jarvis:search:")===0) url=searchDestination(decodeURIComponent(url.slice(14)));
   if(opts.replace||t.idx<0){t.stack=t.stack.slice(0,Math.max(0,t.idx));}
   else t.stack=t.stack.slice(0,t.idx+1);
   t.stack.push({url:url,force:!!opts.forceInside});
@@ -768,20 +886,37 @@ function reload(){
     loadStart();
     try{t.iframe.contentWindow.location.reload()}
     catch(e){var s=t.display;t.iframe.src="about:blank";setTimeout(function(){t.iframe.src=s},60)}
-  }else if(t.mode==="search"){renderSearch(t,true)}
-  else renderAll();
+  }else renderAll();
   toast("Ricarico…");
 }
 function openUrl(url,opts){
   opts=opts||{};
+  if(url.indexOf("jarvis:search:")===0) url=searchDestination(decodeURIComponent(url.slice(14)));
   var t=opts.newTab?newTab("jarvis:home",{private:opts.private}):activeTab();
   navigate(t,url,{forceInside:opts.forceInside});
-  return t;
+  /* Ricerche Google e pagine di accesso vivono fuori (i siti bloccano
+     l'incorporamento): con un tocco vero le apriamo subito sul sito vero.
+     La scheda interna resta come riferimento e cronologia. */
+  if(opts.direct&&classify(url,opts.forceInside).mode==="blocked"){
+    try{
+      var w=window.open(url,"_blank","noopener");
+      if(w) return {tab:t,openedExternal:true};
+    }catch(e){}
+  }
+  return {tab:t,openedExternal:false};
 }
 function openInput(raw,opts){
-  var r=resolveInput(raw); if(!r) return;
-  if(r.url) openUrl(r.url,opts);
-  else openUrl(searchDestination(r.search),opts);
+  opts=opts||{};
+  var r=resolveInput(raw); if(!r) return null;
+  if(r.url) return openUrl(r.url,opts);
+  return openUrl(googleSearchUrl(r.search),opts);
+}
+function recordExternal(title,url){
+  var t=activeTab();
+  if(t&&t.private) return;
+  store.history.unshift({title:title||titleOf(url),url:url,at:Date.now()});
+  store.history=store.history.slice(0,300);
+  save();
 }
 function loadStart(){var b=$("loadbar");b.className="busy"}
 function loadDone(){var b=$("loadbar");b.className="done";setTimeout(function(){b.className=""},350)}
@@ -803,7 +938,7 @@ function renderAll(){
   /* omnibox */
   var omni=$("omniInput");
   if(document.activeElement!==omni){
-    omni.value=t.mode==="home"?"":(t.mode==="search"?t.query:t.url);
+    omni.value=t.mode==="home"?"":(isGoogleSearch(t.url)?(function(){try{return new URL(t.url).searchParams.get("q")||""}catch(e){return t.url}})():t.url);
   }
   $("omniLock").innerHTML=icon(t.private?"shield":(t.mode==="web"||t.mode==="blocked"?"lock":"search"));
   var isBm=store.bookmarks.some(function(b){return b.url===t.url});
@@ -815,13 +950,11 @@ function renderAll(){
   else outside.style.display="none";
   /* views */
   homeView.classList.toggle("active",t.mode==="home");
-  searchView.classList.toggle("active",t.mode==="search");
   blockedView.classList.toggle("active",t.mode==="blocked");
   tabs.forEach(function(x){if(x.iframe)x.iframe.classList.toggle("active",x.id===activeId&&x.mode==="web")});
   if(t.mode==="web"&&!t.iframe) applyEntry(t);
   if(t.mode==="home") renderHome();
   if(t.mode==="blocked") renderBlocked(t);
-  if(t.mode==="search") renderSearch(t,false);
   /* banner pagina bianca */
   var showBanner=t.mode==="web"&&!t.trusted&&!t.bannerHidden;
   $("banner").classList.toggle("show",showBanner);
@@ -832,15 +965,40 @@ function greeting(){
   var h=new Date().getHours();
   return h<6?"Buonanotte":h<13?"Buongiorno":h<19?"Buon pomeriggio":"Buonasera";
 }
+function appTile(app,i){
+  var login=app.login||app.url;
+  var accessBlocked=classify(login,false).mode==="blocked";
+  var access=accessBlocked
+    ? '<a class="tile-access" href="'+esc(login)+'" target="_blank" rel="noopener" data-action="record-external" data-title="'+esc("Accedi a "+app.name)+'" data-url="'+esc(login)+'">'+icon("lock")+'Accesso</a>'
+    : '<button class="tile-access" data-action="open-url" data-url="'+esc(login)+'">'+icon("lock")+'Accesso</button>';
+  return '<div class="app-tile">'+
+    (editingApps?'<button class="tile-remove" data-action="app-remove" data-i="'+i+'" aria-label="Rimuovi '+esc(app.name)+'">✕</button>':"")+
+    '<button class="tile-main" data-action="open-url" data-url="'+esc(app.url)+'" aria-label="Apri '+esc(app.name)+'">'+
+      '<span class="avatar" style="background:'+esc(app.color||"#0078c8")+'">'+esc(app.letter||app.name.charAt(0).toUpperCase())+'</span>'+
+      '<span class="tname">'+esc(app.name)+'</span>'+
+      '<span class="tdom">'+esc(hostOf(app.url))+'</span>'+
+    '</button>'+access+'</div>';
+}
+function catalogTile(site){
+  var added=store.apps.some(function(a){return a.url===site.home||a.name.toLowerCase()===site.name.toLowerCase()});
+  return '<div class="app-tile" data-catalog="'+esc((site.name+" "+site.aliases.join(" ")).toLowerCase())+'">'+
+    '<button class="tile-plus'+(added?" added":"")+'" data-action="app-add-site" data-name="'+esc(site.name)+'" aria-label="'+(added?esc(site.name)+" è già nelle tue app":"Aggiungi "+esc(site.name)+" alle tue app")+'" '+(added?"disabled":"")+'>'+(added?"✓":"+")+'</button>'+
+    '<a class="tile-main" href="'+esc(site.login)+'" target="_blank" rel="noopener" data-action="record-external" data-title="'+esc("Accedi a "+site.name)+'" data-url="'+esc(site.login)+'" aria-label="Accedi a '+esc(site.name)+' sul sito ufficiale" style="text-decoration:none">'+
+      '<span class="avatar" style="background:'+site.color+'">'+esc(site.letter)+'</span>'+
+      '<span class="tname">'+esc(site.name)+'</span>'+
+      '<span class="tdom">'+esc(hostOf(site.login))+'</span>'+
+    '</a>'+
+    '<span class="tile-access">'+icon("lock")+'Accesso</span></div>';
+}
 function renderHome(){
   var now=new Date();
   var dateStr=now.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
   var timeStr=now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
-  var tiles=SHORTCUTS.map(function(s){
-    return '<button class="tile" data-action="open-url" data-url="'+esc(s.url)+'">'+
-      '<span class="avatar" style="background:'+s.color+'">'+esc(s.letter)+'</span>'+
-      '<span class="tname">'+esc(s.name)+'</span>'+whereLabel(s.url)+'</button>';
-  }).join("");
+  var personal=store.apps.length
+    ? '<div class="grid">'+store.apps.map(appTile).join("")+
+      '<button class="tile-add" data-action="app-add-open"><span class="plus">'+icon("plus")+'</span>Aggiungi app o sito</button></div>'
+    : '<div class="empty">Nessuna app personale. Tocca “Aggiungi” e scegli tra i siti ufficiali qui sotto, oppure inserisci qualsiasi sito tuo.</div>'+
+      '<div style="margin-top:10px"><button class="btn primary" data-action="app-add-open">'+icon("plus")+' Aggiungi la prima app</button></div>';
   var bms=store.bookmarks.length?'<div class="list">'+store.bookmarks.slice(0,8).map(function(b){
       return '<div class="row">'+avatarHTML(b.title,b.url)+
         '<button class="r-main" data-action="open-url" data-url="'+esc(b.url)+'"><div class="r-title">'+esc(b.title)+'</div><div class="r-sub">'+esc(displayUrl(b.url))+'</div></button>'+
@@ -854,31 +1012,31 @@ function renderHome(){
         '<button class="r-main" data-action="open-url" data-url="'+esc(h.url)+'"><div class="r-title">'+esc(h.title)+'</div><div class="r-sub">'+esc(displayUrl(h.url))+'</div></button>'+
         '<span class="r-sub">'+esc(timeAgo(h.at))+'</span></div>';
     }).join("")+"</div>"
-    :'<div class="empty">Ancora niente: le pagine che apri compariranno qui, solo su questo telefono.</div>';
-  var cmds=["Apri YouTube","Metti la nostra playlist","Cerca ricette di pasta","Apri Wikipedia","Cerca Roma su Maps","Nuova scheda","Apri i segnalibri"];
-  var accessNames=["Spotify","Gmail","Instagram","YouTube","TikTok","WhatsApp","Bidoo","Vinted"];
-  var accessTiles=accessNames.map(function(n){
-    var site=siteByName(n);
-    return '<button class="tile" data-action="open-url" data-url="'+esc(site.login)+'">'+
-      '<span class="lockbadge">'+icon("lock")+'</span>'+
-      '<span class="avatar" style="background:'+site.color+'">'+esc(site.letter)+'</span>'+
-      '<span class="tname">'+esc(site.name)+'</span><span class="where out">accesso</span></button>';
-  }).join("");
+    :'<div class="empty">Ancora niente: app, siti e accessi che apri compariranno qui, solo su questo telefono.</div>';
   homeView.innerHTML='<div class="wrap">'+
     '<h1 class="greet">'+greeting()+', Cristian</h1>'+
     '<p class="dateline">'+esc(dateStr)+' · '+esc(timeStr)+'</p>'+
-    '<div class="chips"><button class="chip" data-action="open-search" data-q="Spotify accesso">Cerca “Spotify accesso”</button>'+
-    cmds.map(function(c){return '<button class="chip" data-action="jarvis-cmd" data-cmd="'+esc(c)+'">“'+esc(c)+'”</button>'}).join("")+'</div>'+
-    '<h2 class="sec">Accessi rapidi <span class="hint">— pagine ufficiali di accesso, un tocco e sei lì</span></h2>'+
-    '<div class="grid">'+accessTiles+'</div>'+
-    '<h2 class="sec">Scorciatoie <span class="hint">— “dentro” si apre in Jarvis Browser, “fuori” nel browser del telefono</span></h2>'+
-    '<div class="grid">'+tiles+'</div>'+
+    '<p class="home-sub">Qui ci sono <b>soltanto le tue app e i tuoi siti</b>, perché ogni app ha un sito. '+
+    'Le ricerche invece vanno <b>su Google</b>, normalmente: scrivi nella barra in alto, oppure «Spotify accesso» per andare dritto all\'accesso ufficiale.</p>'+
+    '<div class="chips">'+
+      '<button class="chip" data-action="open-search" data-q="Spotify accesso">Spotify accesso</button>'+
+      '<button class="chip" data-action="open-search" data-q="Gmail accesso">Gmail accesso</button>'+
+      '<button class="chip" data-action="jarvis-cmd" data-cmd="Accedi a Instagram">“Accedi a Instagram”</button>'+
+      '<button class="chip" data-action="jarvis-cmd" data-cmd="Cerca meteo domani">“Cerca meteo domani” su Google</button>'+
+    '</div>'+
+    '<div class="sec-head"><h2>Le tue app e i tuoi siti<span class="hint">Tocca per aprire, “Accesso” per entrare sul sito ufficiale. Aggiungi e rimuovi tu, quando vuoi.</span></h2>'+
+      '<button class="sec-btn" data-action="apps-edit">'+(editingApps?"Fine":"Modifica")+'</button></div>'+
+    personal+
+    '<div class="sec-head"><h2>Accessi rapidi ufficiali<span class="hint">Tutte le app hanno un sito: un tocco e fai l\'accesso sul sito vero. Con + la metti tra le tue.</span></h2></div>'+
+    '<div class="catalog-filter">'+icon("search")+'<input id="catalogFilter" type="text" placeholder="Cerca un\'app o un sito, es. Netflix" aria-label="Filtra app e siti ufficiali"></div>'+
+    '<div class="grid" id="catalogGrid">'+SITES.map(catalogTile).join("")+'</div>'+
+    '<p class="safe-note">'+icon("shield")+'<span>Nessuna password viene vista o salvata da Jarvis Browser e nessun accesso è finto: entri sempre tu, sul sito ufficiale di ogni app.</span></p>'+
     '<h2 class="sec">Segnalibri</h2>'+bms+
-    '<h2 class="sec">Recenti</h2>'+rec+
+    '<h2 class="sec">Cronologia recente</h2>'+rec+
     '</div>';
 }
 function displayUrl(url){
-  if(url.indexOf("jarvis:search:")===0) return "Ricerca in Jarvis Browser";
+  if(url.indexOf("jarvis:search:")===0) return "Ricerca su Google";
   if(url.indexOf("jarvis:home")===0) return "Pagina iniziale";
   return url;
 }
@@ -891,108 +1049,21 @@ function timeAgo(at){
 }
 function renderBlocked(t){
   var title=titleOf(t.url);
-  var why=t.login
+  var google=isGoogleSearch(t.url);
+  var why=google
+    ? "Le ricerche si fanno su Google, normalmente, come con gli assistenti vocali. Tocca il pulsante e vedi i risultati su Google. Dentro Jarvis Browser restano soltanto le tue app e i tuoi siti."
+    : t.login
     ? "Questa è una pagina di accesso. Per entrare nel tuo account aprila fuori, sul sito vero: Jarvis non vede, non salva e non inserisce le tue password."
     : title+" blocca l'apertura dentro altri browser, come fanno molti siti con login. Non è un errore: si apre fuori, con un tocco, e lì fai l'accesso normalmente.";
   blockedView.innerHTML='<div class="wrap"><div class="blocked-card">'+
     avatarHTML(title,t.url)+
-    '<h1>'+esc(title)+' si apre fuori</h1><p>'+esc(why)+'</p>'+
+    '<h1>'+esc(google?"Cerca su Google":title+" si apre fuori")+'</h1><p>'+esc(why)+'</p>'+
     '<div class="url">'+esc(t.url)+'</div>'+
     '<div class="actions">'+
-      '<a class="btn primary big" href="'+esc(t.url)+'" target="_blank" rel="noopener">'+icon("external")+' '+(t.login?"Accedi su ":"Apri ")+esc(title.replace(/^Accedi a /,""))+'</a>'+
-      '<button class="btn" data-action="try-inside">Prova comunque dentro</button>'+
+      '<a class="btn primary big" href="'+esc(t.url)+'" target="_blank" rel="noopener">'+icon("external")+' '+(google?"Vedi i risultati su Google":(t.login?"Accedi su ":"Apri ")+esc(title.replace(/^Accedi a /,"")))+'</a>'+
+      (google?"":'<button class="btn" data-action="try-inside">Prova comunque dentro</button>')+
       '<button class="btn" data-action="copy-link">Copia il link</button>'+
     '</div></div></div>';
-}
-
-/* ================= Ricerca Jarvis (dentro) ================= */
-function officialCard(r){
-  var blocked=classify(r.url,false).mode==="blocked";
-  var primary,secondary;
-  if(blocked){
-    primary='<a class="btn primary big" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+icon("external")+' '+(r.kind==="login"?"Accedi su "+esc(r.site.name):"Apri "+esc(r.site.name))+'</a>';
-    secondary='<button class="btn" data-action="open-url" data-url="'+esc(r.url)+'">Apri dentro Jarvis Browser</button>';
-  }else{
-    primary='<button class="btn primary big" data-action="open-url" data-url="'+esc(r.url)+'">'+(r.kind==="login"?"Accedi a "+esc(r.site.name):"Apri "+esc(r.site.name))+' dentro</button>';
-    secondary='<a class="btn" href="'+esc(r.url)+'" target="_blank" rel="noopener">Apri fuori</a>';
-  }
-  return '<div class="result official">'+
-    '<div class="r-site"><span class="avatar" style="background:'+r.site.color+'">'+esc(r.site.letter)+'</span>'+
-    '<span class="dom">'+esc(hostOf(r.url))+'</span><span class="badge-off">Ufficiale</span>'+
-    (r.kind==="login"?'<span class="badge-login">Accesso</span>':"")+'</div>'+
-    '<div class="r-title">'+esc(r.title)+'</div>'+
-    '<div class="r-snip">'+esc(r.desc)+'</div>'+
-    '<div class="actions">'+primary+secondary+'</div>'+
-    (r.kind==="login"?'<p class="safe-note">'+icon("shield")+'<span>L\'accesso avviene sul sito ufficiale: Jarvis Browser non vede, non salva e non inserisce mai la tua password.</span></p>':"")+
-    '</div>';
-}
-function resultCard(title,url,snip){
-  return '<button class="result" data-action="open-url" data-url="'+esc(url)+'">'+
-    '<div class="r-site">'+avatarHTML(title,url)+'<span class="dom">'+esc(hostOf(url))+'</span>'+whereLabel(url)+'</div>'+
-    '<div class="r-title">'+esc(title)+'</div>'+
-    '<div class="r-snip">'+esc(snip)+'</div></button>';
-}
-function renderSearch(t,force){
-  if(searchView._owner===t.id&&searchView._query===t.query&&!force) return;
-  searchView._owner=t.id; searchView._query=t.query;
-  var q=t.query,token=++searchToken;
-  var officials=officialResults(q);
-  var loginIntent=LOGIN_RE.test(normQ(q));
-  var related=[];
-  var site=matchSite(q);
-  if(site){
-    related=[site.name+" accesso",site.name+" ufficiale"];
-    if(site.name==="Spotify") related.push("La nostra playlist");
-  }else if(loginIntent){
-    related=["Spotify accesso","Gmail accesso","Instagram accesso","YouTube accesso"];
-  }
-  var googleUrl=ENGINES.google.url(q);
-  var otherEngines=["duckduckgo","bing","ecosia"].map(function(k){
-    return '<button class="chip" data-action="engine-search" data-engine="'+k+'" data-q="'+esc(q)+'">'+ENGINES[k].label+' ↗</button>';
-  }).join("");
-  searchView.innerHTML='<div class="wrap">'+
-    '<h1 class="search-head">'+esc(q)+'</h1>'+
-    '<p class="search-sub">'+(officials.length
-      ? "Il risultato ufficiale è in cima, come su Google: un tocco e fai l'accesso sul sito vero."
-      : "Risposta rapida dentro Jarvis Browser e ricerca completa su Google, per la precisione.")+'</p>'+
-    officials.map(officialCard).join("")+
-    '<div class="google-row"><a class="btn primary big" href="'+esc(googleUrl)+'" target="_blank" rel="noopener"><span class="gmark">G</span> Tutti i risultati su Google</a>'+
-    '<div class="engine-row" style="margin:10px 0 0">'+otherEngines+'</div></div>'+
-    (related.length?'<div class="chips" style="margin-bottom:16px">'+related.map(function(r){
-      return '<button class="chip" data-action="open-search" data-q="'+esc(r)+'">'+esc(r)+'</button>'}).join("")+'</div>':"")+
-    '<div id="searchResults"><div class="empty">Cerco una risposta rapida…</div></div></div>';
-  var box=searchView.querySelector("#searchResults");
-  var html="";
-  function paint(){
-    if(token!==searchToken||activeTab()!==t) return;
-    box.innerHTML=html||'<div class="empty">Nessuna risposta rapida: tocca “Tutti i risultati su Google” qui sopra.</div>';
-  }
-  /* Risposta istantanea DuckDuckGo */
-  fetch("https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1&skip_disambig=1")
-    .then(function(r){return r.json()})
-    .then(function(d){
-      if(d&&(d.AbstractText||d.Answer)){
-        var txt=d.Answer||d.AbstractText;
-        html='<div class="answer"><h3>'+esc(d.Heading||q)+'</h3>'+esc(txt)+
-          (d.AbstractURL?'<div style="margin-top:8px"><button class="btn small" data-action="open-url" data-url="'+esc(d.AbstractURL)+'">Approfondisci</button></div>':"")+
-          '</div>'+html;
-        paint();
-      }
-    }).catch(function(){});
-  /* Risultati Wikipedia con titolo, sito e descrizione */
-  fetch("https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(q)+"&srlimit=8&format=json&origin=*")
-    .then(function(r){return r.json()})
-    .then(function(d){
-      var items=(d&&d.query&&d.query.search)||[];
-      if(items.length){
-        html+='<h2 class="sec">Da Wikipedia</h2>'+items.map(function(it){
-          var url="https://it.wikipedia.org/wiki/"+encodeURIComponent(it.title.replace(/ /g,"_"));
-          var snip=it.snippet.replace(/<[^>]+>/g,"");
-          return resultCard(it.title,url,snip+"…");
-        }).join("");
-        paint();
-      }
-    }).catch(function(){paint()});
 }
 
 /* ================= Pannelli ================= */
@@ -1005,15 +1076,14 @@ function closeSheet(){sheetKind=null;$("sheet").classList.remove("open");$("back
 function menuHTML(){
   var t=activeTab();
   return ''+
+  '<button class="menu-item" data-action="app-add-open">'+icon("plus")+'<span>Le tue app e i tuoi siti<span class="m-sub">'+store.apps.length+' personali: aggiungi o rimuovi tu</span></span></button>'+
   '<button class="menu-item" data-action="sheet-bookmarks">'+icon("star")+'<span>Segnalibri<span class="m-sub">'+store.bookmarks.length+' salvati su questo telefono</span></span></button>'+
   '<button class="menu-item" data-action="sheet-history">'+icon("clock")+'<span>Cronologia<span class="m-sub">'+store.history.length+' pagine, solo su questo telefono</span></span></button>'+
   '<button class="menu-item" data-action="tabs">'+icon("tabs")+'<span>Schede aperte<span class="m-sub">'+tabs.length+' schede</span></span></button>'+
   '<button class="menu-item" data-action="new-private">'+icon("shield")+'<span>Nuova scheda privata<span class="m-sub">Non finisce in cronologia e non viene ripristinata</span></span></button>'+
   (t.mode!=="home"?'<button class="menu-item" data-action="copy-link">'+icon("copy")+'<span>Copia il link di questa pagina</span></button>':"")+
   '<h3>Impostazioni</h3>'+
-  '<div class="field"><label for="setEngine">Ricerca dalla barra</label><select id="setEngine">'+
-    Object.keys(ENGINES).map(function(k){return '<option value="'+k+'"'+(store.settings.engine===k?" selected":"")+'>'+ENGINES[k].label+'</option>'}).join("")+
-  '</select></div>'+
+  '<p class="note" style="margin:2px 0 6px">Le ricerche vanno sempre su <b>Google</b>. Nel browser ci sono soltanto app e siti; «Spotify accesso» porta all\'accesso ufficiale.</p>'+
   '<div class="field"><label for="setTheme">Tema</label><select id="setTheme">'+
     [["auto","Automatico"],["light","Chiaro"],["dark","Scuro"]].map(function(o){return '<option value="'+o[0]+'"'+(store.settings.theme===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+
   '</select></div>'+
@@ -1022,12 +1092,39 @@ function menuHTML(){
   '<div class="field"><label for="setRestore">Ripristina le schede alla riapertura</label><select id="setRestore">'+
     '<option value="1"'+(store.settings.restore?" selected":"")+'>Sì</option><option value="0"'+(!store.settings.restore?" selected":"")+'>No</option></select></div>'+
   '<h3>Dati su questo telefono</h3>'+
-  '<button class="menu-item" data-action="export-data">'+icon("download")+'<span>Esporta segnalibri e cronologia<span class="m-sub">File JSON da conservare o spostare</span></span></button>'+
+  '<button class="menu-item" data-action="export-data">'+icon("download")+'<span>Esporta app, segnalibri e cronologia<span class="m-sub">File JSON da conservare o spostare</span></span></button>'+
   '<button class="menu-item" data-action="import-data">'+icon("upload")+'<span>Importa da file JSON</span></button>'+
   '<button class="menu-item" data-action="clear-history">'+icon("trash")+'<span>Cancella la cronologia</span></button>'+
   '<h3>Aiuto</h3>'+
   '<button class="menu-item" data-action="sheet-commands">'+icon("mic")+'<span>Comandi Jarvis<span class="m-sub">Cosa puoi scrivere o dire</span></span></button>'+
   '<button class="menu-item" data-action="sheet-how">'+icon("help")+'<span>Come funziona, senza trucchi<span class="m-sub">Cosa si apre dentro, cosa fuori e perché</span></span></button>';
+}
+function addAppHTML(){
+  var rows=SITES.map(function(site){
+    var added=store.apps.some(function(a){return a.url===site.home||a.name.toLowerCase()===site.name.toLowerCase()});
+    return '<div class="row catalog-row"><span class="avatar" style="background:'+site.color+'">'+esc(site.letter)+'</span>'+
+      '<div class="r-main" style="cursor:default"><div class="r-title">'+esc(site.name)+'</div><div class="r-sub">'+esc(hostOf(site.home))+' · accesso ufficiale</div></div>'+
+      (added?'<span class="where in add-state">già tua</span>'
+            :'<button class="btn small primary add-state" data-action="app-add-site" data-name="'+esc(site.name)+'">Aggiungi</button>')+
+      '</div>';
+  }).join("");
+  var mine=store.apps.length?'<div class="list">'+store.apps.map(function(a,i){
+      return '<div class="row"><span class="avatar" style="background:'+esc(a.color||"#0078c8")+'">'+esc(a.letter||a.name.charAt(0).toUpperCase())+'</span>'+
+        '<div class="r-main" style="cursor:default"><div class="r-title">'+esc(a.name)+'</div><div class="r-sub">'+esc(displayUrl(a.url))+'</div></div>'+
+        '<button class="iconbtn small" data-action="app-remove" data-i="'+i+'" aria-label="Rimuovi '+esc(a.name)+'">'+icon("trash")+'</button></div>';
+    }).join("")+'</div>'
+    :'<div class="empty">Nessuna app personale per ora.</div>';
+  return '<p class="note">Ogni app ha un sito: qui scegli <b>tu</b> quali app e siti gestire in Jarvis Browser. '+
+    'L\'accesso avviene sempre sul sito ufficiale: nessuna password viene vista o salvata.</p>'+
+    '<h3>Aggiungi un sito tuo</h3>'+
+    '<div class="add-form">'+
+      '<label for="newAppName">Nome</label><input id="newAppName" type="text" placeholder="Es. Registro elettronico" autocomplete="off" aria-label="Nome del sito da aggiungere">'+
+      '<label for="newAppUrl">Indirizzo del sito</label><input id="newAppUrl" type="text" inputmode="url" placeholder="Es. esempio.it" autocomplete="off" aria-label="Indirizzo del sito da aggiungere">'+
+      '<label for="newAppLogin">Pagina di accesso (se diversa, facoltativa)</label><input id="newAppLogin" type="text" inputmode="url" placeholder="Es. esempio.it/login" autocomplete="off" aria-label="Pagina di accesso del sito da aggiungere">'+
+      '<button class="btn primary big" data-action="app-add-custom">Aggiungi alle mie app</button>'+
+    '</div>'+
+    '<h3>App e siti ufficiali</h3><div class="list">'+rows+'</div>'+
+    '<h3>Le tue app e i tuoi siti ('+store.apps.length+')</h3>'+mine;
 }
 function bookmarksHTML(){
   if(!store.bookmarks.length) return '<div class="empty">Nessun segnalibro. Apri un sito e tocca la stella nella barra in alto.</div>';
@@ -1061,7 +1158,7 @@ function tabsHTML(){
       '<button class="tc-close" data-action="tab-close" data-id="'+t.id+'" aria-label="Chiudi scheda">✕</button>'+
       '<button data-action="tab-switch-close" data-id="'+t.id+'" style="background:none;border:none;text-align:left;padding:0;color:inherit;width:100%">'+
       '<div class="tc-title">'+(t.private?"Privata · ":"")+esc(titleOf(t.url))+'</div>'+
-      '<div class="tc-url">'+esc(t.mode==="home"?"Pagina iniziale":t.mode==="search"?"Ricerca: "+t.query:t.url)+'</div></button></div>';
+      '<div class="tc-url">'+esc(t.mode==="home"?"Pagina iniziale":t.url)+'</div></button></div>';
   }).join("")+'</div>'+
   '<div style="display:flex;gap:9px;margin-top:14px"><button class="btn primary" data-action="new-tab" style="flex:1">Nuova scheda</button>'+
   '<button class="btn" data-action="new-private" style="flex:1">Scheda privata</button></div>';
@@ -1069,12 +1166,12 @@ function tabsHTML(){
 function commandsHTML(){
   var rows=[
     ["Accedi a Spotify","Porta dritto alla pagina ufficiale di accesso (anche Gmail, Instagram, YouTube…). L'accesso lo fai sul sito vero: Jarvis non vede la password."],
-    ["Cerca Spotify accesso","Come su Google: il risultato ufficiale di accesso esce in cima, con pulsante grande."],
+    ["Spotify accesso","Scritto nella barra o detto a Jarvis: porta dritto alla pagina ufficiale di accesso di Spotify. Vale per ogni app: Gmail accesso, Instagram accesso…"],
     ["Apri YouTube","Apre un sito per nome. Funziona con qualsiasi sito: “apri bidoo”, “apri vinted.it”…"],
     ["Metti la nostra playlist","Apre La nostra playlist su Spotify, dentro Jarvis Browser."],
-    ["Cerca ricette di pasta","Ricerca dentro Jarvis Browser, con risposta e risultati."],
+    ["Cerca ricette di pasta","La ricerca va su Google, normalmente, come con tutti gli assistenti vocali. Nel browser restano soltanto app e siti."],
     ["Cerca gatti su YouTube","Cerca dentro un sito preciso: YouTube, Spotify, Google, Wikipedia, Maps, Amazon."],
-    ["Apri le notizie / il meteo","Scorciatoie rapide ai siti di uso quotidiano."],
+    ["Aggiungi Netflix alle mie app","Mette un\'app o un sito nella tua griglia personale. “Rimuovi Netflix” la toglie. Puoi farlo anche con + e Modifica in home."],
     ["Nuova scheda · Chiudi scheda","Gestisce le schede. Anche “scheda successiva” e “scheda privata”."],
     ["Torna indietro · Ricarica","Navigazione a voce, come i pulsanti."],
     ["Aggiungi ai segnalibri","Salva la pagina aperta. “Apri i segnalibri” e “apri la cronologia” li mostrano."],
@@ -1087,13 +1184,13 @@ function commandsHTML(){
 }
 function howHTML(){
   return '<div class="note">'+
-  '<p><b>Dentro Jarvis Browser</b> si aprono i siti che permettono l\'incorporamento: Wikipedia, le mappe, i video YouTube singoli, le playlist e i brani Spotify, e molti altri siti normali.</p>'+
-  '<p><b>Fuori, con un tocco,</b> si aprono i siti che lo bloccano: YouTube, Google, Gmail, Instagram, WhatsApp Web, Amazon, Bidoo, Vinted e in generale le pagine di accesso. È una protezione dei siti, non un guasto: lì fai l\'accesso normalmente, con le tue password che Jarvis <b>non vede, non salva e non inserisce mai</b>. Nessun accesso automatico viene finto.</p>'+
-  '<p><b>Segnalibri, cronologia e schede</b> restano salvati solo su questo telefono. Le schede private non lasciano traccia nella cronologia.</p>'+
+  '<p><b>Nel browser ci sono soltanto app e siti.</b> Ogni app ha un sito, quindi da qui fai l\'accesso a tutte le app e a tutti i siti che vuoi gestire tu, non solo Spotify: in home hai la tua griglia personale, che aggiungi e rimuovi tu, e gli accessi rapidi ufficiali di tutte le app principali. Qualsiasi altro sito lo aggiungi con nome e indirizzo.</p>'+
+  '<p><b>Le ricerche vanno su Google</b>, normalmente, come con tutti gli assistenti vocali: scrivi nella barra o dì «cerca…» e si apre Google. Invece «Spotify accesso», «Gmail accesso» e simili portano dritto alla pagina ufficiale di accesso di quel sito.</p>'+
+  '<p><b>Nessuna password vista o salvata, nessun accesso finto.</b> Le pagine di accesso si aprono sul sito vero di ogni app, dove entri tu normalmente. Molti siti bloccano l\'apertura dentro altri browser: è una loro protezione, non un guasto, e per questo l\'accesso si apre fuori con un tocco.</p>'+
+  '<p><b>Dentro Jarvis Browser</b> si aprono i siti che lo permettono: Wikipedia, le mappe, i video YouTube singoli, la tua playlist e i brani Spotify, e molti altri siti normali.</p>'+
+  '<p><b>App personali, segnalibri, cronologia e schede</b> restano salvati solo su questo telefono. Le schede private non lasciano traccia nella cronologia.</p>'+
   '<p><b>La voce</b> usa il riconoscimento del telefono: se il microfono non parte, il browser potrebbe non concederlo a questa pagina; i comandi scritti funzionano sempre.</p>'+
-  '<p><b>La ricerca</b> mette in cima il risultato ufficiale (per esempio “Spotify accesso” porta alla pagina vera di accesso) e si appoggia a <b>Google</b> per la ricerca completa e precisa: un motore da zero non avrebbe la sua qualità.</p>'+
-  '<p><b>Pronto per unirsi a Jarvis:</b> Jarvis potrà comandare questo browser con indirizzi speciali — <b>?login=spotify</b> per l\'accesso, <b>?q=spotify+accesso</b> per cercare, <b>?open=youtube</b> per aprire un sito, <b>?cmd=apri+youtube</b> per un comando intero. Così in futuro Jarvis e Jarvis Browser saranno una cosa sola.</p>'+
-  '<p>Se una pagina resta bianca dentro Jarvis Browser, quel sito sta bloccando l\'incorporamento: tocca <b>Apri fuori</b> in alto a destra.</p></div>';
+  '<p><b>Predisposto per unirsi a Jarvis:</b> Jarvis potrà comandare questo browser con indirizzi speciali — <b>?login=spotify</b> per l\'accesso a un\'app, <b>?open=youtube</b> per aprire un sito, <b>?q=meteo+domani</b> per cercare su Google, <b>?cmd=accedi+a+gmail</b> per un comando intero — oppure con <b>JarvisBrowser.login / open / search / command / apps</b>. Passano solo nomi di app, siti e ricerche: mai password. Così Jarvis e Jarvis Browser diventeranno una cosa sola.</p></div>';
 }
 
 /* ================= Comandi Jarvis ================= */
@@ -1105,7 +1202,7 @@ function siteSearch(site,q){
   switch(site){
     case "youtube": return "https://www.youtube.com/results?search_query="+e;
     case "spotify": return "https://open.spotify.com/search/"+e;
-    case "google": return ENGINES.google.url(q);
+    case "google": return googleSearchUrl(q);
     case "wikipedia": return "https://it.wikipedia.org/w/index.php?search="+e;
     case "maps": case "google maps": case "mappe":
       return "https://www.google.com/maps/search/?api=1&query="+e;
@@ -1115,25 +1212,48 @@ function siteSearch(site,q){
     default: return null;
   }
 }
-function runCommand(raw,viaVoice){
+function runCommand(raw,viaVoice,direct){
   var original=stripWake((raw||"").trim());
   if(!original) return;
   var s=original.toLowerCase().replace(/[.!?]+$/,"").trim();
   var via=!!viaVoice;
   function done(msg){reply(msg,via)}
+  function openDest(url){return openUrl(url,{direct:!!direct})}
   var m;
+  /* Aggiungi / rimuovi app personali */
+  m=s.match(/^aggiungi\s+(.+?)(?:\s+alle mie app|\s+ai miei siti|\s+in home)?$/);
+  if(m&&!/^(ai )?segnalibr/.test(m[1])){
+    var addSite=siteByName(m[1]);
+    if(addSite){
+      if(store.apps.some(function(a){return a.url===addSite.home})){done(addSite.name+" è già tra le tue app.");return}
+      store.apps.push(appFromSite(addSite));save();renderAll();
+      done(addSite.name+" aggiunta alle tue app: la trovi in home, con il suo accesso ufficiale.");return;
+    }
+    done("Non conosco ancora “"+m[1]+"” come app ufficiale. Tocca Aggiungi in home e inserisci nome e indirizzo del sito: lo gestirai da qui.");return;
+  }
+  m=s.match(/^(?:rimuovi|togli|elimina)\s+(.+?)(?:\s+dalle mie app|\s+dai miei siti|\s+dalla home)?$/);
+  if(m&&!/cronologia|segnalibr/.test(m[1])){
+    var ri=store.apps.findIndex(function(a){return a.name.toLowerCase()===m[1].trim()});
+    if(ri>=0){var removed=store.apps.splice(ri,1)[0];save();renderAll();done(removed.name+" rimossa dalle tue app. Puoi rimetterla quando vuoi dagli accessi rapidi.");return}
+    done("“"+m[1]+"” non è tra le tue app personali.");return;
+  }
   /* Accesso a un sito: "accedi a Spotify", "apri Instagram accesso", "fai l'accesso a Gmail" */
   if(LOGIN_RE.test(normQ(s))){
     var loginSite=matchSite(s);
-    if(loginSite&&!/^(cerca|trova)\b/.test(s)){
-      openUrl(loginSite.login);
-      done("Ecco la pagina ufficiale di accesso a "+loginSite.name+": tocca il pulsante grande e accedi sul sito vero. Io non vedo la tua password.");
+    var loginApp=loginSite?null:store.apps.filter(function(a){return normQ(s).indexOf(" "+a.name.toLowerCase()+" ")>=0})[0];
+    if(loginSite||loginApp){
+      var lname=loginSite?loginSite.name:loginApp.name;
+      var lurl=loginSite?loginSite.login:(loginApp.login||loginApp.url);
+      var lr=openDest(lurl);
+      done(lr.openedExternal
+        ? "Apro l'accesso ufficiale a "+lname+" sul sito vero. Io non vedo la tua password."
+        : "Ecco la pagina ufficiale di accesso a "+lname+": tocca il pulsante grande e accedi sul sito vero. Io non vedo la tua password.");
       return;
     }
   }
   /* Playlist */
   if(/(metti|riproduci|suona|apri|fammi sentire).*(nostra playlist|playlist)/.test(s)||s==="la nostra playlist"){
-    openUrl(PLAYLIST_URL); done("Ecco La nostra playlist, dentro Jarvis Browser."); return;
+    openDest(PLAYLIST_URL); done("Ecco La nostra playlist, dentro Jarvis Browser."); return;
   }
   /* Ora / data */
   if(/che ore sono|che ora è|l'ora/.test(s)){
@@ -1169,12 +1289,12 @@ function runCommand(raw,viaVoice){
   if(/^(vai avanti|avanti)$/.test(s)){goForward();done("Avanti.");return}
   if(/^(ricarica|aggiorna( la pagina)?)$/.test(s)){reload();done("Ricarico la pagina.");return}
   if(/^(pagina iniziale|home|vai alla home|torna alla home)$/.test(s)){
-    openUrl("jarvis:home"); done("Pagina iniziale."); return;
+    openDest("jarvis:home"); done("Pagina iniziale."); return;
   }
   if(/^apri fuori/.test(s)){
     var t=activeTab();
     if(t.mode==="web"||t.mode==="blocked"){
-      done("Tocca “Apri fuori” in alto a destra, oppure il pulsante grande nella pagina: il telefono chiede un tocco vero per aprire fuori.");
+      done("Tocca “Apri fuori” in alto a destra, oppure il pulsante grande nella pagina.");
       if(t.mode==="web"){t.bannerHidden=false;renderAll()}
     }else done("Questa è già una pagina di Jarvis Browser, non c'è niente da aprire fuori.");
     return;
@@ -1195,49 +1315,47 @@ function runCommand(raw,viaVoice){
   m=s.match(/^(?:cerca|trova|guardami|metti|riproduci)\s+(.+?)\s+su\s+(youtube|spotify|google|wikipedia|maps|google maps|amazon|instagram|tiktok)$/);
   if(m){
     var url=siteSearch(m[2],m[1]);
-    openUrl(url);
+    openDest(url);
     var c=classify(url,false);
-    done(c.mode==="blocked"
-      ? "Ho preparato la ricerca di “"+m[1]+"” su "+m[2]+": si apre fuori con un tocco, perché "+m[2]+" blocca l'incorporamento."
-      : "Cerco “"+m[1]+"” su "+m[2]+", dentro Jarvis Browser.");
+    done("Cerco “"+m[1]+"” su "+m[2]+(c.mode==="blocked"?" sul sito ufficiale.":", dentro Jarvis Browser."));
     return;
   }
   /* Video / musica generici */
   m=s.match(/^(?:video|guardami un video|metti un video)(?:\s+di|\s+su)?\s+(.+)$/);
-  if(m){openUrl(siteSearch("youtube",m[1]));done("Video di “"+m[1]+"” su YouTube: si apre fuori con un tocco.");return}
+  if(m){openDest(siteSearch("youtube",m[1]));done("Video di “"+m[1]+"” su YouTube.");return}
   /* Meteo / indicazioni / traduzione */
   m=s.match(/^meteo(?:\s+(?:a|di|su)\s+(.+))?$/);
-  if(m){openUrl(searchDestination("meteo "+(m[1]||"oggi")));done("Ecco il meteo"+(m[1]?" a "+m[1]:"")+".");return}
+  if(m){openDest(searchDestination("meteo "+(m[1]||"oggi")));done("Cerco il meteo"+(m[1]?" a "+m[1]:"")+" su Google.");return}
   m=s.match(/^(?:indicazioni|come arrivo|portami|dove si trova|dov'è)\s+(?:per\s+|a\s+|in\s+)?(.+)$/);
-  if(m){openUrl(siteSearch("maps",m[1]));done("Ecco “"+m[1]+"” sulla mappa, dentro Jarvis Browser.");return}
+  if(m){openDest(siteSearch("maps",m[1]));done("Ecco “"+m[1]+"” sulla mappa, dentro Jarvis Browser.");return}
   m=s.match(/^traduci\s+(.+?)(?:\s+in\s+(inglese|spagnolo|francese|tedesco|italiano))?$/);
   if(m){
     var langs={inglese:"en",spagnolo:"es",francese:"fr",tedesco:"de",italiano:"it"};
     var tl=langs[m[2]||"inglese"];
-    openUrl("https://translate.google.it/?sl=auto&tl="+tl+"&text="+encodeURIComponent(m[1])+"&op=translate");
-    done("Traduzione pronta: Google Traduttore si apre fuori con un tocco.");return;
+    openDest("https://translate.google.it/?sl=auto&tl="+tl+"&text="+encodeURIComponent(m[1])+"&op=translate");
+    done("Traduzione pronta su Google Traduttore.");return;
   }
   /* Cerca generico */
   m=s.match(/^(?:cerca|trova|dimmi|spiegami|cos'è|cosa è|chi è|chi era)\s+(.+)$/);
-  if(m){openUrl(searchDestination(m[1]));done("Cerco “"+m[1]+"”.");return}
+  if(m){openDest(searchDestination(m[1]));done(isGoogleSearch(searchDestination(m[1]))?"Cerco “"+m[1]+"” su Google.":"Apro “"+m[1]+"”.");return}
   /* Apri X */
   m=s.match(/^(?:apri|vai su|vai a|vai in|portami su|mostrami|metti|riproduci|suona)\s+(?:il sito\s+|la pagina\s+|l'app\s+)?(.+)$/);
   if(m){
     var target=m[1].trim();
-    if(KNOWN[target]){openUrl(KNOWN[target]);
+    if(KNOWN[target]){openDest(KNOWN[target]);
       var cc=classify(KNOWN[target],false);
-      done(cc.mode==="blocked"?titleOf(KNOWN[target])+" si apre fuori con un tocco: blocca l'incorporamento.":"Apro "+target+" dentro Jarvis Browser.");
+      done(cc.mode==="blocked"?"Apro "+titleOf(KNOWN[target])+" sul sito ufficiale.":"Apro "+target+" dentro Jarvis Browser.");
       return;
     }
     var r=resolveInput(target);
-    if(r&&r.url){openUrl(r.url);done("Apro "+hostOf(r.url)+".");return}
-    openUrl(searchDestination(target));done("Cerco “"+target+"”.");return;
+    if(r&&r.url){openDest(r.url);done("Apro "+hostOf(r.url)+".");return}
+    openDest(searchDestination(target));done("Cerco “"+target+"” su Google.");return;
   }
   /* Frase libera: se è un sito noto o un indirizzo aprilo, altrimenti cerca */
-  if(KNOWN[s]){openUrl(KNOWN[s]);done("Apro "+s+".");return}
+  if(KNOWN[s]){openDest(KNOWN[s]);done("Apro "+s+".");return}
   var rr=resolveInput(original);
-  if(rr&&rr.url){openUrl(rr.url);done("Apro "+hostOf(rr.url)+".");return}
-  openUrl(searchDestination(original));done("Cerco “"+original+"”.");
+  if(rr&&rr.url){openDest(rr.url);done("Apro "+hostOf(rr.url)+".");return}
+  openDest(searchDestination(original));done("Cerco “"+original+"” su Google.");
 }
 
 /* ================= Azioni varie ================= */
@@ -1256,7 +1374,7 @@ function toggleBookmark(fromJarvis){
 }
 function copyLink(){
   var t=activeTab(); if(!t||t.mode==="home"){toast("Nessun link da copiare qui");return}
-  var url=t.mode==="search"?ENGINES.duckduckgo.url(t.query):t.url;
+  var url=t.url;
   function fallback(){
     var ta=document.createElement("textarea");ta.value=url;document.body.appendChild(ta);
     ta.select();try{document.execCommand("copy");toast("Link copiato")}catch(e){toast(url)}
@@ -1267,7 +1385,7 @@ function copyLink(){
   }else fallback();
 }
 function exportData(){
-  var data={app:"Jarvis Browser",exportedAt:new Date().toISOString(),bookmarks:store.bookmarks,history:store.history};
+  var data={app:"Jarvis Browser",exportedAt:new Date().toISOString(),apps:store.apps,bookmarks:store.bookmarks,history:store.history};
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);a.download="jarvis-browser-dati.json";
@@ -1281,6 +1399,12 @@ function importData(file){
     try{
       var d=JSON.parse(reader.result);
       var added=0;
+      (d.apps||[]).forEach(function(a){
+        if(a&&a.url&&a.name&&!store.apps.some(function(x){return x.url===a.url})){
+          store.apps.push({name:String(a.name),url:String(a.url),login:String(a.login||a.url),
+            color:String(a.color||"#0078c8"),letter:String(a.letter||String(a.name).charAt(0).toUpperCase())});
+        }
+      });
       (d.bookmarks||[]).forEach(function(b){
         if(b&&b.url&&!store.bookmarks.some(function(x){return x.url===b.url})){
           store.bookmarks.push({title:String(b.title||titleOf(b.url)),url:String(b.url)});added++;
@@ -1292,7 +1416,7 @@ function importData(file){
       store.history.sort(function(a,b){return b.at-a.at});
       store.history=store.history.slice(0,300);
       save();renderAll();closeSheet();
-      toast("Importati "+added+" nuovi segnalibri");
+      toast("Importati "+added+" nuovi segnalibri e le tue app");
     }catch(e){toast("File non valido")}
   };
   reader.readAsText(file);
@@ -1329,7 +1453,7 @@ function startVoice(){
   };
   recognition.onerror=function(ev){
     listening=false;$("btnMic").classList.remove("listening");
-    input.placeholder="Chiedi a Jarvis: «apri YouTube», «cerca…», «metti la nostra playlist»";
+    input.placeholder="Chiedi a Jarvis: «accedi a Spotify», «apri YouTube», «cerca…»";
     if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){
       reply("Il microfono non è stato concesso a questa pagina. Controlla i permessi del browser, oppure scrivi il comando: funziona uguale.",false);
     }else if(ev.error!=="aborted"&&ev.error!=="no-speech"){
@@ -1338,7 +1462,7 @@ function startVoice(){
   };
   recognition.onend=function(){
     listening=false;$("btnMic").classList.remove("listening");
-    input.placeholder="Chiedi a Jarvis: «apri YouTube», «cerca…», «metti la nostra playlist»";
+    input.placeholder="Chiedi a Jarvis: «accedi a Spotify», «apri YouTube», «cerca…»";
     var cmd=(finalText||input.value).trim();
     if(cmd){lastViaVoice=true;runCommand(cmd,true);input.value=""}
   };
@@ -1357,12 +1481,16 @@ function suggestionsFor(q){
   Object.keys(KNOWN).forEach(function(k){
     if(k.indexOf(q)===0) push(k.charAt(0).toUpperCase()+k.slice(1),KNOWN[k],KNOWN[k]);
   });
+  store.apps.forEach(function(a){
+    if(a.name.toLowerCase().indexOf(q)>=0) push(a.name,"La tua app · "+hostOf(a.url),a.url);
+  });
   store.bookmarks.forEach(function(b){
     if((b.title+" "+b.url).toLowerCase().indexOf(q)>=0) push(b.title,"Segnalibro · "+b.url,b.url);
   });
   store.history.forEach(function(h){
     if((h.title+" "+h.url).toLowerCase().indexOf(q)>=0) push(h.title,h.url,h.url);
   });
+  out.push({title:"Cerca “"+q+"” su Google",sub:"Ricerca su Google, normalmente",url:googleSearchUrl(q)});
   return out;
 }
 function renderSuggest(){
@@ -1428,10 +1556,56 @@ document.addEventListener("click",function(ev){
       if(sheetKind==="history"){$("sheetBody").innerHTML=historyHTML("");bindHistoryFilter()}
       if(sheetKind==="menu") $("sheetBody").innerHTML=menuHTML();
       toast("Cronologia cancellata"); break;
-    case "open-url": openUrl(el.getAttribute("data-url")); break;
-    case "open-search": openUrl(searchDestination(el.getAttribute("data-q"))); break;
-    case "open-url-close": closeSheet(); openUrl(el.getAttribute("data-url")); break;
-    case "suggest-open": $("suggest").classList.remove("open"); openUrl(el.getAttribute("data-url")); break;
+    case "open-url": openUrl(el.getAttribute("data-url"),{direct:true}); break;
+    case "open-search": openUrl(searchDestination(el.getAttribute("data-q")),{direct:true}); break;
+    case "record-external":
+      recordExternal(el.getAttribute("data-title"),el.getAttribute("data-url"));
+      break;
+    case "apps-edit":
+      editingApps=!editingApps; renderHome();
+      toast(editingApps?"Tocca la ✕ per rimuovere un'app o un sito":"Griglia salvata sul telefono");
+      break;
+    case "app-add-open":
+      openSheet("apps","Le tue app e i tuoi siti",addAppHTML());
+      break;
+    case "app-add-site": {
+      var site=siteByName(el.getAttribute("data-name"));
+      if(site&&!store.apps.some(function(a){return a.url===site.home})){
+        store.apps.push(appFromSite(site)); save(); renderAll();
+        toast(site.name+" aggiunta alle tue app");
+        if(sheetKind==="apps") $("sheetBody").innerHTML=addAppHTML();
+      }
+      break;
+    }
+    case "app-add-custom": {
+      var cname=($("newAppName").value||"").trim();
+      var curl=normalizeSpoken($("newAppUrl").value||"");
+      var clogin=normalizeSpoken($("newAppLogin").value||"");
+      if(!cname||!curl){toast("Scrivi nome e indirizzo del sito");break}
+      if(!looksLikeUrl(curl)){toast("Indirizzo non valido: esempio.it");break}
+      curl=/^https?:\/\//i.test(curl)?curl:"https://"+curl;
+      if(clogin&&looksLikeUrl(clogin)) clogin=/^https?:\/\//i.test(clogin)?clogin:"https://"+clogin;
+      else clogin=curl;
+      if(store.apps.some(function(a){return a.url===curl})){toast("È già tra le tue app");break}
+      var knownSite=matchSite(cname);
+      store.apps.push({name:cname,url:curl,login:clogin,
+        color:knownSite?knownSite.color:colorOf(curl),
+        letter:cname.charAt(0).toUpperCase()});
+      save(); renderAll(); closeSheet();
+      toast(cname+" aggiunta: la trovi in home con il suo accesso");
+      break;
+    }
+    case "app-remove": {
+      var ai=Number(el.getAttribute("data-i")),removedApp=store.apps[ai];
+      if(removedApp){
+        store.apps.splice(ai,1); save(); renderAll();
+        toast(removedApp.name+" rimossa dalle tue app");
+        if(sheetKind==="apps") $("sheetBody").innerHTML=addAppHTML();
+      }
+      break;
+    }
+    case "open-url-close": closeSheet(); openUrl(el.getAttribute("data-url"),{direct:true}); break;
+    case "suggest-open": $("suggest").classList.remove("open"); openUrl(el.getAttribute("data-url"),{direct:true}); break;
     case "try-inside": {
       var t=activeTab(); navigate(t,t.url,{forceInside:true});
       reply("Provo dentro. Se resta bianco, il sito lo sta bloccando: usa “Apri fuori”.",false);
@@ -1439,11 +1613,7 @@ document.addEventListener("click",function(ev){
     }
     case "copy-link": copyLink(); break;
     case "banner-hide": activeTab().bannerHidden=true; renderAll(); break;
-    case "jarvis-cmd": lastViaVoice=false; runCommand(el.getAttribute("data-cmd"),false); break;
-    case "engine-search": {
-      var eng=el.getAttribute("data-engine"),q=el.getAttribute("data-q");
-      openUrl(ENGINES[eng].url(q)); break;
-    }
+    case "jarvis-cmd": lastViaVoice=false; runCommand(el.getAttribute("data-cmd"),false,true); break;
     case "voice": startVoice(); break;
     case "voice-reply":
       store.settings.voiceReply=!store.settings.voiceReply; save(); renderSpeaker();
@@ -1456,7 +1626,6 @@ document.addEventListener("click",function(ev){
 });
 document.addEventListener("change",function(ev){
   var id=ev.target.id;
-  if(id==="setEngine"){store.settings.engine=ev.target.value;save();toast("Motore di ricerca: "+ENGINES[ev.target.value].label)}
   if(id==="setTheme"){store.settings.theme=ev.target.value;save();applyTheme()}
   if(id==="setVoice"){store.settings.voiceReply=ev.target.value==="1";save();renderSpeaker()}
   if(id==="setRestore"){store.settings.restore=ev.target.value==="1";save()}
@@ -1467,16 +1636,23 @@ $("omniForm").addEventListener("submit",function(ev){
   var v=$("omniInput").value.trim(); if(!v) return;
   $("suggest").classList.remove("open");
   /* La barra indirizzi capisce anche i comandi Jarvis */
-  if(/^(apri|cerca|metti|riproduci|vai su|nuova scheda|chiudi scheda)\b/i.test(v)){lastViaVoice=false;runCommand(v,false)}
-  else openInput(v);
+  if(/^(apri|cerca|metti|riproduci|vai su|accedi|aggiungi|rimuovi|nuova scheda|chiudi scheda)\b/i.test(v)){lastViaVoice=false;runCommand(v,false,true)}
+  else openInput(v,{direct:true});
   $("omniInput").blur();
 });
 $("omniInput").addEventListener("input",renderSuggest);
+document.addEventListener("input",function(ev){
+  if(ev.target.id!=="catalogFilter") return;
+  var q=ev.target.value.trim().toLowerCase();
+  document.querySelectorAll("#catalogGrid .app-tile").forEach(function(tile){
+    tile.style.display=(!q||tile.getAttribute("data-catalog").indexOf(q)>=0)?"":"none";
+  });
+});
 $("omniInput").addEventListener("focus",function(){this.select();renderSuggest()});
 $("jarvisForm").addEventListener("submit",function(ev){
   ev.preventDefault();
   var v=$("jarvisInput").value.trim(); if(!v) return;
-  lastViaVoice=false; runCommand(v,false); $("jarvisInput").value="";
+  lastViaVoice=false; runCommand(v,false,true); $("jarvisInput").value="";
 });
 document.addEventListener("keydown",function(ev){
   var mod=ev.ctrlKey||ev.metaKey;
@@ -1504,22 +1680,41 @@ function renderSpeaker(){
    oppure postMessage {jarvisBrowser:"login",value:"spotify"} da una pagina che lo contiene.
    Nessuna password passa mai da qui: solo nomi di siti, ricerche e comandi. */
 function bridgeOpen(value){
+  var app=personalAppByName(value);
+  if(app){openUrl(app.url);return app.name}
   var site=siteByName(value);
   if(site){openUrl(site.home);return site.name}
   openInput(value);return value;
 }
 function bridgeLogin(value){
+  var app=personalAppByName(value);
+  if(app){openUrl(app.login||app.url);reply("Pagina ufficiale di accesso a "+app.name+": tocca il pulsante grande e accedi sul sito vero. Nessuna password passa da Jarvis.",false);return app.name}
   var site=siteByName(value);
-  if(site){openUrl(site.login);reply("Pagina ufficiale di accesso a "+site.name+": tocca il pulsante grande e accedi sul sito vero.",false);return site.name}
+  if(site){openUrl(site.login);reply("Pagina ufficiale di accesso a "+site.name+": tocca il pulsante grande e accedi sul sito vero. Nessuna password passa da Jarvis.",false);return site.name}
   openUrl(searchDestination(value+" accesso"));return value;
 }
 window.JarvisBrowser={
-  version:2,
+  version:3,
+  /* Ricerche su Google; "spotify accesso" va all'accesso ufficiale */
   search:function(q){openUrl(searchDestination(String(q||"")))},
   open:function(v){return bridgeOpen(String(v||""))},
   login:function(v){return bridgeLogin(String(v||""))},
   command:function(c){runCommand(String(c||""),false)},
-  sites:function(){return SITES.map(function(x){return x.name})}
+  sites:function(){return SITES.map(function(x){return x.name})},
+  apps:function(){return store.apps.map(function(a){return {name:a.name,url:a.url,login:a.login||a.url}})},
+  addApp:function(name,url,login){
+    name=String(name||"").trim(); url=String(url||"").trim();
+    if(!name||!looksLikeUrl(url)) return false;
+    url=/^https?:\/\//i.test(url)?url:"https://"+url;
+    if(store.apps.some(function(a){return a.url===url})) return false;
+    store.apps.push({name:name,url:url,login:login?String(login):url,color:colorOf(url),letter:name.charAt(0).toUpperCase()});
+    save();renderAll();return true;
+  },
+  removeApp:function(name){
+    var i=store.apps.findIndex(function(a){return a.name.toLowerCase()===String(name||"").trim().toLowerCase()});
+    if(i<0) return false;
+    store.apps.splice(i,1);save();renderAll();return true;
+  }
 };
 window.addEventListener("message",function(ev){
   var d=ev.data;
@@ -1529,6 +1724,8 @@ window.addEventListener("message",function(ev){
   else if(d.jarvisBrowser==="open") bridgeOpen(v);
   else if(d.jarvisBrowser==="search") openUrl(searchDestination(v));
   else if(d.jarvisBrowser==="command") runCommand(v,false);
+  else if(d.jarvisBrowser==="addApp") window.JarvisBrowser.addApp(d.name,d.url,d.login);
+  else if(d.jarvisBrowser==="removeApp") window.JarvisBrowser.removeApp(v);
 });
 function bridgeFromUrl(){
   var params=new URLSearchParams(location.search);
@@ -1580,7 +1777,10 @@ function bridgeFromUrl(){
   if(!restored) newTab("jarvis:home");
   else renderAll();
   bridgeFromUrl();
-  setInterval(function(){var t=activeTab();if(t&&t.mode==="home"&&document.activeElement!==$("omniInput"))renderHome()},60000);
+  setInterval(function(){
+  var t=activeTab(),ae=document.activeElement;
+  if(t&&t.mode==="home"&&!editingApps&&ae!==$("omniInput")&&(!ae||ae.id!=="catalogFilter"))renderHome();
+},60000);
 })();
 </script>
 </body>
