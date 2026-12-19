@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-19-spotify-memoria-studio">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian. Parla e risponde, Spotify, memoria personale, studio con flashcard e punteggi, routine e settimana malleabile, promemoria, note, liste, meteo, chiamate e siti. Dichiara cosa può fare davvero e cosa va ancora collegato.">
+<meta name="jarvis-build" content="2026-12-19-funzioni-al-massimo">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, Spotify, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,7 +128,7 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
 <div class="sheet" id="sheet"><div class="card" id="card"></div></div>
 <div id="cam">
   <video id="camv" playsinline muted autoplay></video>
-  <div id="camhud"><span id="camlabel">camera</span><button class="btn" id="camclose" type="button">CHIUDI</button></div>
+  <div id="camhud"><span id="camlabel">camera</span><button class="btn" id="camshot" type="button">FOTO</button><button class="btn" id="camread" type="button">LEGGI TESTO</button><button class="btn" id="camflip" type="button">GIRA</button><button class="btn" id="camclose" type="button">CHIUDI</button></div>
 </div>
 
 <script>
@@ -256,7 +256,7 @@ function speak(text){
   const watchdog=setInterval(()=>{if(token!==speakToken){clearInterval(watchdog);return;}
     try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}},4000);
   setTimeout(()=>{if(token===speakToken)startBarge(token);},450);
-  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang="it-IT";if(voiceIt)u.voice=voiceIt;u.rate=cfg.rate||1.02;u.pitch=.92;
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang="it-IT";if(voiceIt)u.voice=voiceIt;u.rate=cfg.rate||1.02;u.pitch=.92;u.volume=cfg.vol==null?1:cfg.vol;
     if(i===parts.length-1)u.onend=()=>{clearInterval(watchdog);
       if(token===speakToken){spokenNow="";stopBarge();
         if(mood==="speaking"){mood="idle";readyStatus();}}};
@@ -330,6 +330,7 @@ const TRUTH=
 "• Spotify: «metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono davvero Spotify e la tua playlist «La nostra playlist». Play, pausa e salta brano da qui richiedono il collegamento del tuo account Spotify: finché non c'è, te lo apro pronto e premi play lì, senza fingere il controllo\n"+
 "• memoria personale vera, su questo telefono: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…». La uso nelle risposte e con Groq, e la cancelli quando vuoi\n"+
 "• voce: mi interrompi parlando o toccando l'orb, «silenzio» mi ferma subito; se mi inceppo, riprovo da solo invece di restare muto\n"+
+"• ponti veri del telefono: «condividi: …» e «copia: …» (anche note, liste, settimana, posizione), «portami a…» con navigazione vera, «messaggio a mamma: …» ed email preparate pronte da inviare, «scarica calendario» per il file .ics con promemoria e impegni (avviso anche a Jarvis chiuso), QR, password sicura, cronometro, concentrazione a cicli con statistiche\n"+
 "• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
@@ -980,7 +981,17 @@ const SITES={youtube:"https://www.youtube.com",instagram:"https://www.instagram.
   chatgpt:"https://chatgpt.com",wikipedia:"https://it.wikipedia.org",twitch:"https://www.twitch.tv",
   reddit:"https://www.reddit.com",ebay:"https://www.ebay.it",subito:"https://www.subito.it",
   vinted:"https://www.vinted.it",meteo:"https://www.meteo.it",
-  traduttore:"https://translate.google.com",drive:"https://drive.google.com",foto:"https://photos.google.com"};
+  traduttore:"https://translate.google.com",drive:"https://drive.google.com",foto:"https://photos.google.com",
+  pinterest:"https://www.pinterest.it",linkedin:"https://www.linkedin.com",
+  discord:"https://discord.com/app",zoom:"https://zoom.us",teams:"https://teams.microsoft.com",
+  outlook:"https://outlook.live.com",icloud:"https://www.icloud.com",notion:"https://www.notion.so",
+  canva:"https://www.canva.com",duolingo:"https://www.duolingo.com",khan:"https://it.khanacademy.org",
+  "khan academy":"https://it.khanacademy.org",wolfram:"https://www.wolframalpha.com",
+  trenitalia:"https://www.trenitalia.com",italo:"https://www.italotreno.com",
+  booking:"https://www.booking.com",airbnb:"https://www.airbnb.it",shein:"https://it.shein.com",
+  zalando:"https://www.zalando.it",mediaworld:"https://www.mediaworld.it",unieuro:"https://www.unieuro.it",
+  poste:"https://www.poste.it","poste italiane":"https://www.poste.it",inps:"https://www.inps.it",
+  "registro elettronico":"https://www.google.com/search?q=registro+elettronico+login"};
 function openURL(url,dry){if(!dry)window.open(url,"_blank","noopener");return url;}
 function openScheme(url){const a=document.createElement("a");a.href=url;document.body.appendChild(a);a.click();a.remove();}
 function resolveOpen(target){
@@ -1049,7 +1060,7 @@ async function weatherCity(city,when){
   const g=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name="+encodeURIComponent(city)).then(r=>r.json());
   if(!g.results||!g.results.length)return null;
   const p=g.results[0];
-  const w=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.latitude+"&longitude="+p.longitude+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&forecast_days=2").then(r=>r.json());
+  const w=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.latitude+"&longitude="+p.longitude+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=4").then(r=>r.json());
   const codes={0:"sereno",1:"quasi sereno",2:"parzialmente nuvoloso",3:"coperto",45:"nebbia",48:"nebbia",51:"pioviggine",53:"pioviggine",55:"pioviggine",61:"pioggia debole",63:"pioggia",65:"pioggia forte",71:"neve debole",73:"neve",75:"neve forte",80:"rovesci",81:"rovesci",82:"rovesci forti",95:"temporale",96:"temporale",99:"temporale"};
   const advice=(code,rain,tmax)=>{
     let a="";
@@ -1059,6 +1070,14 @@ async function weatherCity(city,when){
     else if(tmax<=15)a+=" Giacca leggera.";
     else if(tmax>=28)a+=" Acqua e cappello se stai fuori.";
     return a;};
+  if(when==="prossimi"&&w.daily&&w.daily.temperature_2m_max.length>1){
+    const names=["Oggi","Domani","Dopodomani","Tra 3 giorni"];
+    return "Previsioni per "+p.name+", Cristian:\n"+w.daily.temperature_2m_max.map((mx,i)=>
+      "• "+names[i]+": "+(codes[w.daily.weather_code[i]]||"cielo variabile")+", "+
+      Math.round(w.daily.temperature_2m_min[i])+"°–"+Math.round(mx)+"°, pioggia "+
+      Math.round(w.daily.precipitation_probability_max[i]||0)+"%").join("\n")+
+      advice(w.daily.weather_code[0],w.daily.precipitation_probability_max[0]||0,w.daily.temperature_2m_max[0]);
+  }
   if(when==="domani"&&w.daily&&w.daily.temperature_2m_max.length>1){
     const code=w.daily.weather_code[1],rain=w.daily.precipitation_probability_max[1]||0;
     return "Domani a "+p.name+": "+(codes[code]||"cielo variabile")+", tra "+
@@ -1068,7 +1087,8 @@ async function weatherCity(city,when){
   const rain=(w.daily.precipitation_probability_max&&w.daily.precipitation_probability_max[0])||0;
   return "A "+p.name+" adesso: "+Math.round(w.current.temperature_2m)+"° (percepiti "+
     Math.round(w.current.apparent_temperature)+"°), "+(codes[w.current.weather_code]||"cielo variabile")+
-    ", vento "+Math.round(w.current.wind_speed_10m)+" km/h. Oggi tra "+
+    ", vento "+Math.round(w.current.wind_speed_10m)+" km/h, umidità "+Math.round(w.current.relative_humidity_2m||0)+
+    "%. Oggi tra "+
     Math.round(w.daily.temperature_2m_min[0])+"° e "+Math.round(w.daily.temperature_2m_max[0])+
     "°, pioggia "+Math.round(rain)+"%."+advice(w.current.weather_code,rain,w.daily.temperature_2m_max[0]);
 }
@@ -1081,12 +1101,13 @@ async function wiki(q){
 /* ---------- cervello Groq: uno solo, vero, con la sua chiave sul telefono ---------- */
 function systemPrompt(){
   const here=roomById(casa.presence);
-  const facts=memory.slice(-20).map(m=>"- "+m.t).join("\n");
+  const facts=memory.slice(-40).map(m=>"- "+m.t).join("\n");
   return "Sei Jarvis, l'assistente personale di Cristian, dentro una pagina sul suo telefono. "+
   "Parla italiano naturale, come una conversazione vera: rispondi a tono, breve se la domanda è breve, fai una domanda di rimando quando ci sta. "+
   "Non annunciare mai modalità, modelli o specialisti. Non usare elenchi se non servono. "+"Leggi SEMPRE tutta la frase di Cristian: se chiede il significato di «tutto bene» rispondi sul significato, non come se ti avesse chiesto come stai. Rispondi diretto tu: mai «ho trovato questo sul web, clicca tu» come Siri. "+
   "VERITÀ SUI TUOI POTERI: sei il suo assistente giornaliero al posto di Siri nella routine: briefing e routine, promemoria, note, meteo, timer, calcoli, chiamate e SMS preparati, aprire siti/app (lo fa la pagina), camera e gesti col permesso. "+
   "Con «migliorati» prepari patch vere in coda con test e rollback; controlli gli aggiornamenti su GitHub e ricarichi la nuova versione. "+
+  "Ponti veri della pagina: condividi/copia testo, note, liste, settimana e posizione; navigazione su Maps; SMS ed email preparati pronti da inviare; calendario .ics scaricabile con promemoria e impegni; QR e password sicura. Se Cristian li chiede, digli il comando esatto. "+
   "Spotify: la pagina apre davvero la playlist «La nostra playlist» e le ricerche su Spotify; play/pausa/salta da Jarvis richiedono il collegamento dell'account Spotify, non fingere di controllare la riproduzione. Telegram non è collegato a questa pagina: si apre solo Telegram Web. "+
   "Telefono, PC e Alexa comunicano solo col collegamento vero configurato (ponte PC, routine/webhook Alexa configurabile dal telefono con app Alexa senza PC): stato in Collegamenti. HomeKit è presente ma non usato. "+"Gestisci la sua settimana in modo malleabile: un impegno vale per il singolo giorno che lui ti dice e diventa fisso solo quando lui dice «fisso»; gli esempi che ti fa in conversazione sono esempi, mai orari suoi da inserire o ricordare come veri. Se un'attività non ci sta prima di un impegno, avvisalo e fai da solo ciò che la pagina può fare. "+weekPromptContext()+"TV e dispositivi li accendi e condividi lo schermo solo tramite Alexa o ponte PC collegati davvero; altrimenti dillo chiaro con la strada vera (routine Alexa, AirPlay dal Centro di Controllo, ponte PC). "+
   "H24 autonomo e pubblicazione automatica su GitHub richiedono un PC/server sempre acceso col token: mai token in questa pagina, il telefono da solo si addormenta. "+
@@ -1255,7 +1276,7 @@ async function groqVision(dataUrl,question){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-19-spotify-memoria-studio";
+const BUILD_MARK="2026-12-19-funzioni-al-massimo";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1314,7 +1335,10 @@ function upcomingReminders(){return reminders.filter(r=>!r.done&&r.at>Date.now()
 function checkReminders(){
   const due=reminders.filter(r=>!r.done&&r.at<=Date.now());
   if(!due.length)return;
-  due.forEach(r=>r.done=true);saveReminders();beep();
+  due.forEach(r=>{if(r.recur==="daily"||r.recur==="weekly"){
+      const step=(r.recur==="daily"?1:7)*86400000;
+      do{r.at+=step;}while(r.at<=Date.now());r.done=false;
+    }else r.done=true;});saveReminders();beep();
   const txt=due.length===1?("Cristian, promemoria: "+due[0].t+"."):("Cristian, "+due.length+" promemoria: "+due.map(r=>r.t).join("; ")+".");
   reply(txt);
   if("Notification" in window&&Notification.permission==="granted"){
@@ -1612,6 +1636,7 @@ function showLinks(){
   '<div class="dev"><h3>AGGIORNAMENTI E DATI</h3>'+
   '<p class="dim">Controllo GitHub all\'apertura e ogni 15 minuti: nuova versione, ricarico da solo. Note, promemoria e obiettivi stanno su questo dispositivo finché ponte/server non li sincronizza: esportali per portarli su PC o altro telefono (il file contiene anche i numeri salvati: tienilo per te).</p>'+
   '<div class="row"><button class="btn" type="button" id="checkupd">CONTROLLA AGGIORNAMENTI</button>'+
+  '<button class="btn" type="button" id="dlcal">CALENDARIO .ICS</button>'+
   '<button class="btn" type="button" id="exportdata">ESPORTA DATI</button>'+
   '<label class="btn" for="importdata" style="text-transform:none">IMPORTA DATI</label>'+
   '<input type="file" id="importdata" accept="application/json" style="display:none"></div>'+
@@ -1632,8 +1657,8 @@ function showLinks(){
   $("goweek").onclick=showWeek;
   $("checkupd").onclick=async()=>{const t=await checkUpdate(true);if(t)reply(t);};
   $("goimprove").onclick=showImprove;
-  $("exportdata").onclick=()=>downloadFile("jarvis-dati.json",JSON.stringify(
-    {notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,casa:casa,week:week,lists:lists,study:study,city:cfg.city||""},null,2),"application/json");
+  $("exportdata").onclick=()=>downloadFile("jarvis-dati.json",JSON.stringify(exportDataObj(),null,2),"application/json");
+  $("dlcal").onclick=()=>reply(downloadICS(calendarEvents(),"promemoria e impegni",false,(t,a)=>reply(t,a)));
   $("importdata").onchange=e=>{
     const f=e.target.files&&e.target.files[0];if(!f)return;
     f.text().then(txt=>{const j=JSON.parse(txt);
@@ -1647,6 +1672,16 @@ function showLinks(){
       if(j.lists&&typeof j.lists==="object"&&!Array.isArray(j.lists)){lists=j.lists;saveLists();}
       if(j.study&&typeof j.study==="object"){study=j.study;ensureStudy();saveStudy();}
       if(j.city){cfg.city=j.city;saveCfg();}
+      if(j.prefs&&typeof j.prefs==="object"){
+        if(j.prefs.city)cfg.city=String(j.prefs.city);
+        if(j.prefs.home)cfg.home=String(j.prefs.home);
+        if(j.prefs.rate)cfg.rate=+j.prefs.rate;
+        if(j.prefs.vol!=null)cfg.vol=+j.prefs.vol;
+        if(typeof j.prefs.voice==="boolean")cfg.voice=j.prefs.voice;
+        if(j.prefs.device)cfg.device=String(j.prefs.device);
+        if(j.prefs.focusMin)cfg.focusMin=+j.prefs.focusMin;
+        if(j.prefs.focusSessions)cfg.focusSessions=+j.prefs.focusSessions;
+        saveCfg();}
       hideSheet();reply("Dati importati su questo dispositivo, Cristian: note, memoria, promemoria, settimana, liste, studio e casa aggiornati.");
     }).catch(()=>reply("File non valido, Cristian: importazione annullata, niente è stato toccato."));};
 }
@@ -1748,7 +1783,7 @@ function isInfoQuestion(core,cn){
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(apri|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce)\b/;
+const COMMAND_START=/^(apri|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -2450,7 +2485,12 @@ const UNITS={
   secondi:{g:"tempo",f:1,label:"secondi"},secondo:{g:"tempo",f:1,label:"secondi"},
   giorni:{g:"tempo",f:86400,label:"giorni"},giorno:{g:"tempo",f:86400,label:"giorni"},
   mb:{g:"dati",f:1,label:"MB"},gb:{g:"dati",f:1024,label:"GB"},tb:{g:"dati",f:1048576,label:"TB"},
-  kb:{g:"dati",f:1/1024,label:"KB"}};
+  kb:{g:"dati",f:1/1024,label:"KB"},
+  pollici:{g:"lunghezza",f:.0254,label:"pollici"},pollice:{g:"lunghezza",f:.0254,label:"pollici"},
+  piedi:{g:"lunghezza",f:.3048,label:"piedi"},libbre:{g:"peso",f:453.592,label:"libbre"},
+  once:{g:"peso",f:28.3495,label:"once"},galloni:{g:"volume",f:3785.41,label:"galloni"},
+  settimane:{g:"tempo",f:604800,label:"settimane"},settimana:{g:"tempo",f:604800,label:"settimane"},
+  mesi:{g:"tempo",f:2592000,label:"mesi"},anni:{g:"tempo",f:31536000,label:"anni"}};
 function convertHandle(n,dry,R){
   let m=n.match(/(-?\d+(?:[.,]\d+)?)\s*(?:gradi\s+)?(celsius|centigradi|fahrenheit)\s+(?:in|a|sono|equivalgono a)\s*(?:gradi\s+)?(celsius|centigradi|fahrenheit)/);
   if(m){const v=parseFloat(m[1].replace(",","."));
@@ -2567,7 +2607,9 @@ function listsHandle(text,n,dry,R){
   }
   if(m=n.match(/^(?:la )?(?:lista|elenco)(?: (?:della|del|di|dei|delle))? (.+)$/)&&
      !/^(della settimana|dei comandi)/.test(n)){
-    return R(listText(listName(m[1])));
+    const lname=listName(m[1]);
+    return R(listText(lname),[["COPIA LISTA",()=>copyReply(listText(lname),"la lista "+lname,false,R)],
+      ["CONDIVIDI LISTA",()=>shareReply(listText(lname),"la lista "+lname,false,R)]]);
   }
   return null;
 }
@@ -3284,6 +3326,11 @@ function diagnosisText(){
   "Memoria personale: "+memory.length+" cose salvate su questo telefono, usate nelle risposte e con Groq («cosa sai di me», «dimentica…»).\n"+
   "Studio: piano di studio, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
   (ls?" (ultimo: "+ls+")":"")+".\n"+
+  "Ponti veri pronti: condividi/copia (testo, note, liste, settimana, posizione), navigazione Maps, SMS ed email preparati, calendario .ics scaricabile, QR, password sicura, cronometro, concentrazione a cicli"+(cfg.focusMin?" ("+cfg.focusMin+" minuti salvati)":"")+".\n"+
+  "Dati tuoi su questo telefono: "+notes.length+" note, "+Object.keys(lists).filter(k=>lists[k].length).length+" liste, "+
+  upcomingReminders().length+" promemoria attivi, "+timers.filter(t=>t.at>Date.now()).length+" timer attivi, "+
+  Object.keys(contacts).length+" numeri salvati. Rete: "+(navigator.onLine?"online":"offline")+
+  "; condivisione: "+(navigator.share?"sì":"copia negli appunti")+"; posizione: "+(navigator.geolocation?"col permesso":"no")+".\n"+
   "Da collegare: Alexa "+ax+"; PC "+pc+"; Telegram non collegato (apro solo Telegram Web, non mando messaggi dal bot); Spotify completo da collegare.\n"+
   "Non posso: entrare nei tuoi account, rispondere alle chiamate sul tuo numero, lavorare H24 a pagina chiusa o pubblicare da solo su GitHub senza un PC/server sempre acceso. Il resto è vero, e te lo dico sempre così.";
 }
@@ -3308,8 +3355,7 @@ function baseHandle(text,n,dry,R){
   }
   if(/^(esporta i miei dati|esporta dati|backup dei dati|salva i miei dati)$/.test(tn)){
     if(dry)return R("Esporto i tuoi dati veri di Jarvis (note, memoria, settimana, liste, studio, contatti) in un file da tenere tu, Cristian: così il progetto non si perde se cambi telefono.");
-    downloadFile("jarvis-dati.json",JSON.stringify(
-      {notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,casa:casa,week:week,lists:lists,study:study,city:cfg.city||""},null,2),"application/json");
+    downloadFile("jarvis-dati.json",JSON.stringify(exportDataObj(),null,2),"application/json");
     return R("Dati esportati, Cristian: il file contiene anche numeri e memoria, tienilo per te. Da Collegamenti lo reimporti su un altro dispositivo.");
   }
   if(/^(modalita concentrazione|concentrazione|non disturbare)$/.test(tn)){
@@ -3322,7 +3368,548 @@ function baseHandle(text,n,dry,R){
 
 /* instradamento delle funzioni nuove: frase intera, prima dei comandi vecchi
    che potrebbero leggere solo un pezzo (liste, studio, traduzioni…) */
+
+/* ===== FUNZIONI AL MASSIMO VERO + PONTI =====
+   Regola di Cristian: grafica ferma, ogni funzione il più potente possibile.
+   Qui: condividi/copia veri, mappe e navigazione, chiamate/messaggi/email
+   preparati, calendario .ics scaricabile, promemoria ricorrenti e rimando,
+   concentrazione a cicli con statistiche, cronometro, note/liste/memoria
+   cercabili e condivisibili, studio esportabile, meteo più giorni,
+   calcoli pratici, posizione condivisibile, camera foto/testo/torcia.
+   Niente finzioni: dove il telefono o iOS fermano una pagina, lo dico e
+   do il ponte vero (bottone che apre l'app giusta). */
+let camFacing="environment",camTorch=false;
+let chrono={at:0,acc:0,running:false,laps:[]};
+function lastAssistant(){const h=[].concat(history).reverse().find(x=>x.role==="assistant");return h?h.content:"";}
+function shareActions(t){return[["CONDIVIDI",()=>{if(navigator.share)navigator.share({text:t}).catch(()=>{});
+  else copyText(t).then(()=>reply("Condivisione di sistema non disponibile qui: testo copiato, incollalo dove vuoi."));}],
+  ["COPIA",()=>copyText(t).then(()=>reply("Copiato negli appunti, Cristian."))]];}
+function shareReply(t,label,dry,R){
+  if(dry)return R("Preparo da condividere davvero "+label+": si apre la condivisione del telefono (o copio negli appunti se qui non c'è). Testo: «"+t.slice(0,140)+"»");
+  if(navigator.share)return R("Pronto da condividere, Cristian: tocca CONDIVIDI e scegli tu a chi mandarlo. Io non mando niente da solo.\n«"+t.slice(0,300)+"»",shareActions(t));
+  return R("Su questo browser la condivisione di sistema non c'è: te lo copio negli appunti, incollalo dove vuoi.\n«"+t.slice(0,300)+"»",
+    [["COPIA ORA",()=>copyText(t).then(()=>reply("Copiato negli appunti, Cristian."))]]);
+}
+function copyReply(t,label,dry,R){
+  if(dry)return R("Copio davvero "+label+" negli appunti del telefono: «"+t.slice(0,140)+"»");
+  copyText(t).then(()=>{}).catch(()=>{});
+  return R("Copiato negli appunti, Cristian: "+label+".",[["CONDIVIDI",()=>{if(navigator.share)navigator.share({text:t}).catch(()=>{});}]]);
+}
+function mapsSearchURL(q){return "https://www.google.com/maps/search/"+encodeURIComponent(q);}
+function mapsDirURL(dest,mode){return "https://www.google.com/maps/dir/?api=1&destination="+
+  encodeURIComponent(dest)+(mode?"&travelmode="+mode:"");}
+function travelMode(n){return /\ba piedi\b/.test(n)?"walking":/\bin bici\b|\bbicicletta\b/.test(n)?"bicycling":
+  /\b(mezzi|bus|treno|metro|autobus)\b/.test(n)?"transit":"driving";}
+function travelLabel(mode){return mode==="walking"?"a piedi":mode==="bicycling"?"in bici":mode==="transit"?"con i mezzi":"in auto";}
+
+/* calendario .ics vero: promemoria, impegni del giorno e fissi (4 settimane) */
+function icsEsc(s){return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");}
+function icsDate(ts){const d=new Date(ts);const p=x=>String(x).padStart(2,"0");
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"T"+p(d.getHours())+p(d.getMinutes())+"00";}
+function calendarEvents(){
+  const out=[],now=Date.now();
+  upcomingReminders().forEach(r=>out.push({title:r.t,at:r.at,dur:15,desc:"Promemoria di Jarvis"}));
+  week.overrides.filter(o=>!o.cancelled&&o.time&&o.date>=isoDay(new Date())).forEach(o=>{
+    const d=dayFromIso(o.date),p=o.time.split(":");d.setHours(+p[0],+p[1]||0,0,0);
+    if(d.getTime()>now-3600000)out.push({title:o.title,at:d.getTime(),dur:o.dur||60,desc:"Impegno segnato giorno per giorno in Jarvis"});});
+  for(let i=0;i<28;i++){const d=addDays(new Date(),i);
+    week.events.filter(e=>e.fixed&&e.time&&(e.days||[]).indexOf(d.getDay())>=0).forEach(e=>{
+      const cancelled=week.overrides.some(o=>o.cancelled&&o.date===isoDay(d)&&norm(o.title)===norm(e.title));
+      if(cancelled)return;
+      const at=new Date(d),p=e.time.split(":");at.setHours(+p[0],+p[1]||0,0,0);
+      if(at.getTime()>now-3600000)out.push({title:e.title,at:at.getTime(),dur:e.dur||60,desc:"Orario fisso detto da Cristian in Jarvis"});});}
+  return out.sort((a,b)=>a.at-b.at);
+}
+function buildICS(events){
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jarvis di Cristian//IT","CALSCALE:GREGORIAN"];
+  events.forEach((e,i)=>{lines.push("BEGIN:VEVENT",
+    "UID:jarvis-"+e.at+"-"+i+"@jarvis.cristian","DTSTAMP:"+icsDate(Date.now()),
+    "DTSTART:"+icsDate(e.at),"DTEND:"+icsDate(e.at+(e.dur||60)*60000),
+    "SUMMARY:"+icsEsc(e.title),"DESCRIPTION:"+icsEsc(e.desc||"Jarvis"),
+    "BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(e.title),"END:VALARM","END:VEVENT");});
+  lines.push("END:VCALENDAR");return lines.join("\r\n");
+}
+function downloadICS(events,label,dry,R){
+  if(!events.length)return R("Niente da mettere in calendario, Cristian: nessun promemoria o impegno segnato. Dì «ricordami domani alle 7 di…» o segna un impegno nella settimana, poi «scarica calendario».");
+  if(dry)return R("Preparo un file calendario .ics vero con "+events.length+" eventi ("+label+"), con avviso 15 minuti prima: lo apri e il telefono lo importa nel Calendario. Primo: «"+events[0].title+"» "+fmtWhen(events[0].at)+".");
+  downloadFile("jarvis-calendario.ics",buildICS(events),"text/calendar");
+  return R("Calendario scaricato, Cristian: "+events.length+" eventi ("+label+") con avviso 15 minuti prima. Aprendo il file .ics il telefono li importa nel Calendario: da lì l'avviso arriva anche a Jarvis chiuso.");
+}
+function exportDataObj(){
+  return{app:"Jarvis di Cristian",exportedAt:new Date().toISOString(),
+    notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,
+    casa:casa,week:week,lists:lists,study:study,
+    prefs:{city:cfg.city||"",home:cfg.home||"",rate:cfg.rate||1.02,vol:cfg.vol==null?1:cfg.vol,
+      voice:cfg.voice!==false,device:cfg.device||"",bargeIn:cfg.bargeIn!==false,
+      focusMin:cfg.focusMin||0,focusSessions:cfg.focusSessions||0}};
+}
+function startFocus(min,cycles,dry,R){
+  min=Math.max(5,Math.min(120,min||25));cycles=Math.max(1,Math.min(8,cycles||1));
+  if(dry)return R("Concentrazione vera: "+cycles+" session"+(cycles===1?"e":"i")+" da "+min+
+    " minuti con pause da 5, io in silenzio, statistiche salvate. Le notifiche le comanda iOS: da una pagina non le blocco e non fingo.");
+  let left=cycles;
+  const run=()=>{setTimer(min*60,"concentrazione",false);
+    const id=setTimeout(()=>{cfg.focusMin=(cfg.focusMin||0)+min;cfg.focusSessions=(cfg.focusSessions||0)+1;saveCfg();left--;
+      if(left>0){beep();reply("Sessione finita, Cristian. Pausa di 5 minuti, poi la prossima: restano "+left+
+        ". Concentrazione totale salvata: "+cfg.focusMin+" minuti.",
+        [["PAUSA E RIPARTI",()=>{setTimer(5*60,"pausa",false);setTimeout(run,5*60000);}],
+         ["RIPARTI SUBITO",()=>run()],["BASTA COSÌ",()=>reply("Va bene, Cristian: concentrazione chiusa. Totale salvato: "+cfg.focusMin+" minuti in "+cfg.focusSessions+" sessioni.")]]);}
+    },min*60000);
+    timers.push({id:id,at:Date.now()+min*60000,label:"concentrazione"});};
+  run();
+  return R("Concentrazione partita, Cristian: "+cycles+" session"+(cycles===1?"e":"i")+" da "+min+
+    " minuti. Telefono lontano, io in silenzio e ti avviso io. Per le notifiche usa «Non disturbare» di iOS: da una pagina non posso bloccarle.");
+}
+function freeSlots(offset){
+  const d=addDays(new Date(),offset),ev=eventsOn(d).filter(e=>e.time).sort((a,b)=>a.time<b.time?-1:1);
+  if(!ev.length)return cap1(relDayLabel(d))+" non hai impegni con orario segnati, Cristian: giornata libera sulla carta. Se c'è qualcosa dimmi giorno e ora, lo segno solo per quel giorno.";
+  const mins=t=>{const p=t.split(":");return +p[0]*60+(+p[1]||0);};
+  const fmt=x=>Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
+  const gaps=[];let cur=7*60;
+  ev.forEach(e=>{const s=mins(e.time);if(s-cur>=30)gaps.push(fmt(cur)+"–"+fmt(s));
+    cur=Math.max(cur,s+(e.dur||60));});
+  if(22*60-cur>=30)gaps.push(fmt(cur)+"–22:00");
+  return cap1(relDayLabel(d))+" impegni: "+ev.map(e=>e.title+" "+e.time).join("; ")+
+    ". Spazi liberi (almeno 30 minuti, tra le 7 e le 22): "+(gaps.length?gaps.join(", "):"nessuno")+".";
+}
+async function capturePhoto(dry,R){
+  if(dry)return R("Scatto una foto vera dalla camera aperta e te la faccio scaricare o condividere. Senza camera aperta la apro prima, col tuo permesso.");
+  const ok=await openCamera();if(!ok)return "";
+  await new Promise(r=>setTimeout(r,500));
+  const v=$("camv"),cv=document.createElement("canvas");
+  cv.width=v.videoWidth||1280;cv.height=v.videoHeight||720;
+  cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+  const url=cv.toDataURL("image/jpeg",.9);
+  const dl=()=>{const a=document.createElement("a");a.href=url;a.download="jarvis-foto.jpg";
+    document.body.appendChild(a);a.click();a.remove();};
+  dl();
+  return reply("Foto scattata e scaricata, Cristian.",[["SCARICA ANCORA",dl],
+    ["CONDIVIDI FOTO",async()=>{try{const blob=await(await fetch(url)).blob();
+      const f=new File([blob],"jarvis-foto.jpg",{type:"image/jpeg"});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
+      else reply("Condivisione foto non disponibile qui: la foto è già scaricata.");}catch(e){}}]]);
+}
+async function powerHandle(text,n,dry,R){
+  const t=stripPolite(text),tn=norm(t);let m;
+  /* --- condividi / copia --- */
+  if(/^(condividi|invia|manda) (l ultima risposta|la tua risposta|quello che hai detto)$/.test(tn)){
+    const last=lastAssistant();
+    return last?shareReply(last,"la mia ultima risposta",dry,R):R("Non ho ancora detto niente da condividere, Cristian.");
+  }
+  if(/^(copia|copiami) (l ultima risposta|la tua risposta|quello che hai detto)$/.test(tn)){
+    const last=lastAssistant();
+    return last?copyReply(last,"la mia ultima risposta",dry,R):R("Non ho ancora detto niente da copiare, Cristian.");
+  }
+  if(m=t.match(/^condividi\s*[:]\s*(.+)$/i)||t.match(/^condividi\s+(?:il testo|questo)\s*[:]\s*(.+)$/i))
+    return shareReply(m[1].trim(),"il testo che mi hai dato",dry,R);
+  if(m=t.match(/^copia(?:mi)?\s*[:]\s*(.+)$/i))
+    return copyReply(m[1].trim(),"il testo che mi hai dato",dry,R);
+  if(/^(condividi|copia) (le mie note|le note)$/.test(tn)){
+    if(!notes.length)return R("Nessuna nota da "+(tn.indexOf("copia")===0?"copiare":"condividere")+", Cristian.");
+    const s="Le mie note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n");
+    return tn.indexOf("copia")===0?copyReply(s,"le tue note",dry,R):shareReply(s,"le tue note",dry,R);
+  }
+  if(m=tn.match(/^(condividi|copia) (?:la )?lista(?: (?:della|del|di))? ?(.*)$/)){
+    const name=listName(m[2]||"spesa");
+    if(!(lists[name]||[]).length)return R("La lista "+name+" è vuota, Cristian: niente da "+(m[1]==="copia"?"copiare":"condividere")+".");
+    return m[1]==="copia"?copyReply(listText(name),"la lista "+name,dry,R):shareReply(listText(name),"la lista "+name,dry,R);
+  }
+  if(/^(condividi|copia) (la mia settimana|la settimana)$/.test(tn))
+    return tn.indexOf("copia")===0?copyReply(weekText(),"la tua settimana",dry,R):shareReply(weekText(),"la tua settimana",dry,R);
+  if(/^(condividi|copia) (cosa sai di me|la mia memoria)$/.test(tn)){
+    const s=memory.length?("Di Cristian ricordo:\n"+memory.map(x=>"• "+x.t).join("\n")):"Memoria vuota.";
+    return tn.indexOf("copia")===0?copyReply(s,"la tua memoria",dry,R):shareReply(s,"la tua memoria",dry,R);
+  }
+  /* --- mappe e navigazione --- */
+  if(m=t.match(/^(?:portami|navigazione per|naviga verso|vai a|come arrivo a|come si arriva a|indicazioni per|strada per)\s+(.+?)(?:\s+(a piedi|in bici|in auto|con i mezzi|in bus|in treno))?\s*$/i)){
+    let dest=m[1].trim();
+    if(/^vai a\b/i.test(t)&&resolveOpen(dest))return null;
+    if(/^casa$/i.test(dest)){if(!cfg.home)return R("Non so ancora l'indirizzo di casa, Cristian, e non lo indovino. Dì «imposta casa a» e l'indirizzo una volta: poi «portami a casa» apre la navigazione vera.");
+      dest=cfg.home;}
+    const mode=travelMode(norm(m[2]||""));
+    const url=mapsDirURL(dest,mode);openURL(url,dry);
+    return R("Navigazione aperta, Cristian: destinazione «"+dest+"», "+travelLabel(mode)+". Tempi e traffico li calcola Maps dal vivo, non li invento io."+(dry?" ["+url+"]":""),
+      [["APRI NAVIGAZIONE",()=>openURL(url,false)]]);
+  }
+  if(m=t.match(/^(?:cerca|trova|mostrami)\s+(.+?)\s+(?:vicino a me|qui vicino|nelle vicinanze)\s*$/i)){
+    const url=mapsSearchURL(m[1].trim()+" vicino a me");openURL(url,dry);
+    return R("Cerco «"+m[1].trim()+"» vicino a te sulle mappe, Cristian: distanze e orari li vedi veri lì."+(dry?" ["+url+"]":""),
+      [["APRI MAPPE",()=>openURL(url,false)]]);
+  }
+  if(m=t.match(/^(?:cerca|trova)\s+(.+?)\s+(?:sulle mappe|su maps|su google maps)\s*$/i)){
+    const url=mapsSearchURL(m[1].trim());openURL(url,dry);
+    return R("Apro «"+m[1].trim()+"» sulle mappe, Cristian."+(dry?" ["+url+"]":""),[["APRI MAPPE",()=>openURL(url,false)]]);
+  }
+  if(/^(apri|mostrami) (le )?mappe$/.test(tn)||tn==="mappe"){
+    openURL("https://maps.google.com",dry);
+    return R("Apro le mappe, Cristian.",[["APRI MAPPE",()=>openURL("https://maps.google.com",false)]]);
+  }
+  if(m=t.match(/^imposta casa a\s+(.+)$/i)||t.match(/^casa mia (?:è|e) in\s+(.+)$/i)){
+    if(!dry){cfg.home=m[1].trim();saveCfg();}
+    return R("Casa segnata: «"+m[1].trim()+"», solo su questo telefono. Ora «portami a casa» apre la navigazione vera.");
+  }
+  if(/^(dove abito|indirizzo di casa|la mia casa)$/.test(tn))
+    return R(cfg.home?("Casa segnata: «"+cfg.home+"». Dì «portami a casa» per la navigazione.")
+      :"Non mi hai ancora detto l'indirizzo di casa, Cristian. Dì «imposta casa a…» una volta e lo tengo solo su questo telefono.");
+  if(/^(condividi|copia) (la mia posizione|dove sono)$/.test(tn)){
+    if(dry)return R("Chiedo la posizione col tuo permesso e te la preparo da "+(tn.indexOf("copia")===0?"copiare":"condividere")+" con il link alla mappa.");
+    if(!navigator.geolocation)return R("Questo browser non mi dà la posizione, Cristian. Non la indovino.");
+    try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:12000,enableHighAccuracy:true}));
+      const la=pos.coords.latitude.toFixed(5),lo=pos.coords.longitude.toFixed(5);
+      const s="Sono qui: https://www.google.com/maps?q="+la+","+lo;
+      return tn.indexOf("copia")===0?copyReply(s,"la tua posizione",dry,R):shareReply(s,"la tua posizione",dry,R);
+    }catch(e){return R("Posizione non concessa o non arrivata, Cristian: senza permesso non la condivido e non la invento.");}
+  }
+  /* --- chiamate, messaggi, email preparati --- */
+  if(m=t.match(/^chiama\s+(?:il\s+|lo\s+)?(\+?\d[\d\s]{5,})$/i)){
+    const num=cleanNum(m[1]);
+    if(!dry)openScheme("tel:"+num);
+    return R("Chiamo "+num+", Cristian.");
+  }
+  if(m=t.match(/^(?:messaggio|sms|scrivi|messaggia)\s+a\s+(.+?)\s*[:]\s*(.+)$/i)||
+       t.match(/^manda\s+(?:un\s+)?messaggio\s+a\s+(.+?)\s*[:]\s*(.+)$/i)){
+    const name=m[1].trim(),body=m[2].trim(),num=contacts[norm(name)];
+    if(!num){if(!dry)pending={type:"number",name:name,action:"sms",smsText:body};
+      return R("Non ho il numero di "+name+", Cristian. Dimmelo una volta — resta solo su questo telefono — e preparo il messaggio: «"+body+"».");}
+    if(dry)return R("Preparo un SMS vero per "+name+" («"+body+"») in Messaggi: lo invii tu con un tocco, iOS non lascia inviare in silenzio a una pagina. WhatsApp resta fuori da Jarvis, come hai deciso.");
+    openScheme("sms:"+num+"?&body="+encodeURIComponent(body));
+    return R("Messaggio per "+name+" pronto in Messaggi: «"+body+"». Tocca invia tu: non fingo un invio silenzioso che iOS non permette.",
+      shareActions(body));
+  }
+  if(m=t.match(/^(?:messaggio|sms|scrivi|messaggia)\s+a\s+(.+)$/i)){
+    const name=m[1].trim();
+    if(!dry)pending={type:"msgText",name:name};
+    return R("Cosa scrivo a "+name+", Cristian? Dettamelo o scrivilo: te lo preparo in Messaggi pronto da inviare.");
+  }
+  if(m=t.match(/^(?:manda\s+)?(?:una\s+)?email\s+a\s+(\S+@\S+)\s*[:]\s*(?:(.+?)\s*\|\s*)?(.+)$/i)||
+       t.match(/^scrivi\s+(?:una\s+)?email\s+a\s+(\S+@\S+)\s*[:]\s*(?:(.+?)\s*\|\s*)?(.+)$/i)){
+    const to=m[1],subj=(m[2]||"").trim(),body=m[3].trim();
+    const url="mailto:"+to+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);
+    if(!dry)openScheme(url);
+    return R("Email pronta per "+to+(subj?" con oggetto «"+subj+"»":"")+": «"+body+"». La invii tu dall'app Mail, un tocco e parte davvero.",
+      [["APRI EMAIL",()=>openScheme(url)],["COPIA TESTO",()=>copyText(body).then(()=>reply("Testo copiato, Cristian."))]]);
+  }
+  if(m=t.match(/^(?:manda\s+)?(?:una\s+)?email\s+a\s+(.+?)\s*[:]\s*(.+)$/i))
+    return R("Per l'email a "+m[1].trim()+" mi serve il suo indirizzo, Cristian, e non lo indovino. Dì «email a nome@esempio.it: "+m[2].trim()+"» e te la preparo pronta. Intanto il testo te lo posso copiare o condividere.",
+      shareActions(m[2].trim()));
+  /* --- calendario .ics --- */
+  if(/^(scarica|esporta|crea) (il )?calendario( \.ics| ics)?$/.test(tn)||
+     /^(metti|aggiungi) (tutto )?in calendario$/.test(tn)||tn==="calendario ics")
+    return downloadICS(calendarEvents(),"promemoria, impegni e orari fissi",dry,R);
+  if(/^(scarica|esporta) (i )?(miei )?promemoria( in calendario)?$/.test(tn))
+    return downloadICS(upcomingReminders().map(r=>({title:r.t,at:r.at,dur:15,desc:"Promemoria di Jarvis"})),"promemoria",dry,R);
+  if(m=t.match(/^(?:metti|aggiungi|segna)\s+(?:in|nel|al)\s+calendario\s*[:]\s*(.+?)\s+(domani|dopodomani|oggi|lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica)\s+alle\s+(\d{1,2})(?:[:.](\d{2}))?\s*$/i)||
+       t.match(/^evento\s*[:]\s*(.+?)\s+(domani|dopodomani|oggi|lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica)\s+alle\s+(\d{1,2})(?:[:.](\d{2}))?\s*$/i)){
+    const title=m[1].trim(),dw=norm(m[2]);
+    const d=dw==="oggi"?new Date():dw==="domani"?addDays(new Date(),1):dw==="dopodomani"?addDays(new Date(),2)
+      :nextWeekday(DAY_NAMES[dw],m[3]+":"+(m[4]||"00"));
+    const at=new Date(d);at.setHours(+m[3],+(m[4]||0),0,0);
+    const time=m[3]+":"+String(m[4]||0).padStart(2,"0");
+    if(!dry){week.overrides.push({id:Date.now(),title:title,date:isoDay(d),time:time,cancelled:false,dur:60});saveWeek();}
+    const ev=[{title:title,at:at.getTime(),dur:60,desc:"Segnato in Jarvis"}];
+    if(dry)return R("Segno «"+title+"» "+relDayLabel(d)+" alle "+time+" nella settimana (solo quel giorno, non fisso) e ti scarico il file .ics con avviso 15 minuti prima.");
+    downloadFile("jarvis-evento.ics",buildICS(ev),"text/calendar");
+    return R("Segnato: «"+title+"» "+relDayLabel(d)+" alle "+time+", solo per quel giorno. File calendario .ics scaricato con avviso 15 minuti prima: aprilo e il telefono lo importa.");
+  }
+  /* --- promemoria ricorrenti, rimando --- */
+  if(m=t.match(/ricordami\s+ogni\s+(giorno|mattina|sera)\s+alle\s+(\d{1,2})(?:[:.](\d{2}))?\s+(?:di\s+)?(.+)$/i)||
+       t.match(/ricordami\s+ogni\s+(lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica)\s+alle\s+(\d{1,2})(?:[:.](\d{2}))?\s+(?:di\s+)?(.+)$/i)){
+    const weekly=DAY_NAMES[norm(m[1])]!==undefined;
+    const at=weekly?nextWeekday(DAY_NAMES[norm(m[1])],m[2]+":"+(m[3]||"00")):new Date();
+    at.setHours(+m[2],+(m[3]||0),0,0);
+    if(!weekly&&at.getTime()<=Date.now())at.setDate(at.getDate()+1);
+    if(dry)return R("Promemoria ricorrente vero: «"+m[4].trim()+"» ogni "+m[1].toLowerCase()+" alle "+m[2]+":"+String(m[3]||0).padStart(2,"0")+", finché Jarvis è aperto. Per l'avviso a pagina chiusa: «scarica calendario» e lo importa il telefono.");
+    reminders.push({id:Date.now(),t:m[4].trim(),at:at.getTime(),done:false,recur:weekly?"weekly":"daily"});
+    saveReminders();
+    if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
+    return R("Promemoria ricorrente impostato: «"+m[4].trim()+"» ogni "+m[1].toLowerCase()+" alle "+
+      m[2]+":"+String(m[3]||0).padStart(2,"0")+" (primo: "+fmtWhen(at.getTime())+"). Ti avviso finché Jarvis è aperto; con «scarica calendario» l'avviso arriva anche a pagina chiusa.",
+      [["SCARICA CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)]]);
+  }
+  if(m=tn.match(/^rimanda (?:il )?promemoria(?: (\d+))? di (\d+) (minuti|minuto|ore|ora)$/)){
+    const up=upcomingReminders(),r=m[1]?up[+m[1]-1]:up[0];
+    if(!r)return R("Nessun promemoria da rimandare, Cristian.");
+    const mins=+m[2]*((m[3].indexOf("ora")===0||m[3]==="ore")?60:1);
+    if(!dry){r.at=Math.max(Date.now(),r.at)+mins*60000;r.done=false;saveReminders();}
+    return R("Rimandato: «"+r.t+"» ora è per "+fmtWhen(r.at)+".");
+  }
+  /* --- concentrazione e cronometro --- */
+  if(m=tn.match(/^(?:modalita )?concentrazione(?: (\d+) minuti)?(?: per (\d+) (?:sessioni|cicli|pomodori))?$/))
+    return startFocus(m[1]?+m[1]:25,m[2]?+m[2]:1,dry,R);
+  if(m=tn.match(/^(\d+) pomodori(?: da (\d+) minuti)?$/))
+    return startFocus(m[2]?+m[2]:25,+m[1],dry,R);
+  if(/^(statistiche concentrazione|quanto ho studiato|tempo di concentrazione)$/.test(tn))
+    return R(cfg.focusSessions?("Concentrazione salvata, Cristian: "+cfg.focusMin+" minuti in "+cfg.focusSessions+
+      " sessioni. Dì «concentrazione 25 minuti per 4 sessioni» e ripartiamo.")
+      :"Nessuna sessione di concentrazione salvata ancora, Cristian. Dì «concentrazione» o «pomodoro» e comincio a contare davvero.");
+  if(/^(avvia|parti|inizia) (il )?cronometro$/.test(tn)||tn==="cronometro"){
+    if(!chrono.running){chrono.at=Date.now();chrono.running=true;}
+    return R("Cronometro partito, Cristian. «Giro» per segnare un tempo, «ferma cronometro» per chiudere, «azzera cronometro» per ripartire da zero.");
+  }
+  if(/^(ferma|stop|pausa) (il )?cronometro$/.test(tn)){
+    if(!chrono.running&&!chrono.acc)return R("Cronometro mai partito, Cristian. Dì «cronometro» e parto.");
+    if(chrono.running){chrono.acc+=Date.now()-chrono.at;chrono.running=false;}
+    const s=Math.round(chrono.acc/1000);
+    return R("Cronometro fermo: "+Math.floor(s/60)+" minuti e "+(s%60)+" secondi"+
+      (chrono.laps.length?". Giri: "+chrono.laps.map((l,i)=>(i+1)+") "+Math.floor(l/60)+":"+
+        String(Math.round(l%60)).padStart(2,"0")).join(", "):"")+".");
+  }
+  if(tn==="giro"&&chrono.running){
+    const s=(chrono.acc+Date.now()-chrono.at)/1000;
+    if(!dry)chrono.laps.push(s);
+    return R("Giro "+(chrono.laps.length+(dry?1:0))+": "+Math.floor(s/60)+" minuti e "+Math.round(s%60)+" secondi. Cronometro continua.");
+  }
+  if(/^(azzera|resetta) (il )?cronometro$/.test(tn)){
+    if(!dry)chrono={at:0,acc:0,running:false,laps:[]};
+    return R("Cronometro azzerato, Cristian.");
+  }
+  if(/^(quanto segna|tempo) (il )?cronometro$/.test(tn)){
+    const s=Math.round((chrono.acc+(chrono.running?Date.now()-chrono.at:0))/1000);
+    return R(chrono.running||chrono.acc?("Cronometro: "+Math.floor(s/60)+" minuti e "+(s%60)+" secondi"+(chrono.running?", sta correndo":", fermo")+".")
+      :"Cronometro a zero, Cristian. Dì «cronometro» e parto.");
+  }
+  /* --- voce al massimo --- */
+  if(/^(voce piu alta|alza la voce|parla piu forte)$/.test(tn)){
+    if(!dry){cfg.vol=1;saveCfg();}return R("Voce al massimo, Cristian.");}
+  if(/^(voce piu bassa|abbassa la voce|parla piu piano di volume)$/.test(tn)){
+    if(!dry){cfg.vol=.55;saveCfg();}return R("Voce abbassata, Cristian. «Voce più alta» per tornare al massimo.");}
+  if(/^(interrompimi parlando|ascolta silenzio|puoi interromperti)$/.test(tn)){
+    if(!dry){cfg.bargeIn=true;saveCfg();}
+    return R("Fatto: mentre parlo ascolto «silenzio» e le frasi nuove, dopo che mi hai concesso il microfono una volta.");}
+  if(/^(non ascoltarmi mentre parli|solo tocco per fermarti)$/.test(tn)){
+    if(!dry){cfg.bargeIn=false;saveCfg();stopBarge();}
+    return R("Va bene: niente ascolto mentre parlo, mi fermi toccando l'orb o il microfono.");}
+  if(/^(leggi le note|leggimi le note)$/.test(tn))
+    return R(notes.length?("Le tue note, Cristian:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"))
+      :"Nessuna nota da leggere, Cristian.");
+  if(m=tn.match(/^leggi (?:la )?lista(?: (?:della|del|di))? ?(.*)$/))
+    return R(listText(listName(m[1]||"spesa")));
+  /* --- note cercabili, modificabili, scaricabili --- */
+  if(m=t.match(/^cerca\s+(?:nelle\s+)?note\s*[:]\s*(.+)$/i)||t.match(/^cerca\s+(.+?)\s+nelle\s+note$/i)){
+    const q=norm(m[1]),hits=notes.map((x,i)=>({x:x,i:i})).filter(o=>norm(o.x.t).indexOf(q)>=0);
+    return R(hits.length?("Trovate "+hits.length+" note con «"+m[1].trim()+"»:\n"+
+      hits.map(o=>(o.i+1)+". "+o.x.t).join("\n"))
+      :"Nessuna nota con «"+m[1].trim()+"», Cristian. Le tue note sono "+notes.length+".");
+  }
+  if(m=t.match(/^modifica\s+nota\s+(\d+)\s*[:]\s*(.+)$/i)){
+    const x=notes[+m[1]-1];
+    if(!x)return R("Non c'è una nota numero "+m[1]+", Cristian.");
+    if(!dry){x.t=m[2].trim();x.at=Date.now();saveNotes();}
+    return R("Nota "+m[1]+" aggiornata: «"+m[2].trim()+"».");
+  }
+  if(/^(scarica|esporta) (le mie )?note$/.test(tn)){
+    if(!notes.length)return R("Nessuna nota da scaricare, Cristian.");
+    if(dry)return R("Scarico le tue "+notes.length+" note in un file di testo tuo, Cristian.");
+    downloadFile("jarvis-note.txt","Note di Cristian\n\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"));
+    return R("Note scaricate in un file di testo, Cristian: "+notes.length+" note.");
+  }
+  /* --- memoria cercabile e correggibile --- */
+  if(m=t.match(/^cosa\s+(?:ricordi|sai)\s+su\s+(.+?)\??$/i)){
+    const hit=memoryFind(m[1]);
+    const hits=memory.filter(x=>norm(m[1]).split(" ").filter(w=>w.length>2)
+      .some(w=>norm(x.t).indexOf(w)>=0));
+    return R(hits.length?("Su «"+m[1].trim()+"» ricordo:\n"+hits.map(x=>"• "+x.t).join("\n"))
+      :"Su «"+m[1].trim()+"» non ho niente salvato, Cristian, e non invento. Dì «ricorda che…» e lo tengo io.");
+  }
+  if(m=t.match(/^correggi\s*[:]\s*(.+)$/i))
+    return R(memorySave(m[1].trim(),null,dry));
+  /* --- studio esportabile e statistiche --- */
+  if(/^(statistiche studio|come va lo studio|progressi studio)$/.test(tn)){
+    ensureStudy();
+    const tot=study.scores.reduce((a,x)=>a+x.asked,0),ok=study.scores.reduce((a,x)=>a+x.score,0);
+    return R("Studio vero, Cristian: "+study.flashcards.length+" flashcard salvate ("+dueFlashcards().length+
+      " da ripassare), "+study.scores.length+" punteggi salvati"+
+      (tot?", "+ok+" risposte giuste su "+tot+" ("+Math.round(ok/tot*100)+"%)":"")+
+      (study.topic?", argomento in corso: "+study.topic:"")+
+      (cfg.focusMin?", concentrazione totale: "+cfg.focusMin+" minuti":"")+
+      ". Dì «ripasso di oggi» e ti metto in fila cosa fare.");
+  }
+  if(/^(ripasso di oggi|cosa ripasso oggi|ripasso del giorno)$/.test(tn)){
+    ensureStudy();
+    const due=dueFlashcards().length,plan=studyPlanToday();
+    return R("Ripasso di oggi, Cristian: "+due+" flashcard da ripassare"+
+      (plan?", piano di studio: "+plan.items.filter(x=>!x.done).map(x=>x.t).join("; "):"")+
+      (study.topic?", argomento: "+study.topic:"")+
+      (lastScoreText()?", ultimo punteggio: "+lastScoreText():"")+
+      ". Partiamo dalle flashcard o dall'interrogazione?",
+      [["RIPASSO FLASHCARD",()=>submitText("Ripasso flashcard")],
+       ["INTERROGAMI",()=>submitText(study.topic?"Interrogami su "+study.topic:"Interrogami")],
+       ["PIANO DI STUDIO",()=>submitText("Piano di studio")]]);
+  }
+  if(/^(scarica|esporta) (le )?flashcard$/.test(tn)){
+    ensureStudy();
+    if(!study.flashcards.length)return R("Nessuna flashcard da esportare, Cristian. Dì «flashcard su…» e te le creo e salvo.");
+    if(dry)return R("Esporto le tue "+study.flashcards.length+" flashcard in un file (domanda e risposta separate da tabulazione, importabile anche in Anki).");
+    downloadFile("jarvis-flashcard.tsv",study.flashcards.map(c=>c.q.replace(/\t/g," ")+"\t"+c.a.replace(/\t/g," ")).join("\n"));
+    return R("Flashcard esportate: "+study.flashcards.length+" carte, importabili anche in Anki.");
+  }
+  if(m=t.match(/^cancella\s+(?:le\s+)?flashcard\s+(?:su|di)\s+(.+)$/i)){
+    ensureStudy();
+    const before=study.flashcards.length;
+    if(!dry){study.flashcards=study.flashcards.filter(c=>norm(c.topic||"").indexOf(norm(m[1]))<0);saveStudy();}
+    const gone=before-(dry?0:study.flashcards.length);
+    return R(gone||dry?("Flashcard su «"+m[1].trim()+"» cancellate"+(dry?" (in prova non tocco niente)":": "+gone)+". Restano "+study.flashcards.length+".")
+      :"Nessuna flashcard su «"+m[1].trim()+"», Cristian. Argomenti salvati: "+(flashcardTopics()||"nessuno")+".");
+  }
+  /* --- settimana: spazi liberi --- */
+  if(m=tn.match(/^quando sono libero (oggi|domani|dopodomani)$/)||
+       tn.match(/^(?:spazi liberi|tempo libero) (oggi|domani|dopodomani)$/))
+    return R(freeSlots(m[1]==="oggi"?0:m[1]==="domani"?1:2));
+  /* --- meteo più giorni --- */
+  if(/^(meteo (prossimi giorni|della settimana|3 giorni|tre giorni)|che tempo fara|previsioni)$/.test(tn)||
+     (m=t.match(/^meteo\s+prossimi giorni\s+(?:a|in|di)\s+(.+)$/i)||
+        t.match(/^(?:meteo|previsioni)\s+(?:a|in|di)\s+(.+?)\s+(?:prossimi giorni|questa settimana)$/i))){
+    const city=(m&&m[1])||cfg.city;
+    if(!city){if(!dry)pending={type:"city"};
+      return R("Di che città, Cristian? Dimmela una volta con «imposta città» e il nome della tua.");}
+    if(dry)return R("Controllo le previsioni vere dei prossimi giorni per "+city+", giorno per giorno con pioggia e temperature.");
+    try{const w=await weatherCity(city,"prossimi");if(w)return R(w);}catch(e){}
+    return R("Previsioni non arrivate per «"+city+"», Cristian: non invento gradi né pioggia.");
+  }
+  /* --- calcoli pratici --- */
+  if(m=tn.match(/sconto (?:del )?(\d+(?:[.,]\d+)?)\s*%\s*su\s*(\d+(?:[.,]\d+)?)/)){
+    const p=parseFloat(m[1].replace(",",".")),v=parseFloat(m[2].replace(",","."));
+    return R("Sconto del "+fmtNum(p)+"% su "+fmtNum(v)+" euro: risparmi "+fmtNum(v*p/100)+
+      " euro, paghi "+fmtNum(v-v*p/100)+" euro.");}
+  if(m=tn.match(/(\d+(?:[.,]\d+)?)\s*(?:euro\s+)?(?:con|piu|inclusa) (?:l )?iva (?:al |del )?(\d+(?:[.,]\d+)?)\s*%/)){
+    const v=parseFloat(m[1].replace(",",".")),p=parseFloat(m[2].replace(",","."));
+    return R(fmtNum(v)+" euro più IVA al "+fmtNum(p)+"%: "+fmtNum(v*(1+p/100))+" euro in totale.");}
+  if(m=tn.match(/(\d+(?:[.,]\d+)?)\s*(?:euro\s+)?(?:senza|meno|scorporo) (?:l )?iva (?:al |del )?(\d+(?:[.,]\d+)?)\s*%/)){
+    const v=parseFloat(m[1].replace(",",".")),p=parseFloat(m[2].replace(",","."));
+    return R(fmtNum(v)+" euro IVA inclusa al "+fmtNum(p)+"%: netto "+fmtNum(v/(1+p/100))+
+      " euro, IVA "+fmtNum(v-v/(1+p/100))+" euro.");}
+  if(m=t.match(/^media\s+(?:di\s+)?([\d\s.,;]+)$/i)){
+    const nums=m[1].split(/[\s;]+/).map(x=>parseFloat(x.replace(",","."))).filter(x=>!isNaN(x));
+    if(nums.length>=2)return R("Media di "+nums.map(fmtNum).join(", ")+": "+
+      fmtNum(nums.reduce((a,b)=>a+b,0)/nums.length)+".");}
+  if(m=tn.match(/^quanti giorni mancano a(?:l|lla)?\s+(.+)$/)){
+    const target={"natale":[24,11],"capodanno":[31,11],"ferragosto":[14,7],"halloween":[30,9]}[norm(m[1])];
+    if(target){const now=new Date();let d=new Date(now.getFullYear(),target[1],target[0]);
+      if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d=new Date(now.getFullYear()+1,target[1],target[0]);
+      const days=Math.round((d-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+      return R("A "+m[1].trim()+" mancano "+days+" giorn"+(days===1?"o":"i")+", Cristian ("+
+        d.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})+").");}
+  }
+  if(m=tn.match(/^che giorno (?:e|sara) tra (\d+) giorni$/)){
+    const d=addDays(new Date(),+m[1]);
+    return R("Tra "+m[1]+" giorni sarà "+d.toLocaleDateString("it-IT",
+      {weekday:"long",day:"numeric",month:"long",year:"numeric"})+", Cristian.");}
+  /* --- caso, scelta, password, testo --- */
+  if(/^(lancia|tira) (una )?moneta$/.test(tn)||tn==="testa o croce")
+    return R(Math.random()<.5?"Testa, Cristian.":"Croce, Cristian.");
+  if(m=tn.match(/^(?:lancia|tira) (?:un )?dado(?: da (\d+))?$/))
+    return R("Dado: "+(1+Math.floor(Math.random()*(m[1]?+m[1]:6)))+", Cristian.");
+  if(m=tn.match(/^numero (?:a )?caso (?:tra|da) (\d+) (?:e|a) (\d+)$/)){
+    const a=+m[1],b=+m[2];return R("Numero a caso tra "+a+" e "+b+": "+
+      (Math.min(a,b)+Math.floor(Math.random()*(Math.abs(b-a)+1)))+", Cristian.");}
+  if(m=t.match(/^scegli\s+(?:tra\s+)?(.+?)\s+o\s+(.+)$/i))
+    return R("Scelgo io, a caso vero: "+(Math.random()<.5?m[1].trim():m[2].trim())+". Poi decidi tu, Cristian.");
+  if(m=tn.match(/^(?:genera|crea|fammi) (?:una )?password(?: di (\d+) caratteri)?$/)){
+    const len=Math.max(8,Math.min(64,m[1]?+m[1]:16));
+    const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*?";
+    const buf=new Uint32Array(len);crypto.getRandomValues(buf);
+    const pw=Array.from(buf).map(x=>chars[x%chars.length]).join("");
+    if(dry)return R("Genero una password vera di "+len+" caratteri con il generatore sicuro del telefono e te la copio. Non la salvo da nessuna parte.");
+    copyText(pw).catch(()=>{});
+    return R("Password generata e copiata, Cristian ("+len+" caratteri): "+pw+
+      "\nNon la salvo: mettila nel tuo gestore password.",[["COPIA ANCORA",()=>copyText(pw).then(()=>reply("Copiata."))]]);
+  }
+  if(m=t.match(/^conta\s+(?:le\s+)?parole\s*[:]\s*(.+)$/i)){
+    const words=m[1].trim().split(/\s+/).filter(Boolean).length;
+    return R(words+" parole, "+m[1].length+" caratteri, Cristian.");}
+  if(m=t.match(/^(?:tutto\s+)?maiuscolo\s*[:]\s*(.+)$/i))
+    return copyReply(m[1].trim().toUpperCase(),"il testo in maiuscolo",dry,R);
+  if(m=t.match(/^(?:tutto\s+)?minuscolo\s*[:]\s*(.+)$/i))
+    return copyReply(m[1].trim().toLowerCase(),"il testo in minuscolo",dry,R);
+  if(m=t.match(/^(?:crea|genera|fammi)\s+(?:un\s+)?qr\s+(?:di\s+|per\s+)?(.+)$/i)){
+    const url="https://api.qrserver.com/v1/create-qr-code/?size=600x600&data="+encodeURIComponent(m[1].trim());
+    openURL(url,dry);
+    return R("QR creato per «"+m[1].trim()+"», Cristian: te lo apro, salvalo o condividilo da lì."+(dry?" ["+url+"]":""),
+      [["APRI QR",()=>openURL(url,false)]]);
+  }
+  /* --- Spotify extra, onesto --- */
+  if(m=t.match(/^(?:metti|cerca|apri)\s+(?:la\s+)?playlist\s+di\s+(.+?)(?:\s+su\s+spotify)?$/i)){
+    const url=spotifySearchURL(m[1].trim()+" playlist");openURL(url,dry);
+    return R("Cerco le playlist di «"+m[1].trim()+"» su Spotify e te le apro, Cristian."+(dry?" ["+url+"]":""),
+      [["CERCA SU SPOTIFY",()=>openURL(url,false)]]);
+  }
+  if(m=t.match(/^(?:metti|cerca|apri)\s+(?:l\s+)?album\s+di\s+(.+?)(?:\s+su\s+spotify)?$/i)){
+    const url=spotifySearchURL(m[1].trim());openURL(url,dry);
+    return R("Cerco «"+m[1].trim()+"» su Spotify e te lo apro, Cristian: scegli l'album e premi play."+(dry?" ["+url+"]":""),
+      [["CERCA SU SPOTIFY",()=>openURL(url,false)]]);
+  }
+  if(/^(mi piace questa canzone|salva questa canzone|aggiungi ai preferiti)$/.test(tn))
+    return R("Per salvare la canzone nei preferiti serve il collegamento del tuo account Spotify a Jarvis, Cristian: senza, non fingo. Te lo apro e tocchi il cuore lì.",
+      [["APRI SPOTIFY",()=>openURL(SPOTIFY_HOME_URL,false)]]);
+  /* --- Telegram / PC extra, stati onesti --- */
+  if(/^(manda|scrivi|invia).*\btelegram\b/.test(tn)||/^telegram\s*[:]\s*/.test(tn))
+    return R("Telegram non è collegato a questa pagina, Cristian: non mando messaggi dal tuo bot e non fingo. Te lo apro, e il testo te lo copio o condivido. Il collegamento vero richiede il bot su un ponte/server sempre acceso, col token fuori da qui.",
+      [["APRI TELEGRAM WEB",()=>openURL("https://web.telegram.org",false)]]);
+  if(m=t.match(/^(?:sul pc|nel pc|pc)\s*[:]\s*cerca\s+(.+)$/i))
+    return bridgeOpen("cerca "+m[1].trim(),dry);
+  /* --- camera al massimo --- */
+  if(/^(scatta|fai) (una )?foto$/.test(tn))return capturePhoto(dry,R);
+  if(/^(leggi (il|questo) testo|leggi davanti|cosa c e scritto)$/.test(tn)){
+    if(dry)return R("Apro la camera e, con la chiave Groq, leggo il testo davanti a te. Senza chiave te la apro e basta, senza inventare parole.");
+    return describeView("Leggi tutto il testo visibile in questa immagine, parola per parola. Se non c'è testo, dillo.");}
+  if(/^(gira|ruota|inverti) (la )?camera$/.test(tn)){
+    if(dry)return R("Giro la camera: frontale o posteriore, vera, col permesso.");
+    camFacing=camFacing==="environment"?"user":"environment";
+    if(camStream){camStream.getTracks().forEach(x=>x.stop());camStream=null;}
+    const ok=await openCamera();
+    return ok?R("Camera girata: "+(camFacing==="user"?"frontale":"posteriore")+"."):"";}
+  if(/^(accendi|spegni) (la )?torcia( della camera)?$/.test(tn)){
+    if(dry)return R("Provo la torcia vera della camera, se il telefono la lascia comandare da una pagina; altrimenti te lo dico chiaro.");
+    const ok=await openCamera();if(!ok)return "";
+    try{const tr=camStream.getVideoTracks()[0];
+      const cap=tr.getCapabilities&&tr.getCapabilities();
+      if(!cap||!cap.torch)throw new Error("no");
+      camTorch=!camTorch;
+      await tr.applyConstraints({advanced:[{torch:camTorch}]});
+      return R("Torcia "+(camTorch?"accesa":"spenta")+", Cristian.");
+    }catch(e){return R("La torcia da questa pagina il telefono non me la lascia comandare, Cristian: la accendi dal Centro di Controllo. Non fingo un interruttore che non ho.");}
+  }
+  /* --- batteria e rete veri --- */
+  if(/^(batteria|quanta batteria|livello batteria|carica del telefono)$/.test(tn)){
+    if(dry)return R("Controllo la batteria vera se il browser me la lascia leggere; su iPhone spesso non la espone alle pagine e te lo dico chiaro.");
+    if(navigator.getBattery){try{const b=await navigator.getBattery();
+      return R("Batteria: "+Math.round(b.level*100)+"%"+(b.charging?", in carica":"")+", Cristian.");}catch(e){}}
+    return R("Questo browser non espone la batteria alle pagine, Cristian (su iPhone è normale): la vedi in alto sullo schermo. Non invento una percentuale.");
+  }
+  if(/^(rete|connessione|sono online|sei online|internet)$/.test(tn)){
+    const c=navigator.connection;
+    return R(navigator.onLine?("Online, Cristian"+(c&&c.effectiveType?", connessione "+c.effectiveType:"")+
+      ". Groq, meteo e ricerche possono partire.")
+      :"Offline, Cristian: niente Groq, meteo o ricerche finché la rete non torna. Note, liste, settimana e calcoli funzionano lo stesso.");
+  }
+  /* --- routine completa con ponti --- */
+  if(/^(routine completa|routine di studio|preparami la giornata)$/.test(tn)){
+    const b=await briefing("briefing",dry);
+    return R(b+"\nPonti pronti qui sotto: playlist, concentrazione, calendario e note.",
+      [["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)],
+       ["CONCENTRAZIONE",()=>submitText("Concentrazione")],
+       ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)],
+       ["NOTE",()=>showNotes()]]);
+  }
+  /* --- esporta/importa al massimo --- */
+  if(/^(esporta tutto|backup completo|salva tutto)$/.test(tn)){
+    if(dry)return R("Esporto tutto il tuo Jarvis in un file tuo: note, memoria, contatti, promemoria, settimana, liste, studio, casa e preferenze. Chiave Groq e token NON ci finiscono mai.");
+    downloadFile("jarvis-dati.json",JSON.stringify(exportDataObj(),null,2),"application/json");
+    return R("Backup completo scaricato, Cristian. Contiene numeri e memoria: tienilo per te. Chiave Groq e token non sono nel file, mai.");
+  }
+  if(/^(importa dati|importa il backup|ripristina dati)$/.test(tn)){
+    if(!dry)showLinks();
+    return R("In Collegamenti, sotto «Aggiornamenti e dati», tocca IMPORTA DATI e scegli il file jarvis-dati.json: note, memoria, settimana, liste, studio e casa tornano su questo dispositivo.");
+  }
+  if(/^(condividi il backup|condividi i miei dati)$/.test(tn)){
+    const s=JSON.stringify(exportDataObj());
+    return shareReply(s,"il backup completo di Jarvis (contiene numeri e memoria: mandalo solo a te stesso)",dry,R);
+  }
+  return null;
+}
+
 async function newHandle(text,n,dry,R){
+  const pw=await powerHandle(text,n,dry,R);if(pw!==null&&pw!==undefined)return pw;
   const sp=spotifyHandle(text,n,dry,R);if(sp!==null&&sp!==undefined)return sp;
   const mem=memoryHandle(text,n,dry,R);if(mem!==null&&mem!==undefined)return mem;
   const sd=studyDailyHandle(text,n,dry,R);if(sd!==null&&sd!==undefined)return sd;
@@ -3367,7 +3954,8 @@ async function dailyHandle(text,n,dry,R){
   }
   if(/^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana)$/.test(n)){
     if(!dry)showWeek();
-    return R(weekText());
+    return R(weekText(),[["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)],
+      ["CONDIVIDI SETTIMANA",()=>shareReply(weekText(),"la tua settimana",false,R)]]);
   }
   if(/^(cosa devo fare oggi|che devo fare oggi)$/.test(n))
     return R(dayPlan(0));
@@ -3434,18 +4022,28 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
-    return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry));
+    return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
+      [["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)],
+       ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)],
+       ["NOTE",()=>showNotes()]]);
   }
   if(/^(routine|la mia routine|routine di oggi|routine giornaliera)$/.test(n)){
     const h=new Date().getHours();
     const kind=h<11?"buongiorno":h<18?"briefing":h<23?"rientro":"buonanotte";
-    return R(await briefing(kind,dry));
+    return R(await briefing(kind,dry),
+      [["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)],
+       ["CONCENTRAZIONE",()=>submitText("Concentrazione")],
+       ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)]]);
   }
   if(/^(briefing|riepilogo( della)? giornata|come va la giornata)\b/.test(n))
-    return R(await briefing("briefing",dry));
+    return R(await briefing("briefing",dry),
+      [["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)],
+       ["LA MIA SETTIMANA",()=>showWeek()],
+       ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)],
+       ["NOTE",()=>showNotes()]]);
   if(m=text.match(/^(?:imposta|metti)\s+(?:la\s+)?citt[aà]\s+(.+)$/i)||text.match(/^abito a\s+(.+)$/i)){
     if(!dry){cfg.city=m[1].trim();saveCfg();}
     return R("Città segnata: "+m[1].trim()+". Da ora meteo e briefing la usano senza chiedertela ogni volta.");
@@ -3463,7 +4061,7 @@ async function dailyHandle(text,n,dry,R){
   }
   if(/\b(i miei promemoria|che promemoria ho|promemoria attivi)\b/.test(n)||n==="promemoria"){
     const up=upcomingReminders();
-    return R(up.length?("I tuoi promemoria:\n"+up.map((r,i)=>(i+1)+". «"+r.t+"» — "+fmtWhen(r.at)).join("\n"))
+    return R(up.length?("I tuoi promemoria:\n"+up.map((r,i)=>(i+1)+". «"+r.t+"» — "+fmtWhen(r.at)+(r.recur?" (ogni "+(r.recur==="daily"?"giorno":"settimana")+")":"")).join("\n"))
       :"Nessun promemoria attivo, Cristian. Dì «ricordami tra 20 minuti di…» e lo tengo io.");
   }
   if(m=n.match(/cancella (?:il )?promemoria (\d+|tutti)/)){
@@ -3523,7 +4121,7 @@ async function openCamera(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
     {reply("Su questo browser la camera non è disponibile per la pagina, Cristian. Non fingo: qui non posso aprirla.");return false;}
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:false});
     $("camv").srcObject=camStream;$("cam").classList.add("on");setZoom(1);
     $("camlabel").textContent="camera · due dita per zoomare";
     loadGestures();
@@ -3750,6 +4348,16 @@ async function handle(raw,opts){
       return callName(p.name,dry);
     }
     if(/^(annulla|lascia|niente|no)\b/.test(n)){pending=null;return R("Va bene, annullato.");}
+    if(n.split(" ").length>3||COMMAND_START.test(n))pending=null;
+  }
+  if(pending&&pending.type==="msgText"){
+    const p=pending;pending=null;
+    if(/^(annulla|lascia|niente|no)$/.test(n))return R("Va bene, annullato.");
+    const num=contacts[norm(p.name)];
+    if(!num){pending={type:"number",name:p.name,action:"sms",smsText:text};
+      return R("Non ho il numero di "+p.name+", Cristian. Dimmelo una volta — resta solo su questo telefono — e preparo il messaggio.");}
+    if(!dry)openScheme("sms:"+num+"?&body="+encodeURIComponent(text));
+    return R("Messaggio per "+p.name+" pronto in Messaggi: «"+text+"». Tocca invia tu: non fingo un invio silenzioso che iOS non permette.",shareActions(text));
   }
   if(pending&&pending.type==="weekFix"&&n.split(" ").length<=8){
     const p=pending,days=parseDays(n),time=bareClock(n);
@@ -3870,7 +4478,10 @@ async function handle(raw,opts){
   }
   if(/\b(le mie note|mostra.*note|leggi.*note|che note hai)\b/.test(n)||n==="note"){
     if(!notes.length)return R("Nessuna nota ancora, Cristian. Dì «nota: comprare il latte» e la tengo qui.");
-    return R("Le tue note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"));
+    return R("Le tue note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"),
+      [["COPIA NOTE",()=>copyReply("Le mie note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"),"le tue note",false,R)],
+       ["CONDIVIDI NOTE",()=>shareReply("Le mie note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"),"le tue note",false,R)],
+       ["SCARICA NOTE",()=>submitText("Scarica le note")]]);
   }
   if(m=n.match(/cancella (?:la )?nota (\d+)/)){
     const i=+m[1]-1;
@@ -4014,6 +4625,10 @@ function showNotes(){
     '<div class="row"><button class="btn hot" type="button" id="goplan">PIANO DI STUDIO</button>'+
     '<button class="btn" type="button" id="goreview">RIPASSO FLASHCARD</button>'+
     '<button class="btn" type="button" id="goscores">PUNTEGGI</button></div>'+
+    '<div class="row"><button class="btn" type="button" id="copynotes">COPIA NOTE</button>'+
+    '<button class="btn" type="button" id="sharenotes">CONDIVIDI NOTE</button>'+
+    '<button class="btn" type="button" id="dlnote">SCARICA NOTE</button>'+
+    '<button class="btn" type="button" id="dlcal2">CALENDARIO .ICS</button></div>'+
     '<p class="dim" style="margin-top:12px">Note, liste, memoria e studio restano su questo telefono. «Esporta i miei dati» per farne una copia tua.</p>');
   $("voicenote").onclick=()=>{hideSheet();submitText("Nota vocale");};
   $("addnote").onclick=()=>{const v=$("newnote").value.trim();if(!v)return;
@@ -4022,6 +4637,10 @@ function showNotes(){
     notes.splice(+b.dataset.delnote,1);saveNotes();showNotes();});
   document.querySelectorAll("[data-delmemory]").forEach(b=>b.onclick=()=>{
     memory.splice(+b.dataset.delmemory,1);saveMemory();showNotes();});
+  $("copynotes").onclick=()=>copyReply(notes.length?"Le mie note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"):"Nessuna nota.","le tue note",false,(t,a)=>reply(t,a));
+  $("sharenotes").onclick=()=>shareReply(notes.length?"Le mie note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"):"Nessuna nota.","le tue note",false,(t,a)=>reply(t,a));
+  $("dlnote").onclick=()=>{hideSheet();submitText("Scarica le note");};
+  $("dlcal2").onclick=()=>downloadICS(calendarEvents(),"promemoria e impegni",false,(t,a)=>reply(t,a));
   $("goplan").onclick=()=>{hideSheet();submitText("Piano di studio");};
   $("goreview").onclick=()=>{hideSheet();submitText("Ripasso flashcard");};
   $("goscores").onclick=()=>{hideSheet();submitText("I miei punteggi");};
@@ -4055,6 +4674,11 @@ function showSettings(){
     "<h3>Dispositivo</h3><div class=\"seg\"><button type=\"button\" id=\"dphone\" class=\""+(cfg.device!=="pc"?"on":"")+"\">TELEFONO</button>"+
     "<button type=\"button\" id=\"dpc\" class=\""+(cfg.device==="pc"?"on":"")+"\">PC</button></div>"+
     '<p class="dim" style="margin-top:8px">La scelta è tua, la ricordo su questo dispositivo. Sul telefono resto leggero.</p>'+
+    "<h3>Città e casa</h3>"+
+    '<label>Città per il meteo</label><input class="field" id="cityin" placeholder="La tua città" value="'+esc(cfg.city||"")+'">'+
+    '<label style="display:block;margin-top:10px">Indirizzo di casa (per «portami a casa»)</label><input class="field" id="homein" placeholder="Via e città" value="'+esc(cfg.home||"")+'">'+
+    '<div class="row"><button class="btn hot" type="button" id="saveplace">SALVA</button></div>'+
+    '<p class="dim" style="margin-top:8px">Restano solo su questo telefono, mai nel file.</p>'+
     "<h3>Telefono, PC, Alexa</h3>"+
     '<div class="row"><button class="btn" type="button" id="golinks2">COLLEGAMENTI</button>'+
     '<button class="btn" type="button" id="goimprove2">AUTOMIGLIORAMENTO</button></div>'+
@@ -4080,6 +4704,8 @@ function showSettings(){
   $("voff").onclick=()=>{cfg.voice=false;saveCfg();stopSpeak();showSettings();};
   $("dphone").onclick=()=>{cfg.device="telefono";saveCfg();orbInit();showSettings();};
   $("dpc").onclick=()=>{cfg.device="pc";saveCfg();orbInit();showSettings();};
+  $("saveplace").onclick=()=>{cfg.city=$("cityin").value.trim();cfg.home=$("homein").value.trim();saveCfg();
+    reply("Segnato, Cristian: città e casa restano solo su questo telefono. «Meteo» e «portami a casa» ora vanno da soli.");};
   $("golinks2").onclick=showLinks;
   $("goimprove2").onclick=showImprove;
   $("auon").onclick=()=>{cfg.autoUpdate=true;saveCfg();showSettings();};
@@ -4110,6 +4736,9 @@ $("notebtn").onclick=showNotes;
 $("casabtn").onclick=showCasa;
 $("setbtn").onclick=showSettings;
 $("camclose").onclick=closeCamera;
+$("camshot").onclick=()=>capturePhoto(false,(t,a)=>reply(t,a));
+$("camread").onclick=()=>describeView("Leggi tutto il testo visibile in questa immagine, parola per parola. Se non c'è testo, dillo.");
+$("camflip").onclick=()=>submitText("Gira camera");
 $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))hideSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideSheet();if(camStream)closeCamera();}});
 orbC.addEventListener("click",()=>{if(mood==="speaking")stopSpeak();else toggleListen();});
@@ -4163,7 +4792,18 @@ window.__jarvis={build:BUILD_MARK,handle:handle,lists:function(){return lists;},
       "Dimentica il mio colore preferito","Dimentica tutto","Piano di studio","Piano di studio di storia",
       "Il mio piano di studio","Le mie flashcard","Ripasso flashcard","Aggiungi flashcard: capitale della Francia | Parigi",
       "I miei punteggi","Routine","La mia routine","Diagnosi","Cosa sai fare davvero?","Ripeti",
-      "Parla più piano","Voce normale","Esporta i miei dati","Modalità concentrazione"];
+      "Parla più piano","Voce normale","Esporta i miei dati","Modalità concentrazione",
+      "Condividi: ci vediamo alle cinque","Copia: promemoria per domani","Condividi le note","Copia la lista della spesa",
+      "Portami a Napoli centrale","Portami a scuola a piedi","Cerca una pizzeria vicino a me","Cerca il Colosseo sulle mappe",
+      "Imposta casa a Via Roma 1 Napoli","Portami a casa","Messaggio a mamma: arrivo tra dieci minuti",
+      "Scrivi a mamma","Email a prova@esempio.it: ciao | arrivo domani","Scarica calendario",
+      "Metti in calendario: dentista domani alle 15","Ricordami ogni giorno alle 8 di prendere le vitamine",
+      "Rimanda promemoria di 10 minuti","Concentrazione 25 minuti per 4 sessioni","Cronometro","Ferma cronometro",
+      "Quando sono libero domani?","Meteo prossimi giorni a Roma","Sconto 30% su 80","Media di 7 8 9",
+      "Quanti giorni mancano a Natale?","Lancia una moneta","Genera password","Crea qr di https://example.com",
+      "Scatta foto","Leggi il testo","Gira camera","Batteria","Rete","Statistiche studio","Ripasso di oggi",
+      "Scarica le flashcard","Cerca nelle note: latte","Cosa ricordi su studio?","Esporta tutto","Importa dati",
+      "Routine completa","Converti 10 pollici in cm","Playlist di Vasco Rossi su Spotify"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
