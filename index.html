@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-19-funzioni-al-massimo">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, Spotify, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
+<meta name="jarvis-build" content="2026-12-19-jarvis-browser">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, Jarvis Browser con app dirette e accessi ufficiali, Spotify, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,6 +116,7 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
     <button class="chip" type="button" data-say="Briefing">Briefing</button>
     <button class="chip" type="button" data-say="La mia settimana">Settimana</button>
     <button class="chip" type="button" data-say="Collegamenti">Telefono · PC · Alexa</button>
+    <button class="chip" type="button" data-say="Apri Jarvis Browser">Jarvis Browser</button>
     <button class="chip" type="button" data-say="Migliorati">Migliorati</button>
   </div>
   <form id="bar">
@@ -327,18 +328,19 @@ const TRUTH=
 "• leggo TUTTA la frase: un comando locale parte solo se la frase intera è quel comando. Domande, significati e «cerca sul web» vanno a Groq o a una ricerca vera e ti rispondo diretto, mai «ho trovato questo, clicca tu»\n"+
 "• gestisco la tua settimana in modo malleabile: mi aggiorni giorno per giorno e un cambio vale solo per quel giorno; un orario diventa fisso solo quando dici tu «fisso». Gli esempi che mi fai sono esempi: non li inserisco come tuoi orari. Imparo quanto ci metti a fare le attività e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
 "• aiuto studio da primo superiore: «piano di studio», «spiegami semplice…», «interrogami su…» una domanda alla volta con correzione e punteggio salvato, «riassumi: …», compiti passo passo, schema e flashcard salvate con ripasso a scadenza («ripasso flashcard»); traduttore, calcoli e conversioni, liste («aggiungi … alla lista della spesa»), nota vocale trascritta e riordinata, timer e pomodoro, «cosa devo fare oggi/domani», promemoria legati alla settimana («ricordami prima di… di…»), meteo di oggi e domani, briefing solo quando me lo chiedi tu\n"+
-"• Spotify: «metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono davvero Spotify e la tua playlist «La nostra playlist». Play, pausa e salta brano da qui richiedono il collegamento del tuo account Spotify: finché non c'è, te lo apro pronto e premi play lì, senza fingere il controllo\n"+
+"• Spotify: «metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l'app Spotify sul telefono (schema diretto, ripiego sul sito) e la tua playlist «La nostra playlist». Play, pausa e salta brano da qui richiedono il collegamento del tuo account Spotify: finché non c'è, te lo apro pronto e premi play lì, senza fingere il controllo\n"+
+"• Jarvis Browser dentro Jarvis: «apri Jarvis Browser» apre il modulo con app e siti pronti, «apri Instagram / YouTube / Spotify…» apre direttamente l'app sul telefono con ripiego sul sito se l'app non c'è, «accedi a…» ti porta all'accesso ufficiale del sito (accedi tu lì: nessuna password vista o salvata da me), «cerca su Google…» cerca su Google. Dal modulo e da Collegamenti apri anche Jarvis Browser pubblicato sul link\n"+
 "• memoria personale vera, su questo telefono: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…». La uso nelle risposte e con Groq, e la cancelli quando vuoi\n"+
 "• voce: mi interrompi parlando o toccando l'orb, «silenzio» mi ferma subito; se mi inceppo, riprovo da solo invece di restare muto\n"+
 "• ponti veri del telefono: «condividi: …» e «copia: …» (anche note, liste, settimana, posizione), «portami a…» con navigazione vera, «messaggio a mamma: …» ed email preparate pronte da inviare, «scarica calendario» per il file .ics con promemoria e impegni (avviso anche a Jarvis chiuso), QR, password sicura, cronometro, concentrazione a cicli con statistiche\n"+
 "• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
-"• PC: il ponte installato sul computer e acceso; Alexa: una routine con webhook configurata dall'app Alexa sul telefono (il PC non serve), perché Alexa non accetta comandi diretti da una pagina; Telegram: non è collegato a questa pagina (apro solo Telegram Web, non leggo né mando messaggi dal bot); Spotify completo (play/pausa/salta e doppioni nella playlist): serve il collegamento del tuo account; TV e dispositivi: li accendo e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero, altrimenti te lo dico chiaro\n"+
+"• PC: il ponte installato sul computer e acceso; Alexa: una routine con webhook configurata dall'app Alexa sul telefono (il PC non serve), perché Alexa non accetta comandi diretti da una pagina; Telegram: apro l'app Telegram sul telefono, ma il bot non è collegato a questa pagina (non leggo né mando messaggi dal bot); Spotify completo (play/pausa/salta e doppioni nella playlist): serve il collegamento del tuo account; TV e dispositivi: li accendo e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero, altrimenti te lo dico chiaro\n"+
 "• automiglioramento: da questa pagina NON pubblico da solo su GitHub, non ho un token e non deve starci. Preparo la patch e la tengo in coda pronta; pubblica il ponte PC/server sempre acceso o la chat\n"+
 "• sostituire Siri del tutto: iOS non lo permette. La strada vera è una scorciatoia iPhone che mi apre (tasto Azione, tocco posteriore o «Ehi Siri, Jarvis») più l'icona in Home: da lì in poi parli con me, non con Siri\n\n"+
 "NON POSSO:\n"+
-"• entrare nei tuoi account o cliccare dentro i siti al posto tuo: io il sito te lo apro, poi tocchi tu\n"+
+"• entrare nei tuoi account o cliccare dentro i siti al posto tuo: io ti porto all'accesso ufficiale e apro l'app o il sito, poi accedi e tocchi tu. Le tue password non le vedo e non le salvo, mai\n"+
 "• rispondere alle chiamate sul tuo numero o parlare dentro una telefonata\n"+
 "• Bidoo e friggitrice restano fuori da Jarvis.\n\n"+
 "Sono Jarvis, con questi poteri veri e questi limiti veri.";
@@ -995,9 +997,8 @@ const SITES={youtube:"https://www.youtube.com",instagram:"https://www.instagram.
 function openURL(url,dry){if(!dry)window.open(url,"_blank","noopener");return url;}
 function openScheme(url){const a=document.createElement("a");a.href=url;document.body.appendChild(a);a.click();a.remove();}
 function resolveOpen(target){
-  const t=norm(target).replace(/^(il|la|lo|l|sito|app|di)\s+/,"").trim();
-  if(SITES[t])return{url:SITES[t],name:target.trim()};
-  if(/^[a-z0-9-]+\.[a-z]{2,}(\/\S*)?$/.test(t))return{url:"https://"+t,name:t};
+  const app=resolveApp(target);
+  if(app)return{url:app.web,name:app.name,app:app};
   return null;
 }
 const SPOTIFY_PLAYLIST_URL="https://open.spotify.com/playlist/5HZC9uIisFc27p43qqRgGW";
@@ -1011,6 +1012,220 @@ function searchURL(q,engine){
   if(e.includes("amazon"))return "https://www.amazon.it/s?k="+encodeURIComponent(q);
   if(e.includes("wikipedia"))return "https://it.wikipedia.org/wiki/Speciale:Ricerca?search="+encodeURIComponent(q);
   return "https://www.google.com/search?q="+encodeURIComponent(q);
+}
+
+/* ---------- Jarvis Browser dentro Jarvis ----------
+   App e siti soltanto, come ha detto Cristian: un comando apre
+   direttamente l'app sul telefono con lo schema diretto e, se l'app
+   non si apre, ripiega sul sito. «Accedi a…» porta all'accesso
+   ufficiale del sito: accede lui lì, nessuna password vista o
+   salvata qui. Le ricerche vanno su Google. WhatsApp e Bidoo
+   restano fuori, come ha deciso lui. */
+const JARVIS_BROWSER_URL="https://raw.githack.com/CantaCristian/jarvis-os/68b689cf8999918c53676f78d8541121b99a266e/browser.html";
+const APPS={
+  spotify:{name:"Spotify",scheme:"spotify://",web:"https://open.spotify.com",login:"https://accounts.spotify.com/login"},
+  instagram:{name:"Instagram",scheme:"instagram://app",web:"https://www.instagram.com",login:"https://www.instagram.com/accounts/login/"},
+  youtube:{name:"YouTube",scheme:"youtube://",web:"https://www.youtube.com",login:"https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fwww.youtube.com%2F"},
+  tiktok:{name:"TikTok",scheme:"tiktok://",web:"https://www.tiktok.com",login:"https://www.tiktok.com/login"},
+  telegram:{name:"Telegram",scheme:"tg://",web:"https://web.telegram.org",login:"https://web.telegram.org"},
+  google:{name:"Google",scheme:"",web:"https://www.google.com",login:"https://accounts.google.com/"},
+  gmail:{name:"Gmail",scheme:"googlegmail://",web:"https://mail.google.com",login:"https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmail.google.com%2F"},
+  maps:{name:"Google Maps",scheme:"comgooglemaps://",web:"https://maps.google.com",login:"https://accounts.google.com/"},
+  amazon:{name:"Amazon",scheme:"com.amazon.mobile.shopping://",web:"https://www.amazon.it",login:"https://www.amazon.it/ap/signin"},
+  netflix:{name:"Netflix",scheme:"nflx://",web:"https://www.netflix.com",login:"https://www.netflix.com/login"},
+  facebook:{name:"Facebook",scheme:"fb://",web:"https://www.facebook.com",login:"https://www.facebook.com/login"},
+  x:{name:"X",scheme:"twitter://",web:"https://x.com",login:"https://x.com/i/flow/login"},
+  twitter:{name:"X",scheme:"twitter://",web:"https://x.com",login:"https://x.com/i/flow/login"},
+  github:{name:"GitHub",scheme:"github://",web:"https://github.com",login:"https://github.com/login"},
+  chatgpt:{name:"ChatGPT",scheme:"chatgpt://",web:"https://chatgpt.com",login:"https://chatgpt.com/auth/login"},
+  vinted:{name:"Vinted",scheme:"vinted://",web:"https://www.vinted.it",login:""},
+  subito:{name:"Subito",scheme:"subito://",web:"https://www.subito.it",login:""},
+  ebay:{name:"eBay",scheme:"ebay://",web:"https://www.ebay.it",login:""},
+  twitch:{name:"Twitch",scheme:"twitch://",web:"https://www.twitch.tv",login:"https://www.twitch.tv/login"},
+  reddit:{name:"Reddit",scheme:"reddit://",web:"https://www.reddit.com",login:"https://www.reddit.com/login"},
+  discord:{name:"Discord",scheme:"discord://",web:"https://discord.com/app",login:"https://discord.com/login"},
+  pinterest:{name:"Pinterest",scheme:"pinterest://",web:"https://www.pinterest.it",login:"https://www.pinterest.it/login/"},
+  linkedin:{name:"LinkedIn",scheme:"linkedin://",web:"https://www.linkedin.com",login:"https://www.linkedin.com/login"},
+  zoom:{name:"Zoom",scheme:"zoomus://",web:"https://zoom.us",login:"https://zoom.us/signin"},
+  teams:{name:"Microsoft Teams",scheme:"msteams://",web:"https://teams.microsoft.com",login:"https://login.microsoftonline.com/"},
+  outlook:{name:"Outlook",scheme:"ms-outlook://",web:"https://outlook.live.com",login:"https://login.live.com/"},
+  notion:{name:"Notion",scheme:"notion://",web:"https://www.notion.so",login:"https://www.notion.so/login"},
+  canva:{name:"Canva",scheme:"canva://",web:"https://www.canva.com",login:"https://www.canva.com/login"},
+  duolingo:{name:"Duolingo",scheme:"duolingo://",web:"https://www.duolingo.com",login:""},
+  drive:{name:"Google Drive",scheme:"googledrive://",web:"https://drive.google.com",login:"https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fdrive.google.com%2F"},
+  foto:{name:"Google Foto",scheme:"googlephotos://",web:"https://photos.google.com",login:"https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fphotos.google.com%2F"},
+  booking:{name:"Booking",scheme:"booking://",web:"https://www.booking.com",login:"https://account.booking.com/sign-in"},
+  airbnb:{name:"Airbnb",scheme:"airbnb://",web:"https://www.airbnb.it",login:"https://www.airbnb.it/login"},
+  zalando:{name:"Zalando",scheme:"zalando://",web:"https://www.zalando.it",login:""},
+  shein:{name:"Shein",scheme:"shein://",web:"https://it.shein.com",login:""},
+  icloud:{name:"iCloud",scheme:"",web:"https://www.icloud.com",login:"https://www.icloud.com"},
+  wikipedia:{name:"Wikipedia",scheme:"",web:"https://it.wikipedia.org",login:"https://it.wikipedia.org/wiki/Speciale:Accedi"}};
+const APP_ALIASES={"google maps":"maps","mappe":"maps","mappa":"maps","google foto":"foto",
+  "google drive":"drive","posta":"gmail","registro elettronico":"registro elettronico",
+  "khan academy":"khan academy","poste italiane":"poste italiane"};
+const BROWSER_APPS=["spotify","instagram","youtube","tiktok","telegram","gmail","maps",
+  "amazon","netflix","facebook","x","github","chatgpt","vinted","subito","ebay","twitch",
+  "reddit","discord","pinterest","linkedin","zoom","teams","outlook","notion","canva",
+  "duolingo","drive","foto","booking","airbnb","zalando","shein","icloud","google"];
+function cleanAppTarget(target){
+  let t=norm(target);
+  t=t.replace(/\s+app$/,"").trim();
+  let prev="";
+  while(prev!==t){prev=t;t=t.replace(/^(il|la|lo|l|gli|le|sito|app|di|del|della|su|a|in|ad|al|alla)\s+/,"").trim();}
+  return t;
+}
+function resolveApp(target){
+  const raw=String(target||"").trim().toLowerCase().replace(/^https?:\/\//,"");
+  let t=cleanAppTarget(target);
+  if(APP_ALIASES[t])t=APP_ALIASES[t];
+  if(APPS[t])return Object.assign({key:t},APPS[t]);
+  const base=t.replace(/\.(com|it|net|org|io|tv|me)$/,"");
+  if(APPS[base])return Object.assign({key:base},APPS[base]);
+  if(SITES[t])return{key:t,name:t.replace(/\b\w/g,c=>c.toUpperCase()),scheme:"",web:SITES[t],login:""};
+  if(/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#]\S*)?$/.test(raw))
+    return{key:raw,name:raw.split("/")[0],scheme:"",web:"https://"+raw,login:"",domain:true};
+  return null;
+}
+function loginURLFor(app){return app.login||searchURL(app.name+" accesso ufficiale");}
+/* Apertura diretta dell'app: schema diretto subito, ripiego sul sito
+   solo se dopo 3 secondi siamo ancora qui e visibili (app assente o
+   schema rifiutato). Se l'app si apre la pagina si nasconde e il
+   ripiego si annulla. Sul PC apro il sito: lì lo schema non serve. */
+function openAppDirect(scheme,web,dry){
+  if(dry)return scheme||web;
+  if(cfg.device==="pc"||!scheme){openURL(web,false);return web;}
+  let left=false;
+  const onVis=()=>{if(document.hidden)left=true;};
+  const onHide=()=>{left=true;};
+  document.addEventListener("visibilitychange",onVis);
+  window.addEventListener("pagehide",onHide);
+  setTimeout(()=>{
+    document.removeEventListener("visibilitychange",onVis);
+    window.removeEventListener("pagehide",onHide);
+    if(left||document.hidden)return;
+    window.open(web,"_blank","noopener");
+  },3000);
+  openScheme(scheme);
+  return scheme;
+}
+function openApp(app,dry){return openAppDirect(app.scheme,app.web,dry);}
+const SPOTIFY_PLAYLIST_SCHEME="spotify:playlist:5HZC9uIisFc27p43qqRgGW";
+function openSpotifyApp(){return openAppDirect("spotify://",SPOTIFY_HOME_URL,false);}
+function openSpotifyPlaylist(){return openAppDirect(SPOTIFY_PLAYLIST_SCHEME,SPOTIFY_PLAYLIST_URL,false);}
+function browserOpenReply(app,dry,R,extra){
+  openApp(app,dry);
+  const msg=app.scheme
+    ?"Apro direttamente l'app "+app.name+" sul telefono, Cristian. Se l'app non c'è, ripiego sul sito."
+    :"Apro "+app.name+" sul sito ufficiale, Cristian: per questa non ho uno schema app diretto sicuro.";
+  return R(msg+(extra||"")+(dry?" ["+(app.scheme||app.web)+" -> "+app.web+"]":""),
+    [["APRI "+app.name.toUpperCase(),()=>openApp(app,false)],
+     ["APRI SITO",()=>openURL(app.web,false)],
+     ["ACCEDI",()=>openURL(loginURLFor(app),false)]]);
+}
+function browserLoginReply(app,dry,R){
+  const url=loginURLFor(app);openURL(url,dry);
+  const msg=app.login
+    ?"Ti porto all'accesso ufficiale di "+app.name+", Cristian: accedi tu lì, io non vedo e non salvo nessuna password."
+    :"Per "+app.name+" ti cerco l'accesso ufficiale su Google, Cristian: accedi tu sul sito ufficiale, io non vedo e non salvo nessuna password.";
+  return R(msg+(dry?" ["+url+"]":""),
+    [["ACCEDI SU "+app.name.toUpperCase(),()=>openURL(url,false)],
+     ["APRI APP",()=>openApp(app,false)]]);
+}
+function browserHandle(text,n,dry,R){
+  const t=stripPolite(text),tn=norm(t);
+  let m;
+  /* modulo dentro Jarvis, o quello pubblicato sul link */
+  if(/^(apri|mostra|vai a|vai su|lancia|entra in)?\s*(il\s+)?jarvis browser(\s+(pubblicato|sul link|del link|esterno|fuori))?$/.test(tn)||
+     /^(browser|modulo browser|apri il browser|mostra il browser)$/.test(tn)){
+    if(/pubblicato|sul link|del link|esterno|fuori/.test(tn)){
+      openURL(JARVIS_BROWSER_URL,dry);
+      return R("Apro Jarvis Browser pubblicato sul link, Cristian."+(dry?" ["+JARVIS_BROWSER_URL+"]":""),
+        [["APRI JARVIS BROWSER PUBBLICATO",()=>openURL(JARVIS_BROWSER_URL,false)],
+         ["MODULO QUI DENTRO",()=>showBrowser()]]);
+    }
+    if(!dry)showBrowser();
+    return R("Jarvis Browser aperto qui dentro, Cristian: app e siti in un tocco, accesso ufficiale, ricerche su Google. Nessuna password vista o salvata.",
+      [["APRI JARVIS BROWSER PUBBLICATO",()=>openURL(JARVIS_BROWSER_URL,false)],
+       ["APRI INSTAGRAM",()=>openApp(APPS.instagram,false)],
+       ["APRI YOUTUBE",()=>openApp(APPS.youtube,false)]]);
+  }
+  /* fuori da Jarvis, per decisione di Cristian */
+  if(/^(apri|accedi|entra|vai|lancia)\b.*\bwhatsapp\b/.test(tn))
+    return R("WhatsApp l'hai fatto togliere da Jarvis del tutto, Cristian, e non lo riapro di nascosto: niente chat, niente numeri mandati in giro. Se vuoi, posso chiamare il contatto col telefono.");
+  if(/^(apri|accedi|entra|vai|lancia)\b.*\b(bidoo|friggitrice)\b/.test(tn))
+    return R("Quello l'ho tolto da Jarvis del tutto, Cristian: dentro qui era inutile e fingeva più di quanto faceva. Resta fuori da Jarvis.");
+  /* ricerche su Google, normalmente come gli assistenti vocali */
+  if(m=t.match(/^cerca(?:mi)?\s+su\s+google\s+(.+)$/i)||
+       t.match(/^cerca(?:mi)?\s+(.+?)\s+su\s+google$/i)||
+       t.match(/^(?:ricerca|cerca)\s+google[:\s]+(.+)$/i)||
+       t.match(/^google[:\s]+cerca\s+(.+)$/i)){
+    const q=m[1].trim(),url=searchURL(q);openURL(url,dry);
+    return R("Cerco «"+q+"» su Google, Cristian."+(dry?" ["+url+"]":""),
+      [["CERCA SU GOOGLE",()=>openURL(url,false)],
+       ["JARVIS BROWSER",()=>showBrowser()]]);
+  }
+  /* accedi a…: accesso ufficiale, password mai vista né salvata */
+  if(m=t.match(/^(?:accedi|accedere|fai login|login|entra nell account|accedi all account)\s+(?:a|ad|in|su|al|alla|nel|nella)?\s*(.+)$/i)){
+    const target=m[1].trim(),app=resolveApp(target);
+    if(app)return browserLoginReply(app,dry,R);
+    const url=searchURL(target+" accesso ufficiale");openURL(url,dry);
+    return R("Ti cerco l'accesso ufficiale di «"+target+"» su Google, Cristian: accedi tu sul sito ufficiale, io non vedo e non salvo nessuna password."+(dry?" ["+url+"]":""),
+      [["CERCA ACCESSO UFFICIALE",()=>openURL(url,false)],
+       ["JARVIS BROWSER",()=>showBrowser()]]);
+  }
+  /* apri X: app diretta sul telefono, ripiego sul sito.
+     Spotify resta al suo gestore, che sa di playlist e ricerche. */
+  if(m=t.match(/^(?:apri|vai su|vai a|lancia|mostrami|apri l app|apri app)\s+(.+)$/i)){
+    const app=resolveApp(m[1].trim());
+    if(app&&app.key!=="spotify")return browserOpenReply(app,dry,R);
+    return null;
+  }
+  if(m=t.match(/^(?:entra in|entra nel|entra nella|vai in)\s+(.+)$/i)){
+    const app=resolveApp(m[1].trim());
+    if(app&&app.key!=="spotify")
+      return browserOpenReply(app,dry,R," Dentro l'app tocchi tu: io non entro nel tuo account.");
+    return null;
+  }
+  /* nome dell'app da solo: «Instagram», «YouTube»… */
+  if(APPS[tn]&&tn!=="spotify"&&tn!=="google")return browserOpenReply(APPS[tn],dry,R);
+  return null;
+}
+function showBrowser(){
+  const rows=BROWSER_APPS.map(k=>{const a=APPS[k];
+    return '<div class="note"><span>'+esc(a.name)+'<br><span class="dim">'+
+      (a.scheme?"App sul telefono · ripiego al sito":"Sito ufficiale")+'</span></span>'+
+      '<span class="row" style="margin:0;justify-content:flex-end">'+
+      '<button class="btn hot" type="button" data-openapp="'+k+'">APRI</button>'+
+      '<button class="btn" type="button" data-loginapp="'+k+'">ACCEDI</button></span></div>';}).join("");
+  showSheet(closeBtn+"<h2>JARVIS BROWSER</h2>"+
+  '<p class="dim">App e siti dentro Jarvis. Un tocco apre direttamente l\'app sul telefono; se l\'app non c\'è, ripiego sul sito. «Accedi» ti porta all\'accesso ufficiale: accedi tu lì, io non vedo e non salvo nessuna password.</p>'+
+  '<div class="row"><button class="btn hot" type="button" id="browserpub">APRI JARVIS BROWSER PUBBLICATO</button></div>'+
+  "<h3>Cerca su Google</h3>"+
+  '<div class="row" style="margin-top:0"><input class="field" id="browserq" placeholder="Cerca su Google…" style="flex:1;margin:0">'+
+  '<button class="btn hot" type="button" id="browsergo">CERCA</button></div>'+
+  "<h3>Qualsiasi app o sito</h3>"+
+  '<input class="field" id="browsercustom" placeholder="Nome o indirizzo, es. Vinted oppure vinted.it" style="margin-top:0">'+
+  '<div class="row"><button class="btn hot" type="button" id="customopen">APRI</button>'+
+  '<button class="btn" type="button" id="customlogin">ACCEDI</button></div>'+
+  '<p class="dim" style="margin-top:8px">Illimitati: se non è tra quelli pronti, apro il suo indirizzo o lo cerco su Google. Per le ricerche uso Google, come gli assistenti vocali.</p>'+
+  "<h3>App e siti pronti</h3>"+rows+
+  '<p class="dim" style="margin-top:12px">Verità: da questa pagina non entro nei tuoi account e non clicco dentro i siti al posto tuo. I collegamenti veri, come Spotify e Gmail con l\'assistente, passano dall\'autorizzazione ufficiale del sito, che dai tu e puoi togliere quando vuoi.</p>');
+  $("browserpub").onclick=()=>openURL(JARVIS_BROWSER_URL,false);
+  const googleGo=()=>{const q=$("browserq").value.trim();if(q)openURL(searchURL(q),false);};
+  $("browsergo").onclick=googleGo;
+  $("browserq").addEventListener("keydown",e=>{if(e.key==="Enter")googleGo();});
+  const customGo=login=>{
+    const v=$("browsercustom").value.trim();if(!v)return;
+    if(/whatsapp/i.test(v)){hideSheet();reply("WhatsApp l'hai fatto togliere da Jarvis del tutto, Cristian, e non lo riapro di nascosto.");return;}
+    if(/bidoo|friggitrice/i.test(v)){hideSheet();reply("Quello l'ho tolto da Jarvis del tutto, Cristian. Resta fuori da Jarvis.");return;}
+    const app=resolveApp(v);
+    if(app){if(login)openURL(loginURLFor(app),false);else openApp(app,false);return;}
+    openURL(searchURL(login?v+" accesso ufficiale":v),false);};
+  $("customopen").onclick=()=>customGo(false);
+  $("customlogin").onclick=()=>customGo(true);
+  $("browsercustom").addEventListener("keydown",e=>{if(e.key==="Enter")customGo(false);});
+  document.querySelectorAll("[data-openapp]").forEach(b=>b.onclick=()=>openApp(APPS[b.dataset.openapp],false));
+  document.querySelectorAll("[data-loginapp]").forEach(b=>b.onclick=()=>openURL(loginURLFor(APPS[b.dataset.loginapp]),false));
 }
 
 /* ---------- casa ---------- */
@@ -1108,7 +1323,8 @@ function systemPrompt(){
   "VERITÀ SUI TUOI POTERI: sei il suo assistente giornaliero al posto di Siri nella routine: briefing e routine, promemoria, note, meteo, timer, calcoli, chiamate e SMS preparati, aprire siti/app (lo fa la pagina), camera e gesti col permesso. "+
   "Con «migliorati» prepari patch vere in coda con test e rollback; controlli gli aggiornamenti su GitHub e ricarichi la nuova versione. "+
   "Ponti veri della pagina: condividi/copia testo, note, liste, settimana e posizione; navigazione su Maps; SMS ed email preparati pronti da inviare; calendario .ics scaricabile con promemoria e impegni; QR e password sicura. Se Cristian li chiede, digli il comando esatto. "+
-  "Spotify: la pagina apre davvero la playlist «La nostra playlist» e le ricerche su Spotify; play/pausa/salta da Jarvis richiedono il collegamento dell'account Spotify, non fingere di controllare la riproduzione. Telegram non è collegato a questa pagina: si apre solo Telegram Web. "+
+  "Jarvis Browser è dentro Jarvis: «apri Jarvis Browser» apre il modulo app/siti, «apri Instagram/YouTube/Spotify» apre direttamente l'app sul telefono con schema diretto e ripiego sul sito, «accedi a…» porta all'accesso ufficiale senza mai vedere o salvare password, «cerca su Google…» cerca su Google; dal modulo si apre anche Jarvis Browser pubblicato. "+
+  "Spotify: la pagina apre direttamente l'app Spotify, la playlist «La nostra playlist» e le ricerche; play/pausa/salta da Jarvis richiedono il collegamento dell'account Spotify, non fingere di controllare la riproduzione. Telegram: la pagina apre l'app Telegram, ma il bot non è collegato. "+
   "Telefono, PC e Alexa comunicano solo col collegamento vero configurato (ponte PC, routine/webhook Alexa configurabile dal telefono con app Alexa senza PC): stato in Collegamenti. HomeKit è presente ma non usato. "+"Gestisci la sua settimana in modo malleabile: un impegno vale per il singolo giorno che lui ti dice e diventa fisso solo quando lui dice «fisso»; gli esempi che ti fa in conversazione sono esempi, mai orari suoi da inserire o ricordare come veri. Se un'attività non ci sta prima di un impegno, avvisalo e fai da solo ciò che la pagina può fare. "+weekPromptContext()+"TV e dispositivi li accendi e condividi lo schermo solo tramite Alexa o ponte PC collegati davvero; altrimenti dillo chiaro con la strada vera (routine Alexa, AirPlay dal Centro di Controllo, ponte PC). "+
   "H24 autonomo e pubblicazione automatica su GitHub richiedono un PC/server sempre acceso col token: mai token in questa pagina, il telefono da solo si addormenta. "+
   "Sostituire Siri del tutto è impossibile su iOS: la strada è la scorciatoia iPhone che ti apre. "+
@@ -1276,7 +1492,7 @@ async function groqVision(dataUrl,question){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-19-funzioni-al-massimo";
+const BUILD_MARK="2026-12-19-jarvis-browser";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1439,6 +1655,7 @@ function linksStatusText(){
   const fixedCount=week.events.filter(e=>e.fixed).length;
   const dayCount=week.overrides.filter(o=>!o.cancelled&&o.date>=isoDay(new Date())).length;
   return "Telefono: questo dispositivo, "+(navigator.onLine?"online":"offline")+", cervello "+(groqKey()?"Groq collegato":"locale (chiave in Impostazioni)")+".\n"+pc+".\n"+ax+(cfg.alexaVerifiedAt?" (confermata da te il "+fmtWhen(cfg.alexaVerifiedAt)+")":"")+".\n"+
+    "Jarvis Browser: modulo dentro Jarvis («apri Jarvis Browser»), app dirette sul telefono con ripiego sul sito, accessi ufficiali senza password viste o salvate, ricerche su Google; pubblicato sul link dal modulo o da qui.\n"+
     "HomeKit: presente ma non usato, come hai deciso tu: nessun dispositivo comandato da lì.\n"+
     "Settimana malleabile: "+fixedCount+" orari fissi (solo quelli che hai detto fissi), "+dayCount+" impegni segnati giorno per giorno, "+week.tasks.filter(t=>!t.done).length+" attività da fare.\n"+
     "Stesso Jarvis ovunque: apri lo stesso link su telefono e PC; controllo io gli aggiornamenti su GitHub e ricarico la nuova versione. Note e promemoria restano su ogni dispositivo finché non c'è il ponte/server a sincronizzarli: in Collegamenti puoi esportarli e importarli.";
@@ -1621,13 +1838,17 @@ function showLinks(){
   '<label>Indirizzo webhook Alexa</label><input class="field" id="alexain" placeholder="https://…" value="'+esc(cfg.alexaHook||"")+'">'+
   '<div class="row"><button class="btn hot" type="button" id="savealexa">SALVA</button><button class="btn" type="button" id="testalexa">PROVA</button></div>'+
   '<p class="dim" style="margin-top:8px">Poi dì: «Alexa, accendi la luce» o «accendi la TV del salone» e io mando il comando alla routine. Per farmi parlare da Alexa serve la skill collegata al ponte/server: quello è il passo H24.</p></div>'+
-  '<div class="dev"><h3>SPOTIFY <span class="pill warn">APRO PLAYLIST E RICERCHE · PLAYBACK DA COLLEGARE</span></h3>'+
-  '<p class="dim">«Metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono davvero Spotify e «La nostra playlist». Play, pausa, salta brano e controllo dei doppioni da qui richiedono il collegamento del tuo account Spotify: finché non c\'è, non fingo il controllo.</p>'+
+  '<div class="dev"><h3>JARVIS BROWSER <span class="pill ok">DENTRO JARVIS · APP DIRETTE</span></h3>'+
+  '<p class="dim">«Apri Jarvis Browser» apre il modulo qui dentro: app e siti pronti, un tocco apre direttamente l\'app sul telefono con ripiego sul sito, «accedi a…» porta all\'accesso ufficiale, ricerche su Google. Nessuna password vista o salvata.</p>'+
+  '<div class="row"><button class="btn hot" type="button" id="gobrowser">MODULO JARVIS BROWSER</button>'+
+  '<button class="btn" type="button" id="gobrowserpub">APRI JARVIS BROWSER PUBBLICATO</button></div></div>'+
+  '<div class="dev"><h3>SPOTIFY <span class="pill warn">APP DIRETTA · PLAYBACK DA COLLEGARE</span></h3>'+
+  '<p class="dim">«Metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l\'app Spotify sul telefono, ripiego sul sito, e «La nostra playlist». Play, pausa, salta brano e controllo dei doppioni da qui richiedono il collegamento del tuo account Spotify: finché non c\'è, non fingo il controllo.</p>'+
   '<div class="row"><button class="btn hot" type="button" id="goplaylist">LA NOSTRA PLAYLIST</button>'+
   '<button class="btn" type="button" id="gospotify">APRI SPOTIFY</button></div></div>'+
-  '<div class="dev"><h3>TELEGRAM <span class="pill off">NON COLLEGATO</span></h3>'+
-  '<p class="dim">Da questa pagina apro solo Telegram Web: non leggo e non mando messaggi dal tuo bot. Il collegamento vero richiede il bot collegato a un ponte/server sempre acceso, col token fuori da questa pagina pubblica.</p>'+
-  '<div class="row"><button class="btn" type="button" id="gotelegram">APRI TELEGRAM WEB</button></div></div>'+
+  '<div class="dev"><h3>TELEGRAM <span class="pill warn">APP DIRETTA · BOT NON COLLEGATO</span></h3>'+
+  '<p class="dim">Apro direttamente l\'app Telegram sul telefono, ripiego su Telegram Web: non leggo e non mando messaggi dal tuo bot. Il collegamento vero richiede il bot collegato a un ponte/server sempre acceso, col token fuori da questa pagina pubblica.</p>'+
+  '<div class="row"><button class="btn" type="button" id="gotelegram">APRI TELEGRAM</button></div></div>'+
   '<div class="dev"><h3>HOMEKIT <span class="pill warn">PRESENTE · NON USATO</span></h3>'+
   '<p class="dim">Lo tengo, come hai detto tu, ma non viene usato: nessun dispositivo comandato da HomeKit e nessuna spesa. Se un giorno vorrai, serviranno app Casa/Scorciatoie iPhone e un hub in casa.</p></div>'+
   '<div class="dev"><h3>SETTIMANA</h3>'+
@@ -1651,9 +1872,11 @@ function showLinks(){
   const saveAlexa=()=>{cfg.alexaHook=$("alexain").value.trim();saveCfg();};
   $("savealexa").onclick=()=>{saveAlexa();alexaState={ok:null,msg:"salvato, da provare",at:0};showLinks();};
   $("testalexa").onclick=async()=>{saveAlexa();hideSheet();await alexaTest(false);};
-  $("goplaylist").onclick=()=>openURL(SPOTIFY_PLAYLIST_URL,false);
-  $("gospotify").onclick=()=>openURL(SPOTIFY_HOME_URL,false);
-  $("gotelegram").onclick=()=>openURL("https://web.telegram.org",false);
+  $("gobrowser").onclick=showBrowser;
+  $("gobrowserpub").onclick=()=>openURL(JARVIS_BROWSER_URL,false);
+  $("goplaylist").onclick=()=>openSpotifyPlaylist();
+  $("gospotify").onclick=()=>openSpotifyApp();
+  $("gotelegram").onclick=()=>openApp(APPS.telegram,false);
   $("goweek").onclick=showWeek;
   $("checkupd").onclick=async()=>{const t=await checkUpdate(true);if(t)reply(t);};
   $("goimprove").onclick=showImprove;
@@ -1761,7 +1984,7 @@ function isExactLocal(cn){
   /^(che ore sono|che ora e|che giorno e|che data e|data di oggi|dove sono|dove mi trovo|la mia posizione|dove sono in casa|in che stanza sono)$/.test(cn)||
   /^cosa c e in .+$/.test(cn)||/^cosa c e davanti.*$/.test(cn)||/^cosa vedi.*$/.test(cn)||
   /^(le mie note|note|mostra le note|leggi le note|i miei promemoria|promemoria|che promemoria ho|promemoria attivi)$/.test(cn)||
-  /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa|diagnosi|diagnosi onesta|stato vero|cosa sai di me|la mia memoria|le mie flashcard|ripasso flashcard|piano di studio|il mio piano di studio|i miei punteggi|la mia routine|routine|apri spotify|metti la nostra playlist|la nostra playlist|ripeti|esporta i miei dati)$/.test(cn)||
+  /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa|diagnosi|diagnosi onesta|stato vero|cosa sai di me|la mia memoria|le mie flashcard|ripasso flashcard|piano di studio|il mio piano di studio|i miei punteggi|la mia routine|routine|apri spotify|metti la nostra playlist|la nostra playlist|ripeti|esporta i miei dati|apri jarvis browser|jarvis browser|browser|apri instagram|apri youtube)$/.test(cn)||
   /^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana|cosa devo fare oggi|che devo fare oggi|cosa devo fare domani|che devo fare domani|le mie attivita|attivita da fare|le mie liste|liste|pomodoro|timer studio|nota vocale|interrogami|quanto manca al timer)$/.test(cn)||
   /^(dispositivi|i miei dispositivi|homekit|prova alexa|test alexa|alexa va|funziona alexa|prova il pc|il pc e collegato|pc collegato)$/.test(cn)||
   /^(briefing|meteo|che tempo fa.*|meteo (a|in|di) .+)$/.test(cn)||
@@ -1783,7 +2006,7 @@ function isInfoQuestion(core,cn){
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(apri|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia)\b/;
+const COMMAND_START=/^(apri|accedi|jarvis browser|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -3009,27 +3232,30 @@ function stripPolite(text){
     m=>inf[m.toLowerCase()]||m);
   return t.replace(/[?!.]+$/,"").trim();
 }
-function spotifyReply(url,msg,label,dry,R){
-  openURL(url,dry);
-  return R(msg+(dry?" ["+url+"]":""),[[label,()=>openURL(url,false)]]);
+function spotifyReply(url,msg,label,dry,R,scheme){
+  const sch=scheme||"spotify://";
+  openAppDirect(sch,url,dry);
+  return R(msg+(dry?" ["+sch+" -> "+url+"]":""),
+    [[label,()=>openAppDirect(sch,url,false)],["APRI SITO",()=>openURL(url,false)]]);
 }
+function spotifySearchScheme(q){return "spotify:search:"+encodeURIComponent(String(q||"").trim());}
 function spotifyHandle(text,n,dry,R){
   const t=stripPolite(text),tn=norm(t);
   let m;
   if(/\b(spotify|musica|canzone|brano|playlist)\b/.test(tn)&&
      /^(pausa|metti in pausa|ferma|salta|prossima|brano successivo|canzone successiva|alza il volume|abbassa il volume)\b/.test(tn))
     return R("Questo da qui non posso farlo ancora, Cristian: play, pausa, salta brano e volume su Spotify richiedono il collegamento del tuo account Spotify a Jarvis. Te lo apro pronto e lo comandi lì; appena colleghiamo l'account, lo faccio io senza fingere.",
-      [["APRI SPOTIFY",()=>openURL(SPOTIFY_HOME_URL,false)],
-       ["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)]]);
+      [["APRI SPOTIFY",()=>openSpotifyApp()],
+       ["LA NOSTRA PLAYLIST",()=>openSpotifyPlaylist()]]);
   if(/(nostra playlist)/.test(tn)&&
      (/^(metti|apri|riproduci|ascolta|vai|fammi sentire|fai partire|parti con|voglio ascoltare|voglio sentire|voglio la)\b/.test(tn)||tn==="la nostra playlist"||tn==="nostra playlist"))
     return spotifyReply(SPOTIFY_PLAYLIST_URL,
       "Apro davvero «La nostra playlist» su Spotify, Cristian, pronta da riprodurre. Premi play lì: play e pausa da qui richiedono il collegamento del tuo account Spotify.",
-      "APRI LA PLAYLIST",dry,R);
+      "APRI LA PLAYLIST",dry,R,SPOTIFY_PLAYLIST_SCHEME);
   if(/^(metti|riproduci|ascolta|fammi sentire|fai partire)\s+(la\s+)?(musica|una canzone|un brano)$/.test(tn))
     return spotifyReply(SPOTIFY_PLAYLIST_URL,
       "Metto la tua musica: apro «La nostra playlist» su Spotify, pronta da riprodurre. Premi play lì, perché il controllo da qui richiede Spotify collegato.",
-      "APRI LA PLAYLIST",dry,R);
+      "APRI LA PLAYLIST",dry,R,SPOTIFY_PLAYLIST_SCHEME);
   if(m=t.match(/^cerca(?:mi)?\s+su\s+spotify\s+(.+)$/i)||
        t.match(/^cerca(?:mi)?\s+(.+?)\s+su\s+spotify$/i)||
        t.match(/^(?:metti|riproduci|ascolta|fammi sentire|fai partire)\s+(.+?)\s+su\s+spotify$/i)||
@@ -3038,12 +3264,12 @@ function spotifyHandle(text,n,dry,R){
     if(!q||/^spotify$/i.test(q))return null;
     return spotifyReply(spotifySearchURL(q),
       "Cerco davvero «"+q+"» su Spotify e te lo apro, Cristian: scegli il brano e premi play. Il controllo della riproduzione da qui richiede il collegamento del tuo account Spotify.",
-      "CERCA SU SPOTIFY",dry,R);
+      "CERCA SU SPOTIFY",dry,R,spotifySearchScheme(q));
   }
   if(/^(metti|apri|riproduci|ascolta)\s+la\s+playlist$/.test(tn))
     return spotifyReply(SPOTIFY_PLAYLIST_URL,
       "Apro «La nostra playlist» su Spotify, Cristian, pronta da riprodurre. Premi play lì: il controllo da qui richiede il collegamento del tuo account Spotify.",
-      "APRI LA PLAYLIST",dry,R);
+      "APRI LA PLAYLIST",dry,R,SPOTIFY_PLAYLIST_SCHEME);
   if(/^(cerca|cerca su spotify|cerca in spotify|cerca spotify)$/.test(tn))
     return R("Cosa cerco su Spotify, Cristian? Dì «cerca su Spotify» e il nome della canzone o dell'artista, e te lo apro già cercato.");
   if(/^(apri|vai su|vai a|lancia|mostrami)\s+(lo\s+|il\s+)?spotify$/.test(tn)||tn==="spotify")
@@ -3322,7 +3548,8 @@ function diagnosisText(){
   return "Diagnosi onesta, Cristian.\n"+
   "Funziona davvero da questa pagina: voce e chat"+(groqKey()?" con cervello Groq collegato":" (cervello locale: chiave Groq in Impostazioni per ragionare libero)")+
   ", briefing e routine, settimana malleabile ("+fixed+" orari fissi detti da te, "+oneOff+" impegni giorno per giorno), promemoria, note, liste, meteo, timer e pomodoro, chiamate e SMS preparati, camera col permesso.\n"+
-  "Spotify: apro davvero «La nostra playlist» e le ricerche («metti la nostra playlist», «cerca su Spotify…»); play, pausa e salta da qui richiedono il collegamento del tuo account Spotify.\n"+
+  "Jarvis Browser dentro Jarvis: «apri Jarvis Browser» modulo app/siti, «apri Instagram/YouTube/Spotify…» app diretta sul telefono con ripiego sul sito, «accedi a…» accesso ufficiale senza password viste o salvate, «cerca su Google…» su Google, pulsante per Jarvis Browser pubblicato.\n"+
+  "Spotify: apro direttamente l'app, «La nostra playlist» e le ricerche («metti la nostra playlist», «cerca su Spotify…»); play, pausa e salta da qui richiedono il collegamento del tuo account Spotify.\n"+
   "Memoria personale: "+memory.length+" cose salvate su questo telefono, usate nelle risposte e con Groq («cosa sai di me», «dimentica…»).\n"+
   "Studio: piano di studio, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
   (ls?" (ultimo: "+ls+")":"")+".\n"+
@@ -3331,7 +3558,7 @@ function diagnosisText(){
   upcomingReminders().length+" promemoria attivi, "+timers.filter(t=>t.at>Date.now()).length+" timer attivi, "+
   Object.keys(contacts).length+" numeri salvati. Rete: "+(navigator.onLine?"online":"offline")+
   "; condivisione: "+(navigator.share?"sì":"copia negli appunti")+"; posizione: "+(navigator.geolocation?"col permesso":"no")+".\n"+
-  "Da collegare: Alexa "+ax+"; PC "+pc+"; Telegram non collegato (apro solo Telegram Web, non mando messaggi dal bot); Spotify completo da collegare.\n"+
+  "Da collegare: Alexa "+ax+"; PC "+pc+"; Telegram: app diretta, bot non collegato (non mando messaggi dal bot); Spotify completo da collegare.\n"+
   "Non posso: entrare nei tuoi account, rispondere alle chiamate sul tuo numero, lavorare H24 a pagina chiusa o pubblicare da solo su GitHub senza un PC/server sempre acceso. Il resto è vero, e te lo dico sempre così.";
 }
 function baseHandle(text,n,dry,R){
@@ -3829,22 +4056,24 @@ async function powerHandle(text,n,dry,R){
   }
   /* --- Spotify extra, onesto --- */
   if(m=t.match(/^(?:metti|cerca|apri)\s+(?:la\s+)?playlist\s+di\s+(.+?)(?:\s+su\s+spotify)?$/i)){
-    const url=spotifySearchURL(m[1].trim()+" playlist");openURL(url,dry);
-    return R("Cerco le playlist di «"+m[1].trim()+"» su Spotify e te le apro, Cristian."+(dry?" ["+url+"]":""),
-      [["CERCA SU SPOTIFY",()=>openURL(url,false)]]);
+    const url=spotifySearchURL(m[1].trim()+" playlist"),sch=spotifySearchScheme(m[1].trim()+" playlist");
+    openAppDirect(sch,url,dry);
+    return R("Cerco le playlist di «"+m[1].trim()+"» su Spotify e te le apro nell'app, Cristian."+(dry?" ["+sch+" -> "+url+"]":""),
+      [["CERCA SU SPOTIFY",()=>openAppDirect(sch,url,false)],["APRI SITO",()=>openURL(url,false)]]);
   }
   if(m=t.match(/^(?:metti|cerca|apri)\s+(?:l\s+)?album\s+di\s+(.+?)(?:\s+su\s+spotify)?$/i)){
-    const url=spotifySearchURL(m[1].trim());openURL(url,dry);
-    return R("Cerco «"+m[1].trim()+"» su Spotify e te lo apro, Cristian: scegli l'album e premi play."+(dry?" ["+url+"]":""),
-      [["CERCA SU SPOTIFY",()=>openURL(url,false)]]);
+    const url=spotifySearchURL(m[1].trim()),sch=spotifySearchScheme(m[1].trim());
+    openAppDirect(sch,url,dry);
+    return R("Cerco «"+m[1].trim()+"» su Spotify e te lo apro nell'app, Cristian: scegli l'album e premi play."+(dry?" ["+sch+" -> "+url+"]":""),
+      [["CERCA SU SPOTIFY",()=>openAppDirect(sch,url,false)],["APRI SITO",()=>openURL(url,false)]]);
   }
   if(/^(mi piace questa canzone|salva questa canzone|aggiungi ai preferiti)$/.test(tn))
     return R("Per salvare la canzone nei preferiti serve il collegamento del tuo account Spotify a Jarvis, Cristian: senza, non fingo. Te lo apro e tocchi il cuore lì.",
-      [["APRI SPOTIFY",()=>openURL(SPOTIFY_HOME_URL,false)]]);
+      [["APRI SPOTIFY",()=>openSpotifyApp()]]);
   /* --- Telegram / PC extra, stati onesti --- */
   if(/^(manda|scrivi|invia).*\btelegram\b/.test(tn)||/^telegram\s*[:]\s*/.test(tn))
     return R("Telegram non è collegato a questa pagina, Cristian: non mando messaggi dal tuo bot e non fingo. Te lo apro, e il testo te lo copio o condivido. Il collegamento vero richiede il bot su un ponte/server sempre acceso, col token fuori da qui.",
-      [["APRI TELEGRAM WEB",()=>openURL("https://web.telegram.org",false)]]);
+      [["APRI TELEGRAM",()=>openApp(APPS.telegram,false)],["TELEGRAM WEB",()=>openURL("https://web.telegram.org",false)]]);
   if(m=t.match(/^(?:sul pc|nel pc|pc)\s*[:]\s*cerca\s+(.+)$/i))
     return bridgeOpen("cerca "+m[1].trim(),dry);
   /* --- camera al massimo --- */
@@ -3886,7 +4115,7 @@ async function powerHandle(text,n,dry,R){
   if(/^(routine completa|routine di studio|preparami la giornata)$/.test(tn)){
     const b=await briefing("briefing",dry);
     return R(b+"\nPonti pronti qui sotto: playlist, concentrazione, calendario e note.",
-      [["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)],
+      [["LA NOSTRA PLAYLIST",()=>openSpotifyPlaylist()],
        ["CONCENTRAZIONE",()=>submitText("Concentrazione")],
        ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)],
        ["NOTE",()=>showNotes()]]);
@@ -3909,6 +4138,7 @@ async function powerHandle(text,n,dry,R){
 }
 
 async function newHandle(text,n,dry,R){
+  const br=browserHandle(text,n,dry,R);if(br!==null&&br!==undefined)return br;
   const pw=await powerHandle(text,n,dry,R);if(pw!==null&&pw!==undefined)return pw;
   const sp=spotifyHandle(text,n,dry,R);if(sp!==null&&sp!==undefined)return sp;
   const mem=memoryHandle(text,n,dry,R);if(mem!==null&&mem!==undefined)return mem;
@@ -4022,11 +4252,11 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• Jarvis Browser: «apri Jarvis Browser» modulo app/siti qui dentro, «apri Instagram / YouTube / TikTok…» app diretta sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» accesso ufficiale senza password viste o salvate, «cerca su Google…», pulsante per Jarvis Browser pubblicato\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
-      [["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)],
+      [["LA NOSTRA PLAYLIST",()=>openSpotifyPlaylist()],
        ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)],
        ["NOTE",()=>showNotes()]]);
   }
@@ -4034,13 +4264,13 @@ async function dailyHandle(text,n,dry,R){
     const h=new Date().getHours();
     const kind=h<11?"buongiorno":h<18?"briefing":h<23?"rientro":"buonanotte";
     return R(await briefing(kind,dry),
-      [["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)],
+      [["LA NOSTRA PLAYLIST",()=>openSpotifyPlaylist()],
        ["CONCENTRAZIONE",()=>submitText("Concentrazione")],
        ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)]]);
   }
   if(/^(briefing|riepilogo( della)? giornata|come va la giornata)\b/.test(n))
     return R(await briefing("briefing",dry),
-      [["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)],
+      [["LA NOSTRA PLAYLIST",()=>openSpotifyPlaylist()],
        ["LA MIA SETTIMANA",()=>showWeek()],
        ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria e impegni",false,R)],
        ["NOTE",()=>showNotes()]]);
@@ -4398,9 +4628,9 @@ async function handle(raw,opts){
   }
   /* Interrogazione o ripasso in corso: la risposta è sua, la leggo intera.
      I comandi veri (Spotify, memoria, piano, collegamenti…) escono dal giro. */
-  if(pending&&pending.type==="flashcard"&&!/^(apri|chiama|collegamenti|impostazioni|camera|briefing|la mia settimana|metti la nostra playlist|cerca su spotify|ricorda che|dimentica|cosa sai di me|piano di studio|cosa sai fare)\b/.test(n))
+  if(pending&&pending.type==="flashcard"&&!/^(apri|accedi|jarvis browser|chiama|collegamenti|impostazioni|camera|briefing|la mia settimana|metti la nostra playlist|cerca su spotify|ricorda che|dimentica|cosa sai di me|piano di studio|cosa sai fare)\b/.test(n))
     return flashcardAnswer(coreText(text)||text,norm(coreText(text)||text),dry,R);
-  if(pending&&pending.type==="quiz"&&!/^(apri|chiama|collegamenti|impostazioni|camera|briefing|la mia settimana|metti la nostra playlist|cerca su spotify|ricorda che|dimentica|cosa sai di me|piano di studio|ripasso flashcard|cosa sai fare)\b/.test(n))
+  if(pending&&pending.type==="quiz"&&!/^(apri|accedi|jarvis browser|chiama|collegamenti|impostazioni|camera|briefing|la mia settimana|metti la nostra playlist|cerca su spotify|ricorda che|dimentica|cosa sai di me|piano di studio|ripasso flashcard|cosa sai fare)\b/.test(n))
     return quizAnswer(coreText(text)||text,norm(coreText(text)||text),dry,R);
   if(pending&&pending.type==="summarize"&&text.length>40){
     pending=null;
@@ -4430,7 +4660,7 @@ async function handle(raw,opts){
   if(dev!==null&&dev!==undefined)return dev;
   if(/^(cosa sai fare davvero|cose che sai fare davvero|diagnosi|diagnosi onesta|stato vero|cosa funziona davvero|sei collegato)$/.test(n))
     return R(diagnosisText(),[["COLLEGAMENTI",()=>showLinks()],
-      ["LA NOSTRA PLAYLIST",()=>openURL(SPOTIFY_PLAYLIST_URL,false)],
+      ["LA NOSTRA PLAYLIST",()=>openSpotifyPlaylist()],
       ["IMPOSTAZIONI",()=>showSettings()]]);
   if(/^(cosa sai fare|cose che sai fare|cosa puoi fare|che sai fare|cosa non puoi|i tuoi limiti|assistente della chat|doppio cervello)$/.test(n))
     return R(TRUTH,[["COLLEGAMENTI",()=>showLinks()],["IMPOSTAZIONI",()=>showSettings()]]);
@@ -4438,12 +4668,14 @@ async function handle(raw,opts){
     return R("Quello l'ho tolto da Jarvis del tutto, Cristian: dentro qui era inutile e fingeva più di quanto faceva. Resta fuori da Jarvis.");
   if((/\bwhatsapp\b/.test(n)&&/^(apri|manda|scrivi|messaggia|whatsapp)\b/.test(n))||/^(?:messaggia|scrivi a|manda un messaggio a)\b/.test(n))
     return R("WhatsApp l'hai fatto togliere da Jarvis del tutto, Cristian, e non lo riapro di nascosto: niente chat, niente numeri mandati in giro. Se vuoi, posso chiamare il contatto col telefono.");
-  if(/^(parla con|entra (in|nel|nella)|accedi a|fai login|clicca (su|per)|naviga (in|nel)|compra|ordina per me)\b/.test(n)){
-    const m=n.match(/(?:parla con|entra (?:in|nel|nella)|accedi a|clicca su)\s+(.+)/);
+  if(/^(parla con|entra (in|nel|nella)|clicca (su|per)|naviga (in|nel)|compra|ordina per me)\b/.test(n)){
+    const m=n.match(/(?:parla con|entra (?:in|nel|nella)|clicca su)\s+(.+)/);
     const site=m?resolveOpen(m[1]):null;
     return R("Qui ti devo la verità: non posso entrare nei siti e agire dentro il tuo account come fa l'assistente nella chat. "+
-      "Io il sito te lo apro subito, poi tocchi tu: è il limite vero di una pagina sul telefono, e non lo travesto da funzione.",
-      site?[["APRI "+site.name.toUpperCase(),()=>openURL(site.url,false)]]:null);
+      "Io l'app o il sito te li apro subito, e con «accedi a…» ti porto all'accesso ufficiale senza vedere la tua password: poi tocchi tu. È il limite vero di una pagina sul telefono, e non lo travesto da funzione.",
+      site?[["APRI "+site.name.toUpperCase(),()=>openApp(site.app,false)],
+            ["ACCEDI",()=>openURL(loginURLFor(site.app),false)],
+            ["JARVIS BROWSER",()=>showBrowser()]]:[["JARVIS BROWSER",()=>showBrowser()]]);
   }
   if(/\b(chiudi camera|chiudi la camera|spegni camera)\b/.test(n)){if(!dry)closeCamera();return R("Camera chiusa.");}
   if(/\b(cosa c e davanti|che c e davanti|cosa vedi|descrivi|guarda davanti)\b/.test(n)){
@@ -4458,13 +4690,22 @@ async function handle(raw,opts){
   let m;
   if(m=text.match(/^(?:apri|vai su|vai a|lancia|mostrami)\s+(.+)$/i)){
     const site=resolveOpen(m[1]);
-    if(site){openURL(site.url,dry);return R("Apro "+site.name+".");}
+    if(site)return browserOpenReply(site.app,dry,R);
     openURL(searchURL(m[1]),dry);
-    return R("«"+m[1].trim()+"» non è tra le app che conosco: te lo cerco su Google, così arrivi lo stesso.");
+    return R("«"+m[1].trim()+"» non è tra le app pronte: te lo cerco su Google, così arrivi lo stesso. Nel modulo Jarvis Browser puoi scrivere qualsiasi app o sito.",
+      [["CERCA SU GOOGLE",()=>openURL(searchURL(m[1]),false)],["JARVIS BROWSER",()=>showBrowser()]]);
   }
   if(m=text.match(/^cerca\s+(.+?)(?:\s+su\s+(youtube|google|maps|mappe|amazon|wikipedia))?$/i)){
-    openURL(searchURL(m[1],m[2]||"google"),dry);
-    return R("Cerco «"+m[1].trim()+"»"+(m[2]?" su "+m[2]:"")+".");
+    const url=searchURL(m[1],m[2]||"google");
+    if(m[2]&&/youtube/i.test(m[2])){
+      const sch="youtube://www.youtube.com/results?search_query="+encodeURIComponent(m[1].trim());
+      openAppDirect(sch,url,dry);
+      return R("Cerco «"+m[1].trim()+"» su YouTube, nell'app se c'è, altrimenti sul sito."+(dry?" ["+sch+" -> "+url+"]":""),
+        [["CERCA SU YOUTUBE",()=>openAppDirect(sch,url,false)],["APRI SITO",()=>openURL(url,false)]]);
+    }
+    openURL(url,dry);
+    return R("Cerco «"+m[1].trim()+"»"+(m[2]?" su "+m[2]:" su Google")+".",
+      [[m[2]?"APRI RICERCA":"CERCA SU GOOGLE",()=>openURL(url,false)]]);
   }
   if(m=text.match(/^il numero di\s+(.+?)\s+(?:e|è|:)\s*([\d\s+]+)$/i)){
     const num=cleanNum(m[2]);
@@ -4681,6 +4922,7 @@ function showSettings(){
     '<p class="dim" style="margin-top:8px">Restano solo su questo telefono, mai nel file.</p>'+
     "<h3>Telefono, PC, Alexa</h3>"+
     '<div class="row"><button class="btn" type="button" id="golinks2">COLLEGAMENTI</button>'+
+    '<button class="btn" type="button" id="gobrowser2">JARVIS BROWSER</button>'+
     '<button class="btn" type="button" id="goimprove2">AUTOMIGLIORAMENTO</button></div>'+
     "<h3>Aggiornamenti da GitHub</h3><div class=\"seg\"><button type=\"button\" id=\"auon\" class=\""+(cfg.autoUpdate!==false?"on":"")+"\">RICARICA DA SOLO</button>"+
     "<button type=\"button\" id=\"auoff\" class=\""+(cfg.autoUpdate===false?"on":"")+"\">AVVISAMI E BASTA</button></div>"+
@@ -4707,6 +4949,7 @@ function showSettings(){
   $("saveplace").onclick=()=>{cfg.city=$("cityin").value.trim();cfg.home=$("homein").value.trim();saveCfg();
     reply("Segnato, Cristian: città e casa restano solo su questo telefono. «Meteo» e «portami a casa» ora vanno da soli.");};
   $("golinks2").onclick=showLinks;
+  $("gobrowser2").onclick=showBrowser;
   $("goimprove2").onclick=showImprove;
   $("auon").onclick=()=>{cfg.autoUpdate=true;saveCfg();showSettings();};
   $("auoff").onclick=()=>{cfg.autoUpdate=false;saveCfg();showSettings();};
@@ -4747,7 +4990,7 @@ orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();
 console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
+window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resolveApp,url:JARVIS_BROWSER_URL,show:showBrowser},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -4803,7 +5046,10 @@ window.__jarvis={build:BUILD_MARK,handle:handle,lists:function(){return lists;},
       "Quanti giorni mancano a Natale?","Lancia una moneta","Genera password","Crea qr di https://example.com",
       "Scatta foto","Leggi il testo","Gira camera","Batteria","Rete","Statistiche studio","Ripasso di oggi",
       "Scarica le flashcard","Cerca nelle note: latte","Cosa ricordi su studio?","Esporta tutto","Importa dati",
-      "Routine completa","Converti 10 pollici in cm","Playlist di Vasco Rossi su Spotify"];
+      "Routine completa","Converti 10 pollici in cm","Playlist di Vasco Rossi su Spotify",
+      "Apri Jarvis Browser","Jarvis Browser","Apri Jarvis Browser pubblicato","Apri Instagram","Apri YouTube",
+      "Apri TikTok","Instagram","Accedi a Spotify","Accedi a Instagram","Accedi a YouTube","Accedi a Vinted",
+      "Cerca su Google ricette facili","Cerca ricette su Google","Apri vinted.it","Apri WhatsApp","Accedi a WhatsApp"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
