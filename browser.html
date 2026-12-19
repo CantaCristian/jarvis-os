@@ -262,6 +262,33 @@
     .tile{min-height:96px;padding:12px 4px 9px}
     .tile .tname{font-size:12px}
   }
+  /* ---------- Premium personale ---------- */
+  body{background:linear-gradient(180deg,var(--accent-soft),var(--bg) 240px)}
+  .chrome{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .greet{background:linear-gradient(92deg,var(--ink),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tile,.result,.list{box-shadow:0 2px 10px rgba(16,38,56,.06)}
+  .tile .avatar,.row .avatar,.result .avatar{box-shadow:inset 0 -8px 14px rgba(0,0,0,.18),0 4px 10px rgba(16,38,56,.18)}
+  .orb{background:radial-gradient(circle at 35% 32%,#bfe6ff 0 18%,var(--accent) 45%,#005b9e 100%);border-color:transparent;box-shadow:0 0 0 4px var(--accent-soft),0 4px 14px rgba(0,120,200,.35)}
+  .btn.primary{box-shadow:0 6px 18px rgba(0,120,200,.30)}
+  .btn.big{width:100%;min-height:56px;font-size:16.5px;border-radius:15px}
+  .official{border:1.5px solid var(--accent);background:linear-gradient(180deg,var(--accent-soft),var(--surface) 78%);padding:17px}
+  .r-site{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12.5px;color:var(--muted)}
+  .r-site .avatar{width:24px;height:24px;border-radius:7px;font-size:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none}
+  .r-site .dom{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge-off{background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;flex:none}
+  .badge-login{background:#e2f3e9;color:var(--good);font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;flex:none}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .badge-login{background:#10301f;color:#6fd598}}
+  :root[data-theme="dark"] .badge-login{background:#10301f;color:#6fd598}
+  .official .r-title{font-size:19px;font-weight:750;letter-spacing:-.01em}
+  .official .r-snip{font-size:14px;margin-bottom:14px}
+  .official .actions{display:flex;flex-direction:column;gap:8px}
+  .safe-note{font-size:12.5px;color:var(--muted);line-height:1.5;margin:10px 2px 0;display:flex;gap:7px;align-items:flex-start}
+  .safe-note svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--good)}
+  .google-row{margin:4px 0 14px}
+  .gmark{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#fff;color:#4285f4;font-weight:800;align-items:center;justify-content:center;font-size:15px;flex:none}
+  .tile{position:relative}
+  .tile .lockbadge{position:absolute;top:8px;right:8px;color:var(--good);display:flex}
+  .tile .lockbadge svg{width:15px;height:15px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -401,6 +428,86 @@ var KNOWN={
  "icloud":"https://www.icloud.com","outlook":"https://outlook.live.com","paypal":"https://www.paypal.com",
  "la nostra playlist":PLAYLIST_URL,"nostra playlist":PLAYLIST_URL,"playlist":PLAYLIST_URL
 };
+/* Siti ufficiali: pagina principale + pagina di accesso verificata (19/12/2026) */
+var SITES=[
+ {name:"Spotify",aliases:["spotify"],home:"https://open.spotify.com",login:"https://accounts.spotify.com/it/login",color:"#1db954",letter:"S",
+  desc:"Musica, playlist e podcast su Spotify.",loginDesc:"Accedi al tuo account Spotify sul sito ufficiale per ascoltare la tua musica e le tue playlist."},
+ {name:"Gmail",aliases:["gmail","posta google","mail google"],home:"https://mail.google.com",login:"https://mail.google.com",color:"#d93025",letter:"G",
+  desc:"La tua posta elettronica Google.",loginDesc:"Accedi alla tua posta Gmail sul sito ufficiale Google."},
+ {name:"Google",aliases:["google","account google"],home:"https://www.google.com",login:"https://accounts.google.com/signin",color:"#4285f4",letter:"G",
+  desc:"Ricerca e servizi Google.",loginDesc:"Accedi al tuo Account Google sul sito ufficiale."},
+ {name:"YouTube",aliases:["youtube","you tube"],home:"https://www.youtube.com",login:"https://accounts.google.com/signin",color:"#e62117",letter:"Y",
+  desc:"Video, musica e dirette su YouTube.",loginDesc:"Accedi con il tuo Account Google per usare YouTube con le tue iscrizioni e playlist."},
+ {name:"Instagram",aliases:["instagram","insta"],home:"https://www.instagram.com",login:"https://www.instagram.com/accounts/login/",color:"#c13584",letter:"I",
+  desc:"Foto, reel e messaggi su Instagram.",loginDesc:"Accedi al tuo account Instagram sul sito ufficiale."},
+ {name:"Facebook",aliases:["facebook","fb"],home:"https://www.facebook.com",login:"https://www.facebook.com/login/",color:"#1877f2",letter:"F",
+  desc:"Il tuo profilo e i tuoi amici su Facebook.",loginDesc:"Accedi al tuo account Facebook sul sito ufficiale."},
+ {name:"TikTok",aliases:["tiktok","tik tok"],home:"https://www.tiktok.com",login:"https://www.tiktok.com/login",color:"#161823",letter:"T",
+  desc:"Video brevi su TikTok.",loginDesc:"Accedi al tuo account TikTok sul sito ufficiale."},
+ {name:"WhatsApp",aliases:["whatsapp","whats app","wa"],home:"https://web.whatsapp.com",login:"https://web.whatsapp.com",color:"#25d366",letter:"W",
+  desc:"WhatsApp Web: le tue chat sul browser, con il codice QR del telefono.",loginDesc:"Collega WhatsApp Web inquadrando il codice QR con il telefono, sul sito ufficiale."},
+ {name:"Telegram",aliases:["telegram"],home:"https://web.telegram.org",login:"https://web.telegram.org",color:"#229ed9",letter:"T",
+  desc:"Telegram Web: le tue chat sul browser.",loginDesc:"Accedi a Telegram Web sul sito ufficiale."},
+ {name:"Amazon",aliases:["amazon"],home:"https://www.amazon.it",login:"https://www.amazon.it/gp/css/homepage.html",color:"#e47911",letter:"A",
+  desc:"Acquisti su Amazon.it.",loginDesc:"Accedi al tuo account Amazon sul sito ufficiale."},
+ {name:"Netflix",aliases:["netflix"],home:"https://www.netflix.com",login:"https://www.netflix.com/login",color:"#b20710",letter:"N",
+  desc:"Film e serie TV su Netflix.",loginDesc:"Accedi al tuo account Netflix sul sito ufficiale."},
+ {name:"GitHub",aliases:["github","git hub"],home:"https://github.com",login:"https://github.com/login",color:"#24292e",letter:"G",
+  desc:"I tuoi progetti e il codice di Jarvis su GitHub.",loginDesc:"Accedi al tuo account GitHub sul sito ufficiale."},
+ {name:"X",aliases:["x","twitter"],home:"https://x.com",login:"https://x.com/i/flow/login",color:"#000000",letter:"X",
+  desc:"Post e notizie su X.",loginDesc:"Accedi al tuo account X sul sito ufficiale."},
+ {name:"Discord",aliases:["discord"],home:"https://discord.com/app",login:"https://discord.com/login",color:"#5865f2",letter:"D",
+  desc:"Server e chat su Discord.",loginDesc:"Accedi al tuo account Discord sul sito ufficiale."},
+ {name:"ChatGPT",aliases:["chatgpt","chat gpt"],home:"https://chatgpt.com",login:"https://chatgpt.com/auth/login",color:"#10a37f",letter:"C",
+  desc:"ChatGPT di OpenAI.",loginDesc:"Accedi al tuo account ChatGPT sul sito ufficiale."},
+ {name:"Vinted",aliases:["vinted"],home:"https://www.vinted.it",login:"https://www.vinted.it",color:"#007782",letter:"V",
+  desc:"Compra e vendi vestiti su Vinted.",loginDesc:"Apri Vinted ufficiale e tocca Accedi in alto a destra."},
+ {name:"Bidoo",aliases:["bidoo"],home:"https://it.bidoo.com",login:"https://it.bidoo.com",color:"#f5a623",letter:"B",
+  desc:"Aste Bidoo: le tue puntate gratuite.",loginDesc:"Apri Bidoo ufficiale e accedi con il tuo account per le puntate."},
+ {name:"Wikipedia",aliases:["wikipedia"],home:"https://it.wikipedia.org",login:"https://it.wikipedia.org/w/index.php?title=Speciale:Entra",color:"#4a4a4a",letter:"W",
+  desc:"L'enciclopedia libera, si legge dentro Jarvis Browser.",loginDesc:"Accedi al tuo account Wikipedia sul sito ufficiale."},
+ {name:"Google Maps",aliases:["google maps","maps","mappe"],home:"https://www.google.com/maps/search/?api=1&query=Italia",login:"https://accounts.google.com/signin",color:"#34a853",letter:"M",
+  desc:"Mappe, luoghi e indicazioni stradali.",loginDesc:"Accedi con il tuo Account Google per i tuoi luoghi salvati."},
+ {name:"Outlook",aliases:["outlook","hotmail"],home:"https://outlook.live.com",login:"https://login.live.com",color:"#0078d4",letter:"O",
+  desc:"La posta Microsoft Outlook.",loginDesc:"Accedi al tuo account Microsoft sul sito ufficiale."},
+ {name:"iCloud",aliases:["icloud","i cloud"],home:"https://www.icloud.com",login:"https://www.icloud.com",color:"#3693f3",letter:"i",
+  desc:"Foto, file e note del tuo account Apple.",loginDesc:"Accedi al tuo account Apple su iCloud ufficiale."},
+ {name:"PayPal",aliases:["paypal","pay pal"],home:"https://www.paypal.com",login:"https://www.paypal.com/signin",color:"#003087",letter:"P",
+  desc:"Pagamenti con PayPal.",loginDesc:"Accedi al tuo account PayPal sul sito ufficiale."},
+ {name:"Twitch",aliases:["twitch"],home:"https://www.twitch.tv",login:"https://www.twitch.tv/login",color:"#9146ff",letter:"T",
+  desc:"Dirette e streaming su Twitch.",loginDesc:"Accedi al tuo account Twitch sul sito ufficiale."},
+ {name:"Reddit",aliases:["reddit"],home:"https://www.reddit.com",login:"https://www.reddit.com/login/",color:"#ff4500",letter:"R",
+  desc:"Community e discussioni su Reddit.",loginDesc:"Accedi al tuo account Reddit sul sito ufficiale."},
+ {name:"LinkedIn",aliases:["linkedin","linked in"],home:"https://www.linkedin.com",login:"https://www.linkedin.com/login",color:"#0a66c2",letter:"in",
+  desc:"Profilo professionale su LinkedIn.",loginDesc:"Accedi al tuo account LinkedIn sul sito ufficiale."}
+];
+function normQ(q){return " "+String(q||"").toLowerCase().replace(/[^a-zà-ÿ0-9]+/g," ").replace(/\s+/g," ").trim()+" "}
+var LOGIN_RE=/\b(accesso|accedi|accedere|login|log in|sign in|entra|entrare|account|profilo|collegati|collegare)\b/;
+function matchSite(q){
+  var n=normQ(q),best=null,bestLen=0;
+  SITES.forEach(function(site){
+    site.aliases.forEach(function(a){
+      if(n.indexOf(" "+a+" ")>=0&&a.length>bestLen){best=site;bestLen=a.length}
+    });
+  });
+  return best;
+}
+function siteByName(name){
+  var n=normQ(name).trim();
+  for(var i=0;i<SITES.length;i++){
+    if(SITES[i].name.toLowerCase()===n||SITES[i].aliases.indexOf(n)>=0) return SITES[i];
+  }
+  return matchSite(name);
+}
+/* Risultati ufficiali in cima, come su Google: accesso prima se la ricerca lo chiede */
+function officialResults(q){
+  var site=matchSite(q); if(!site) return [];
+  var loginIntent=LOGIN_RE.test(normQ(q));
+  var home={site:site,kind:"home",title:site.name,url:site.home,desc:site.desc};
+  var login={site:site,kind:"login",title:"Accedi a "+site.name,url:site.login,desc:site.loginDesc};
+  if(site.home===site.login) return [loginIntent?login:home];
+  return loginIntent?[login,home]:[home,login];
+}
 /* Siti che bloccano l'incorporamento in altri browser (verifica X-Frame-Options/CSP nota) */
 var BLOCKED_HOSTS=[
  "youtube.com","youtu.be","google.com","google.it","mail.google.com","accounts.google.com",
@@ -409,10 +516,11 @@ var BLOCKED_HOSTS=[
  "github.com","reddit.com","tiktok.com","chatgpt.com","open.spotify.com","twitch.tv",
  "icloud.com","outlook.live.com","live.com","paypal.com","raiplay.it","mediaset.it",
  "translate.google.it","translate.google.com","vinted.it","vinted.com","bidoo.com",
- "duckduckgo.com","bing.com","ecosia.org","search.brave.com","startpage.com"
+ "duckduckgo.com","bing.com","ecosia.org","search.brave.com","startpage.com",
+ "accounts.spotify.com","login.live.com","myaccount.google.com","auth.openai.com","accounts.youtube.com"
 ];
 var ENGINES={
- jarvis:{label:"Jarvis (dentro)"},
+ jarvis:{label:"Jarvis + Google (consigliata)"},
  duckduckgo:{label:"DuckDuckGo",url:function(q){return "https://duckduckgo.com/?q="+encodeURIComponent(q)+"&kl=it-it"}},
  bing:{label:"Bing",url:function(q){return "https://www.bing.com/search?q="+encodeURIComponent(q)+"&setlang=it"}},
  google:{label:"Google",url:function(q){return "https://www.google.com/search?q="+encodeURIComponent(q)+"&hl=it"}},
@@ -461,6 +569,10 @@ function titleOf(url){
   if(!url) return "Nuova scheda";
   if(url.indexOf("jarvis:home")===0) return "Pagina iniziale";
   if(url.indexOf("jarvis:search:")===0) return "Cerca: "+decodeURIComponent(url.slice(14));
+  for(var si=0;si<SITES.length;si++){
+    if(SITES[si].login===url&&SITES[si].login!==SITES[si].home) return "Accedi a "+SITES[si].name;
+    if(SITES[si].home===url) return SITES[si].name;
+  }
   var h=hostOf(url);
   var NAMES={youtube:"YouTube",whatsapp:"WhatsApp",tiktok:"TikTok",github:"GitHub",chatgpt:"ChatGPT",bidoo:"Bidoo",vinted:"Vinted",gmail:"Gmail",ansa:"ANSA",raiplay:"RaiPlay",icloud:"iCloud","google maps":"Google Maps","la nostra playlist":"La nostra playlist","nostra playlist":"La nostra playlist"};
   for(var k in KNOWN){ if(KNOWN[k]===url) return NAMES[k]||k.replace(/\b\w/g,function(c){return c.toUpperCase()}); }
@@ -547,7 +659,11 @@ function isBlocked(url){
   return false;
 }
 function isLoginPage(url){
-  try{return /\/(login|signin|sign-in|accedi|auth|oauth)(\/|\?|$)/i.test(new URL(url).pathname)}catch(e){return false}
+  try{
+    var u=new URL(url);
+    if(/^(accounts|login|auth)\./.test(u.hostname)) return true;
+    return /(login|signin|sign-in|accedi|auth|oauth|entra)/i.test(u.pathname);
+  }catch(e){return false}
 }
 function classify(url,forceInside){
   if(url.indexOf("jarvis:home")===0) return {mode:"home"};
@@ -577,7 +693,9 @@ function resolveInput(raw){
   var s=normalizeSpoken(raw||"");
   if(!s) return null;
   var low=s.toLowerCase().replace(/[.!?]+$/,"");
-  if(KNOWN[low]) return {url:KNOWN[low]};
+  /* Come su Google: scrivere "YouTube" o "Spotify accesso" mostra i risultati
+     con l'ufficiale in cima; solo la playlist si apre dritta. */
+  if(low==="la nostra playlist"||low==="nostra playlist"||low==="playlist") return {url:PLAYLIST_URL};
   if(looksLikeUrl(s)) return {url:/^https?:\/\//i.test(s)?s:"https://"+s};
   return {search:s};
 }
@@ -738,10 +856,21 @@ function renderHome(){
     }).join("")+"</div>"
     :'<div class="empty">Ancora niente: le pagine che apri compariranno qui, solo su questo telefono.</div>';
   var cmds=["Apri YouTube","Metti la nostra playlist","Cerca ricette di pasta","Apri Wikipedia","Cerca Roma su Maps","Nuova scheda","Apri i segnalibri"];
+  var accessNames=["Spotify","Gmail","Instagram","YouTube","TikTok","WhatsApp","Bidoo","Vinted"];
+  var accessTiles=accessNames.map(function(n){
+    var site=siteByName(n);
+    return '<button class="tile" data-action="open-url" data-url="'+esc(site.login)+'">'+
+      '<span class="lockbadge">'+icon("lock")+'</span>'+
+      '<span class="avatar" style="background:'+site.color+'">'+esc(site.letter)+'</span>'+
+      '<span class="tname">'+esc(site.name)+'</span><span class="where out">accesso</span></button>';
+  }).join("");
   homeView.innerHTML='<div class="wrap">'+
     '<h1 class="greet">'+greeting()+', Cristian</h1>'+
     '<p class="dateline">'+esc(dateStr)+' · '+esc(timeStr)+'</p>'+
-    '<div class="chips">'+cmds.map(function(c){return '<button class="chip" data-action="jarvis-cmd" data-cmd="'+esc(c)+'">“'+esc(c)+'”</button>'}).join("")+'</div>'+
+    '<div class="chips"><button class="chip" data-action="open-search" data-q="Spotify accesso">Cerca “Spotify accesso”</button>'+
+    cmds.map(function(c){return '<button class="chip" data-action="jarvis-cmd" data-cmd="'+esc(c)+'">“'+esc(c)+'”</button>'}).join("")+'</div>'+
+    '<h2 class="sec">Accessi rapidi <span class="hint">— pagine ufficiali di accesso, un tocco e sei lì</span></h2>'+
+    '<div class="grid">'+accessTiles+'</div>'+
     '<h2 class="sec">Scorciatoie <span class="hint">— “dentro” si apre in Jarvis Browser, “fuori” nel browser del telefono</span></h2>'+
     '<div class="grid">'+tiles+'</div>'+
     '<h2 class="sec">Segnalibri</h2>'+bms+
@@ -770,30 +899,73 @@ function renderBlocked(t){
     '<h1>'+esc(title)+' si apre fuori</h1><p>'+esc(why)+'</p>'+
     '<div class="url">'+esc(t.url)+'</div>'+
     '<div class="actions">'+
-      '<a class="btn primary" href="'+esc(t.url)+'" target="_blank" rel="noopener">'+icon("external")+' Apri '+esc(title)+' fuori</a>'+
+      '<a class="btn primary big" href="'+esc(t.url)+'" target="_blank" rel="noopener">'+icon("external")+' '+(t.login?"Accedi su ":"Apri ")+esc(title.replace(/^Accedi a /,""))+'</a>'+
       '<button class="btn" data-action="try-inside">Prova comunque dentro</button>'+
       '<button class="btn" data-action="copy-link">Copia il link</button>'+
     '</div></div></div>';
 }
 
 /* ================= Ricerca Jarvis (dentro) ================= */
+function officialCard(r){
+  var blocked=classify(r.url,false).mode==="blocked";
+  var primary,secondary;
+  if(blocked){
+    primary='<a class="btn primary big" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+icon("external")+' '+(r.kind==="login"?"Accedi su "+esc(r.site.name):"Apri "+esc(r.site.name))+'</a>';
+    secondary='<button class="btn" data-action="open-url" data-url="'+esc(r.url)+'">Apri dentro Jarvis Browser</button>';
+  }else{
+    primary='<button class="btn primary big" data-action="open-url" data-url="'+esc(r.url)+'">'+(r.kind==="login"?"Accedi a "+esc(r.site.name):"Apri "+esc(r.site.name))+' dentro</button>';
+    secondary='<a class="btn" href="'+esc(r.url)+'" target="_blank" rel="noopener">Apri fuori</a>';
+  }
+  return '<div class="result official">'+
+    '<div class="r-site"><span class="avatar" style="background:'+r.site.color+'">'+esc(r.site.letter)+'</span>'+
+    '<span class="dom">'+esc(hostOf(r.url))+'</span><span class="badge-off">Ufficiale</span>'+
+    (r.kind==="login"?'<span class="badge-login">Accesso</span>':"")+'</div>'+
+    '<div class="r-title">'+esc(r.title)+'</div>'+
+    '<div class="r-snip">'+esc(r.desc)+'</div>'+
+    '<div class="actions">'+primary+secondary+'</div>'+
+    (r.kind==="login"?'<p class="safe-note">'+icon("shield")+'<span>L\'accesso avviene sul sito ufficiale: Jarvis Browser non vede, non salva e non inserisce mai la tua password.</span></p>':"")+
+    '</div>';
+}
+function resultCard(title,url,snip){
+  return '<button class="result" data-action="open-url" data-url="'+esc(url)+'">'+
+    '<div class="r-site">'+avatarHTML(title,url)+'<span class="dom">'+esc(hostOf(url))+'</span>'+whereLabel(url)+'</div>'+
+    '<div class="r-title">'+esc(title)+'</div>'+
+    '<div class="r-snip">'+esc(snip)+'</div></button>';
+}
 function renderSearch(t,force){
   if(searchView._owner===t.id&&searchView._query===t.query&&!force) return;
   searchView._owner=t.id; searchView._query=t.query;
   var q=t.query,token=++searchToken;
-  var engineBtns=["duckduckgo","google","bing","ecosia"].map(function(k){
-    return '<button class="chip" data-action="engine-search" data-engine="'+k+'" data-q="'+esc(q)+'">Risultati completi su '+ENGINES[k].label+' ↗</button>';
+  var officials=officialResults(q);
+  var loginIntent=LOGIN_RE.test(normQ(q));
+  var related=[];
+  var site=matchSite(q);
+  if(site){
+    related=[site.name+" accesso",site.name+" ufficiale"];
+    if(site.name==="Spotify") related.push("La nostra playlist");
+  }else if(loginIntent){
+    related=["Spotify accesso","Gmail accesso","Instagram accesso","YouTube accesso"];
+  }
+  var googleUrl=ENGINES.google.url(q);
+  var otherEngines=["duckduckgo","bing","ecosia"].map(function(k){
+    return '<button class="chip" data-action="engine-search" data-engine="'+k+'" data-q="'+esc(q)+'">'+ENGINES[k].label+' ↗</button>';
   }).join("");
   searchView.innerHTML='<div class="wrap">'+
     '<h1 class="search-head">'+esc(q)+'</h1>'+
-    '<p class="search-sub">Risposta e risultati dentro Jarvis Browser. Per la ricerca completa usa uno dei motori qui sotto: si aprirà fuori, perché i motori di ricerca bloccano l\'incorporamento.</p>'+
-    '<div class="engine-row">'+engineBtns+'</div>'+
-    '<div id="searchResults"><div class="empty">Cerco…</div></div></div>';
+    '<p class="search-sub">'+(officials.length
+      ? "Il risultato ufficiale è in cima, come su Google: un tocco e fai l'accesso sul sito vero."
+      : "Risposta rapida dentro Jarvis Browser e ricerca completa su Google, per la precisione.")+'</p>'+
+    officials.map(officialCard).join("")+
+    '<div class="google-row"><a class="btn primary big" href="'+esc(googleUrl)+'" target="_blank" rel="noopener"><span class="gmark">G</span> Tutti i risultati su Google</a>'+
+    '<div class="engine-row" style="margin:10px 0 0">'+otherEngines+'</div></div>'+
+    (related.length?'<div class="chips" style="margin-bottom:16px">'+related.map(function(r){
+      return '<button class="chip" data-action="open-search" data-q="'+esc(r)+'">'+esc(r)+'</button>'}).join("")+'</div>':"")+
+    '<div id="searchResults"><div class="empty">Cerco una risposta rapida…</div></div></div>';
   var box=searchView.querySelector("#searchResults");
   var html="";
   function paint(){
     if(token!==searchToken||activeTab()!==t) return;
-    box.innerHTML=html||'<div class="empty">Nessun risultato rapido. Usa “Risultati completi” qui sopra.</div>';
+    box.innerHTML=html||'<div class="empty">Nessuna risposta rapida: tocca “Tutti i risultati su Google” qui sopra.</div>';
   }
   /* Risposta istantanea DuckDuckGo */
   fetch("https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1&skip_disambig=1")
@@ -807,18 +979,16 @@ function renderSearch(t,force){
         paint();
       }
     }).catch(function(){});
-  /* Risultati Wikipedia */
+  /* Risultati Wikipedia con titolo, sito e descrizione */
   fetch("https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(q)+"&srlimit=8&format=json&origin=*")
     .then(function(r){return r.json()})
     .then(function(d){
       var items=(d&&d.query&&d.query.search)||[];
       if(items.length){
-        html+=items.map(function(it){
+        html+='<h2 class="sec">Da Wikipedia</h2>'+items.map(function(it){
           var url="https://it.wikipedia.org/wiki/"+encodeURIComponent(it.title.replace(/ /g,"_"));
           var snip=it.snippet.replace(/<[^>]+>/g,"");
-          return '<button class="result" data-action="open-url" data-url="'+esc(url)+'">'+
-            '<div class="r-title">'+esc(it.title)+'</div><div class="r-url">'+esc(url)+'</div>'+
-            '<div class="r-snip">'+esc(snip)+'…</div></button>';
+          return resultCard(it.title,url,snip+"…");
         }).join("");
         paint();
       }
@@ -898,6 +1068,8 @@ function tabsHTML(){
 }
 function commandsHTML(){
   var rows=[
+    ["Accedi a Spotify","Porta dritto alla pagina ufficiale di accesso (anche Gmail, Instagram, YouTube…). L'accesso lo fai sul sito vero: Jarvis non vede la password."],
+    ["Cerca Spotify accesso","Come su Google: il risultato ufficiale di accesso esce in cima, con pulsante grande."],
     ["Apri YouTube","Apre un sito per nome. Funziona con qualsiasi sito: “apri bidoo”, “apri vinted.it”…"],
     ["Metti la nostra playlist","Apre La nostra playlist su Spotify, dentro Jarvis Browser."],
     ["Cerca ricette di pasta","Ricerca dentro Jarvis Browser, con risposta e risultati."],
@@ -919,6 +1091,8 @@ function howHTML(){
   '<p><b>Fuori, con un tocco,</b> si aprono i siti che lo bloccano: YouTube, Google, Gmail, Instagram, WhatsApp Web, Amazon, Bidoo, Vinted e in generale le pagine di accesso. È una protezione dei siti, non un guasto: lì fai l\'accesso normalmente, con le tue password che Jarvis <b>non vede, non salva e non inserisce mai</b>. Nessun accesso automatico viene finto.</p>'+
   '<p><b>Segnalibri, cronologia e schede</b> restano salvati solo su questo telefono. Le schede private non lasciano traccia nella cronologia.</p>'+
   '<p><b>La voce</b> usa il riconoscimento del telefono: se il microfono non parte, il browser potrebbe non concederlo a questa pagina; i comandi scritti funzionano sempre.</p>'+
+  '<p><b>La ricerca</b> mette in cima il risultato ufficiale (per esempio “Spotify accesso” porta alla pagina vera di accesso) e si appoggia a <b>Google</b> per la ricerca completa e precisa: un motore da zero non avrebbe la sua qualità.</p>'+
+  '<p><b>Pronto per unirsi a Jarvis:</b> Jarvis potrà comandare questo browser con indirizzi speciali — <b>?login=spotify</b> per l\'accesso, <b>?q=spotify+accesso</b> per cercare, <b>?open=youtube</b> per aprire un sito, <b>?cmd=apri+youtube</b> per un comando intero. Così in futuro Jarvis e Jarvis Browser saranno una cosa sola.</p>'+
   '<p>Se una pagina resta bianca dentro Jarvis Browser, quel sito sta bloccando l\'incorporamento: tocca <b>Apri fuori</b> in alto a destra.</p></div>';
 }
 
@@ -948,6 +1122,15 @@ function runCommand(raw,viaVoice){
   var via=!!viaVoice;
   function done(msg){reply(msg,via)}
   var m;
+  /* Accesso a un sito: "accedi a Spotify", "apri Instagram accesso", "fai l'accesso a Gmail" */
+  if(LOGIN_RE.test(normQ(s))){
+    var loginSite=matchSite(s);
+    if(loginSite&&!/^(cerca|trova)\b/.test(s)){
+      openUrl(loginSite.login);
+      done("Ecco la pagina ufficiale di accesso a "+loginSite.name+": tocca il pulsante grande e accedi sul sito vero. Io non vedo la tua password.");
+      return;
+    }
+  }
   /* Playlist */
   if(/(metti|riproduci|suona|apri|fammi sentire).*(nostra playlist|playlist)/.test(s)||s==="la nostra playlist"){
     openUrl(PLAYLIST_URL); done("Ecco La nostra playlist, dentro Jarvis Browser."); return;
@@ -1167,8 +1350,10 @@ function suggestionsFor(q){
   q=q.trim().toLowerCase(); if(q.length<2) return [];
   var out=[],seen={};
   function push(title,sub,url){
-    if(seen[url]||out.length>=7) return; seen[url]=1; out.push({title:title,sub:sub,url:url});
+    if(seen[url]||out.length>=8) return; seen[url]=1; out.push({title:title,sub:sub,url:url});
   }
+  var offs=officialResults(q);
+  offs.forEach(function(r){push(r.title,(r.kind==="login"?"Accesso ufficiale · ":"Sito ufficiale · ")+hostOf(r.url),r.url)});
   Object.keys(KNOWN).forEach(function(k){
     if(k.indexOf(q)===0) push(k.charAt(0).toUpperCase()+k.slice(1),KNOWN[k],KNOWN[k]);
   });
@@ -1244,6 +1429,7 @@ document.addEventListener("click",function(ev){
       if(sheetKind==="menu") $("sheetBody").innerHTML=menuHTML();
       toast("Cronologia cancellata"); break;
     case "open-url": openUrl(el.getAttribute("data-url")); break;
+    case "open-search": openUrl(searchDestination(el.getAttribute("data-q"))); break;
     case "open-url-close": closeSheet(); openUrl(el.getAttribute("data-url")); break;
     case "suggest-open": $("suggest").classList.remove("open"); openUrl(el.getAttribute("data-url")); break;
     case "try-inside": {
@@ -1311,6 +1497,56 @@ function renderSpeaker(){
   $("btnSpeaker").classList.toggle("on",store.settings.voiceReply);
 }
 
+/* ================= Ponte per Jarvis =================
+   Jarvis (oggi o quando sarà unito al browser) può comandare Jarvis Browser:
+   ?login=spotify  ?q=spotify+accesso  ?open=youtube  ?cmd=apri+youtube
+   oppure window.JarvisBrowser.login("spotify") / .search(...) / .open(...) / .command(...)
+   oppure postMessage {jarvisBrowser:"login",value:"spotify"} da una pagina che lo contiene.
+   Nessuna password passa mai da qui: solo nomi di siti, ricerche e comandi. */
+function bridgeOpen(value){
+  var site=siteByName(value);
+  if(site){openUrl(site.home);return site.name}
+  openInput(value);return value;
+}
+function bridgeLogin(value){
+  var site=siteByName(value);
+  if(site){openUrl(site.login);reply("Pagina ufficiale di accesso a "+site.name+": tocca il pulsante grande e accedi sul sito vero.",false);return site.name}
+  openUrl(searchDestination(value+" accesso"));return value;
+}
+window.JarvisBrowser={
+  version:2,
+  search:function(q){openUrl(searchDestination(String(q||"")))},
+  open:function(v){return bridgeOpen(String(v||""))},
+  login:function(v){return bridgeLogin(String(v||""))},
+  command:function(c){runCommand(String(c||""),false)},
+  sites:function(){return SITES.map(function(x){return x.name})}
+};
+window.addEventListener("message",function(ev){
+  var d=ev.data;
+  if(!d||typeof d!=="object"||!d.jarvisBrowser) return;
+  var v=String(d.value||"");
+  if(d.jarvisBrowser==="login") bridgeLogin(v);
+  else if(d.jarvisBrowser==="open") bridgeOpen(v);
+  else if(d.jarvisBrowser==="search") openUrl(searchDestination(v));
+  else if(d.jarvisBrowser==="command") runCommand(v,false);
+});
+function bridgeFromUrl(){
+  var params=new URLSearchParams(location.search);
+  if(location.hash.length>1&&location.hash.indexOf("=")>0){
+    var hp=new URLSearchParams(location.hash.slice(1));
+    hp.forEach(function(v,k){if(!params.has(k))params.set(k,v)});
+  }
+  var cmd=params.get("cmd")||params.get("comando");
+  var login=params.get("login")||params.get("accesso");
+  var open=params.get("open")||params.get("apri")||params.get("url");
+  var q=params.get("q")||params.get("cerca")||params.get("search");
+  if(cmd){runCommand(cmd,false);return true}
+  if(login){bridgeLogin(login);return true}
+  if(open){bridgeOpen(open);return true}
+  if(q){openUrl(searchDestination(q));return true}
+  return false;
+}
+
 /* ================= Avvio ================= */
 (function init(){
   /* icone pulsanti fissi */
@@ -1343,6 +1579,7 @@ function renderSpeaker(){
   }
   if(!restored) newTab("jarvis:home");
   else renderAll();
+  bridgeFromUrl();
   setInterval(function(){var t=activeTab();if(t&&t.mode==="home"&&document.activeElement!==$("omniInput"))renderHome()},60000);
 })();
 </script>
