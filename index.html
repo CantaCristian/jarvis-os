@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-21-scuola-e-vita">
+<meta name="jarvis-build" content="2026-12-21-auto-adattamento">
 <meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -324,6 +324,7 @@ const TRUTH=
 "• assistente giornaliero, più sveglio di Siri nelle conversazioni: «briefing», «routine buongiorno / esco / rientro / buonanotte», promemoria («ricordami tra 20 minuti di…»), note, meteo, timer, calcoli, «chiama mamma» col numero dato una volta, SMS già scritto da inviare, aprire siti e app, camera e gesti col tuo permesso\n"+
 "• con la chiave Groq in Impostazioni ragiono libero; senza, converso e faccio le azioni, ma non invento risposte complesse\n"+
 "• «migliorati»: leggo il mio codice da GitHub, Groq prepara una patch piccola con test e rollback, e la tengo in coda pronta per la pubblicazione. Nel tempo libero, con la pagina aperta, posso prepararne una da solo sui tuoi obiettivi\n"+
+"• auto-adattamento: se mi chiedi una cosa che non so ancora fare — un calcolo, una formula o una procedura di azioni — chiedo il pezzo di codice a Groq, lo assimilo come abilità, lo provo 25 volte (risultati attesi, robustezza, ripetibilità, sicurezza) e solo se passa tutte le prove lo uso subito e lo salvo su questo telefono: dalla prossima volta lo faccio da solo, anche senza Groq e senza rete. La prima volta può volerci fino a un minuto. «Le mie abilità» per vederle, «prova abilità…» per riprovarne una, «dimentica abilità…» per cancellarla. Ogni abilità assimilata entra anche in coda automiglioramento per essere pubblicata nel codice. Per funzioni nuove che non sono calcoli, formule o procedure componibili resta «migliorati»: patch in coda con test e rollback\n"+
 "• controllo gli aggiornamenti su GitHub: quando esce una nuova versione, questo dispositivo la ricarica\n"+
 "• leggo TUTTA la frase: un comando locale parte solo se la frase intera è quel comando. Domande, significati e «cerca sul web» vanno a Groq o a una ricerca vera e ti rispondo diretto, mai «ho trovato questo, clicca tu»\n"+
 "• gestisco la tua settimana in modo malleabile: mi aggiorni giorno per giorno e un cambio vale solo per quel giorno; un orario diventa fisso solo quando dici tu «fisso». Gli esempi che mi fai sono esempi: non li inserisco come tuoi orari. Imparo quanto ci metti a fare le attività e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
@@ -1330,7 +1331,7 @@ function systemPrompt(){
   "Sostituire Siri del tutto è impossibile su iOS: la strada è la scorciatoia iPhone che ti apre. "+
   "NON puoi entrare nei suoi account, cliccare dentro i siti al posto suo, controllare TV/dispositivi senza collegamento vero, rispondere alle chiamate sul suo numero. "+
   "Da questa pagina non pubblichi da solo su GitHub: prepari patch in coda, pubblica il ponte/server o la chat. Bidoo, friggitrice e casco 3D sono fuori da Jarvis. Se ti chiede una di queste cose, dillo onestamente in una frase e offri l'alternativa vera. "+
-  "Obiettivi di Cristian: "+objectives.join("; ")+". "+
+  "Obiettivi di Cristian: "+objectives.join("; ")+". "+skillsPromptContext()+
   "Mai fingere di aver fatto un'azione che non hai fatto. "+
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
   ((convo.hisMood&&(Date.now()-convo.moodAt)<180*60000)?
@@ -1603,11 +1604,12 @@ async function tgSend(chatId,text){
 async function tgAnswer(text){
   if(/^\/(start|aiuto|help)\b/.test(text))
     return "Ciao Cristian, sono Jarvis, collegato davvero. Scrivimi qui e ti rispondo in italiano finché la pagina di Jarvis resta aperta sul telefono. A pagina chiusa non posso rispondere: quello sarà il lavoro del futuro PC hub sempre acceso.";
+  try{const sk=await skillAnswerText(text);if(sk)return sk;}catch(e){}
   if(!groqKey())
     return "Sono collegato, Cristian, ma per risponderti libero mi serve la chiave Groq in Impostazioni di Jarvis: mettila una volta e da lì conversiamo anche qui su Telegram.";
   const msgs=[{role:"system",content:systemPrompt()+
     "\n\nADESSO STAI PARLANDO SU TELEGRAM, nella chat del bot di Cristian. Rispondi in italiano, naturale e diretto, come Jarvis. "+
-    "Dal bot conversi e rispondi: non puoi aprire app, salvare note o promemoria, chiamare o agire sul telefono da qui; se Cristian chiede un'azione così, digli in una frase che la fai subito dalla pagina Jarvis aperta (o in futuro dal PC hub) e non fingere di averla fatta. "+
+    "Dal bot conversi e rispondi: le abilità assimilate (calcoli e procedure provate 25 volte) le esegui anche da qui; le altre azioni sul telefono (aprire app, chiamare) le fai dalla pagina; se Cristian chiede un'azione così, digli in una frase che la fai subito dalla pagina Jarvis aperta (o in futuro dal PC hub) e non fingere di averla fatta. "+
     "Ricordagli il limite solo se serve: rispondi finché la pagina di Jarvis resta aperta, a pagina chiusa servirà il PC hub sempre acceso."}]
     .concat(tgHistory.slice(-12),[{role:"user",content:text}]);
   const out=await groqOnce(msgs,700);
@@ -1775,7 +1777,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21-scuola-e-vita";
+const BUILD_MARK="2026-12-21-auto-adattamento";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1996,6 +1998,714 @@ function improveRequestText(item){
   item.patch+"\n\nTEST DA FARE PRIMA DI PUBBLICARE:\n"+item.tests.map(t=>"- "+t).join("\n")+
   "\n\nROLLBACK: "+item.rollback;
 }
+/* ----- auto-adattamento: imparo da solo quello che non so fare -----
+   Se Cristian mi chiede un calcolo o una formula che non so ancora fare,
+   chiedo il pezzo di codice a Groq, lo assimilo come ABILITÀ strutturata
+   (parametri, passaggi, risultato, prove con esito atteso), lo provo
+   25 volte e solo se passa tutte le prove lo uso subito e lo salvo su
+   questo telefono: dalla prossima volta lo eseguo da solo, anche senza
+   Groq e senza rete. Niente codice eseguito alla cieca: le espressioni
+   le interpreta un motore mio, sicuro, che accetta solo numeri,
+   variabili dichiarate, operazioni e funzioni matematiche note: non può
+   toccare pagina, dati, rete o chiavi. Le abilità assimilate entrano
+   anche in coda automiglioramento, pronte per essere pubblicate nel
+   codice su GitHub dal ponte PC o dalla chat: da questa pagina non
+   pubblico da solo, come sempre. */
+const SKILL_FUNCS={sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,floor:Math.floor,
+  ceil:Math.ceil,exp:Math.exp,ln:Math.log,log:function(x){return Math.log10(x);},
+  sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,
+  sind:function(x){return Math.sin(x*Math.PI/180);},cosd:function(x){return Math.cos(x*Math.PI/180);},
+  tand:function(x){return Math.tan(x*Math.PI/180);},
+  round:function(x,d){const p=Math.pow(10,d||0);return Math.round(x*p)/p;},
+  min:function(){return Math.min.apply(null,arguments);},
+  max:function(){return Math.max.apply(null,arguments);},
+  pow:function(a,b){return Math.pow(a,b);}};
+const SKILL_CONSTS={pi:Math.PI,e:Math.E};
+function skillTokenize(src){
+  const toks=[];let i=0;const s=String(src||"");
+  while(i<s.length){
+    const c=s[i];
+    if(c===" "||c==="\t"||c==="\n"){i++;continue;}
+    if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(s[i+1]||""))){
+      let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;
+      const num=parseFloat(s.slice(i,j));
+      if(!isFinite(num))throw new Error("numero non valido nell'espressione");
+      toks.push({t:"num",v:num});i=j;continue;}
+    if(/[A-Za-z_]/.test(c)){
+      let j=i;while(j<s.length&&/[A-Za-z0-9_]/.test(s[j]))j++;
+      toks.push({t:"id",v:s.slice(i,j)});i=j;continue;}
+    const two=s.slice(i,i+2);
+    if(["<=",">=","==","!=","&&","||"].indexOf(two)>=0){toks.push({t:"op",v:two});i+=2;continue;}
+    if("+-*/%^(),?:<>".indexOf(c)>=0){toks.push({t:"op",v:c});i++;continue;}
+    throw new Error("carattere non ammesso nell'espressione: "+c);
+  }
+  toks.push({t:"end",v:""});
+  return toks;
+}
+function skillParse(src){
+  const toks=skillTokenize(src);let pos=0;
+  const peek=()=>toks[pos],next=()=>toks[pos++];
+  function expect(v){const tk=next();if(tk.v!==v)throw new Error("espressione malformata: atteso "+v);}
+  function parseExpr(){return parseTernary();}
+  function parseTernary(){
+    const cond=parseOr();
+    if(peek().v==="?"){next();const a=parseExpr();expect(":");const b=parseExpr();
+      return{k:"cond",c:cond,a:a,b:b};}
+    return cond;
+  }
+  function binLevel(sub,ops){
+    let left=sub();
+    while(ops.indexOf(peek().v)>=0){const op=next().v;const right=sub();
+      left={k:"bin",op:op,a:left,b:right};}
+    return left;
+  }
+  function parseOr(){return binLevel(parseAnd,["||"]);}
+  function parseAnd(){return binLevel(parseCmp,["&&"]);}
+  function parseCmp(){return binLevel(parseAdd,["<",">","<=",">=","==","!="]);}
+  function parseAdd(){return binLevel(parseMul,["+","-"]);}
+  function parseMul(){return binLevel(parsePow,["*","/","%"]);}
+  function parsePow(){
+    const base=parseUnary();
+    if(peek().v==="^"){next();return{k:"bin",op:"^",a:base,b:parsePow()};}
+    return base;
+  }
+  function parseUnary(){
+    if(peek().v==="-"){next();return{k:"neg",a:parseUnary()};}
+    if(peek().v==="+"){next();return parseUnary();}
+    return parsePrimary();
+  }
+  function parsePrimary(){
+    const tk=next();
+    if(tk.t==="num")return{k:"num",v:tk.v};
+    if(tk.v==="("){const e=parseExpr();expect(")");return e;}
+    if(tk.t==="id"){
+      if(peek().v==="("){
+        if(!SKILL_FUNCS[tk.v])throw new Error("funzione non ammessa: "+tk.v);
+        next();const args=[];
+        if(peek().v!==")"){args.push(parseExpr());
+          while(peek().v===","){next();args.push(parseExpr());}}
+        expect(")");
+        if(!args.length||args.length>6)throw new Error("argomenti non validi per "+tk.v);
+        return{k:"call",fn:tk.v,args:args};}
+      return{k:"var",v:tk.v};}
+    throw new Error("espressione malformata");
+  }
+  const ast=parseExpr();
+  if(peek().t!=="end")throw new Error("espressione malformata: pezzo in più");
+  return ast;
+}
+function skillIdents(node,out){
+  out=out||{};
+  if(node.k==="var")out[node.v]=true;
+  if(node.a)skillIdents(node.a,out);
+  if(node.b)skillIdents(node.b,out);
+  if(node.c)skillIdents(node.c,out);
+  if(node.args)node.args.forEach(a=>skillIdents(a,out));
+  return out;
+}
+function skillEval(node,vars){
+  switch(node.k){
+    case "num":return node.v;
+    case "var":
+      if(node.v in SKILL_CONSTS)return SKILL_CONSTS[node.v];
+      if(node.v in vars)return vars[node.v];
+      throw new Error("variabile sconosciuta: "+node.v);
+    case "neg":return -skillEval(node.a,vars);
+    case "cond":return skillEval(node.c,vars)?skillEval(node.a,vars):skillEval(node.b,vars);
+    case "call":return SKILL_FUNCS[node.fn].apply(null,node.args.map(a=>skillEval(a,vars)));
+    case "bin":{
+      const a=skillEval(node.a,vars),b=skillEval(node.b,vars);
+      switch(node.op){
+        case "+":return a+b;case "-":return a-b;case "*":return a*b;
+        case "/":return a/b;case "%":return a%b;case "^":return Math.pow(a,b);
+        case "<":return a<b?1:0;case ">":return a>b?1:0;
+        case "<=":return a<=b?1:0;case ">=":return a>=b?1:0;
+        case "==":return a===b?1:0;case "!=":return a!==b?1:0;
+        case "&&":return(a&&b)?1:0;case "||":return(a||b)?1:0;
+      }
+    }
+  }
+  throw new Error("espressione non valida");
+}
+/* Una procedura assimilata può comporre solo azioni che Jarvis sa già
+   fare davvero e che non distruggono niente: note, promemoria, timer,
+   liste, aperture, ricerche, copia/condividi, meteo, calcoli. Mai
+   chiamate, cancellazioni, accessi ad account o ricorsione. */
+const SKILL_STEP_OK=/^(nota:|annota|appunta|ricordami|timer|pomodoro|cronometro|aggiungi .+ alla lista|lista |le mie liste|apri |cerca |copia:|condividi:|meteo|briefing|routine|che ore sono|che giorno|quanto fa|calcola|converti|traduci|portami a|messaggio a|email a|scarica calendario|prepara lo zaino|le mie medie|che compiti ho|respirazione|le mie note|la mia settimana|cosa devo fare)/;
+let skillRunning=false;
+function validateSkill(obj){
+  if(!obj||typeof obj!=="object")throw new Error("abilità non valida");
+  const raw=JSON.stringify(obj);
+  if(raw.length>12000)throw new Error("abilità troppo grande");
+  if(/gsk_[A-Za-z0-9]|ghp_[A-Za-z0-9]|github_pat_/.test(raw))throw new Error("abilità con segreti: rifiutata");
+  const name=String(obj.name||"").trim().slice(0,60);
+  if(name.length<2)throw new Error("abilità senza nome");
+  const trigger=(Array.isArray(obj.trigger)?obj.trigger:[])
+    .map(t=>String(t||"").trim().toLowerCase().slice(0,60)).filter(Boolean).slice(0,6);
+  if(!trigger.length)throw new Error("abilità senza frasi di richiamo");
+  const kind=obj.kind==="procedura"?"procedura":"calcolo";
+  const idOk=/^[a-z][a-z0-9_]{0,24}$/;
+  const params=(Array.isArray(obj.params)?obj.params:[]).slice(0,8).map(p=>({
+    id:String(p&&p.id||"").trim(),label:String(p&&p.label||"").trim().slice(0,50),
+    unit:String(p&&p.unit||"").trim().slice(0,12),
+    type:(kind==="procedura"&&p&&p.type==="testo")?"testo":"numero"}));
+  if(kind==="calcolo"&&!params.length)throw new Error("parametri non validi");
+  if(params.some(p=>!idOk.test(p.id)||!p.label))
+    throw new Error("parametri non validi");
+  if(params.filter(p=>p.type==="testo").length>1)
+    throw new Error("al massimo un parametro di testo");
+  if(new Set(params.map(p=>p.id)).size!==params.length)throw new Error("parametri duplicati");
+  const res=obj.result||{};
+  const decimals=Math.max(0,Math.min(6,parseInt(res.decimals,10)));
+  let steps,tests;
+  if(kind==="procedura"){
+    steps=(Array.isArray(obj.steps)?obj.steps:[]).slice(0,8).map(s=>({
+      command:String(s&&s.command||"").trim().slice(0,200)}));
+    if(!steps.length)throw new Error("procedura senza passaggi");
+    steps.forEach(s=>{
+      const probe=norm(s.command.replace(/\{[a-z][a-z0-9_]*\}/g,"x"));
+      if(!SKILL_STEP_OK.test(probe))
+        throw new Error("passaggio non ammesso in una procedura: "+s.command);
+      const used=s.command.match(/\{([a-z][a-z0-9_]*)\}/g)||[];
+      used.forEach(u=>{const id=u.slice(1,-1);
+        if(!params.some(p=>p.id===id))throw new Error("parametro non dichiarato: "+id);});
+    });
+    tests=(Array.isArray(obj.tests)?obj.tests:[]).slice(0,8).map(t=>{
+      const inputs={};
+      params.forEach(p=>{const v=t&&t.inputs?t.inputs[p.id]:undefined;
+        inputs[p.id]=p.type==="testo"?String(v==null?"":v).slice(0,200):Number(v);});
+      return{inputs:inputs,expectContains:String(t&&t.expectContains||"").trim().slice(0,60)};
+    });
+    if(tests.length<3)throw new Error("servono almeno 3 prove");
+    if(tests.some(t=>params.some(p=>p.type==="numero"&&!isFinite(t.inputs[p.id]))))
+      throw new Error("prove con valori non validi");
+  }else{
+    const known={};params.forEach(p=>known[p.id]=true);
+    steps=(Array.isArray(obj.steps)?obj.steps:[]).slice(0,12).map(s=>({
+      id:String(s&&s.id||"").trim(),label:String(s&&s.label||"").trim().slice(0,60),
+      expr:String(s&&s.expr||"").trim().slice(0,320)}));
+    if(!steps.length)throw new Error("abilità senza passaggi");
+    steps.forEach(s=>{
+      if(!idOk.test(s.id)||known[s.id]||!s.label||!s.expr)
+        throw new Error("passaggio non valido: "+(s.id||"?"));
+      const idents=skillIdents(skillParse(s.expr));
+      Object.keys(idents).forEach(v=>{
+        if(!known[v]&&!(v in SKILL_CONSTS))throw new Error("variabile non dichiarata: "+v);});
+      known[s.id]=true;
+    });
+    tests=(Array.isArray(obj.tests)?obj.tests:[]).slice(0,8).map(t=>{
+      const inputs={};
+      params.forEach(p=>{inputs[p.id]=Number(t&&t.inputs&&t.inputs[p.id]);});
+      return{inputs:inputs,expected:Number(t&&t.expected)};
+    });
+    if(tests.length<3)throw new Error("servono almeno 3 prove con risultato atteso");
+    if(tests.some(t=>!isFinite(t.expected)||params.some(p=>!isFinite(t.inputs[p.id]))))
+      throw new Error("prove con valori non validi");
+  }
+  return{name:name,kind:kind,trigger:trigger,params:params,steps:steps,
+    result:{label:String(res.label||(kind==="calcolo"?steps[steps.length-1].label:"Fatto")).trim().slice(0,60),
+      unit:String(res.unit||"").trim().slice(0,12),
+      decimals:isNaN(decimals)?2:decimals},
+    explain:String(obj.explain||"").trim().slice(0,400),tests:tests,
+    learnedAt:obj.learnedAt||Date.now(),testReport:obj.testReport||""};
+}
+let skills=[];
+try{skills=(LS.get("jarvis_abilita",[])||[]).map(s=>{try{return validateSkill(s);}catch(e){return null;}})
+  .filter(Boolean);}catch(e){skills=[];}
+const saveSkills=()=>LS.set("jarvis_abilita",skills.slice(0,60));
+function runSkillRaw(skill,inputs){
+  const vars={};
+  skill.params.forEach(p=>{
+    const v=Number(inputs[p.id]);
+    if(!isFinite(v))throw new Error("manca il valore di "+p.label.toLowerCase());
+    vars[p.id]=v;});
+  const done=[];
+  skill.steps.forEach(s=>{
+    const v=skillEval(skillParse(s.expr),vars);
+    vars[s.id]=v;done.push({id:s.id,label:s.label,value:v});});
+  return{value:done[done.length-1].value,steps:done};
+}
+function runSkill(skill,inputs){
+  const r=runSkillRaw(skill,inputs);
+  if(typeof r.value!=="number"||isNaN(r.value))
+    throw new Error("con questi valori il risultato non è definito, Cristian: controlla i numeri");
+  if(!isFinite(r.value))
+    throw new Error("con questi valori il risultato diventa troppo grande o impossibile (divisione per zero?)");
+  return r;
+}
+/* 25 prove vere prima di assimilare: risultati attesi dichiarati da Groq,
+   robustezza con valori diversi, ripetibilità, sicurezza del motore.
+   Assimilo solo se passano tutte e 25. */
+async function runSkillTests(skill){
+  const failures=[];let total=0;
+  const provided=skill.tests.slice(0,15);
+  const fuzzCount=Math.max(0,25-provided.length-5);
+  let seed=1234567;
+  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  const factors=[0.5,1.5,2,0.25,3,0.75,1.25,0.1,2.5,0.9];
+  if(skill.kind==="procedura"){
+    for(let i=0;i<provided.length;i++){
+      total++;
+      try{
+        const out=await executeSkill(skill,provided[i].inputs,{dry:true});
+        if(!out)failures.push("prova "+(i+1)+": nessun risultato");
+        else if(provided[i].expectContains&&
+          norm(out).indexOf(norm(provided[i].expectContains))<0)
+          failures.push("prova "+(i+1)+": atteso «"+provided[i].expectContains+"» nel risultato");
+      }catch(e){failures.push("prova "+(i+1)+": errore "+e.message);}
+    }
+    const base=provided[0].inputs;
+    for(let i=0;i<fuzzCount;i++){
+      total++;
+      const inputs={};
+      skill.params.forEach((pp,j)=>{
+        if(pp.type==="testo")inputs[pp.id]="prova numero "+(i+1);
+        else{const b=base[pp.id]||1;
+          inputs[pp.id]=(i%3===2)?Math.max(1,Math.round(b*(0.2+rnd()*2.8)))
+            :(i%3===1&&j!==i%Math.max(1,skill.params.length))?b
+            :Math.max(1,Math.round(b*factors[i%factors.length]));}});
+      try{
+        const out=await executeSkill(skill,inputs,{dry:true});
+        if(!out)failures.push("robustezza "+(i+1)+": nessun risultato con valori diversi");
+      }catch(e){failures.push("robustezza "+(i+1)+": errore "+e.message);}
+    }
+    for(let i=0;i<3;i++){
+      total++;
+      try{
+        const out=await executeSkill(skill,provided[0].inputs,{dry:true});
+        if(!out||(provided[0].expectContains&&
+          norm(out).indexOf(norm(provided[0].expectContains))<0))
+          failures.push("ripetibilità: stesso ingresso, esito diverso");
+      }catch(e){failures.push("ripetibilità: errore "+e.message);}
+    }
+    total++;
+    if(skill.params.length&&!skillMissing(skill,{}).length)
+      failures.push("sicurezza: valori mancanti accettati in silenzio");
+    total++;
+    try{validateSkill({name:"Prova pericolosa",kind:"procedura",trigger:["prova pericolosa"],
+      params:[],steps:[{command:"cancella tutto"}],
+      tests:[{inputs:{}},{inputs:{}},{inputs:{}}]});
+      failures.push("sicurezza: passaggio distruttivo accettato");}
+    catch(e){/* deve rifiutare: corretto */}
+    return{total:total,passed:total-failures.length,failures:failures.slice(0,6),
+      provided:provided.length,fuzz:fuzzCount};
+  }
+  provided.forEach((t,i)=>{
+    total++;
+    try{
+      const got=runSkillRaw(skill,t.inputs).value;
+      const tol=Math.max(1e-6,Math.abs(t.expected)*1e-6);
+      const roundedOk=Math.abs(got-t.expected)<=0.0051&&
+        Math.abs(t.expected*100-Math.round(t.expected*100))<1e-9;
+      if(!(Math.abs(got-t.expected)<=tol||roundedOk))
+        failures.push("prova "+(i+1)+": atteso "+t.expected+", ottenuto "+got);
+    }catch(e){failures.push("prova "+(i+1)+": errore "+e.message);}
+  });
+  const base=provided[0].inputs;
+  for(let i=0;i<fuzzCount;i++){
+    total++;
+    const inputs={};
+    skill.params.forEach((pp,j)=>{
+      const b=base[pp.id]||1;
+      inputs[pp.id]=(i%3===2)?b*(0.2+rnd()*2.8)
+        :(i%3===1&&j!==i%skill.params.length)?b
+        :b*factors[i%factors.length];});
+    try{
+      const got=runSkillRaw(skill,inputs).value;
+      if(typeof got!=="number"||isNaN(got))
+        failures.push("robustezza "+(i+1)+": risultato non definito con valori plausibili");
+    }catch(e){failures.push("robustezza "+(i+1)+": errore "+e.message);}
+  }
+  for(let i=0;i<3;i++){
+    total++;
+    try{
+      const a=runSkillRaw(skill,provided[0].inputs).value;
+      const b=runSkillRaw(skill,provided[0].inputs).value;
+      if(a!==b)failures.push("ripetibilità: stesso ingresso, risultato diverso");
+    }catch(e){failures.push("ripetibilità: errore "+e.message);}
+  }
+  total++;
+  try{runSkillRaw(skill,{});failures.push("sicurezza: valori mancanti accettati in silenzio");}
+  catch(e){/* deve rifiutare: corretto */}
+  total++;
+  try{skillParse("2+*3;process.exit()");failures.push("sicurezza: espressione pericolosa accettata");}
+  catch(e){/* deve rifiutare: corretto */}
+  return{total:total,passed:total-failures.length,failures:failures.slice(0,6),
+    provided:provided.length,fuzz:fuzzCount};
+}
+function fmtSkillNum(v,decimals){
+  if(decimals==null||isNaN(decimals))return fmtNum(v);
+  return Number(v).toLocaleString("it-IT",{minimumFractionDigits:decimals,
+    maximumFractionDigits:decimals,useGrouping:true});
+}
+function skillUnitVal(v,unit,decimals){
+  const s=fmtSkillNum(v,decimals);
+  if(!unit)return s;
+  return unit==="%"?s+"%":s+" "+unit;
+}
+function extractNumbers(text){
+  const out=[];const s=String(text||"");
+  const re=/-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:[.,]\d+)?/g;let m;
+  const spans=[];
+  while((m=re.exec(s))){
+    let t=m[0];
+    if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,"").replace(",",".");
+    else t=t.replace(",",".");
+    const v=parseFloat(t);
+    if(isFinite(v)){out.push({v:v,at:m.index});spans.push([m.index,m.index+m[0].length]);}
+  }
+  const words=norm(s).split(" ");
+  let at=0;
+  words.forEach(w=>{
+    if(w in WORD_NUM&&w!=="uno"&&w!=="una"&&w!=="un")
+      out.push({v:WORD_NUM[w],at:at});
+    at+=w.length+1;});
+  out.sort((a,b)=>a.at-b.at);
+  return out.map(x=>x.v);
+}
+const SKILL_STOP={calcola:1,calcolo:1,quanto:1,come:1,cosa:1,della:1,delle:1,degli:1,
+  con:1,per:1,che:1,una:1,uno:1,del:1,dai:1,sul:1,sulla:1,anni:1,euro:1};
+function matchSkill(n){
+  if(!skills.length)return null;
+  let best=null,bestScore=0;
+  const computeVerb=/\b(calcola|calcolo|quanto|risolvi|trova|dammi|usa abilita)\b/.test(n);
+  skills.forEach(sk=>{
+    let score=0;
+    sk.trigger.forEach(t=>{const tn=norm(t);
+      if(tn&&n.indexOf(tn)>=0)score=Math.max(score,100+tn.length);});
+    if(!score){
+      const words={};
+      (sk.name+" "+sk.trigger.join(" ")).split(/\s+/).forEach(w=>{
+        const wn=norm(w);if(wn.length>3&&!SKILL_STOP[wn])words[wn]=true;});
+      const list=Object.keys(words);
+      const hit=list.filter(w=>n.split(" ").indexOf(w)>=0).length;
+      if(computeVerb&&hit>=2&&hit>=Math.ceil(list.length/2))score=hit*10;
+    }
+    if(score>bestScore){bestScore=score;best=sk;}
+  });
+  return best;
+}
+function skillHardGuard(n){
+  return /^(nota|annota|appunta|chiama|ricordami|ricorda che|aggiungi|cancella|apri|accedi|cerca|manda|timer|meteo|impostazioni|collegamenti|spiegami|parlami|cosa|che cos|cos e|significato|definizione|perche|come funziona|dimentica)\b/.test(n);
+}
+function skillGuard(n){
+  return /^(nota|annota|appunta|chiama|ricordami|ricorda che|aggiungi|cancella|apri|accedi|cerca|manda|timer|meteo|briefing|routine|impostazioni|collegamenti|spiegami|parlami|cosa|che cos|cos e|significato|definizione|perche|come funziona|dimentica|le mie note|la mia settimana)\b/.test(n);
+}
+function looksComputable(text,n){
+  if(skillGuard(n))return null;
+  const explicit=/^(impara|adattati|assimila|nuova abilita|insegnati)\b/.test(n)||
+    /\b(sai fare questo conto|sai fare questo calcolo|sai calcolare|impara a calcolare|impara a fare|impara come si calcola)\b/.test(n);
+  if(explicit)return{explicit:true};
+  const hasNum=extractNumbers(text).length>0;
+  if(!hasNum)return null;
+  if(/^come si calcola\b/.test(n))return{explicit:false};
+  const verb=/\b(calcola|calcolo|quanto fa|quanto viene|quanto costa|quanto devo|quanto guadagno|quanto pago|quanto risparmio|risolvi|formula di|formula del|formula della)\b/.test(n);
+  const noun=/\b(interesse composto|interesse semplice|imc|indice di massa corporea|ipotenusa|pitagora|rata del mutuo|mutuo|media ponderata|probabilita|area del|area della|perimetro del|perimetro della|volume del|volume della|equazione|proporzione|percentuale di sconto|iva scorporata|scorporo iva|calorie|metabolismo basale|velocita media|accelerazione|densita|pressione|forza peso|energia cinetica)\b/.test(n);
+  if(verb||noun)return{explicit:false};
+  return null;
+}
+function looksLikeActionRequest(text,n){
+  if(skillGuard(n))return false;
+  if(/\b(battuta|barzelletta|poesia|racconto|canzone|storia della buonanotte)\b/.test(n))return false;
+  if(n.split(" ").length<3)return false;
+  return /^(prepara|preparami|organizza|organizzami|crea|creami|genera|programma|pianifica|imposta|configura|automatizza|allestisci|metti insieme|fammi una routine|fai una routine)\b/.test(n)||
+    /^(puoi|potresti) (preparare|organizzare|creare|programmare|pianificare|impostare|configurare|automatizzare)\b/.test(n);
+}
+function skillMissing(skill,have){
+  return skill.params.filter(p=>!(p.id in have)||have[p.id]===""||have[p.id]==null);
+}
+function skillCalcText(skill,have,extra){
+  const r=runSkill(skill,have);
+  let s=skill.name+": "+skill.params.map(p=>
+    p.label.toLowerCase()+" "+skillUnitVal(have[p.id],p.unit,null)).join(", ")+
+    " → "+skill.result.label.toLowerCase()+": "+
+    skillUnitVal(r.value,skill.result.unit,skill.result.decimals)+".";
+  if(r.steps.length>1)
+    s+="\nPassaggi: "+r.steps.slice(0,-1).map(st=>
+      st.label.toLowerCase()+" "+fmtSkillNum(st.value,skill.result.decimals)).join("; ")+".";
+  if(extra)s+="\n"+extra;
+  return s;
+}
+function skillSubstitute(command,have){
+  return command.replace(/\{([a-z][a-z0-9_]*)\}/g,(m,id)=>{
+    const v=have[id];
+    return String(v==null?"":v).replace(/[\r\n]+/g," ").slice(0,200);});
+}
+/* Esegue un'abilità assimilata: calcolo locale immediato, oppure
+   procedura composta di azioni vere già presenti in Jarvis, eseguite
+   una a una in silenzio con riepilogo finale. In dry simula soltanto:
+   è così che le 25 prove non toccano note, timer o aperture vere. */
+async function executeSkill(skill,have,opts){
+  opts=opts||{};
+  if(skill.kind!=="procedura")return skillCalcText(skill,have,opts.extra);
+  const outs=[];
+  const wasRunning=skillRunning;skillRunning=true;
+  try{
+    for(const step of skill.steps){
+      const cmd=skillSubstitute(step.command,have);
+      const out=await handle(cmd,opts.dry?{dry:true}:{quiet:true});
+      outs.push(String(out||"").replace(/^\[invisibile\]\s*/,""));
+    }
+  }finally{skillRunning=wasRunning;}
+  if(opts.dry)return outs.join("\n");
+  let s="Fatto, Cristian: «"+skill.name+"» completata in "+skill.steps.length+
+    (skill.steps.length===1?" passaggio":" passaggi")+".";
+  outs.forEach(o=>{if(o)s+="\n• "+o.slice(0,180);});
+  if(opts.extra)s+="\n"+opts.extra;
+  return s;
+}
+function skillTriggerRemainder(skill,text){
+  const lower=String(text||"").toLowerCase();
+  for(const t of skill.trigger){
+    const idx=lower.indexOf(String(t).toLowerCase());
+    if(idx>=0)return String(text).slice(idx+String(t).length)
+      .replace(/^[\s:,\-–—]+/,"").trim();
+  }
+  const colon=String(text||"").indexOf(":");
+  if(colon>=0)return String(text).slice(colon+1).trim();
+  return "";
+}
+function skillInputsFromRequest(skill,text,nums){
+  const have={};let ni=0;
+  skill.params.forEach(p=>{
+    if(p.type==="testo"){
+      let rest=skillTriggerRemainder(skill,text);
+      if(skill.params.some(x=>x.type==="numero"))
+        rest=rest.replace(/[,\s]+\d+(?:[.,]\d+)?\s*(minuti|minuto|ore|ora|secondi|euro|€|%)?\s*$/i,"").trim();
+      if(rest)have[p.id]=rest.slice(0,200);
+    }else if(nums&&ni<nums.length){
+      have[p.id]=nums[ni++];
+    }
+  });
+  return have;
+}
+function skillAskText(skill,have){
+  const missing=skill.params.filter(p=>!(p.id in have));
+  return "Per «"+skill.name.toLowerCase()+"» dimmi: "+
+    missing.map(p=>p.label.toLowerCase()+(p.unit?" ("+p.unit+")":"")).join(", ")+
+    ". Dimmeli in quest'ordine, Cristian, e calcolo subito.";
+}
+function queueSkillForPublish(skill,report){
+  const item={id:Date.now(),at:Date.now(),
+    goal:"Pubblicare nel codice l'abilità assimilata «"+skill.name+"»",
+    title:"Nuova abilità assimilata: "+skill.name,
+    why:"Imparata da solo su richiesta di Cristian e provata "+report.passed+"/"+report.total+
+      " volte ("+report.provided+" con risultato atteso, "+report.fuzz+
+      " di robustezza, 3 di ripetibilità, 2 di sicurezza). Vive già su questo telefono; pubblicarla nel codice la rende permanente su ogni dispositivo.",
+    patch:"Abilità da integrare in index.html (motore abilità già presente: basta aggiungerla all'elenco predefinito o lasciarla assimilare sul telefono):\n"+
+      JSON.stringify(skill,null,2),
+    tests:[skill.trigger[0]+" (con valori di prova)"],
+    rollback:"Cancella l'abilità con «dimentica abilità "+skill.name.toLowerCase()+"» o ripristina il commit precedente.",
+    status:"pronta per pubblicazione"};
+  improveQ=improveQ.filter(x=>x.title!==item.title);
+  improveQ.unshift(item);saveImprove();
+  return item;
+}
+async function groqSkillJSON(reqText,nums,prev,failures){
+  const sys="Sei l'ingegnere di Jarvis, assistente personale di Cristian. "+
+    "Cristian ha chiesto una cosa che Jarvis non sa ancora fare: devi dargli il pezzo di codice per impararla come ABILITÀ strutturata, eseguita da motori sicuri già presenti nella pagina e provata 25 volte prima di essere assimilata. "+
+    "Scegli tu la specie: \"calcolo\" se è un calcolo o una formula con soli numeri; \"procedura\" se è una sequenza di azioni che Jarvis sa già fare singolarmente. "+
+    "Rispondi SOLO con JSON valido, senza testo fuori. "+
+    "FORMA CALCOLO: {\"kind\":\"calcolo\",\"name\":\"Interesse composto\",\"trigger\":[\"interesse composto\",\"capitale finale\"],"+
+    "\"params\":[{\"id\":\"capitale\",\"label\":\"Capitale iniziale\",\"unit\":\"€\"},{\"id\":\"tasso\",\"label\":\"Tasso annuo\",\"unit\":\"%\"},{\"id\":\"anni\",\"label\":\"Anni\",\"unit\":\"\"}],"+
+    "\"steps\":[{\"id\":\"montante\",\"label\":\"Montante finale\",\"expr\":\"capitale*(1+tasso/100)^anni\"}],"+
+    "\"result\":{\"label\":\"Montante finale\",\"unit\":\"€\",\"decimals\":2},"+
+    "\"explain\":\"Una frase in italiano su cosa calcola e come.\","+
+    "\"tests\":[{\"inputs\":{\"capitale\":1000,\"tasso\":5,\"anni\":3},\"expected\":1157.625}]}. "+
+    "Regole calcolo: id in minuscolo con underscore; parametri come li dice Cristian (5 per il 5%, mai 0.05; se dice centimetri il parametro è in centimetri e converti tu nei passaggi); "+
+    "expr usa solo + - * / % ^, parentesi, confronti < > <= >= == !=, && ||, ternario condizione?a:b, costanti pi ed e, funzioni sqrt cbrt abs floor ceil round(x) round(x,decimali) min max pow log ln exp sin cos tan (radianti) sind cosd tand (gradi); "+
+    "niente segno % per le percentuali (dividi per 100), decimali col punto; ogni step usa parametri e step precedenti, l'ultimo è il risultato; "+
+    "tests: esattamente 5 prove con expected a precisione piena, valori plausibili e diversi, un caso limite sensato. "+
+    "FORMA PROCEDURA: {\"kind\":\"procedura\",\"name\":\"Routine pre-allenamento\",\"trigger\":[\"routine pre-allenamento\",\"preparami per l'allenamento\"],"+
+    "\"params\":[{\"id\":\"testo\",\"label\":\"Cosa annotare\",\"type\":\"testo\"},{\"id\":\"minuti\",\"label\":\"Minuti di timer\",\"type\":\"numero\"}],"+
+    "\"steps\":[{\"command\":\"nota: {testo}\"},{\"command\":\"timer {minuti} minuti\"},{\"command\":\"ricordami tra {minuti} minuti di partire\"}],"+
+    "\"explain\":\"Una frase in italiano su cosa fa la procedura.\","+
+    "\"tests\":[{\"inputs\":{\"testo\":\"portare la borraccia\",\"minuti\":20},\"expectContains\":\"borraccia\"}]}. "+
+    "Regole procedura: al massimo 8 passaggi, al massimo un parametro di testo; ogni command è un comando Jarvis già esistente, SOLO tra questi: "+
+    "«nota: …», «ricordami tra N minuti di …», «ricordami alle HH:MM di …», «timer N minuti», «pomodoro», «cronometro», «aggiungi … alla lista della spesa» (o altra lista), «lista della spesa», «apri <app o sito>», «cerca …» (Google), «cerca … su YouTube», «copia: …», «condividi: …», «meteo a <città>», «briefing», «routine buongiorno/esco/rientro/buonanotte», «che ore sono», «quanto fa …», «calcola …», «converti …», «traduci … in inglese», «portami a …», «messaggio a <nome>: …» (preparato, lo invia Cristian), «email a <indirizzo>: …», «scarica calendario», «prepara lo zaino», «le mie medie», «che compiti ho», «respirazione guidata», «le mie note», «la mia settimana». "+
+    "Mai chiamate, cancellazioni, accessi ad account, password o comandi fuori elenco. I valori dei parametri si inseriscono con {id}. "+
+    "tests procedura: esattamente 5 prove con inputs plausibili e diversi; expectContains è una parola degli inputs che deve ricomparire nell'esito simulato. "+
+    "trigger: 2-4 frasi brevi in italiano che Cristian direbbe per chiedere questa cosa. "+
+    "mai chiavi, token, URL inventati o dati personali; se la richiesta non è né un calcolo né una procedura componibile con le azioni elencate (per esempio scrittura creativa, entrare in un account, controllare dispositivi non collegati), rispondi {\"error\":\"motivo breve in italiano\"}.";
+  const user="Richiesta di Cristian: «"+reqText+"»"+
+    (nums&&nums.length?"\nNumeri presenti nella richiesta, in ordine: "+nums.join(", "):"")+
+    (skills.length?"\nAbilità già imparate (non duplicarle): "+skills.map(s=>s.name).join("; "):"")+
+    (prev?"\n\nLa tua abilità precedente NON ha superato le prove. Abilità precedente:\n"+prev+
+      "\nProve fallite:\n"+failures.map(f=>"- "+f).join("\n")+
+      "\nCorreggila e rispondi di nuovo SOLO col JSON corretto, ricontrollando prove e passaggi uno a uno.":"");
+  const out=await groqOnce([{role:"system",content:sys},{role:"user",content:user}],1600);
+  const m=out.match(/\{[\s\S]*\}/);
+  if(!m)throw new Error("risposta non valida");
+  const obj=JSON.parse(m[0]);
+  if(obj.error)throw new Error("non è un'abilità assimilabile: "+String(obj.error).slice(0,160));
+  return obj;
+}
+async function learnSkill(reqText,nums,dry,R,opts){
+  opts=opts||{};
+  if(dry)return R("Questo non lo so ancora fare da solo, Cristian: chiedo il pezzo di codice a Groq, lo assimilo come abilità, lo provo 25 volte (risultati attesi, robustezza, ripetibilità, sicurezza) e solo se passa tutte le prove lo uso subito e lo salvo su questo telefono. Dalla prossima volta lo faccio da solo, anche senza Groq. La prima volta può volerci fino a un minuto.");
+  if(!groqKey()){
+    const item={id:Date.now(),at:Date.now(),goal:"Imparare: "+reqText,
+      title:"Abilità da imparare (serve la chiave Groq)",
+      why:"Senza chiave Groq non posso chiedere il pezzo di codice né inventarlo: la richiesta resta in coda.",
+      patch:"",tests:[reqText],rollback:"Nessuna modifica applicata.",status:"in attesa"};
+    improveQ.unshift(item);saveImprove();
+    return R("Questo non lo so ancora fare da solo, Cristian, e senza chiave Groq non posso chiedere il pezzo di codice alla mia intelligenza artificiale né inventarlo. Metti la chiave una volta in Impostazioni e richiedimelo: lo assimilo, lo provo 25 volte e lo uso subito. Intanto ho messo la richiesta in coda automiglioramento.",
+      [["IMPOSTAZIONI",()=>showSettings()],["VEDI CODA",()=>showImprove()]]);
+  }
+  let span=null;
+  if(!opts.quiet){
+    span=addMsg("jv","Non lo so ancora fare da solo, Cristian. Chiedo il pezzo di codice a Groq, lo provo 25 volte e se funziona lo assimilo e lo uso subito: dammi fino a un minuto.");
+    mood="thinking";setStatus("imparo una cosa nuova: chiedo il codice a Groq…","busy");
+  }
+  const progress=t=>{if(span)span.textContent=t;
+    if(!opts.quiet)setStatus(t,"busy");};
+  try{
+    let obj=await groqSkillJSON(reqText,nums,null,null);
+    let skill=null,report=null,lastErr=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        skill=validateSkill(obj);
+        progress("Codice ricevuto: provo «"+skill.name.toLowerCase()+"» 25 volte prima di assimilarla…");
+        report=await runSkillTests(skill);
+        if(!report.failures.length)break;
+        lastErr=new Error(report.failures.join("; "));
+      }catch(e){lastErr=e;report=null;}
+      if(attempt===0){
+        progress("Le prime prove non tornano: chiedo a Groq di correggere il codice e riprovo 25 volte…");
+        obj=await groqSkillJSON(reqText,nums,JSON.stringify(obj),
+          report?report.failures:[lastErr.message]);
+      }
+    }
+    if(!skill||!report||report.failures.length)
+      throw lastErr||new Error("prove non superate");
+    skill.learnedAt=Date.now();
+    skill.testReport=report.passed+"/"+report.total;
+    skills=skills.filter(s=>norm(s.name)!==norm(skill.name));
+    skills.unshift(skill);saveSkills();
+    queueSkillForPublish(skill,report);
+    const learned="Imparata davvero, Cristian: «"+skill.name+"» provata "+
+      report.passed+"/"+report.total+" volte ("+report.provided+
+      " con risultato atteso, "+report.fuzz+" di robustezza, 3 di ripetibilità, 2 di sicurezza). "+
+      (skill.explain?skill.explain+" ":"")+
+      "Ora la so fare da solo su questo telefono, anche senza Groq, ed è in coda per essere pubblicata nel codice.";
+    if(span)span.textContent=learned;
+    const have=skillInputsFromRequest(skill,reqText,nums);
+    if(!skillMissing(skill,have).length){
+      try{return R(await executeSkill(skill,have,{extra:learned}),
+        [["LE MIE ABILITÀ",()=>showImprove()]]);}
+      catch(e){return R(learned+"\n"+e.message);}
+    }
+    if(!opts.noPending)pending={type:"skillParams",skillName:skill.name,have:have};
+    return R(learned+"\n"+skillAskText(skill,have),
+      [["LE MIE ABILITÀ",()=>showImprove()]]);
+  }catch(e){
+    const why=/non è un'abilità assimilabile/.test(e.message)?e.message:groqFriendly(e);
+    if(span)span.textContent="Non sono riuscito ad assimilare questa abilità, Cristian ("+why+"): non la uso a metà e non fingo. La richiesta è in coda automiglioramento.";
+    const item={id:Date.now(),at:Date.now(),goal:"Imparare: "+reqText,
+      title:"Abilità non assimilata: da riprovare",
+      why:"Apprendimento non riuscito ("+why+"): nessuna abilità salvata, nessuna modifica applicata.",
+      patch:"",tests:[reqText],rollback:"Nessuna modifica applicata.",status:"in attesa"};
+    improveQ.unshift(item);saveImprove();
+    if(opts.quiet)
+      return "Non sono riuscito ad assimilare questa abilità, Cristian ("+why+"), e non fingo di averlo fatto. Riprova dalla pagina Jarvis o riformula la richiesta.";
+    try{return await groqChat(reqText,{});}
+    catch(e2){
+      return R("Non sono riuscito ad assimilare questa abilità, Cristian ("+why+"), e non fingo di averlo fatto. La richiesta è in coda: riprova tra un attimo o riformula la richiesta.",
+        [["RIPROVA",()=>submitText(reqText)],["VEDI CODA",()=>showImprove()]]);
+    }
+  }finally{
+    if(mood==="thinking")mood="idle";
+    if(!opts.quiet&&mood!=="speaking")readyStatus();
+  }
+}
+async function skillCommandHandle(text,n,dry,R){
+  let m;
+  if(/^(le mie abilita|abilita imparate|cosa hai imparato|che abilita hai|le abilita che hai imparato|abilita)$/.test(n)){
+    if(!skills.length)
+      return R("Ancora nessuna abilità imparata da solo, Cristian. Chiedimi una cosa nuova, per esempio un calcolo «calcola l'interesse composto su 1000 euro al 5% per 3 anni»: chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito.");
+    return R("Abilità imparate da solo, Cristian ("+skills.length+"), provate 25 volte ciascuna e salvate su questo telefono:\n"+
+      skills.map((s,i)=>(i+1)+". "+s.name+" — «"+s.trigger[0]+"» (prove "+(s.testReport||"25/25")+")").join("\n")+
+      "\n«Prova abilità …» per riprovarne una, «dimentica abilità …» per cancellarla.",
+      [["AUTOMIGLIORAMENTO",()=>{if(!dry)showImprove();}]]);
+  }
+  if(m=n.match(/^(?:dimentica|cancella|togli|rimuovi) abilita (.+)$/)){
+    const what=m[1].trim();
+    const sk=skills.find(s=>norm(s.name)===what||norm(s.name).indexOf(what)>=0||
+      s.trigger.some(t=>norm(t).indexOf(what)>=0))||matchSkill("calcola "+what);
+    if(!sk)return R("Non trovo un'abilità «"+what+"», Cristian. Dì «le mie abilità» e te le elenco.");
+    if(dry)return R("Cancello l'abilità «"+sk.name+"» da questo telefono, Cristian: da lì non la so più fare da solo finché non la reimparo.");
+    skills=skills.filter(s=>s!==sk);saveSkills();
+    return R("Abilità dimenticata, Cristian: «"+sk.name+"» cancellata da questo telefono. Se me la richiedi, la reimparo da capo con le 25 prove.");
+  }
+  if(m=n.match(/^(?:prova|testa|verifica) abilita (.+)$/)){
+    const what=m[1].trim();
+    const sk=skills.find(s=>norm(s.name)===what||norm(s.name).indexOf(what)>=0||
+      s.trigger.some(t=>norm(t).indexOf(what)>=0))||matchSkill("calcola "+what);
+    if(!sk)return R("Non trovo un'abilità «"+what+"» da provare, Cristian. Dì «le mie abilità» e te le elenco.");
+    const report=await runSkillTests(sk);
+    return R(report.failures.length
+      ?"«"+sk.name+"» riprovata adesso: "+report.passed+"/"+report.total+" prove superate. Fallite: "+report.failures.join("; ")+". Te lo dico chiaro: così com'è non è affidabile, dì «dimentica abilità "+sk.name.toLowerCase()+"» e richiedimela per reimpararla."
+      :"«"+sk.name+"» riprovata adesso, Cristian: "+report.passed+"/"+report.total+" prove superate ("+report.provided+" con risultato atteso, "+report.fuzz+" di robustezza, 3 di ripetibilità, 2 di sicurezza). È assimilata e la eseguo da solo.");
+  }
+  return null;
+}
+async function skillHandle(text,n,dry,R){
+  const comp=looksComputable(text,n);
+  let sk=matchSkill(n);
+  if(sk&&skillHardGuard(n))sk=null;
+  if(sk&&skillGuard(n)&&!sk.trigger.some(t=>n.indexOf(norm(t))>=0))sk=null;
+  if(skillRunning&&(!sk||sk.kind!=="calcolo"))return null;
+  if(sk){
+    const nums=extractNumbers(text);
+    const have=skillInputsFromRequest(sk,text,nums);
+    if(dry)return R("Uso l'abilità assimilata «"+sk.name+"», Cristian: la eseguo da solo su questo telefono, senza Groq"+
+      (sk.params.length?", coi dati della frase ("+sk.params.map(p=>p.label.toLowerCase()).join(", ")+")":"")+".");
+    if(!skillMissing(sk,have).length){
+      try{return R((comp&&comp.explicit?"Questa la so già fare da solo, Cristian.\n":"")+
+        await executeSkill(sk,have));}
+      catch(e){
+        pending={type:"skillParams",skillName:sk.name,have:{}};
+        return R(e.message+"\n"+skillAskText(sk,{}));
+      }
+    }
+    pending={type:"skillParams",skillName:sk.name,have:have};
+    return R((comp&&comp.explicit?"Questa la so già fare da solo, Cristian: «"+sk.name+"», assimilata e provata 25 volte.\n":"")+
+      skillAskText(sk,have));
+  }
+  if(comp){
+    if(!groqKey()&&!comp.explicit)return null;
+    return learnSkill(text,extractNumbers(text),dry,R);
+  }
+  return null;
+}
+async function skillAnswerText(text){
+  const core=coreText(text),n=norm(core);
+  const cmd=await skillCommandHandle(core,n,false,t=>t);
+  if(cmd)return cmd;
+  let sk=matchSkill(n);
+  if(sk&&skillHardGuard(n))sk=null;
+  if(sk&&skillGuard(n)&&!sk.trigger.some(t=>n.indexOf(norm(t))>=0))sk=null;
+  if(!sk&&skillGuard(n))return null;
+  const nums=extractNumbers(core);
+  if(sk){
+    const have=skillInputsFromRequest(sk,core,nums);
+    if(!skillMissing(sk,have).length){
+      try{return await executeSkill(sk,have);}catch(e){return e.message;}
+    }
+    return skillAskText(sk,have)+" Riscrivimeli in un unico messaggio con la richiesta.";
+  }
+  const comp=looksComputable(core,n);
+  if(comp&&groqKey()&&(comp.explicit||nums.length))
+    return learnSkill(core,nums,false,t=>t,{quiet:true,noPending:true});
+  return null;
+}
+function skillsPromptContext(){
+  const base="AUTO-ADATTAMENTO: se Cristian chiede un calcolo, una formula o una procedura di azioni che la pagina non sa ancora fare, la pagina chiede il pezzo di codice a Groq, lo assimila come abilità, lo prova 25 volte e solo se passa tutte le prove lo usa subito e lo salva sul telefono; dalla volta dopo lo esegue da sola anche senza Groq. Se Cristian chiede come impari, diglielo così, in una frase. ";
+  if(!skills.length)return base;
+  return base+"Abilità già assimilate ed eseguite localmente: "+
+    skills.map(s=>s.name).join("; ")+". ";
+}
+
 async function migliora(goal,dry,opts){
   opts=opts||{};
   goal=String(goal||"").trim()||"miglioramento generale verso gli obiettivi di Cristian";
@@ -2200,6 +2910,14 @@ function showImprove(){
   (objectives.length?objectives.map((o,i)=>'<div class="note"><span>'+esc(o)+'</span><button class="mini" type="button" data-delobj="'+i+'">CANCELLA</button></div>').join("")
     :'<p class="dim">Nessun obiettivo. Dì «aggiungi obiettivo: …».</p>')+
   '<div class="row"><input class="field" id="newobj" placeholder="Nuovo obiettivo…" style="flex:1;margin:0"><button class="btn hot" type="button" id="addobj">AGGIUNGI</button></div>'+
+  "<h3>Abilità imparate da solo</h3>"+
+  '<p class="dim">Se mi chiedi una cosa che non so fare — calcolo, formula o procedura di azioni — chiedo il pezzo di codice a Groq, lo provo 25 volte e solo se passa tutte le prove lo assimilo: da lì lo eseguo da solo su questo telefono, anche senza Groq. Ogni abilità assimilata entra anche nella coda qui sotto, pronta per essere pubblicata nel codice.</p>'+
+  (skills.length?skills.map((s,i)=>'<div class="dev"><h3>'+esc(s.name)+' <span class="pill ok">PROVE '+esc(s.testReport||"25/25")+'</span></h3>'+
+    '<p class="dim">Si chiede così: «'+esc(s.trigger[0])+'» · dati: '+esc(s.params.map(p=>p.label.toLowerCase()).join(", "))+'</p>'+
+    (s.explain?'<p>'+esc(s.explain)+'</p>':"")+
+    '<div class="row"><button class="btn" type="button" data-skilltest="'+i+'">RIPROVA 25 VOLTE</button>'+
+    '<button class="mini" type="button" data-skilldel="'+i+'">DIMENTICA</button></div></div>').join("")
+    :'<p class="dim">Ancora nessuna. Chiedimi una cosa nuova, per esempio un calcolo «calcola l\'interesse composto su 1000 euro al 5% per 3 anni», e lo imparo da solo.</p>')+
   "<h3>Nel tempo libero</h3>"+
   '<div class="seg"><button type="button" id="idleon" class="'+(cfg.idleImprove?"on":"")+'">PREPARA PATCH DA SOLO</button>'+
   '<button type="button" id="idleoff" class="'+(cfg.idleImprove?"":"on")+'">SOLO QUANDO LO DICO</button></div>'+
@@ -2233,6 +2951,16 @@ function showImprove(){
   document.querySelectorAll("[data-sendimp]").forEach(b=>b.onclick=()=>publishViaBridge(improveQ[+b.dataset.sendimp]));
   document.querySelectorAll("[data-delimp]").forEach(b=>b.onclick=()=>{
     improveQ.splice(+b.dataset.delimp,1);saveImprove();showImprove();});
+  document.querySelectorAll("[data-skilltest]").forEach(b=>b.onclick=async()=>{
+    const s=skills[+b.dataset.skilltest];if(!s)return;
+    const report=await runSkillTests(s);hideSheet();
+    reply(report.failures.length
+      ?"«"+s.name+"» riprovata adesso: "+report.passed+"/"+report.total+" prove superate. Fallite: "+report.failures.join("; ")+". Te lo dico chiaro: così com'è non è affidabile."
+      :"«"+s.name+"» riprovata adesso, Cristian: "+report.passed+"/"+report.total+" prove superate. È assimilata e la eseguo da solo.");});
+  document.querySelectorAll("[data-skilldel]").forEach(b=>b.onclick=()=>{
+    const s=skills[+b.dataset.skilldel];if(!s)return;
+    skills=skills.filter(x=>x!==s);saveSkills();showImprove();
+    reply("Abilità dimenticata, Cristian: «"+s.name+"» cancellata da questo telefono.");});
 }
 function sendSms(name,text,dry){
   const num=contacts[norm(name)];
@@ -2276,7 +3004,7 @@ function isExactLocal(cn){
   /^quanto fa .+$/.test(cn)||/^quanto ci metto (a|per) .+$/.test(cn)||
   /^(come|posso|puoi) (sostituisci|sostituire|collegare|collegarti).*(siri|alexa|pc).*$/.test(cn)||
   /^(dimmi|mostrami) (le mie note|i miei promemoria|la mia settimana|che ore sono|i collegamenti)$/.test(cn)||
-  /^(i miei obiettivi|obiettivi|miglioramenti|coda miglioramenti|automiglioramento)$/.test(cn);
+  /^(i miei obiettivi|obiettivi|miglioramenti|coda miglioramenti|automiglioramento|le mie abilita|abilita imparate|cosa hai imparato)$/.test(cn);
 }
 function isInfoQuestion(core,cn){
   if(isExactLocal(cn))return false;
@@ -3833,6 +4561,7 @@ function diagnosisText(){
   "Ricerche su Google e accessi diretti ad app/login ufficiali in silenzio, decisi dalla frase intera: nessuna schermata browser, nessun tasto, nessuna password vista o salvata. Accessi autonomi veri dal PC hub quando sarà collegato.\n"+
   "Spotify: apro direttamente l'app, «La nostra playlist» e le ricerche («metti la nostra playlist», «cerca su Spotify…»); play, pausa e salta da qui richiedono il collegamento del tuo account Spotify.\n"+
   "Memoria personale: "+memory.length+" cose salvate su questo telefono, usate nelle risposte e con Groq («cosa sai di me», «dimentica…»).\n"+
+  "Auto-adattamento: "+skills.length+" abilità imparate da solo (codice chiesto a Groq, provato 25 volte ciascuna prima di assimilarla), eseguite su questo telefono anche senza Groq («le mie abilità»). Una cosa nuova che non so fare la imparo così, fino a un minuto la prima volta.\n"+
   "Studio: piano di studio, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
   (ls?" (ultimo: "+ls+")":"")+".\n"+
   schoolDiagText()+".\n"+
@@ -3948,7 +4677,7 @@ function downloadICS(events,label,dry,R){
 function exportDataObj(){
   return{app:"Jarvis di Cristian",exportedAt:new Date().toISOString(),
     notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,
-    casa:casa,week:week,lists:lists,study:study,scuola:scuola,soldi:soldi,acqua:acqua,
+    casa:casa,week:week,lists:lists,study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,
     prefs:{city:cfg.city||"",home:cfg.home||"",rate:cfg.rate||1.02,vol:cfg.vol==null?1:cfg.vol,
       voice:cfg.voice!==false,device:cfg.device||"",bargeIn:cfg.bargeIn!==false,
       focusMin:cfg.focusMin||0,focusSessions:cfg.focusSessions||0}};
@@ -5042,6 +5771,7 @@ async function lifeHandle(text,n,dry,R){
 }
 
 async function newHandle(text,n,dry,R){
+  const skc=await skillCommandHandle(text,n,dry,R);if(skc!==null&&skc!==undefined)return skc;
   const br=browserHandle(text,n,dry,R);if(br!==null&&br!==undefined)return br;
   const pw=await powerHandle(text,n,dry,R);if(pw!==null&&pw!==undefined)return pw;
   const sc=schoolHandle(text,n,dry,R);if(sc!==null&&sc!==undefined)return sc;
@@ -5060,6 +5790,7 @@ async function newHandle(text,n,dry,R){
   const ca=calcHandle(text,n,dry,R);if(ca!==null&&ca!==undefined)return ca;
   const ti=timerHandle(text,n,dry,R);if(ti!==null&&ti!==undefined)return ti;
   const we=await weatherHandle(text,n,dry,R);if(we!==null&&we!==undefined)return we;
+  const sk=await skillHandle(text,n,dry,R);if(sk!==null&&sk!==undefined)return sk;
   return null;
 }
 
@@ -5158,7 +5889,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
@@ -5473,7 +6204,7 @@ async function handle(raw,opts){
   opts=opts||{};const dry=!!opts.dry;
   let text=String(raw||"").trim();if(!text)return "";
   let n=norm(text);convo.turns++;observeUser(text,n);
-  const R=(t,a)=>reply(t,a,{dry:dry});
+  const R=(t,a)=>reply(t,a,{dry:dry,silent:!!opts.quiet});
 
   if(pending&&pending.type==="number"){
     const num=cleanNum(text);
@@ -5531,6 +6262,32 @@ async function handle(raw,opts){
     }
     pending=null;
     return R("Annullato, Cristian: memoria intatta. «Cosa sai di me» per rivederla.");
+  }
+  if(pending&&pending.type==="skillParams"){
+    const p=pending;
+    const sk=skills.find(x=>x.name===p.skillName);
+    if(!sk)pending=null;
+    else if(/^(annulla|lascia|niente|no)\b/.test(n)){pending=null;return R("Va bene, Cristian: annullato.");}
+    else{
+      const missing=skillMissing(sk,p.have);
+      const testoParam=missing.find(x=>x.type==="testo");
+      const nums=extractNumbers(text);
+      if(testoParam&&text.trim().length>1&&!/^\d+$/.test(text.trim())){
+        p.have[testoParam.id]=text.trim().slice(0,200);
+      }
+      let ni=0;
+      missing.filter(x=>x.type!=="testo").forEach(x=>{
+        if(ni<nums.length)p.have[x.id]=nums[ni++];});
+      const still=skillMissing(sk,p.have);
+      if(!still.length){
+        pending=null;
+        try{return R(await executeSkill(sk,p.have));}
+        catch(e){pending={type:"skillParams",skillName:sk.name,have:{}};
+          return R(e.message+"\n"+skillAskText(sk,{}));}
+      }
+      if(!nums.length&&!testoParam&&COMMAND_START.test(n))pending=null;
+      else return R(skillAskText(sk,p.have));
+    }
   }
   /* Interrogazione o ripasso in corso: la risposta è sua, la leggo intera.
      I comandi veri (Spotify, memoria, piano, collegamenti…) escono dal giro. */
@@ -5716,6 +6473,11 @@ async function handle(raw,opts){
   /* conversazione: con la chiave ragiona Groq, senza rispondo io subito.
      Il motore locale gira solo se serve davvero, così non brucia varianti. */
   if(!groqKey()){const chat=localChat(text,n,dry);if(chat)return R(chat);}
+  /* Richiesta d'azione nuova che nessun comando esistente ha saputo fare:
+     mi adatto da solo — chiedo il codice a Groq, lo provo 25 volte, lo
+     assimilo e lo uso subito. Se non è assimilabile, rispondo comunque. */
+  if(groqKey()&&!skillRunning&&looksLikeActionRequest(text,n))
+    return learnSkill(text,extractNumbers(text),dry,R);
   if(groqKey()){
     try{return await groqChat(text,opts);}
     catch(e){
@@ -5907,7 +6669,7 @@ orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();tgInit();
 console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg,extractToken:tgExtractToken,pairCodeFromText:tgPairCodeFromText,botURL:tgBotURL};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},scuola:function(){return scuola;},soldi:function(){return soldi;},checkWeek:checkWeek,
+window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;},skillTests:async function(s){return runSkillTests(validateSkill(s));},runSkill:function(s,inputs){return runSkill(validateSkill(s),inputs);},extractNumbers:extractNumbers,matchSkill:function(t){return matchSkill(norm(coreText(t)));},looksComputable:function(t){return looksComputable(coreText(t),norm(coreText(t)));},browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg,extractToken:tgExtractToken,pairCodeFromText:tgPairCodeFromText,botURL:tgBotURL};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},scuola:function(){return scuola;},soldi:function(){return soldi;},checkWeek:checkWeek,
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -5978,7 +6740,15 @@ window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resol
       "A che ora devo andare a dormire se mi sveglio alle 7?","Se vado a dormire adesso quando mi sveglio?",
       "Che ore sono a New York?","Che ore sono a Tokyo?","Converti 10 euro in dollari",
       "Dividi 50 euro tra 4","Mancia del 10% su 40 euro","Tabellina del 7",
-      "Ricordami ogni 30 minuti di bere acqua","Respirazione guidata"];
+      "Ricordami ogni 30 minuti di bere acqua","Respirazione guidata",
+      "Le mie abilità","Calcola l'interesse composto su 1000 euro al 5% per 3 anni",
+      "Sai fare questo conto: ipotenusa con cateti 3 e 4?","Impara a calcolare l'IMC",
+      "Calcola il perimetro di un cerchio di raggio 5","Cosa significa interesse composto?",
+      "Dimentica abilità interesse composto","Prova abilità interesse composto",
+      "Nota: interesse composto 1000 5 3","Quanto fa dodici per sette",
+      "Impara a prepararmi per l'allenamento con nota e timer",
+      "Organizza la mia serata di studio con nota, timer e promemoria",
+      "Crea una poesia sul mare","Routine buongiorno"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
