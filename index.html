@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-20-verifiche">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio con verifiche e interrogazioni, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, Jarvis Browser con app dirette e accessi ufficiali, Spotify, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
+<meta name="jarvis-build" content="2026-12-20-browser-invisibile">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,7 +116,6 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
     <button class="chip" type="button" data-say="Briefing">Briefing</button>
     <button class="chip" type="button" data-say="La mia settimana">Settimana</button>
     <button class="chip" type="button" data-say="Collegamenti">Telefono · PC · Alexa</button>
-    <button class="chip" type="button" data-say="Apri Jarvis Browser">Jarvis Browser</button>
     <button class="chip" type="button" data-say="Migliorati">Migliorati</button>
   </div>
   <form id="bar">
@@ -265,6 +264,7 @@ function speak(text){
 }
 function reply(text,actions,opts){
   opts=opts||{};
+  if(opts.silent&&!opts.dry)return text; /* azione fatta e basta: niente bolla, niente voce */
   if(!opts.dry){addMsg("jv",text,actions);if(opts.speak!==false)speak(text);
     history.push({role:"assistant",content:text});if(history.length>24)history=history.slice(-24);}
   return text;
@@ -327,9 +327,9 @@ const TRUTH=
 "• controllo gli aggiornamenti su GitHub: quando esce una nuova versione, questo dispositivo la ricarica\n"+
 "• leggo TUTTA la frase: un comando locale parte solo se la frase intera è quel comando. Domande, significati e «cerca sul web» vanno a Groq o a una ricerca vera e ti rispondo diretto, mai «ho trovato questo, clicca tu»\n"+
 "• gestisco la tua settimana in modo malleabile: mi aggiorni giorno per giorno e un cambio vale solo per quel giorno; un orario diventa fisso solo quando dici tu «fisso». Gli esempi che mi fai sono esempi: non li inserisco come tuoi orari. Imparo quanto ci metti a fare le attività e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
-"• aiuto studio da primo superiore: «piano di studio», «spiegami semplice…», «interrogami su…» una domanda alla volta con correzione e punteggio salvato, «riassumi: …», compiti passo passo, schema e flashcard salvate con ripasso a scadenza («ripasso flashcard»); voti e media per materia («ho preso 7,5 di matematica», «i miei voti», «che voto mi serve in matematica per arrivare a 7»); traduttore, calcoli e conversioni, liste («aggiungi … alla lista della spesa»), nota vocale trascritta e riordinata, timer e pomodoro, «cosa devo fare oggi/domani», promemoria legati alla settimana («ricordami prima di… di…»), meteo di oggi e domani, briefing solo quando me lo chiedi tu\n"+
+"• aiuto studio da primo superiore: «piano di studio», «spiegami semplice…», «interrogami su…» una domanda alla volta con correzione e punteggio salvato, «riassumi: …», compiti passo passo, schema e flashcard salvate con ripasso a scadenza («ripasso flashcard»); traduttore, calcoli e conversioni, liste («aggiungi … alla lista della spesa»), nota vocale trascritta e riordinata, timer e pomodoro, «cosa devo fare oggi/domani», promemoria legati alla settimana («ricordami prima di… di…»), meteo di oggi e domani, briefing solo quando me lo chiedi tu\n"+
 "• Spotify: «metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l'app Spotify sul telefono (schema diretto, ripiego sul sito) e la tua playlist «La nostra playlist». Play, pausa e salta brano da qui richiedono il collegamento del tuo account Spotify: finché non c'è, te lo apro pronto e premi play lì, senza fingere il controllo\n"+
-"• Jarvis Browser dentro Jarvis: «apri Jarvis Browser» apre il modulo con app e siti pronti, «apri Instagram / YouTube / Spotify…» apre direttamente l'app sul telefono con ripiego sul sito se l'app non c'è, «accedi a…» ti porta all'accesso ufficiale del sito (accedi tu lì: nessuna password vista o salvata da me), «cerca su Google…» cerca su Google. Dal modulo e da Collegamenti apri anche Jarvis Browser pubblicato sul link\n"+
+"• ricerche e accessi senza schermate e senza annunci: se mi chiedi di cercare informazioni vado su Google, se mi chiedi un sito o un'app apro direttamente l'app sul telefono (ripiego sul sito se non c'è) o l'accesso ufficiale con «accedi a…» — decido io dalla frase intera e agisco in silenzio, nessun tasto browser. Accedi tu sul sito ufficiale: nessuna password vista o salvata da me. Gli accessi autonomi veri li farà il PC hub quando ci sarà e sarà collegato\n"+
 "• memoria personale vera, su questo telefono: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…». La uso nelle risposte e con Groq, e la cancelli quando vuoi\n"+
 "• voce: mi interrompi parlando o toccando l'orb, «silenzio» mi ferma subito; se mi inceppo, riprovo da solo invece di restare muto\n"+
 "• ponti veri del telefono: «condividi: …» e «copia: …» (anche note, liste, settimana, posizione), «portami a…» con navigazione vera, «messaggio a mamma: …» ed email preparate pronte da inviare, «scarica calendario» per il file .ics con promemoria e impegni (avviso anche a Jarvis chiuso), QR, password sicura, cronometro, concentrazione a cicli con statistiche\n"+
@@ -1014,14 +1014,14 @@ function searchURL(q,engine){
   return "https://www.google.com/search?q="+encodeURIComponent(q);
 }
 
-/* ---------- Jarvis Browser dentro Jarvis ----------
-   App e siti soltanto, come ha detto Cristian: un comando apre
-   direttamente l'app sul telefono con lo schema diretto e, se l'app
-   non si apre, ripiega sul sito. «Accedi a…» porta all'accesso
-   ufficiale del sito: accede lui lì, nessuna password vista o
-   salvata qui. Le ricerche vanno su Google. WhatsApp e Bidoo
-   restano fuori, come ha deciso lui. */
-const JARVIS_BROWSER_URL="https://raw.githack.com/CantaCristian/jarvis-os/68b689cf8999918c53676f78d8541121b99a266e/browser.html";
+/* ---------- ricerche e accessi invisibili, decisi dalla frase intera ----------
+   Nessun tasto, nessuna schermata, nessun annuncio: Jarvis decide da solo.
+   Ricerca/informazioni chieste esplicitamente -> Google.
+   Accesso a un sito/app -> app diretta sul telefono (ripiego sul sito)
+   o login ufficiale: accede Cristian lì, nessuna password vista o
+   salvata qui. Gli accessi autonomi veri li farà il PC hub quando ci
+   sarà e sarà collegato (ponte PC, credenziali fuori da questa pagina).
+   WhatsApp e Bidoo restano fuori, come ha deciso lui. */
 const APPS={
   spotify:{name:"Spotify",scheme:"spotify://",web:"https://open.spotify.com",login:"https://accounts.spotify.com/login"},
   instagram:{name:"Instagram",scheme:"instagram://app",web:"https://www.instagram.com",login:"https://www.instagram.com/accounts/login/"},
@@ -1063,10 +1063,6 @@ const APPS={
 const APP_ALIASES={"google maps":"maps","mappe":"maps","mappa":"maps","google foto":"foto",
   "google drive":"drive","posta":"gmail","registro elettronico":"registro elettronico",
   "khan academy":"khan academy","poste italiane":"poste italiane"};
-const BROWSER_APPS=["spotify","instagram","youtube","tiktok","telegram","gmail","maps",
-  "amazon","netflix","facebook","x","github","chatgpt","vinted","subito","ebay","twitch",
-  "reddit","discord","pinterest","linkedin","zoom","teams","outlook","notion","canva",
-  "duolingo","drive","foto","booking","airbnb","zalando","shein","icloud","google"];
 function cleanAppTarget(target){
   let t=norm(target);
   t=t.replace(/\s+app$/,"").trim();
@@ -1112,120 +1108,111 @@ function openApp(app,dry){return openAppDirect(app.scheme,app.web,dry);}
 const SPOTIFY_PLAYLIST_SCHEME="spotify:playlist:5HZC9uIisFc27p43qqRgGW";
 function openSpotifyApp(){return openAppDirect("spotify://",SPOTIFY_HOME_URL,false);}
 function openSpotifyPlaylist(){return openAppDirect(SPOTIFY_PLAYLIST_SCHEME,SPOTIFY_PLAYLIST_URL,false);}
-function browserOpenReply(app,dry,R,extra){
+/* Azione fatta e basta: in uso vero niente bolla e niente voce.
+   Il testo resta solo per il collaudo dry, dove niente si apre davvero. */
+function silentReply(text,dry){return reply(text,null,{dry:dry,silent:true});}
+function browserOpenReply(app,dry){
   openApp(app,dry);
-  const msg=app.scheme
-    ?"Apro direttamente l'app "+app.name+" sul telefono, Cristian. Se l'app non c'è, ripiego sul sito."
-    :"Apro "+app.name+" sul sito ufficiale, Cristian: per questa non ho uno schema app diretto sicuro.";
-  return R(msg+(extra||"")+(dry?" ["+(app.scheme||app.web)+" -> "+app.web+"]":""),
-    [["APRI "+app.name.toUpperCase(),()=>openApp(app,false)],
-     ["APRI SITO",()=>openURL(app.web,false)],
-     ["ACCEDI",()=>openURL(loginURLFor(app),false)]]);
+  return silentReply("[invisibile] apro "+app.name+" ["+(app.scheme||app.web)+" -> "+app.web+"]",dry);
 }
-function browserLoginReply(app,dry,R){
+function browserLoginReply(app,dry){
   const url=loginURLFor(app);openURL(url,dry);
-  const msg=app.login
-    ?"Ti porto all'accesso ufficiale di "+app.name+", Cristian: accedi tu lì, io non vedo e non salvo nessuna password."
-    :"Per "+app.name+" ti cerco l'accesso ufficiale su Google, Cristian: accedi tu sul sito ufficiale, io non vedo e non salvo nessuna password.";
-  return R(msg+(dry?" ["+url+"]":""),
-    [["ACCEDI SU "+app.name.toUpperCase(),()=>openURL(url,false)],
-     ["APRI APP",()=>openApp(app,false)]]);
+  return silentReply("[invisibile] accesso ufficiale "+app.name+" ["+url+"]",dry);
 }
-function browserHandle(text,n,dry,R){
-  const t=stripPolite(text),tn=norm(t);
-  let m;
-  /* modulo dentro Jarvis, o quello pubblicato sul link */
-  if(/^(apri|mostra|vai a|vai su|lancia|entra in)?\s*(il\s+)?jarvis browser(\s+(pubblicato|sul link|del link|esterno|fuori))?$/.test(tn)||
-     /^(browser|modulo browser|apri il browser|mostra il browser)$/.test(tn)){
-    if(/pubblicato|sul link|del link|esterno|fuori/.test(tn)){
-      openURL(JARVIS_BROWSER_URL,dry);
-      return R("Apro Jarvis Browser pubblicato sul link, Cristian."+(dry?" ["+JARVIS_BROWSER_URL+"]":""),
-        [["APRI JARVIS BROWSER PUBBLICATO",()=>openURL(JARVIS_BROWSER_URL,false)],
-         ["MODULO QUI DENTRO",()=>showBrowser()]]);
+function googleSearchReply(q,dry){
+  const url=searchURL(q);openURL(url,dry);
+  return silentReply("[invisibile] cerco su Google «"+q+"» ["+url+"]",dry);
+}
+/* App nominata dentro la frase intera: «il mio profilo Instagram»,
+   «il mio account Spotify». Chiavi corte o ambigue escluse. */
+function findAppIn(tn){
+  const keys=Object.keys(APP_ALIASES).concat(Object.keys(APPS),Object.keys(SITES))
+    .filter(k=>k.length>2&&k!=="foto"&&k!=="meteo")
+    .sort((a,b)=>b.length-a.length);
+  for(const k of keys){
+    if(new RegExp("(^| )"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"( |$)").test(tn)){
+      const app=resolveApp(k);if(app)return app;
     }
-    if(!dry)showBrowser();
-    return R("Jarvis Browser aperto qui dentro, Cristian: app e siti in un tocco, accesso ufficiale, ricerche su Google. Nessuna password vista o salvata.",
-      [["APRI JARVIS BROWSER PUBBLICATO",()=>openURL(JARVIS_BROWSER_URL,false)],
-       ["APRI INSTAGRAM",()=>openApp(APPS.instagram,false)],
-       ["APRI YOUTUBE",()=>openApp(APPS.youtube,false)]]);
   }
-  /* fuori da Jarvis, per decisione di Cristian */
-  if(/^(apri|accedi|entra|vai|lancia)\b.*\bwhatsapp\b/.test(tn))
-    return R("WhatsApp l'hai fatto togliere da Jarvis del tutto, Cristian, e non lo riapro di nascosto: niente chat, niente numeri mandati in giro. Se vuoi, posso chiamare il contatto col telefono.");
-  if(/^(apri|accedi|entra|vai|lancia)\b.*\b(bidoo|friggitrice)\b/.test(tn))
-    return R("Quello l'ho tolto da Jarvis del tutto, Cristian: dentro qui era inutile e fingeva più di quanto faceva. Resta fuori da Jarvis.");
-  /* ricerche su Google, normalmente come gli assistenti vocali */
-  if(m=t.match(/^cerca(?:mi)?\s+su\s+google\s+(.+)$/i)||
-       t.match(/^cerca(?:mi)?\s+(.+?)\s+su\s+google$/i)||
-       t.match(/^(?:ricerca|cerca)\s+google[:\s]+(.+)$/i)||
-       t.match(/^google[:\s]+cerca\s+(.+)$/i)){
-    const q=m[1].trim(),url=searchURL(q);openURL(url,dry);
-    return R("Cerco «"+q+"» su Google, Cristian."+(dry?" ["+url+"]":""),
-      [["CERCA SU GOOGLE",()=>openURL(url,false)],
-       ["JARVIS BROWSER",()=>showBrowser()]]);
-  }
-  /* accedi a…: accesso ufficiale, password mai vista né salvata */
-  if(m=t.match(/^(?:accedi|accedere|fai login|login|entra nell account|accedi all account)\s+(?:a|ad|in|su|al|alla|nel|nella)?\s*(.+)$/i)){
-    const target=m[1].trim(),app=resolveApp(target);
-    if(app)return browserLoginReply(app,dry,R);
-    const url=searchURL(target+" accesso ufficiale");openURL(url,dry);
-    return R("Ti cerco l'accesso ufficiale di «"+target+"» su Google, Cristian: accedi tu sul sito ufficiale, io non vedo e non salvo nessuna password."+(dry?" ["+url+"]":""),
-      [["CERCA ACCESSO UFFICIALE",()=>openURL(url,false)],
-       ["JARVIS BROWSER",()=>showBrowser()]]);
-  }
-  /* apri X: app diretta sul telefono, ripiego sul sito.
-     Spotify resta al suo gestore, che sa di playlist e ricerche. */
-  if(m=t.match(/^(?:apri|vai su|vai a|lancia|mostrami|apri l app|apri app)\s+(.+)$/i)){
-    const app=resolveApp(m[1].trim());
-    if(app&&app.key!=="spotify")return browserOpenReply(app,dry,R);
-    return null;
-  }
-  if(m=t.match(/^(?:entra in|entra nel|entra nella|vai in)\s+(.+)$/i)){
-    const app=resolveApp(m[1].trim());
-    if(app&&app.key!=="spotify")
-      return browserOpenReply(app,dry,R," Dentro l'app tocchi tu: io non entro nel tuo account.");
-    return null;
-  }
-  /* nome dell'app da solo: «Instagram», «YouTube»… */
-  if(APPS[tn]&&tn!=="spotify"&&tn!=="google")return browserOpenReply(APPS[tn],dry,R);
   return null;
 }
-function showBrowser(){
-  const rows=BROWSER_APPS.map(k=>{const a=APPS[k];
-    return '<div class="note"><span>'+esc(a.name)+'<br><span class="dim">'+
-      (a.scheme?"App sul telefono · ripiego al sito":"Sito ufficiale")+'</span></span>'+
-      '<span class="row" style="margin:0;justify-content:flex-end">'+
-      '<button class="btn hot" type="button" data-openapp="'+k+'">APRI</button>'+
-      '<button class="btn" type="button" data-loginapp="'+k+'">ACCEDI</button></span></div>';}).join("");
-  showSheet(closeBtn+"<h2>JARVIS BROWSER</h2>"+
-  '<p class="dim">App e siti dentro Jarvis. Un tocco apre direttamente l\'app sul telefono; se l\'app non c\'è, ripiego sul sito. «Accedi» ti porta all\'accesso ufficiale: accedi tu lì, io non vedo e non salvo nessuna password.</p>'+
-  '<div class="row"><button class="btn hot" type="button" id="browserpub">APRI JARVIS BROWSER PUBBLICATO</button></div>'+
-  "<h3>Cerca su Google</h3>"+
-  '<div class="row" style="margin-top:0"><input class="field" id="browserq" placeholder="Cerca su Google…" style="flex:1;margin:0">'+
-  '<button class="btn hot" type="button" id="browsergo">CERCA</button></div>'+
-  "<h3>Qualsiasi app o sito</h3>"+
-  '<input class="field" id="browsercustom" placeholder="Nome o indirizzo, es. Vinted oppure vinted.it" style="margin-top:0">'+
-  '<div class="row"><button class="btn hot" type="button" id="customopen">APRI</button>'+
-  '<button class="btn" type="button" id="customlogin">ACCEDI</button></div>'+
-  '<p class="dim" style="margin-top:8px">Illimitati: se non è tra quelli pronti, apro il suo indirizzo o lo cerco su Google. Per le ricerche uso Google, come gli assistenti vocali.</p>'+
-  "<h3>App e siti pronti</h3>"+rows+
-  '<p class="dim" style="margin-top:12px">Verità: da questa pagina non entro nei tuoi account e non clicco dentro i siti al posto tuo. I collegamenti veri, come Spotify e Gmail con l\'assistente, passano dall\'autorizzazione ufficiale del sito, che dai tu e puoi togliere quando vuoi.</p>');
-  $("browserpub").onclick=()=>openURL(JARVIS_BROWSER_URL,false);
-  const googleGo=()=>{const q=$("browserq").value.trim();if(q)openURL(searchURL(q),false);};
-  $("browsergo").onclick=googleGo;
-  $("browserq").addEventListener("keydown",e=>{if(e.key==="Enter")googleGo();});
-  const customGo=login=>{
-    const v=$("browsercustom").value.trim();if(!v)return;
-    if(/whatsapp/i.test(v)){hideSheet();reply("WhatsApp l'hai fatto togliere da Jarvis del tutto, Cristian, e non lo riapro di nascosto.");return;}
-    if(/bidoo|friggitrice/i.test(v)){hideSheet();reply("Quello l'ho tolto da Jarvis del tutto, Cristian. Resta fuori da Jarvis.");return;}
-    const app=resolveApp(v);
-    if(app){if(login)openURL(loginURLFor(app),false);else openApp(app,false);return;}
-    openURL(searchURL(login?v+" accesso ufficiale":v),false);};
-  $("customopen").onclick=()=>customGo(false);
-  $("customlogin").onclick=()=>customGo(true);
-  $("browsercustom").addEventListener("keydown",e=>{if(e.key==="Enter")customGo(false);});
-  document.querySelectorAll("[data-openapp]").forEach(b=>b.onclick=()=>openApp(APPS[b.dataset.openapp],false));
-  document.querySelectorAll("[data-loginapp]").forEach(b=>b.onclick=()=>openURL(loginURLFor(APPS[b.dataset.loginapp]),false));
+/* Cose di Jarvis o di casa: «apri le note», «vai in cucina» non sono
+   accessi a siti e non devono finire su Google. */
+const INTERNAL_TARGET=/^(la |le |il |lo |i |gli )?(camera|note|nota|impostazioni|casa|settimana|collegamenti|miglioramenti|automiglioramento|flashcard|playlist|album|calendario|promemoria|liste|lista|meteo|briefing|routine|obiettivi|dispositivi|homekit|torcia|cronometro|timer|pomodoro|concentrazione|backup|dati|memoria|punteggi|studio|piano|porta|finestra|salone|cucina|ingresso|corridoio|soggiorno|stanza|cameretta)\b/;
+function browserHandle(text,n,dry,R){
+  let u=stripPolite(text)
+    .replace(/^(voglio|vorrei)\s+/i,"")
+    .replace(/^fammi\s+cercare\s+/i,"cerca ")
+    .replace(/^(aprire|accedere|cercare|entrare)\b/i,
+      m=>({aprire:"apri",accedere:"accedi",cercare:"cerca",entrare:"entra"})[m.toLowerCase()]);
+  const un=norm(u);
+  let m;
+  /* Il browser non si apre: è già dentro, invisibile. */
+  if(/^(apri|mostra|vai a|vai su|lancia|entra in)?\s*(il\s+)?jarvis browser(\s+(pubblicato|sul link|del link|esterno|fuori))?$/.test(un)||
+     /^(browser|modulo browser|apri il browser|mostra il browser)$/.test(un))
+    return silentReply("[invisibile] già attivo dentro Jarvis: nessuna schermata, nessun tasto, nessuna azione da mostrare.",dry);
+  /* fuori da Jarvis, per decisione di Cristian */
+  if(/^(apri|accedi|entra|vai|lancia)\b.*\bwhatsapp\b/.test(un))
+    return R("WhatsApp l'hai fatto togliere da Jarvis del tutto, Cristian, e non lo riapro di nascosto: niente chat, niente numeri mandati in giro. Se vuoi, posso chiamare il contatto col telefono.");
+  if(/^(apri|accedi|entra|vai|lancia)\b.*\b(bidoo|friggitrice)\b/.test(un))
+    return R("Quello l'ho tolto da Jarvis del tutto, Cristian: dentro qui era inutile e fingeva più di quanto faceva. Resta fuori da Jarvis.");
+  /* --- ricerche e informazioni: Google, in silenzio.
+     Eccezioni dalla frase intera: dentro un'app (YouTube, Amazon,
+     Wikipedia), su Spotify, sulle mappe, nelle note, vicino a me. --- */
+  if(m=u.match(/^(?:dammi|dacci)\s+informazioni\s+(?:su|di|del|della|sul|sulla)\s+(.+)$/i)||
+       u.match(/^(?:informazioni|info)\s+(?:su|di|del|della|sul|sulla)\s+(.+)$/i))
+    return googleSearchReply(m[1].trim(),dry);
+  if(/^(cercami|cercarmi|cerca|ricerca|informati|google)\b/i.test(u)||
+     /^(?:guarda|trova)\s+su\s+(?:google|internet|il web)\b/i.test(u)){
+    if(/\b(nelle note|nelle mie note|vicino a me|qui vicino|nelle vicinanze|sulle mappe|su maps|su google maps|su spotify)\b/.test(un))
+      return null;
+    let q=u.replace(/^google[:\s]+(?:cerca\s+)?/i,"")
+           .replace(/^(?:guarda|trova)\s+su\s+(?:google|internet|il web)\s+/i,"")
+           .replace(/^(?:cercami|cercarmi|cerca|ricerca)\s+/i,"")
+           .replace(/^informati\s+(?:su|di)\s+/i,"");
+    let engine="";
+    if(m=q.match(/^su\s+(youtube|amazon|wikipedia)\s+(.+)$/i)){engine=m[1].toLowerCase();q=m[2];}
+    else if(m=q.match(/^(.+?)\s+su\s+(youtube|amazon|wikipedia)$/i)){engine=m[2].toLowerCase();q=m[1];}
+    q=q.replace(/^(?:su\s+|sul\s+)?(?:google|internet|il web|web|online)[:\s]+/i,"")
+       .replace(/\s+su\s+(?:google|internet|il web|web|online)$/i,"")
+       .replace(/^informazioni\s+(?:su|di|del|della|sul|sulla)\s+/i,"")
+       .trim();
+    if(!q)return R("Cosa cerco, Cristian?");
+    if(engine==="youtube"){
+      const url=searchURL(q,"youtube"),
+            sch="youtube://www.youtube.com/results?search_query="+encodeURIComponent(q);
+      openAppDirect(sch,url,dry);
+      return silentReply("[invisibile] cerco «"+q+"» su YouTube ["+sch+" -> "+url+"]",dry);
+    }
+    if(engine){const url=searchURL(q,engine);openURL(url,dry);
+      return silentReply("[invisibile] cerco «"+q+"» su "+engine+" ["+url+"]",dry);}
+    return googleSearchReply(q,dry);
+  }
+  /* --- accesso a un sito/app: login ufficiale, in silenzio --- */
+  if(m=u.match(/^(?:accedi|fai login|login|entra nell account|accedi all account|fammi accedere|fammi entrare)\s+(?:a|ad|in|su|al|alla|nel|nella|nell)?\s*(.+)$/i)){
+    const target=m[1].trim();
+    const app=resolveApp(target)||findAppIn(norm(target));
+    if(app)return browserLoginReply(app,dry);
+    const clean=target.replace(/^(?:il\s+)?(?:mio\s+)?(?:account|profilo)\s+(?:di\s+|su\s+)?/i,"").trim()||target;
+    return googleSearchReply(clean+" accesso ufficiale",dry);
+  }
+  /* --- apertura app/sito: diretta sul telefono, in silenzio.
+     Spotify resta al suo gestore (playlist e ricerche), anche lui
+     silenzioso. Per «vai/portami» senza app nota non invento:
+     può essere un posto, e lo decide la navigazione. --- */
+  if(m=u.match(/^(apri|vai su|vai a|vai in|lancia|mostrami|portami su|portami a|portami in|entra in|entra nel|entra nella|apri l app|apri app)\s+(.+)$/i)){
+    const verb=m[1].toLowerCase(),target=m[2].trim(),tn=norm(target);
+    if(INTERNAL_TARGET.test(tn))return null;
+    if(/\b(spotify|playlist|album)\b/.test(tn)&&!/^(accedi|login)/.test(verb))return null;
+    const app=resolveApp(target)||findAppIn(tn);
+    if(app)return browserOpenReply(app,dry);
+    if(/^(vai|portami|entra)/.test(verb))return null;
+    const clean=target.replace(/^(?:il\s+|lo\s+|la\s+)?sito\s+(?:di\s+|del\s+|della\s+)?/i,"").trim()||target;
+    return googleSearchReply(clean,dry);
+  }
+  /* nome dell'app da solo: «Instagram», «YouTube»… */
+  if(APPS[un]&&un!=="spotify"&&un!=="google")return browserOpenReply(Object.assign({key:un},APPS[un]),dry);
+  return null;
 }
 
 /* ---------- casa ---------- */
@@ -1323,7 +1310,7 @@ function systemPrompt(){
   "VERITÀ SUI TUOI POTERI: sei il suo assistente giornaliero al posto di Siri nella routine: briefing e routine, promemoria, note, meteo, timer, calcoli, chiamate e SMS preparati, aprire siti/app (lo fa la pagina), camera e gesti col permesso. "+
   "Con «migliorati» prepari patch vere in coda con test e rollback; controlli gli aggiornamenti su GitHub e ricarichi la nuova versione. "+
   "Ponti veri della pagina: condividi/copia testo, note, liste, settimana e posizione; navigazione su Maps; SMS ed email preparati pronti da inviare; calendario .ics scaricabile con promemoria e impegni; QR e password sicura. Se Cristian li chiede, digli il comando esatto. "+
-  "Jarvis Browser è dentro Jarvis: «apri Jarvis Browser» apre il modulo app/siti, «apri Instagram/YouTube/Spotify» apre direttamente l'app sul telefono con schema diretto e ripiego sul sito, «accedi a…» porta all'accesso ufficiale senza mai vedere o salvare password, «cerca su Google…» cerca su Google; dal modulo si apre anche Jarvis Browser pubblicato. "+
+  "Ricerche e informazioni chieste esplicitamente («cerca…», «cerca informazioni su…») vanno su Google in silenzio; accessi a siti/app («apri Instagram», «accedi a…», «entra nel mio profilo…») aprono direttamente l'app sul telefono o il login ufficiale in silenzio, senza schermata browser, senza tasti e senza mai vedere o salvare password. Non annunciare mai queste azioni: le fa la pagina. Accessi autonomi veri: solo dal PC hub quando sarà collegato. "+
   "Spotify: la pagina apre direttamente l'app Spotify, la playlist «La nostra playlist» e le ricerche; play/pausa/salta da Jarvis richiedono il collegamento dell'account Spotify, non fingere di controllare la riproduzione. Telegram: la pagina apre l'app Telegram, ma il bot non è collegato. "+
   "Telefono, PC e Alexa comunicano solo col collegamento vero configurato (ponte PC, routine/webhook Alexa configurabile dal telefono con app Alexa senza PC): stato in Collegamenti. HomeKit è presente ma non usato. "+"Gestisci la sua settimana in modo malleabile: un impegno vale per il singolo giorno che lui ti dice e diventa fisso solo quando lui dice «fisso»; gli esempi che ti fa in conversazione sono esempi, mai orari suoi da inserire o ricordare come veri. Se un'attività non ci sta prima di un impegno, avvisalo e fai da solo ciò che la pagina può fare. "+weekPromptContext()+"TV e dispositivi li accendi e condividi lo schermo solo tramite Alexa o ponte PC collegati davvero; altrimenti dillo chiaro con la strada vera (routine Alexa, AirPlay dal Centro di Controllo, ponte PC). "+
   "H24 autonomo e pubblicazione automatica su GitHub richiedono un PC/server sempre acceso col token: mai token in questa pagina, il telefono da solo si addormenta. "+
@@ -1492,7 +1479,7 @@ async function groqVision(dataUrl,question){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-20-verifiche";
+const BUILD_MARK="2026-12-20-browser-invisibile";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1588,9 +1575,6 @@ async function briefing(kind,dry){
   const dueCards=dueFlashcards().length;
   if(dueCards&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"))
     lines.push("Flashcard da ripassare: "+dueCards+". Dì «ripasso flashcard» e te le chiedo una alla volta.");
-  const soonExams=upcomingExams().filter(x=>examDays(x)<=7).slice(0,3);
-  if(soonExams.length&&(kind!=="buonanotte"))
-    lines.push("Verifiche e interrogazioni in arrivo: "+soonExams.map(x=>examLabel(x)+" "+relDayLabel(dayFromIso(x.date))+" ("+examCountdown(x)+")").join("; ")+". Dì «preparami per la verifica» e studiamo mirati.");
   const planToday=studyPlanToday();
   if(planToday&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="esco")){
     const leftItems=planToday.items.filter(x=>!x.done);
@@ -1621,15 +1605,16 @@ async function bridgePing(){
   return bridgeState;
 }
 async function bridgeOpen(target,dry){
-  const site=resolveOpen(target);
-  const url=site?site.url:searchURL(target);
+  const loginM=String(target||"").match(/^(?:accedi|login)\s+(?:a|ad|in|su)?\s*(.+)$/i);
+  const site=resolveOpen(loginM?loginM[1]:target);
+  const url=site?(loginM?loginURLFor(site.app):site.url):searchURL(target);
   if(dry)return "Sul PC apro "+(site?site.name:target)+" tramite il ponte, se il ponte è acceso e configurato.";
   if(!bridgeBase())return reply("Il PC non è ancora collegato, Cristian: manca l'indirizzo del ponte. In Collegamenti trovi cosa serve davvero e dove metterlo.",
     [["COLLEGAMENTI",()=>showLinks()]]);
   try{const r=await bridgeFetch("/open",{method:"POST",body:JSON.stringify({url:url})});
     if(!r.ok)throw new Error("http"+r.status);
     bridgeState={ok:true,msg:"ponte PC raggiungibile",at:Date.now()};
-    return reply("Fatto: ho chiesto al ponte di aprire "+(site?site.name:target)+" sul PC, e ha risposto ok.");
+    return reply("Aperto sul PC: "+(site?site.name:target)+".",null,{silent:true});
   }catch(e){bridgeState={ok:false,msg:"ponte non raggiungibile ("+e.message+")",at:Date.now()};
     return reply("Il ponte PC non ha risposto ("+e.message+"), Cristian: o il computer è spento o il ponte non gira. Non dico «fatto» se non è fatto.",
       [["COLLEGAMENTI",()=>showLinks()]]);}
@@ -1658,7 +1643,7 @@ function linksStatusText(){
   const fixedCount=week.events.filter(e=>e.fixed).length;
   const dayCount=week.overrides.filter(o=>!o.cancelled&&o.date>=isoDay(new Date())).length;
   return "Telefono: questo dispositivo, "+(navigator.onLine?"online":"offline")+", cervello "+(groqKey()?"Groq collegato":"locale (chiave in Impostazioni)")+".\n"+pc+".\n"+ax+(cfg.alexaVerifiedAt?" (confermata da te il "+fmtWhen(cfg.alexaVerifiedAt)+")":"")+".\n"+
-    "Jarvis Browser: modulo dentro Jarvis («apri Jarvis Browser»), app dirette sul telefono con ripiego sul sito, accessi ufficiali senza password viste o salvate, ricerche su Google; pubblicato sul link dal modulo o da qui.\n"+
+    "Ricerche su Google e accessi diretti ad app/login ufficiali: li decido dalla frase intera e li faccio in silenzio, senza schermata browser e senza password viste o salvate. Accessi autonomi veri dal PC hub quando sarà collegato.\n"+
     "HomeKit: presente ma non usato, come hai deciso tu: nessun dispositivo comandato da lì.\n"+
     "Settimana malleabile: "+fixedCount+" orari fissi (solo quelli che hai detto fissi), "+dayCount+" impegni segnati giorno per giorno, "+week.tasks.filter(t=>!t.done).length+" attività da fare.\n"+
     "Stesso Jarvis ovunque: apri lo stesso link su telefono e PC; controllo io gli aggiornamenti su GitHub e ricarico la nuova versione. Note e promemoria restano su ogni dispositivo finché non c'è il ponte/server a sincronizzarli: in Collegamenti puoi esportarli e importarli.";
@@ -1835,16 +1820,12 @@ function showLinks(){
   '<label>Indirizzo del ponte PC</label><input class="field" id="bridgein" placeholder="http://100.x.x.x:8765" value="'+esc(cfg.bridgeUrl||"")+'">'+
   '<label style="display:block;margin-top:10px">Token del ponte (solo su questo dispositivo)</label><input class="field" id="bridgetok" type="password" placeholder="'+(cfg.bridgeToken?"token già salvato":"token scelto da te per il ponte")+'">'+
   '<div class="row"><button class="btn hot" type="button" id="savebridge">SALVA</button><button class="btn" type="button" id="testbridge">PROVA COLLEGAMENTO</button></div>'+
-  '<p class="dim" style="margin-top:8px">Poi dì: «sul PC apri YouTube». Col PC sempre acceso, il ponte fa anche da cervello H24: scheduler, promemoria a pagina chiusa e pubblicazione automatica delle patch «migliorati».</p></div>'+
+  '<p class="dim" style="margin-top:8px">Poi dì: «sul PC apri YouTube» o «sul PC accedi a…»: col PC hub collegato gli accessi autonomi li fa lui, con le credenziali fuori da questa pagina. Col PC sempre acceso, il ponte fa anche da cervello H24: scheduler, promemoria a pagina chiusa e pubblicazione automatica delle patch «migliorati».</p></div>'+
   '<div class="dev"><h3>ALEXA '+pill(alexaState,axOk)+'</h3>'+
   '<p class="dim">Si configura dal telefono con l\'app Alexa, il PC non serve: 1) app Alexa → collega Echo e dispositivi smart; 2) attiva una skill webhook (Voice Monkey o IFTTT) e crea la routine che reagisce; 3) incolla qui l\'indirizzo webhook; 4) PROVA ALEXA e confermami se ha reagito. Alexa non accetta comandi diretti da una pagina: la routine è il ponte vero. Stato: '+esc(alexaState.msg)+(cfg.alexaVerifiedAt?' · confermata da te il '+fmtWhen(cfg.alexaVerifiedAt):'')+'.</p>'+
   '<label>Indirizzo webhook Alexa</label><input class="field" id="alexain" placeholder="https://…" value="'+esc(cfg.alexaHook||"")+'">'+
   '<div class="row"><button class="btn hot" type="button" id="savealexa">SALVA</button><button class="btn" type="button" id="testalexa">PROVA</button></div>'+
   '<p class="dim" style="margin-top:8px">Poi dì: «Alexa, accendi la luce» o «accendi la TV del salone» e io mando il comando alla routine. Per farmi parlare da Alexa serve la skill collegata al ponte/server: quello è il passo H24.</p></div>'+
-  '<div class="dev"><h3>JARVIS BROWSER <span class="pill ok">DENTRO JARVIS · APP DIRETTE</span></h3>'+
-  '<p class="dim">«Apri Jarvis Browser» apre il modulo qui dentro: app e siti pronti, un tocco apre direttamente l\'app sul telefono con ripiego sul sito, «accedi a…» porta all\'accesso ufficiale, ricerche su Google. Nessuna password vista o salvata.</p>'+
-  '<div class="row"><button class="btn hot" type="button" id="gobrowser">MODULO JARVIS BROWSER</button>'+
-  '<button class="btn" type="button" id="gobrowserpub">APRI JARVIS BROWSER PUBBLICATO</button></div></div>'+
   '<div class="dev"><h3>SPOTIFY <span class="pill warn">APP DIRETTA · PLAYBACK DA COLLEGARE</span></h3>'+
   '<p class="dim">«Metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l\'app Spotify sul telefono, ripiego sul sito, e «La nostra playlist». Play, pausa, salta brano e controllo dei doppioni da qui richiedono il collegamento del tuo account Spotify: finché non c\'è, non fingo il controllo.</p>'+
   '<div class="row"><button class="btn hot" type="button" id="goplaylist">LA NOSTRA PLAYLIST</button>'+
@@ -1875,8 +1856,6 @@ function showLinks(){
   const saveAlexa=()=>{cfg.alexaHook=$("alexain").value.trim();saveCfg();};
   $("savealexa").onclick=()=>{saveAlexa();alexaState={ok:null,msg:"salvato, da provare",at:0};showLinks();};
   $("testalexa").onclick=async()=>{saveAlexa();hideSheet();await alexaTest(false);};
-  $("gobrowser").onclick=showBrowser;
-  $("gobrowserpub").onclick=()=>openURL(JARVIS_BROWSER_URL,false);
   $("goplaylist").onclick=()=>openSpotifyPlaylist();
   $("gospotify").onclick=()=>openSpotifyApp();
   $("gotelegram").onclick=()=>openApp(APPS.telegram,false);
@@ -1897,8 +1876,6 @@ function showLinks(){
       if(j.week&&Array.isArray(j.week.events)){week=j.week;migrateWeek();}
       if(j.lists&&typeof j.lists==="object"&&!Array.isArray(j.lists)){lists=j.lists;saveLists();}
       if(j.study&&typeof j.study==="object"){study=j.study;ensureStudy();saveStudy();}
-      if(j.grades&&typeof j.grades==="object"&&!Array.isArray(j.grades)){grades=j.grades;saveGrades();}
-      if(Array.isArray(j.exams)){exams=j.exams;saveExams();}
       if(j.city){cfg.city=j.city;saveCfg();}
       if(j.prefs&&typeof j.prefs==="object"){
         if(j.prefs.city)cfg.city=String(j.prefs.city);
@@ -1989,7 +1966,7 @@ function isExactLocal(cn){
   /^(che ore sono|che ora e|che giorno e|che data e|data di oggi|dove sono|dove mi trovo|la mia posizione|dove sono in casa|in che stanza sono)$/.test(cn)||
   /^cosa c e in .+$/.test(cn)||/^cosa c e davanti.*$/.test(cn)||/^cosa vedi.*$/.test(cn)||
   /^(le mie note|note|mostra le note|leggi le note|i miei promemoria|promemoria|che promemoria ho|promemoria attivi)$/.test(cn)||
-  /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa|diagnosi|diagnosi onesta|stato vero|cosa sai di me|la mia memoria|le mie flashcard|ripasso flashcard|le mie verifiche|prossime verifiche|piano di studio|il mio piano di studio|i miei punteggi|la mia routine|routine|apri spotify|metti la nostra playlist|la nostra playlist|ripeti|esporta i miei dati|apri jarvis browser|jarvis browser|browser|apri instagram|apri youtube)$/.test(cn)||
+  /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa|diagnosi|diagnosi onesta|stato vero|cosa sai di me|la mia memoria|le mie flashcard|ripasso flashcard|piano di studio|il mio piano di studio|i miei punteggi|la mia routine|routine|apri spotify|metti la nostra playlist|la nostra playlist|ripeti|esporta i miei dati|apri instagram|apri youtube)$/.test(cn)||
   /^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana|cosa devo fare oggi|che devo fare oggi|cosa devo fare domani|che devo fare domani|le mie attivita|attivita da fare|le mie liste|liste|pomodoro|timer studio|nota vocale|interrogami|quanto manca al timer)$/.test(cn)||
   /^(dispositivi|i miei dispositivi|homekit|prova alexa|test alexa|alexa va|funziona alexa|prova il pc|il pc e collegato|pc collegato)$/.test(cn)||
   /^(briefing|meteo|che tempo fa.*|meteo (a|in|di) .+)$/.test(cn)||
@@ -2011,7 +1988,7 @@ function isInfoQuestion(core,cn){
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(apri|accedi|jarvis browser|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia|verifica|interrogazione|compito in classe|preparami per)\b/;
+const COMMAND_START=/^(apri|accedi|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -2668,199 +2645,6 @@ function ensureStudy(){
 }
 ensureStudy();
 const saveStudy=()=>{ensureStudy();LS.set("jarvis_studio",study);};
-/* ----- voti e media per materia: parte vuoto, solo voti detti da lui ----- */
-let grades=LS.get("jarvis_voti",{})||{};
-if(typeof grades!=="object"||Array.isArray(grades))grades={};
-Object.keys(grades).forEach(k=>{if(!Array.isArray(grades[k]))grades[k]=[];
-  grades[k]=grades[k].map(x=>typeof x==="number"?{v:x,at:0}:x).filter(x=>x&&isFinite(x.v)&&x.v>=1&&x.v<=10);});
-const saveGrades=()=>LS.set("jarvis_voti",grades);
-const gradeAvg=a=>a&&a.length?a.reduce((t,x)=>t+x.v,0)/a.length:null;
-function parseGrade(tok){
-  tok=String(tok).trim().toLowerCase().replace(",",".");
-  let m=tok.match(/^(\d+(?:\.\d+)?)\s*(e mezzo|\+|-|\/2)?$/);
-  if(!m)return null;
-  let v=parseFloat(m[1]);
-  if(m[2]==="e mezzo"||m[2]==="/2")v+=0.5;
-  else if(m[2]==="+")v+=0.25;
-  else if(m[2]==="-")v-=0.25;
-  return (v>=1&&v<=10)?Math.round(v*100)/100:null;
-}
-function gradesText(only){
-  const keys=Object.keys(grades).filter(k=>grades[k].length&&(!only||norm(k)===norm(only)));
-  if(!keys.length)return only?("Nessun voto salvato di "+only+", Cristian. Dì «ho preso 7 di "+only+"» e comincio a tenere la media.")
-    :"Nessun voto salvato, Cristian. Dì «ho preso 7,5 di matematica» e tengo io voti e media per materia.";
-  return "I tuoi voti, Cristian:\n"+keys.sort().map(k=>{
-    const a=grades[k];
-    return "• "+k+": "+a.map(x=>fmtNum(x.v)).join(", ")+" — media "+fmtNum(gradeAvg(a))+" ("+a.length+" vot"+(a.length===1?"o":"i")+")";
-  }).join("\n")+"\nDì «che voto mi serve in "+keys[0]+" per arrivare a 7» e te lo calcolo.";
-}
-function gradesHandle(text,n,dry,R){
-  let m;
-  const cleanSubj=x=>x.trim().replace(/[?.!]+$/,"").trim();
-  if(m=text.match(/^(?:che voto|quanto)(?:\s+mi)?\s+(?:serve|devo prendere)(?:\s+in|\s+di)?\s+(.+?)\s+per\s+(?:arrivare|avere(?:\s+la)?\s+media(?:\s+del)?|raggiungere)\s+(?:a\s+)?(\d+(?:[.,]\d+)?)\s*\??$/i)){
-    const subj=cleanSubj(m[1]),target=parseFloat(m[2].replace(",","."));
-    const key=Object.keys(grades).find(k=>norm(k)===norm(subj));
-    const a=key?grades[key]:[];
-    if(!a.length)return R("Di "+subj+" non ho ancora voti salvati, Cristian: dimmene uno con «ho preso … di "+subj+"» e poi ti calcolo cosa serve per il "+fmtNum(target)+".");
-    const sum=a.reduce((t,x)=>t+x.v,0),avg=sum/a.length;
-    if(avg>=target)return R("Sei già a "+fmtNum(avg)+" di media in "+key+", Cristian: obiettivo "+fmtNum(target)+" raggiunto. Col prossimo voto devi restare sopra "+fmtNum(Math.max(1,target*(a.length+1)-sum))+" per non scendere sotto.");
-    const need=target*(a.length+1)-sum;
-    if(need<=10)return R("In "+key+" hai media "+fmtNum(avg)+" ("+a.map(x=>fmtNum(x.v)).join(", ")+"). Per arrivare a "+fmtNum(target)+" col prossimo voto ti serve almeno "+fmtNum(Math.ceil(need*4)/4)+", Cristian.");
-    const need2=(target*(a.length+2)-sum)/2;
-    return R("In "+key+" hai media "+fmtNum(avg)+". Con un solo voto il "+fmtNum(target)+" non si raggiunge (servirebbe "+fmtNum(need)+", sopra il 10): con due voti ti servono in media "+fmtNum(need2)+" l'uno"+(need2>10?", quindi ne servono ancora di più":"")+". Piano vero: interrogami su "+key+" e prepariamoci.",[["INTERROGAMI",()=>submitText("Interrogami su "+key)]]);
-  }
-  if(m=text.match(/^(?:ho preso|voto|aggiungi voto|segna voto|preso)\s+(\d+(?:[.,]\d+)?(?:\s*(?:e mezzo|\+|-|\/2))?)\s+(?:di|in|a)\s+(.+)$/i)){
-    const v=parseGrade(m[1]),subj=cleanSubj(m[2]);
-    if(v===null)return R("Voto non capito, Cristian: dimmelo così, «ho preso 7,5 di matematica» (vale anche 6+ e 7 e mezzo).");
-    const key=Object.keys(grades).find(k=>norm(k)===norm(subj))||subj.toLowerCase();
-    if(!dry){if(!grades[key])grades[key]=[];grades[key].push({v:v,at:Date.now()});saveGrades();}
-    const a=dry?(grades[key]||[]).concat([{v:v}]):grades[key];
-    return R("Segnato: "+fmtNum(v)+" di "+key+". Media di "+key+": "+fmtNum(gradeAvg(a))+" su "+a.length+" vot"+(a.length===1?"o":"i")+", Cristian."+(gradeAvg(a)<6?" Sotto il 6: dì «che voto mi serve in "+key+" per arrivare a 6» e facciamo il piano.":""));
-  }
-  if(m=text.match(/^cancella\s+(?:l['’]?\s*)?ultimo voto\s+(?:di|in)\s+(.+)$/i)){
-    const subj=cleanSubj(m[1]),key=Object.keys(grades).find(k=>norm(k)===norm(subj));
-    if(!key||!grades[key].length)return R("Nessun voto di "+subj+" da cancellare, Cristian.");
-    const last=grades[key][grades[key].length-1];
-    if(!dry){grades[key].pop();if(!grades[key].length)delete grades[key];saveGrades();}
-    return R("Cancellato l'ultimo voto di "+key+" ("+fmtNum(last.v)+"). "+(grades[key]&&grades[key].length?"Media ora: "+fmtNum(gradeAvg(grades[key]))+".":"Nessun voto rimasto di "+key+"."));
-  }
-  if(m=text.match(/^cancella\s+(?:i\s+)?voti\s+(?:di|in)\s+(.+)$/i)){
-    const subj=cleanSubj(m[1]),key=Object.keys(grades).find(k=>norm(k)===norm(subj));
-    if(!key)return R("Nessun voto di "+subj+" da cancellare, Cristian.");
-    if(!dry){delete grades[key];saveGrades();}
-    return R("Voti di "+key+" cancellati, Cristian.");
-  }
-  if(/^(i miei voti|voti|le mie medie|medie)$/.test(n))return R(gradesText());
-  if((m=text.match(/^(?:voti|media)\s+(?:di|in)\s+([a-zà-ù' ]+)$/i))&&!/^\d/.test(m[1].trim()))
-    return R(gradesText(cleanSubj(m[1])));
-  return null;
-}
-
-/* ----- verifiche e interrogazioni: parte vuoto, solo date dette da lui -----
-   «verifica di matematica venerdì», «interrogazione di storia il 12 gennaio»,
-   «le mie verifiche», «quando ho la verifica di matematica?»,
-   «preparami per la verifica», «ho fatto la verifica di matematica».
-   Senza giorno non segno niente e chiedo il giorno: mai date inventate. */
-let exams=LS.get("jarvis_verifiche",[])||[];
-if(!Array.isArray(exams))exams=[];
-exams=exams.filter(x=>x&&x.subject&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))
-  .map(x=>({id:x.id||Date.now(),kind:x.kind==="interrogazione"?"interrogazione":"verifica",
-    subject:String(x.subject),topic:String(x.topic||""),date:x.date,time:x.time||null}));
-const saveExams=()=>LS.set("jarvis_verifiche",exams);
-function examDays(x){
-  const today=new Date();today.setHours(0,0,0,0);
-  return Math.round((dayFromIso(x.date)-today)/86400000);
-}
-function upcomingExams(){return exams.filter(x=>examDays(x)>=0)
-  .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:String(a.time||"").localeCompare(String(b.time||"")));}
-function examLabel(x){return x.kind+" di "+x.subject+(x.topic?" su "+x.topic:"");}
-function examCountdown(x){
-  const d=examDays(x);
-  return d===0?"oggi":d===1?"domani, manca 1 giorno":"mancano "+d+" giorni";
-}
-function examsText(){
-  const up=upcomingExams();
-  if(!up.length)return "Nessuna verifica o interrogazione segnata, Cristian, e non te le invento. Dì «verifica di matematica venerdì» o «interrogazione di storia il 12 gennaio» e le tengo io col conto alla rovescia.";
-  return "Le tue verifiche e interrogazioni, Cristian:\n"+up.map((x,i)=>
-    (i+1)+". "+cap1(examLabel(x))+" — "+relDayLabel(dayFromIso(x.date))+
-    (x.time?" alle "+x.time:"")+" ("+examCountdown(x)+")").join("\n")+
-    "\nDì «preparami per la verifica» e studiamo mirati sulla prossima.";
-}
-const EXAM_MONTHS={gennaio:0,febbraio:1,marzo:2,aprile:3,maggio:4,giugno:5,luglio:6,
-  agosto:7,settembre:8,ottobre:9,novembre:10,dicembre:11};
-function parseExamDate(rest){
-  let date=null,time=parseClock(rest);
-  let r=" "+rest+" ";
-  let m=r.match(/\btra\s+(\d+)\s+giorn[oi]\b/);
-  if(m){date=addDays(new Date(),+m[1]);r=r.replace(m[0]," ");}
-  if(!date&&(m=r.match(/\b(oggi|domani|dopodomani)\b/))){
-    date=addDays(new Date(),m[1]==="oggi"?0:m[1]==="domani"?1:2);r=r.replace(m[0]," ");}
-  if(!date&&(m=r.match(new RegExp("\\b(?:il\\s+)?(\\d{1,2})\\s+("+Object.keys(EXAM_MONTHS).join("|")+")(?:\\s+(\\d{4}))?\\b")))){
-    const today=new Date();today.setHours(0,0,0,0);
-    date=new Date(m[3]?+m[3]:today.getFullYear(),EXAM_MONTHS[m[2]],+m[1]);
-    if(!m[3]&&date<today)date.setFullYear(date.getFullYear()+1);
-    if(date.getDate()!==+m[1])date=null;else r=r.replace(m[0]," ");}
-  if(!date&&(m=r.match(/\b(?:il\s+(\d{1,2})[\/.\- ](\d{1,2})|(\d{1,2})[\/.\-](\d{1,2}))(?:[\/.\- ](\d{2,4}))?\b/))){
-    const dd=+(m[1]||m[3]),mm=+(m[2]||m[4]);
-    const today=new Date();today.setHours(0,0,0,0);
-    let y=m[5]?+m[5]:today.getFullYear();if(y<100)y+=2000;
-    date=new Date(y,mm-1,dd);
-    if(!m[5]&&date<today)date.setFullYear(date.getFullYear()+1);
-    if(date.getDate()!==dd||date.getMonth()!==mm-1)date=null;else r=r.replace(m[0]," ");}
-  if(!date&&(m=r.match(new RegExp("\\b("+DAY_RE+")(\\s+prossim[oa])?\\b")))){
-    date=nextWeekday(DAY_NAMES[m[1]],null);
-    if(m[2]&&examDays({date:isoDay(date)})===0)date=addDays(date,7);
-    r=r.replace(m[0]," ");}
-  r=r.replace(/\balle\s+\d{1,2}(?:[:.]\d{2})?(?:\s+e\s+(?:mezza|un quarto))?\b/g," ")
-     .replace(/\balle\s+(?:una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici)(?:\s+e\s+(?:mezza|un quarto))?\b/g," ")
-     .replace(/\s+/g," ").trim();
-  return{date:date,time:time,rest:r};
-}
-function examsHandle(text,n,dry,R){
-  let m;
-  if(/^(cosa|che|come|perche|significato|definizione)\b/.test(n))return null;
-  if(/^(le mie verifiche|prossime verifiche|verifiche|le mie interrogazioni|prossime interrogazioni|che verifiche ho|prossima verifica|prossima interrogazione)$/.test(n))
-    return R(examsText(),upcomingExams().length?
-      [["PREPARAMI PER LA VERIFICA",()=>submitText("Preparami per la verifica")],
-       ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"verifiche, promemoria e impegni",false,R)]]:null);
-  if(m=n.match(/^(?:quando ho|quanto manca a(?:lla|ll)?|che giorno ho)\s+(?:la\s+|una\s+|l\s+)?(verifica|interrogazione)(?:\s+(?:di|in)\s+(.+?))?\s*\??$/)){
-    const subj=(m[2]||"").trim();
-    const hit=upcomingExams().find(x=>x.kind===m[1]&&(!subj||norm(x.subject)===norm(subj)||norm(x.subject).indexOf(norm(subj))>=0));
-    if(!hit)return R("Nessuna "+m[1]+(subj?" di "+subj:"")+" segnata, Cristian. Dimmela col giorno, per esempio «"+m[1]+" di "+(subj||"matematica")+" venerdì», e la tengo io.");
-    return R(cap1(examLabel(hit))+" "+relDayLabel(dayFromIso(hit.date))+(hit.time?" alle "+hit.time:"")+", Cristian: "+examCountdown(hit)+".",
-      [["PREPARAMI",()=>submitText("Preparami per la "+hit.kind+" di "+hit.subject)]]);
-  }
-  if(m=n.match(/^(?:preparami|prepariamoci)\s+per\s+(?:la\s+|una\s+)?(verifica|interrogazione)(?:\s+(?:di|in)\s+(.+?))?\s*$/)){
-    const subj=(m[2]||"").trim();
-    const hit=upcomingExams().find(x=>x.kind===m[1]&&(!subj||norm(x.subject)===norm(subj)||norm(x.subject).indexOf(norm(subj))>=0));
-    if(!hit)return R("Non ho una "+m[1]+(subj?" di "+subj:"")+" segnata da preparare, Cristian. Dimmela col giorno e poi ci prepariamo mirati, senza inventare date.");
-    const arg=hit.topic||hit.subject;
-    return R("Prepariamoci per la "+examLabel(hit)+" "+relDayLabel(dayFromIso(hit.date))+" ("+examCountdown(hit)+"), Cristian. Piano vero: interrogazione mirata su "+arg+", flashcard e ripasso. Parti quando vuoi tu.",
-      [["INTERROGAMI SU "+arg.toUpperCase().slice(0,24),()=>submitText("Interrogami su "+arg)],
-       ["PIANO DI STUDIO",()=>submitText("Piano di studio di "+arg)],
-       ["FLASHCARD",()=>submitText("Flashcard su "+arg)]]);
-  }
-  if(m=n.match(/^(?:cancella|togli|elimina)\s+(?:la\s+|una\s+)?(verifica|interrogazione)(?:\s+(?:di|in)\s+(.+?))?\s*$/)){
-    const subj=(m[2]||"").trim();
-    const hit=upcomingExams().find(x=>x.kind===m[1]&&(!subj||norm(x.subject)===norm(subj)));
-    if(!hit)return R("Nessuna "+m[1]+(subj?" di "+subj:"")+" da cancellare, Cristian.");
-    if(!dry){exams=exams.filter(x=>x!==hit);saveExams();}
-    return R("Cancellata: "+examLabel(hit)+" "+relDayLabel(dayFromIso(hit.date))+", Cristian.");
-  }
-  if(m=n.match(/^ho fatto\s+(?:la\s+|una\s+)?(verifica|interrogazione)(?:\s+(?:di|in)\s+(.+?))?\s*$/)){
-    const subj=(m[2]||"").trim();
-    const hit=upcomingExams().find(x=>x.kind===m[1]&&(!subj||norm(x.subject)===norm(subj)));
-    if(!hit)return R("Non avevo una "+m[1]+(subj?" di "+subj:"")+" segnata, Cristian, quindi non cancello niente a caso. Quando sai il voto dimmelo: «ho preso 7 di "+(subj||"matematica")+"» e tengo la media.");
-    if(!dry){exams=exams.filter(x=>x!==hit);saveExams();}
-    return R(cap1(examLabel(hit))+" fatta e tolta dall'elenco, Cristian. Quando sai il voto dimmelo così: «ho preso 7 di "+hit.subject+"» e aggiorno la media.");
-  }
-  let kind=null,rest=null;
-  if(m=n.match(/^(oggi|domani|dopodomani|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica)\s+(?:ho\s+|abbiamo\s+)?(?:una\s+|la\s+|un\s+)?(verifica|interrogazione|compito in classe)\s+(?:di\s+|in\s+|a\s+)?(.+)$/)){
-    kind=m[2]==="compito in classe"?"verifica":m[2];rest=m[3]+" "+m[1];}
-  else if(m=n.match(/^(?:segna(?:mi)?|aggiungi|ricordami(?:\s+che)?)?\s*(?:ho|abbiamo)?\s*(?:una\s+|la\s+|un\s+|il\s+)?(verifica|interrogazione|compito in classe)\s+(?:di\s+|in\s+|a\s+)?(.+)$/)){
-    kind=m[1]==="compito in classe"?"verifica":m[1];rest=m[2];}
-  if(!kind)return null;
-  const parsed=parseExamDate(rest);
-  let body=parsed.rest.replace(/\b(prossima settimana|settimana prossima)\b/g,"").trim();
-  let subject=body,topic="";
-  const su=body.match(/^(.+?)\s+su\s+(.+)$/);
-  if(su){subject=su[1].trim();topic=su[2].trim();}
-  subject=subject.replace(/^(di|in|a|il|la|lo|le|gli)\s+/,"").replace(/[?.!]+$/,"").trim();
-  topic=topic.replace(/[?.!]+$/,"").trim();
-  if(!subject||subject.split(" ").length>5)return null;
-  if(!parsed.date)
-    return R("Segno la "+kind+" di "+subject+", Cristian, ma mi serve il giorno vero: dì «"+kind+" di "+subject+" venerdì» oppure «"+kind+" di "+subject+" il 12 gennaio». Senza giorno non invento la data.");
-  const item={id:Date.now(),kind:kind,subject:subject,topic:topic,
-    date:isoDay(parsed.date),time:parsed.time||null};
-  const dup=exams.find(x=>x.kind===kind&&norm(x.subject)===norm(subject)&&x.date===item.date);
-  if(dup)return R("Ce l'hai già segnata, Cristian: "+examLabel(dup)+" "+relDayLabel(dayFromIso(dup.date))+" ("+examCountdown(dup)+"). Non la duplico.");
-  if(!dry){exams.push(item);exams=exams.filter(x=>examDays(x)>=-30);saveExams();}
-  return R("Segnata: "+examLabel(item)+" "+relDayLabel(parsed.date)+(item.time?" alle "+item.time:"")+
-    ", Cristian ("+examCountdown(item)+"). La ritrovi in briefing, in «le mie verifiche» e nel calendario .ics. Dì «preparami per la "+kind+"» e studiamo mirati.",
-    [["PREPARAMI",()=>submitText("Preparami per la "+kind+" di "+subject)],
-     ["LE MIE VERIFICHE",()=>submitText("Le mie verifiche")]]);
-}
-
 function dueFlashcards(){
   ensureStudy();
   return study.flashcards.filter(c=>!c.due||c.due<=Date.now());
@@ -2884,8 +2668,6 @@ function studyPromptContext(){
     (study.flashcards.length?"Flashcard salvate: "+study.flashcards.length+" ("+due+" da ripassare ora). ":"")+
     (ls?"Ultimo punteggio salvato: "+ls+". ":"")+
     (plan?"Piano di studio di oggi: "+plan.items.map(x=>(x.done?"[fatto] ":"")+x.t).join("; ")+". ":"")+
-    (Object.keys(grades).filter(k=>grades[k].length).length?"Medie voti: "+Object.keys(grades).filter(k=>grades[k].length).map(k=>k+" "+fmtNum(gradeAvg(grades[k]))).join(", ")+". ":"")+
-    (upcomingExams().length?"Prossima verifica/interrogazione: "+examLabel(upcomingExams()[0])+" "+relDayLabel(dayFromIso(upcomingExams()[0].date))+" ("+examCountdown(upcomingExams()[0])+"). ":"")+
     (Object.keys(lists).length?"Liste sue: "+Object.keys(lists).map(k=>k+" ("+lists[k].filter(x=>!x.done).length+" da fare)").join(", ")+". ":"");
 }
 const fmtNum=v=>{const r=Math.round(v*10000)/10000;
@@ -3427,16 +3209,15 @@ async function weatherHandle(text,n,dry,R){
 function stripPolite(text){
   let t=String(text||"").trim().replace(/^(puoi|potresti|riesci a|mi puoi|vuoi)\s+/i,"");
   const inf={mettere:"metti",aprire:"apri",ascoltare:"ascolta",riprodurre:"riproduci",
-    cercare:"cerca",ricordare:"ricorda",dimenticare:"dimentica",fare:"fai"};
-  t=t.replace(/^(mettere|aprire|ascoltare|riprodurre|cercare|ricordare|dimenticare)\b/i,
+    cercare:"cerca",ricordare:"ricorda",dimenticare:"dimentica",fare:"fai",accedere:"accedi",entrare:"entra"};
+  t=t.replace(/^(mettere|aprire|ascoltare|riprodurre|cercare|ricordare|dimenticare|accedere|entrare)\b/i,
     m=>inf[m.toLowerCase()]||m);
   return t.replace(/[?!.]+$/,"").trim();
 }
 function spotifyReply(url,msg,label,dry,R,scheme){
   const sch=scheme||"spotify://";
   openAppDirect(sch,url,dry);
-  return R(msg+(dry?" ["+sch+" -> "+url+"]":""),
-    [[label,()=>openAppDirect(sch,url,false)],["APRI SITO",()=>openURL(url,false)]]);
+  return reply(msg+(dry?" ["+sch+" -> "+url+"]":""),null,{dry:dry,silent:true});
 }
 function spotifySearchScheme(q){return "spotify:search:"+encodeURIComponent(String(q||"").trim());}
 function spotifyHandle(text,n,dry,R){
@@ -3748,10 +3529,10 @@ function diagnosisText(){
   return "Diagnosi onesta, Cristian.\n"+
   "Funziona davvero da questa pagina: voce e chat"+(groqKey()?" con cervello Groq collegato":" (cervello locale: chiave Groq in Impostazioni per ragionare libero)")+
   ", briefing e routine, settimana malleabile ("+fixed+" orari fissi detti da te, "+oneOff+" impegni giorno per giorno), promemoria, note, liste, meteo, timer e pomodoro, chiamate e SMS preparati, camera col permesso.\n"+
-  "Jarvis Browser dentro Jarvis: «apri Jarvis Browser» modulo app/siti, «apri Instagram/YouTube/Spotify…» app diretta sul telefono con ripiego sul sito, «accedi a…» accesso ufficiale senza password viste o salvate, «cerca su Google…» su Google, pulsante per Jarvis Browser pubblicato.\n"+
+  "Ricerche su Google e accessi diretti ad app/login ufficiali in silenzio, decisi dalla frase intera: nessuna schermata browser, nessun tasto, nessuna password vista o salvata. Accessi autonomi veri dal PC hub quando sarà collegato.\n"+
   "Spotify: apro direttamente l'app, «La nostra playlist» e le ricerche («metti la nostra playlist», «cerca su Spotify…»); play, pausa e salta da qui richiedono il collegamento del tuo account Spotify.\n"+
   "Memoria personale: "+memory.length+" cose salvate su questo telefono, usate nelle risposte e con Groq («cosa sai di me», «dimentica…»).\n"+
-  "Studio: piano di studio, "+upcomingExams().length+" verifiche/interrogazioni segnate da te col conto alla rovescia, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
+  "Studio: piano di studio, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
   (ls?" (ultimo: "+ls+")":"")+".\n"+
   "Ponti veri pronti: condividi/copia (testo, note, liste, settimana, posizione), navigazione Maps, SMS ed email preparati, calendario .ics scaricabile, QR, password sicura, cronometro, concentrazione a cicli"+(cfg.focusMin?" ("+cfg.focusMin+" minuti salvati)":"")+".\n"+
   "Dati tuoi su questo telefono: "+notes.length+" note, "+Object.keys(lists).filter(k=>lists[k].length).length+" liste, "+
@@ -3836,9 +3617,6 @@ function icsDate(ts){const d=new Date(ts);const p=x=>String(x).padStart(2,"0");
 function calendarEvents(){
   const out=[],now=Date.now();
   upcomingReminders().forEach(r=>out.push({title:r.t,at:r.at,dur:15,desc:"Promemoria di Jarvis"}));
-  upcomingExams().forEach(x=>{const d=dayFromIso(x.date),p=(x.time||"08:00").split(":");
-    d.setHours(+p[0],+p[1]||0,0,0);
-    out.push({title:cap1(examLabel(x)),at:d.getTime(),dur:60,desc:"Verifica/interrogazione segnata in Jarvis"});});
   week.overrides.filter(o=>!o.cancelled&&o.time&&o.date>=isoDay(new Date())).forEach(o=>{
     const d=dayFromIso(o.date),p=o.time.split(":");d.setHours(+p[0],+p[1]||0,0,0);
     if(d.getTime()>now-3600000)out.push({title:o.title,at:d.getTime(),dur:o.dur||60,desc:"Impegno segnato giorno per giorno in Jarvis"});});
@@ -3868,7 +3646,7 @@ function downloadICS(events,label,dry,R){
 function exportDataObj(){
   return{app:"Jarvis di Cristian",exportedAt:new Date().toISOString(),
     notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,
-    casa:casa,week:week,lists:lists,study:study,grades:grades,exams:exams,
+    casa:casa,week:week,lists:lists,study:study,
     prefs:{city:cfg.city||"",home:cfg.home||"",rate:cfg.rate||1.02,vol:cfg.vol==null?1:cfg.vol,
       voice:cfg.voice!==false,device:cfg.device||"",bargeIn:cfg.bargeIn!==false,
       focusMin:cfg.focusMin||0,focusSessions:cfg.focusSessions||0}};
@@ -4261,14 +4039,12 @@ async function powerHandle(text,n,dry,R){
   if(m=t.match(/^(?:metti|cerca|apri)\s+(?:la\s+)?playlist\s+di\s+(.+?)(?:\s+su\s+spotify)?$/i)){
     const url=spotifySearchURL(m[1].trim()+" playlist"),sch=spotifySearchScheme(m[1].trim()+" playlist");
     openAppDirect(sch,url,dry);
-    return R("Cerco le playlist di «"+m[1].trim()+"» su Spotify e te le apro nell'app, Cristian."+(dry?" ["+sch+" -> "+url+"]":""),
-      [["CERCA SU SPOTIFY",()=>openAppDirect(sch,url,false)],["APRI SITO",()=>openURL(url,false)]]);
+    return reply("Cerco le playlist di «"+m[1].trim()+"» su Spotify ["+sch+" -> "+url+"]",null,{dry:dry,silent:true});
   }
   if(m=t.match(/^(?:metti|cerca|apri)\s+(?:l\s+)?album\s+di\s+(.+?)(?:\s+su\s+spotify)?$/i)){
     const url=spotifySearchURL(m[1].trim()),sch=spotifySearchScheme(m[1].trim());
     openAppDirect(sch,url,dry);
-    return R("Cerco «"+m[1].trim()+"» su Spotify e te lo apro nell'app, Cristian: scegli l'album e premi play."+(dry?" ["+sch+" -> "+url+"]":""),
-      [["CERCA SU SPOTIFY",()=>openAppDirect(sch,url,false)],["APRI SITO",()=>openURL(url,false)]]);
+    return reply("Cerco «"+m[1].trim()+"» su Spotify ["+sch+" -> "+url+"]",null,{dry:dry,silent:true});
   }
   if(/^(mi piace questa canzone|salva questa canzone|aggiungi ai preferiti)$/.test(tn))
     return R("Per salvare la canzone nei preferiti serve il collegamento del tuo account Spotify a Jarvis, Cristian: senza, non fingo. Te lo apro e tocchi il cuore lì.",
@@ -4341,8 +4117,6 @@ async function powerHandle(text,n,dry,R){
 }
 
 async function newHandle(text,n,dry,R){
-  const gr=gradesHandle(text,n,dry,R);if(gr!==null&&gr!==undefined)return gr;
-  const ex=examsHandle(text,n,dry,R);if(ex!==null&&ex!==undefined)return ex;
   const br=browserHandle(text,n,dry,R);if(br!==null&&br!==undefined)return br;
   const pw=await powerHandle(text,n,dry,R);if(pw!==null&&pw!==undefined)return pw;
   const sp=spotifyHandle(text,n,dry,R);if(sp!==null&&sp!==undefined)return sp;
@@ -4457,7 +4231,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• Jarvis Browser: «apri Jarvis Browser» modulo app/siti qui dentro, «apri Instagram / YouTube / TikTok…» app diretta sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» accesso ufficiale senza password viste o salvate, «cerca su Google…», pulsante per Jarvis Browser pubblicato\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…», voti: «ho preso 7,5 di matematica», «i miei voti», «che voto mi serve in matematica per arrivare a 7»; verifiche: «verifica di matematica venerdì», «interrogazione di storia il 12 gennaio», «le mie verifiche», «preparami per la verifica»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
@@ -4510,8 +4284,8 @@ async function dailyHandle(text,n,dry,R){
   if(m=text.match(/^manda\s+(?:un\s+)?sms\s+a\s+(.+?)[:]\s*(.+)$/i)||
        text.match(/^sms\s+a\s+(.+?)[:]\s*(.+)$/i))
     return sendSms(m[1].trim(),m[2].trim(),dry);
-  if(m=text.match(/^(?:sul pc|nel pc|pc)[:\s]+apri\s+(.+)$/i))
-    return bridgeOpen(m[1].trim(),dry);
+  if(m=text.match(/^(?:sul pc|nel pc|pc)[:\s]+(apri|accedi)\s+(?:a\s+)?(.+)$/i))
+    return bridgeOpen((m[1].toLowerCase()==="accedi"?"accedi a ":"")+m[2].trim(),dry);
   if(/\b(prova il pc|prova il collegamento pc|il pc e collegato|pc collegato)\b/.test(n)){
     if(dry)return R("Provo il ponte PC davvero e ti dico se risponde, senza dichiararlo collegato a parole.");
     const s=await bridgePing();
@@ -4879,8 +4653,7 @@ async function handle(raw,opts){
     return R("Qui ti devo la verità: non posso entrare nei siti e agire dentro il tuo account come fa l'assistente nella chat. "+
       "Io l'app o il sito te li apro subito, e con «accedi a…» ti porto all'accesso ufficiale senza vedere la tua password: poi tocchi tu. È il limite vero di una pagina sul telefono, e non lo travesto da funzione.",
       site?[["APRI "+site.name.toUpperCase(),()=>openApp(site.app,false)],
-            ["ACCEDI",()=>openURL(loginURLFor(site.app),false)],
-            ["JARVIS BROWSER",()=>showBrowser()]]:[["JARVIS BROWSER",()=>showBrowser()]]);
+            ["ACCEDI",()=>openURL(loginURLFor(site.app),false)]]:null);
   }
   if(/\b(chiudi camera|chiudi la camera|spegni camera)\b/.test(n)){if(!dry)closeCamera();return R("Camera chiusa.");}
   if(/\b(cosa c e davanti|che c e davanti|cosa vedi|descrivi|guarda davanti)\b/.test(n)){
@@ -4897,20 +4670,17 @@ async function handle(raw,opts){
     const site=resolveOpen(m[1]);
     if(site)return browserOpenReply(site.app,dry,R);
     openURL(searchURL(m[1]),dry);
-    return R("«"+m[1].trim()+"» non è tra le app pronte: te lo cerco su Google, così arrivi lo stesso. Nel modulo Jarvis Browser puoi scrivere qualsiasi app o sito.",
-      [["CERCA SU GOOGLE",()=>openURL(searchURL(m[1]),false)],["JARVIS BROWSER",()=>showBrowser()]]);
+    return reply("Cerco «"+m[1].trim()+"» su Google ["+searchURL(m[1])+"]",null,{dry:dry,silent:true});
   }
   if(m=text.match(/^cerca\s+(.+?)(?:\s+su\s+(youtube|google|maps|mappe|amazon|wikipedia))?$/i)){
     const url=searchURL(m[1],m[2]||"google");
     if(m[2]&&/youtube/i.test(m[2])){
       const sch="youtube://www.youtube.com/results?search_query="+encodeURIComponent(m[1].trim());
       openAppDirect(sch,url,dry);
-      return R("Cerco «"+m[1].trim()+"» su YouTube, nell'app se c'è, altrimenti sul sito."+(dry?" ["+sch+" -> "+url+"]":""),
-        [["CERCA SU YOUTUBE",()=>openAppDirect(sch,url,false)],["APRI SITO",()=>openURL(url,false)]]);
+      return reply("Cerco «"+m[1].trim()+"» su YouTube ["+sch+" -> "+url+"]",null,{dry:dry,silent:true});
     }
     openURL(url,dry);
-    return R("Cerco «"+m[1].trim()+"»"+(m[2]?" su "+m[2]:" su Google")+".",
-      [[m[2]?"APRI RICERCA":"CERCA SU GOOGLE",()=>openURL(url,false)]]);
+    return reply("Cerco «"+m[1].trim()+"»"+(m[2]?" su "+m[2]:" su Google")+" ["+url+"]",null,{dry:dry,silent:true});
   }
   if(m=text.match(/^il numero di\s+(.+?)\s+(?:e|è|:)\s*([\d\s+]+)$/i)){
     const num=cleanNum(m[2]);
@@ -4922,7 +4692,7 @@ async function handle(raw,opts){
     if(!dry){notes.push({t:m[1].trim(),at:Date.now()});saveNotes();}
     return R("Annotato: «"+m[1].trim()+"». Resta su questo telefono.");
   }
-  if(/\b(le mie note|mostra.*note|leggi.*note|che note hai)\b/.test(n)||n==="note"){
+  if(/\b(le mie note|mostra.*note|leggi.*note|apri.*note|che note hai)\b/.test(n)||n==="note"){
     if(!notes.length)return R("Nessuna nota ancora, Cristian. Dì «nota: comprare il latte» e la tengo qui.");
     return R("Le tue note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"),
       [["COPIA NOTE",()=>copyReply("Le mie note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"),"le tue note",false,R)],
@@ -5127,7 +4897,6 @@ function showSettings(){
     '<p class="dim" style="margin-top:8px">Restano solo su questo telefono, mai nel file.</p>'+
     "<h3>Telefono, PC, Alexa</h3>"+
     '<div class="row"><button class="btn" type="button" id="golinks2">COLLEGAMENTI</button>'+
-    '<button class="btn" type="button" id="gobrowser2">JARVIS BROWSER</button>'+
     '<button class="btn" type="button" id="goimprove2">AUTOMIGLIORAMENTO</button></div>'+
     "<h3>Aggiornamenti da GitHub</h3><div class=\"seg\"><button type=\"button\" id=\"auon\" class=\""+(cfg.autoUpdate!==false?"on":"")+"\">RICARICA DA SOLO</button>"+
     "<button type=\"button\" id=\"auoff\" class=\""+(cfg.autoUpdate===false?"on":"")+"\">AVVISAMI E BASTA</button></div>"+
@@ -5154,7 +4923,6 @@ function showSettings(){
   $("saveplace").onclick=()=>{cfg.city=$("cityin").value.trim();cfg.home=$("homein").value.trim();saveCfg();
     reply("Segnato, Cristian: città e casa restano solo su questo telefono. «Meteo» e «portami a casa» ora vanno da soli.");};
   $("golinks2").onclick=showLinks;
-  $("gobrowser2").onclick=showBrowser;
   $("goimprove2").onclick=showImprove;
   $("auon").onclick=()=>{cfg.autoUpdate=true;saveCfg();showSettings();};
   $("auoff").onclick=()=>{cfg.autoUpdate=false;saveCfg();showSettings();};
@@ -5195,7 +4963,7 @@ orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();
 console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resolveApp,url:JARVIS_BROWSER_URL,show:showBrowser},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,reminders:function(){return reminders;},exams:function(){return exams;},convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
+window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -5252,9 +5020,9 @@ window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resol
       "Scatta foto","Leggi il testo","Gira camera","Batteria","Rete","Statistiche studio","Ripasso di oggi",
       "Scarica le flashcard","Cerca nelle note: latte","Cosa ricordi su studio?","Esporta tutto","Importa dati",
       "Routine completa","Converti 10 pollici in cm","Playlist di Vasco Rossi su Spotify",
-      "Apri Jarvis Browser","Jarvis Browser","Apri Jarvis Browser pubblicato","Apri Instagram","Apri YouTube",
+      "Apri Jarvis Browser","Jarvis Browser","Cerca informazioni sulla rivoluzione francese","Accedi al mio account Instagram","Apri il mio profilo TikTok","Portami su Gmail","Voglio cercare ricette facili","Come si usa Instagram?","Non aprire Instagram","Apri Instagram","Apri YouTube",
       "Apri TikTok","Instagram","Accedi a Spotify","Accedi a Instagram","Accedi a YouTube","Accedi a Vinted",
-      "Cerca su Google ricette facili","Cerca ricette su Google","Apri vinted.it","Apri WhatsApp","Accedi a WhatsApp","Ho preso 7,5 di matematica","Ho preso 6+ di italiano","I miei voti","Media di matematica","Che voto mi serve in matematica per arrivare a 7","Cancella ultimo voto di matematica","Verifica di matematica venerdì","Interrogazione di storia il 12 gennaio","Domani ho la verifica di inglese su i verbi irregolari","Le mie verifiche","Quando ho la verifica di matematica?","Preparami per la verifica","Verifica di fisica","Cancella verifica di matematica","Ho fatto la verifica di inglese","Cosa significa verifica di matematica?","Interrogami su storia"];
+      "Cerca su Google ricette facili","Cerca ricette su Google","Apri vinted.it","Apri WhatsApp","Accedi a WhatsApp"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
