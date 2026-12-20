@@ -6,7 +6,7 @@
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
 <meta name="jarvis-build" content="2026-12-20-browser-invisibile">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -331,12 +331,13 @@ const TRUTH=
 "• Spotify: «metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l'app Spotify sul telefono (link ufficiale https, iOS apre l'app da solo senza chiedere consenso; sito se l'app non c'è) e la tua playlist «La nostra playlist». Play, pausa e salta brano da qui richiedono il collegamento del tuo account Spotify: finché non c'è, te lo apro pronto e premi play lì, senza fingere il controllo\n"+
 "• ricerche e accessi senza schermate e senza annunci: se mi chiedi di cercare informazioni vado su Google, se mi chiedi un sito o un'app apro direttamente l'app sul telefono (ripiego sul sito se non c'è) o l'accesso ufficiale con «accedi a…» — decido io dalla frase intera e agisco in silenzio, nessun tasto browser. Accedi tu sul sito ufficiale: nessuna password vista o salvata da me. Gli accessi autonomi veri li farà il PC hub quando ci sarà e sarà collegato\n"+
 "• memoria personale vera, su questo telefono: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…». La uso nelle risposte e con Groq, e la cancelli quando vuoi\n"+
+"• Telegram: col codice del bot in Impostazioni (resta solo su questo telefono, mai nel file) rilevo la tua chat quando scrivi al bot e ti rispondo lì in italiano con Groq, finché Jarvis resta aperto\n"+
 "• voce: mi interrompi parlando o toccando l'orb, «silenzio» mi ferma subito; se mi inceppo, riprovo da solo invece di restare muto\n"+
 "• ponti veri del telefono: «condividi: …» e «copia: …» (anche note, liste, settimana, posizione), «portami a…» con navigazione vera, «messaggio a mamma: …» ed email preparate pronte da inviare, «scarica calendario» per il file .ics con promemoria e impegni (avviso anche a Jarvis chiuso), QR, password sicura, cronometro, concentrazione a cicli con statistiche\n"+
 "• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
-"• PC: il ponte installato sul computer e acceso; Alexa: una routine con webhook configurata dall'app Alexa sul telefono (il PC non serve), perché Alexa non accetta comandi diretti da una pagina; Telegram: apro l'app Telegram sul telefono, ma il bot non è collegato a questa pagina (non leggo né mando messaggi dal bot); Spotify completo (play/pausa/salta e doppioni nella playlist): serve il collegamento del tuo account; TV e dispositivi: li accendo e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero, altrimenti te lo dico chiaro\n"+
+"• PC: il ponte installato sul computer e acceso; Alexa: una routine con webhook configurata dall'app Alexa sul telefono (il PC non serve), perché Alexa non accetta comandi diretti da una pagina; Telegram a pagina chiusa: il bot risponde solo finché Jarvis resta aperto; per rispondere H24 servirà il PC hub sempre acceso; Spotify completo (play/pausa/salta e doppioni nella playlist): serve il collegamento del tuo account; TV e dispositivi: li accendo e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero, altrimenti te lo dico chiaro\n"+
 "• automiglioramento: da questa pagina NON pubblico da solo su GitHub, non ho un token e non deve starci. Preparo la patch e la tengo in coda pronta; pubblica il ponte PC/server sempre acceso o la chat\n"+
 "• sostituire Siri del tutto: iOS non lo permette. La strada vera è una scorciatoia iPhone che mi apre (tasto Azione, tocco posteriore o «Ehi Siri, Jarvis») più l'icona in Home: da lì in poi parli con me, non con Siri\n\n"+
 "NON POSSO:\n"+
@@ -1322,7 +1323,7 @@ function systemPrompt(){
   "Ponti veri della pagina: condividi/copia testo, note, liste, settimana e posizione; navigazione su Maps; SMS ed email preparati pronti da inviare; calendario .ics scaricabile con promemoria e impegni; QR e password sicura. Se Cristian li chiede, digli il comando esatto. "+
   "REGOLA APERTURE, senza eccezioni: mai chiedere conferma per aprire un'app, un sito o fare una ricerca. «Posso aprire...?», «Vuoi che avvii...?», «Vuoi che apra...?» sono vietate: Cristian ha detto istantaneo e basta, senza alcun suo consenso. Queste azioni le fa la pagina subito e in silenzio coi link ufficiali https, che iOS apre direttamente nell'app. "+
   "Ricerche e informazioni chieste esplicitamente («cerca…», «cerca informazioni su…») vanno su Google in silenzio; accessi a siti/app («apri Instagram», «accedi a…», «entra nel mio profilo…») aprono direttamente l'app sul telefono o il login ufficiale in silenzio, senza schermata browser, senza tasti e senza mai vedere o salvare password. Non annunciare mai queste azioni: le fa la pagina. Accessi autonomi veri: solo dal PC hub quando sarà collegato. "+
-  "Spotify: la pagina apre direttamente l'app Spotify, la playlist «La nostra playlist» e le ricerche; play/pausa/salta da Jarvis richiedono il collegamento dell'account Spotify, non fingere di controllare la riproduzione. Telegram: la pagina apre l'app Telegram, ma il bot non è collegato. "+
+  "Spotify: la pagina apre direttamente l'app Spotify, la playlist «La nostra playlist» e le ricerche; play/pausa/salta da Jarvis richiedono il collegamento dell'account Spotify, non fingere di controllare la riproduzione. "+(tgToken()&&tgChatId()?"Telegram: il bot "+tgBotName()+" è collegato e risponde in italiano finché questa pagina resta aperta; a pagina chiusa servirà il PC hub sempre acceso. ":tgToken()?"Telegram: codice del bot salvato su questo telefono, chat ancora da rilevare: Cristian deve aprire il bot e scrivergli. ":"Telegram: bot non ancora collegato; il codice di BotFather si incolla in Impostazioni e resta solo su questo telefono. ")+
   "Telefono, PC e Alexa comunicano solo col collegamento vero configurato (ponte PC, routine/webhook Alexa configurabile dal telefono con app Alexa senza PC): stato in Collegamenti. HomeKit è presente ma non usato. "+"Gestisci la sua settimana in modo malleabile: un impegno vale per il singolo giorno che lui ti dice e diventa fisso solo quando lui dice «fisso»; gli esempi che ti fa in conversazione sono esempi, mai orari suoi da inserire o ricordare come veri. Se un'attività non ci sta prima di un impegno, avvisalo e fai da solo ciò che la pagina può fare. "+weekPromptContext()+"TV e dispositivi li accendi e condividi lo schermo solo tramite Alexa o ponte PC collegati davvero; altrimenti dillo chiaro con la strada vera (routine Alexa, AirPlay dal Centro di Controllo, ponte PC). "+
   "H24 autonomo e pubblicazione automatica su GitHub richiedono un PC/server sempre acceso col token: mai token in questa pagina, il telefono da solo si addormenta. "+
   "Sostituire Siri del tutto è impossibile su iOS: la strada è la scorciatoia iPhone che ti apre. "+
@@ -1486,11 +1487,209 @@ async function groqVision(dataUrl,question){
   throw lastErr||groqErr(0,"groq");
 }
 
+
+/* ---------- Telegram: bot vero, codice solo su questo telefono ----------
+   Il codice del bot (quello di BotFather) sta in cfg su questo
+   dispositivo, come la chiave Groq: mai nel file pubblico, mai
+   esportato, mai in chat. Finché Jarvis è aperto ascolto il bot
+   (getUpdates) e rispondo in italiano con Groq. A pagina chiusa il
+   bot non risponde: quello sarà il lavoro del futuro PC hub sempre
+   acceso. La chat si abbina solo col codice di collegamento mostrato
+   in Impostazioni sul telefono di Cristian: chi scrive al bot senza
+   quel codice non viene collegato e non riceve risposte personali.
+   Dopo l'abbinamento rispondo solo alla chat di Cristian. */
+let tgState={ok:null,msg:"non collegato",at:0};
+let tgPolling=false,tgAbort=null,tgHistory=[],tgGen=0;
+const tgPairHinted=new Set();
+function tgEnsurePairCode(){if(tgToken()&&!tgChatId()&&!cfg.tgPairCode){cfg.tgPairCode=String(Math.floor(100000+Math.random()*900000));saveCfg();}}
+const tgToken=()=>String(cfg.tgToken||"").trim();
+const tgChatId=()=>cfg.tgChatId||null;
+function tgBotName(){return cfg.tgBotUser?("@"+cfg.tgBotUser):"@jarvis_cristian_2026_bot";}
+function tgBotURL(){return "https://t.me/"+(cfg.tgBotUser||"jarvis_cristian_2026_bot");}
+function tgStatusText(){
+  if(tgState.ok===false)return (tgChatId()?"Collegamento interrotto: ":"Non collegato: ")+tgState.msg+".";
+  if(!tgToken())return "Non collegato: incolla qui sotto il codice del bot che ti ha dato BotFather.";
+  if(!tgChatId())return "Codice del bot accettato ("+tgBotName()+"), chat da rilevare: apri il bot su Telegram, premi Avvia e scrivimi questo codice di collegamento: "+(cfg.tgPairCode||"—")+". Rilevo la tua chat da solo e da lì rispondo solo a te.";
+  if(tgState.ok===true)return "Collegato davvero: "+tgBotName()+" risponde in italiano finché Jarvis resta aperto"+(groqKey()?" (cervello Groq).":". Manca la chiave Groq qui sopra: senza, sul bot ti dico solo che sono collegato.");
+  return "Codice salvato ("+tgBotName()+"), chat rilevata: sto verificando il collegamento…";
+}
+function tgPill(){
+  if(tgToken()&&tgChatId()&&tgState.ok===true)return '<span class="pill ok">COLLEGATO</span>';
+  if(tgToken()&&tgState.ok!==false)return '<span class="pill warn">IN ATTESA DELLA TUA CHAT</span>';
+  return '<span class="pill off">NON COLLEGATO</span>';
+}
+function tgRefreshUI(){
+  const el=$("tgmsg");if(el)el.textContent=tgStatusText();
+  const p=$("tgpill");if(p)p.innerHTML=tgPill();
+}
+async function tgApi(method,params,timeoutMs,signal){
+  const ctrl=signal?null:new AbortController();
+  const to=ctrl?setTimeout(()=>ctrl.abort(),timeoutMs||20000):null;
+  try{
+    const res=await fetch("https://api.telegram.org/bot"+tgToken()+"/"+method,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(params||{}),signal:signal||ctrl.signal});
+    let j=null;try{j=await res.json();}catch(e){}
+    if(!res.ok||!j||j.ok!==true){
+      const e=new Error("telegram");e.status=res.status;
+      e.detail=(j&&j.description)||("http "+res.status);throw e;}
+    return j.result;
+  }finally{if(to)clearTimeout(to);}
+}
+async function tgSend(chatId,text){
+  const clean=String(text||"").trim();if(!clean)return false;
+  for(let i=0;i<clean.length;i+=4000)
+    await tgApi("sendMessage",{chat_id:chatId,text:clean.slice(i,i+4000)},20000);
+  return true;
+}
+async function tgAnswer(text){
+  if(/^\/(start|aiuto|help)\b/.test(text))
+    return "Ciao Cristian, sono Jarvis, collegato davvero. Scrivimi qui e ti rispondo in italiano finché la pagina di Jarvis resta aperta sul telefono. A pagina chiusa non posso rispondere: quello sarà il lavoro del futuro PC hub sempre acceso.";
+  if(!groqKey())
+    return "Sono collegato, Cristian, ma per risponderti libero mi serve la chiave Groq in Impostazioni di Jarvis: mettila una volta e da lì conversiamo anche qui su Telegram.";
+  const msgs=[{role:"system",content:systemPrompt()+
+    "\n\nADESSO STAI PARLANDO SU TELEGRAM, nella chat del bot di Cristian. Rispondi in italiano, naturale e diretto, come Jarvis. "+
+    "Dal bot conversi e rispondi: non puoi aprire app, salvare note o promemoria, chiamare o agire sul telefono da qui; se Cristian chiede un'azione così, digli in una frase che la fai subito dalla pagina Jarvis aperta (o in futuro dal PC hub) e non fingere di averla fatta. "+
+    "Ricordagli il limite solo se serve: rispondi finché la pagina di Jarvis resta aperta, a pagina chiusa servirà il PC hub sempre acceso."}]
+    .concat(tgHistory.slice(-12),[{role:"user",content:text}]);
+  const out=await groqOnce(msgs,700);
+  tgHistory.push({role:"user",content:text},{role:"assistant",content:out});
+  if(tgHistory.length>24)tgHistory=tgHistory.slice(-24);
+  return out;
+}
+async function tgProcessText(chatId,text){
+  addMsg("me","Telegram: "+text);
+  tgApi("sendChatAction",{chat_id:chatId,action:"typing"},8000).catch(()=>{});
+  let out;
+  try{out=await tgAnswer(text);}
+  catch(e){out="Qualcosa si è inceppato, Cristian ("+groqFriendly(e)+"). Riprova tra un attimo: resto collegato finché Jarvis è aperto.";}
+  try{await tgSend(chatId,out);addMsg("jv",out);}
+  catch(e){tgState={ok:false,msg:"non riesco a mandare messaggi sul bot",at:Date.now()};tgRefreshUI();}
+}
+async function tgHandleMessage(msg){
+  if(!msg||!msg.chat||msg.chat.type!=="private")return;
+  const chatId=msg.chat.id;
+  const text=String(msg.text||"").trim();
+  if(!tgChatId()){
+    /* Abbinamento sicuro: la chat si collega solo se scrive il codice
+       di collegamento mostrato in Impostazioni sul telefono di Cristian.
+       Senza quel codice niente collegamento e niente risposte personali. */
+    tgEnsurePairCode();
+    if(!cfg.tgPairCode||text.replace(/\s+/g,"")!==String(cfg.tgPairCode)){
+      if(!tgPairHinted.has(String(chatId))){
+        tgPairHinted.add(String(chatId));
+        try{await tgSend(chatId,"Ciao, sono Jarvis. Per collegare questa chat scrivi il codice di collegamento mostrato in Impostazioni di Jarvis, sul telefono di Cristian.");}catch(e){}}
+      return;
+    }
+    cfg.tgChatId=chatId;cfg.tgPairCode="";saveCfg();
+    tgState={ok:true,msg:"chat rilevata",at:Date.now()};tgRefreshUI();
+    addMsg("jv","Telegram collegato davvero, Cristian: ho rilevato la tua chat con "+tgBotName()+". Finché Jarvis resta aperto ti rispondo anche da lì, in italiano.");
+    try{await tgSend(chatId,"Ciao Cristian, sono Jarvis: collegato davvero. Scrivimi qui e ti rispondo in italiano finché la pagina di Jarvis resta aperta sul telefono. A pagina chiusa non posso rispondere: quello sarà il lavoro del futuro PC hub sempre acceso.");}catch(e){}
+    return;
+  }
+  if(String(chatId)!==String(tgChatId()))return; /* solo Cristian */
+  if(!text){
+    try{await tgSend(chatId,"Per ora sul bot leggo i messaggi di testo, Cristian: scrivimi pure.");}catch(e){}
+    return;
+  }
+  await tgProcessText(chatId,text);
+}
+async function tgPollLoop(gen){
+  let wait=0;
+  while(gen===tgGen&&tgToken()){
+    if(wait)await new Promise(r=>setTimeout(r,wait));
+    if(gen!==tgGen||!tgToken())break;
+    wait=0;
+    const ctrl=new AbortController();tgAbort=ctrl;
+    const safety=setTimeout(()=>ctrl.abort(),40000);
+    try{
+      const updates=await tgApi("getUpdates",
+        {offset:cfg.tgOffset||undefined,timeout:25,allowed_updates:["message"]},0,ctrl.signal);
+      clearTimeout(safety);
+      if(gen!==tgGen)break;
+      if(tgState.ok!==true){tgState={ok:true,msg:"in ascolto",at:Date.now()};tgRefreshUI();}
+      for(const u of updates){
+        if(u.update_id>=(cfg.tgOffset||0)){cfg.tgOffset=u.update_id+1;saveCfg();}
+        if(u.message)await tgHandleMessage(u.message);
+        if(gen!==tgGen)break;
+      }
+    }catch(e){
+      clearTimeout(safety);
+      if(gen!==tgGen)break;
+      if(e&&e.name==="AbortError"){wait=1000;continue;}
+      if(e.status===401){
+        tgState={ok:false,msg:"Telegram rifiuta il codice del bot: ricopialo da BotFather in Impostazioni e riprova",at:Date.now()};
+        tgRefreshUI();break;}
+      if(e.status===409){
+        tgState={ok:false,msg:"un'altra pagina Jarvis sta già ascoltando il bot: chiudila, riprovo da solo",at:Date.now()};
+        tgRefreshUI();wait=20000;continue;}
+      tgState={ok:false,msg:"rete non raggiungibile, riprovo da solo",at:Date.now()};
+      tgRefreshUI();wait=6000;
+    }
+  }
+  if(gen===tgGen){tgPolling=false;tgAbort=null;}
+}
+function tgStartPolling(){
+  if(tgPolling||!tgToken())return;
+  tgPolling=true;const gen=++tgGen;tgPollLoop(gen);
+}
+function tgStopPolling(){
+  tgGen++;tgPolling=false;
+  if(tgAbort)try{tgAbort.abort();}catch(e){}
+  tgAbort=null;
+}
+async function tgConnect(fromField){
+  const v=String(fromField||"").trim()||tgToken();
+  if(!v){
+    tgState={ok:false,msg:"incolla prima il codice del bot",at:Date.now()};tgRefreshUI();return false;}
+  if(!/^\d{5,}:[A-Za-z0-9_-]{20,}$/.test(v)){
+    tgState={ok:false,msg:"questo non sembra il codice di BotFather (è lungo, con i due punti in mezzo): ricopialo tutto, senza spazi",at:Date.now()};
+    tgRefreshUI();return false;}
+  if(v!==tgToken()){cfg.tgChatId=null;cfg.tgOffset=0;cfg.tgBotUser="";cfg.tgPairCode="";tgHistory=[];}
+  cfg.tgToken=v;saveCfg();
+  tgStopPolling();
+  const el=$("tgmsg");if(el)el.textContent="Collego e provo…";
+  try{
+    await tgApi("deleteWebhook",{drop_pending_updates:false},15000).catch(()=>null);
+    const me=await tgApi("getMe",{},15000);
+    cfg.tgBotUser=me.username||"";saveCfg();
+    tgState={ok:true,msg:"bot verificato",at:Date.now()};
+    if(!tgChatId()){cfg.tgPairCode="";tgEnsurePairCode();}
+    tgStartPolling();tgRefreshUI();
+    if(tgChatId()){
+      try{
+        await tgSend(tgChatId(),"Prova riuscita, Cristian: Jarvis è collegato a Telegram e ti risponde in italiano finché la pagina resta aperta. A pagina chiusa servirà il futuro PC hub sempre acceso.");
+        addMsg("jv","Telegram collegato davvero, Cristian: ti ho mandato la prova su "+tgBotName()+".");
+      }catch(e){
+        tgState={ok:false,msg:"bot verificato, ma non riesco a scriverti: apri il bot su Telegram, premi Avvia e riprova",at:Date.now()};
+        tgRefreshUI();return false;}
+    }else{
+      addMsg("jv","Codice del bot accettato, Cristian: ora apri "+tgBotName()+" su Telegram, premi Avvia e scrivimi il codice di collegamento che vedi in Impostazioni ("+cfg.tgPairCode+"). Rilevo la tua chat da solo e ti rispondo lì.");
+    }
+    tgRefreshUI();return true;
+  }catch(e){
+    tgState={ok:false,msg:e.status===401
+      ?"Telegram rifiuta questo codice: ricopialo da BotFather, tutto intero, e riprova"
+      :"rete non raggiungibile per la prova, riprova tra un attimo",at:Date.now()};
+    tgRefreshUI();return false;
+  }
+}
+function tgDisconnect(){
+  tgStopPolling();
+  cfg.tgToken="";cfg.tgChatId=null;cfg.tgOffset=0;cfg.tgBotUser="";cfg.tgPairCode="";saveCfg();
+  tgHistory=[];tgState={ok:null,msg:"non collegato",at:Date.now()};
+}
+function tgInit(){
+  tgEnsurePairCode();
+  if(tgToken())tgStartPolling();
+  window.addEventListener("online",tgStartPolling);
+}
+
 /* ---------- assistente giornaliero, collegamenti, automiglioramento ----------
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-20-aperture-istantanee";
+const BUILD_MARK="2026-12-20-telegram-bot";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1655,6 +1854,7 @@ function linksStatusText(){
   const dayCount=week.overrides.filter(o=>!o.cancelled&&o.date>=isoDay(new Date())).length;
   return "Telefono: questo dispositivo, "+(navigator.onLine?"online":"offline")+", cervello "+(groqKey()?"Groq collegato":"locale (chiave in Impostazioni)")+".\n"+pc+".\n"+ax+(cfg.alexaVerifiedAt?" (confermata da te il "+fmtWhen(cfg.alexaVerifiedAt)+")":"")+".\n"+
     "Ricerche su Google e accessi diretti ad app/login ufficiali: li decido dalla frase intera e li faccio in silenzio, senza schermata browser e senza password viste o salvate. Accessi autonomi veri dal PC hub quando sarà collegato.\n"+
+    "Telegram: "+(tgToken()&&tgChatId()&&tgState.ok===true?"bot "+tgBotName()+" collegato, risponde in italiano finché Jarvis resta aperto":tgToken()?"codice salvato su questo telefono, chat da rilevare o collegamento da verificare":"bot non collegato, codice da mettere in Impostazioni")+".\n"+
     "HomeKit: presente ma non usato, come hai deciso tu: nessun dispositivo comandato da lì.\n"+
     "Settimana malleabile: "+fixedCount+" orari fissi (solo quelli che hai detto fissi), "+dayCount+" impegni segnati giorno per giorno, "+week.tasks.filter(t=>!t.done).length+" attività da fare.\n"+
     "Stesso Jarvis ovunque: apri lo stesso link su telefono e PC; controllo io gli aggiornamenti su GitHub e ricarico la nuova versione. Note e promemoria restano su ogni dispositivo finché non c'è il ponte/server a sincronizzarli: in Collegamenti puoi esportarli e importarli.";
@@ -1841,9 +2041,10 @@ function showLinks(){
   '<p class="dim">«Metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l\'app Spotify sul telefono, ripiego sul sito, e «La nostra playlist». Play, pausa, salta brano e controllo dei doppioni da qui richiedono il collegamento del tuo account Spotify: finché non c\'è, non fingo il controllo.</p>'+
   '<div class="row"><button class="btn hot" type="button" id="goplaylist">LA NOSTRA PLAYLIST</button>'+
   '<button class="btn" type="button" id="gospotify">APRI SPOTIFY</button></div></div>'+
-  '<div class="dev"><h3>TELEGRAM <span class="pill warn">APP DIRETTA · BOT NON COLLEGATO</span></h3>'+
-  '<p class="dim">Apro direttamente l\'app Telegram sul telefono, ripiego su Telegram Web: non leggo e non mando messaggi dal tuo bot. Il collegamento vero richiede il bot collegato a un ponte/server sempre acceso, col token fuori da questa pagina pubblica.</p>'+
-  '<div class="row"><button class="btn" type="button" id="gotelegram">APRI TELEGRAM</button></div></div>'+
+  '<div class="dev"><h3>TELEGRAM '+tgPill()+'</h3>'+
+  '<p class="dim">'+esc(tgStatusText())+' Il codice del bot sta solo su questo telefono, mai nel file pubblico. A pagina chiusa il bot non risponde: per quello servirà il futuro PC hub sempre acceso.</p>'+
+  '<div class="row"><button class="btn hot" type="button" id="gotelegramset">IMPOSTAZIONI TELEGRAM</button>'+
+  '<button class="btn" type="button" id="gotelegram">APRI IL BOT</button></div></div>'+
   '<div class="dev"><h3>HOMEKIT <span class="pill warn">PRESENTE · NON USATO</span></h3>'+
   '<p class="dim">Lo tengo, come hai detto tu, ma non viene usato: nessun dispositivo comandato da HomeKit e nessuna spesa. Se un giorno vorrai, serviranno app Casa/Scorciatoie iPhone e un hub in casa.</p></div>'+
   '<div class="dev"><h3>SETTIMANA</h3>'+
@@ -1869,7 +2070,8 @@ function showLinks(){
   $("testalexa").onclick=async()=>{saveAlexa();hideSheet();await alexaTest(false);};
   $("goplaylist").onclick=()=>openSpotifyPlaylist();
   $("gospotify").onclick=()=>openSpotifyApp();
-  $("gotelegram").onclick=()=>openApp(APPS.telegram,false);
+  $("gotelegramset").onclick=showSettings;
+  $("gotelegram").onclick=()=>openURL(tgBotURL(),false);
   $("goweek").onclick=showWeek;
   $("checkupd").onclick=async()=>{const t=await checkUpdate(true);if(t)reply(t);};
   $("goimprove").onclick=showImprove;
@@ -3548,7 +3750,7 @@ function diagnosisText(){
   upcomingReminders().length+" promemoria attivi, "+timers.filter(t=>t.at>Date.now()).length+" timer attivi, "+
   Object.keys(contacts).length+" numeri salvati. Rete: "+(navigator.onLine?"online":"offline")+
   "; condivisione: "+(navigator.share?"sì":"copia negli appunti")+"; posizione: "+(navigator.geolocation?"col permesso":"no")+".\n"+
-  "Da collegare: Alexa "+ax+"; PC "+pc+"; Telegram: app diretta, bot non collegato (non mando messaggi dal bot); Spotify completo da collegare.\n"+
+  "Da collegare: Alexa "+ax+"; PC "+pc+"; Telegram: "+(tgToken()&&tgChatId()&&tgState.ok===true?"bot collegato, risponde in italiano finché Jarvis è aperto":tgToken()?"codice salvato, chat da rilevare":"bot da collegare in Impostazioni")+"; Spotify completo da collegare.\n"+
   "Non posso: entrare nei tuoi account, rispondere alle chiamate sul tuo numero, lavorare H24 a pagina chiusa o pubblicare da solo su GitHub senza un PC/server sempre acceso. Il resto è vero, e te lo dico sempre così.";
 }
 function baseHandle(text,n,dry,R){
@@ -4059,9 +4261,12 @@ async function powerHandle(text,n,dry,R){
     return R("Per salvare la canzone nei preferiti serve il collegamento del tuo account Spotify a Jarvis, Cristian: senza, non fingo. Te lo apro e tocchi il cuore lì.",
       [["APRI SPOTIFY",()=>openSpotifyApp()]]);
   /* --- Telegram / PC extra, stati onesti --- */
-  if(/^(manda|scrivi|invia).*\btelegram\b/.test(tn)||/^telegram\s*[:]\s*/.test(tn))
-    return R("Telegram non è collegato a questa pagina, Cristian: non mando messaggi dal tuo bot e non fingo. Te lo apro, e il testo te lo copio o condivido. Il collegamento vero richiede il bot su un ponte/server sempre acceso, col token fuori da qui.",
-      [["APRI TELEGRAM",()=>openApp(APPS.telegram,false)],["TELEGRAM WEB",()=>openURL("https://web.telegram.org",false)]]);
+  if(/^(manda|scrivi|invia).*\btelegram\b/.test(tn)||/^telegram\s*[:]\s*/.test(tn)){
+    if(tgToken()&&tgChatId()&&tgState.ok===true)
+      return R("Telegram è collegato davvero, Cristian: scrivimi su "+tgBotName()+" e ti rispondo in italiano finché Jarvis resta aperto. A pagina chiusa servirà il futuro PC hub sempre acceso.",
+        [["APRI IL BOT",()=>openURL(tgBotURL(),false)]]);
+    return R("Telegram non è ancora collegato, Cristian: in Impostazioni incolla il codice del bot e tocca COLLEGA E PROVA, poi scrivi al bot il codice di collegamento mostrato in Impostazioni e rilevo la tua chat da solo. Il codice resta solo su questo telefono, mai nel file.",
+      [["IMPOSTAZIONI",()=>showSettings()],["APRI IL BOT",()=>openURL(tgBotURL(),false)]]);}
   if(m=t.match(/^(?:sul pc|nel pc|pc)\s*[:]\s*cerca\s+(.+)$/i))
     return bridgeOpen("cerca "+m[1].trim(),dry);
   /* --- camera al massimo --- */
@@ -4313,7 +4518,7 @@ function initDaily(){
   setInterval(()=>checkWeek().catch(()=>{}),30000);
   setTimeout(()=>checkUpdate(false),3000);
   setInterval(()=>checkUpdate(false),15*60000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate(false);});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkUpdate(false);tgStartPolling();}});
   document.addEventListener("click",()=>{lastActivity=Date.now();},{passive:true});
   setInterval(()=>{
     if(!cfg.idleImprove||!groqKey()||document.hidden)return;
@@ -4890,6 +5095,14 @@ function showSettings(){
     '<button class="btn" type="button" id="testkey">PROVA LA CHIAVE</button>'+
     (groqKey()?'<button class="btn" type="button" id="delkey">RIMUOVI</button>':"")+"</div>"+
     '<p class="dim" style="margin-top:10px" id="keymsg">La chiave resta solo su questo dispositivo: mai nel file, mai in chat. Senza chiave converso e faccio le azioni; con la chiave ragiono libero.</p>'+
+    "<h3>Telegram <span id=\"tgpill\">"+tgPill()+"</span></h3>"+
+    '<p class="dim" id="tgmsg">'+esc(tgStatusText())+"</p>"+
+    "<label>Codice del bot @jarvis_cristian_2026_bot (da BotFather)</label>"+
+    '<input class="field" id="tgin" type="password" autocomplete="off" placeholder="'+(tgToken()?"codice già salvato su questo telefono":"incolla qui il codice del bot")+'">'+
+    '<div class="row"><button class="btn hot" type="button" id="tgconnect">COLLEGA E PROVA</button>'+
+    '<button class="btn" type="button" id="tgopen">APRI IL BOT</button>'+
+    (tgToken()?'<button class="btn" type="button" id="tgdel">SCOLLEGA</button>':"")+"</div>"+
+    '<p class="dim" style="margin-top:10px">1) Incolla il codice e tocca COLLEGA E PROVA. 2) Apri il bot su Telegram, premi Avvia e scrivi il codice di collegamento mostrato qui sopra: rilevo la tua chat da solo, e chi non ha quel codice non si collega. 3) Da lì ti rispondo in italiano con Groq finché Jarvis resta aperto. Il codice resta solo su questo telefono: mai nel file pubblico, mai in chat. A pagina chiusa il bot non risponde: per quello servirà il futuro PC hub sempre acceso.</p>'+
     "<h3>Voce</h3><div class=\"seg\"><button type=\"button\" id=\"von\" class=\""+(cfg.voice?"on":"")+"\">PARLA</button>"+
     "<button type=\"button\" id=\"voff\" class=\""+(cfg.voice?"":"on")+"\">SILENZIOSO</button></div>"+
     "<h3>Interrompimi parlando</h3><div class=\"seg\"><button type=\"button\" id=\"bon\" class=\""+(cfg.bargeIn!==false?"on":"")+"\">ASCOLTA «SILENZIO»</button>"+
@@ -4922,6 +5135,10 @@ function showSettings(){
       $("keymsg").textContent=r.ok?"Chiave valida: Groq risponde. Salvala e parliamo.":"Groq rifiuta questa chiave. Controllala e riprova.";
     }catch(e){$("keymsg").textContent="Rete non raggiungibile per la prova. La chiave potrebbe anche andare: salvala e chiedimi qualcosa.";}};
   const dk=$("delkey");if(dk)dk.onclick=()=>{cfg.lkey="";saveCfg();LS.del("jarvis_groq_key");readyStatus();showSettings();};
+  $("tgconnect").onclick=async()=>{const ok=await tgConnect($("tgin").value);if(ok)showSettings();};
+  $("tgopen").onclick=()=>openURL(tgBotURL(),false);
+  const tgd=$("tgdel");if(tgd)tgd.onclick=()=>{tgDisconnect();showSettings();
+    reply("Telegram scollegato, Cristian: codice e chat cancellati da questo telefono.");};
   $("bon").onclick=()=>{cfg.bargeIn=true;saveCfg();showSettings();};
   $("boff").onclick=()=>{cfg.bargeIn=false;saveCfg();stopBarge();showSettings();};
   $("von").onclick=()=>{cfg.voice=true;saveCfg();showSettings();speak("Voce attiva, Cristian.");};
@@ -4967,11 +5184,11 @@ $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))hideSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideSheet();if(camStream)closeCamera();}});
 orbC.addEventListener("click",()=>{if(mood==="speaking")stopSpeak();else toggleListen();});
 window.addEventListener("resize",orbInit);
-orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();
+orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();tgInit();
 console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
+window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
