@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-19-voti-media">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, Jarvis Browser con app dirette e accessi ufficiali, Spotify, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
+<meta name="jarvis-build" content="2026-12-20-verifiche">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio con verifiche e interrogazioni, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, Jarvis Browser con app dirette e accessi ufficiali, Spotify, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1492,7 +1492,7 @@ async function groqVision(dataUrl,question){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-19-voti-media";
+const BUILD_MARK="2026-12-20-verifiche";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1588,6 +1588,9 @@ async function briefing(kind,dry){
   const dueCards=dueFlashcards().length;
   if(dueCards&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"))
     lines.push("Flashcard da ripassare: "+dueCards+". Dì «ripasso flashcard» e te le chiedo una alla volta.");
+  const soonExams=upcomingExams().filter(x=>examDays(x)<=7).slice(0,3);
+  if(soonExams.length&&(kind!=="buonanotte"))
+    lines.push("Verifiche e interrogazioni in arrivo: "+soonExams.map(x=>examLabel(x)+" "+relDayLabel(dayFromIso(x.date))+" ("+examCountdown(x)+")").join("; ")+". Dì «preparami per la verifica» e studiamo mirati.");
   const planToday=studyPlanToday();
   if(planToday&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="esco")){
     const leftItems=planToday.items.filter(x=>!x.done);
@@ -1895,6 +1898,7 @@ function showLinks(){
       if(j.lists&&typeof j.lists==="object"&&!Array.isArray(j.lists)){lists=j.lists;saveLists();}
       if(j.study&&typeof j.study==="object"){study=j.study;ensureStudy();saveStudy();}
       if(j.grades&&typeof j.grades==="object"&&!Array.isArray(j.grades)){grades=j.grades;saveGrades();}
+      if(Array.isArray(j.exams)){exams=j.exams;saveExams();}
       if(j.city){cfg.city=j.city;saveCfg();}
       if(j.prefs&&typeof j.prefs==="object"){
         if(j.prefs.city)cfg.city=String(j.prefs.city);
@@ -1985,7 +1989,7 @@ function isExactLocal(cn){
   /^(che ore sono|che ora e|che giorno e|che data e|data di oggi|dove sono|dove mi trovo|la mia posizione|dove sono in casa|in che stanza sono)$/.test(cn)||
   /^cosa c e in .+$/.test(cn)||/^cosa c e davanti.*$/.test(cn)||/^cosa vedi.*$/.test(cn)||
   /^(le mie note|note|mostra le note|leggi le note|i miei promemoria|promemoria|che promemoria ho|promemoria attivi)$/.test(cn)||
-  /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa|diagnosi|diagnosi onesta|stato vero|cosa sai di me|la mia memoria|le mie flashcard|ripasso flashcard|piano di studio|il mio piano di studio|i miei punteggi|la mia routine|routine|apri spotify|metti la nostra playlist|la nostra playlist|ripeti|esporta i miei dati|apri jarvis browser|jarvis browser|browser|apri instagram|apri youtube)$/.test(cn)||
+  /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa|diagnosi|diagnosi onesta|stato vero|cosa sai di me|la mia memoria|le mie flashcard|ripasso flashcard|le mie verifiche|prossime verifiche|piano di studio|il mio piano di studio|i miei punteggi|la mia routine|routine|apri spotify|metti la nostra playlist|la nostra playlist|ripeti|esporta i miei dati|apri jarvis browser|jarvis browser|browser|apri instagram|apri youtube)$/.test(cn)||
   /^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana|cosa devo fare oggi|che devo fare oggi|cosa devo fare domani|che devo fare domani|le mie attivita|attivita da fare|le mie liste|liste|pomodoro|timer studio|nota vocale|interrogami|quanto manca al timer)$/.test(cn)||
   /^(dispositivi|i miei dispositivi|homekit|prova alexa|test alexa|alexa va|funziona alexa|prova il pc|il pc e collegato|pc collegato)$/.test(cn)||
   /^(briefing|meteo|che tempo fa.*|meteo (a|in|di) .+)$/.test(cn)||
@@ -2007,7 +2011,7 @@ function isInfoQuestion(core,cn){
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(apri|accedi|jarvis browser|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia)\b/;
+const COMMAND_START=/^(apri|accedi|jarvis browser|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia|verifica|interrogazione|compito in classe|preparami per)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -2732,6 +2736,131 @@ function gradesHandle(text,n,dry,R){
   return null;
 }
 
+/* ----- verifiche e interrogazioni: parte vuoto, solo date dette da lui -----
+   «verifica di matematica venerdì», «interrogazione di storia il 12 gennaio»,
+   «le mie verifiche», «quando ho la verifica di matematica?»,
+   «preparami per la verifica», «ho fatto la verifica di matematica».
+   Senza giorno non segno niente e chiedo il giorno: mai date inventate. */
+let exams=LS.get("jarvis_verifiche",[])||[];
+if(!Array.isArray(exams))exams=[];
+exams=exams.filter(x=>x&&x.subject&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))
+  .map(x=>({id:x.id||Date.now(),kind:x.kind==="interrogazione"?"interrogazione":"verifica",
+    subject:String(x.subject),topic:String(x.topic||""),date:x.date,time:x.time||null}));
+const saveExams=()=>LS.set("jarvis_verifiche",exams);
+function examDays(x){
+  const today=new Date();today.setHours(0,0,0,0);
+  return Math.round((dayFromIso(x.date)-today)/86400000);
+}
+function upcomingExams(){return exams.filter(x=>examDays(x)>=0)
+  .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:String(a.time||"").localeCompare(String(b.time||"")));}
+function examLabel(x){return x.kind+" di "+x.subject+(x.topic?" su "+x.topic:"");}
+function examCountdown(x){
+  const d=examDays(x);
+  return d===0?"oggi":d===1?"domani, manca 1 giorno":"mancano "+d+" giorni";
+}
+function examsText(){
+  const up=upcomingExams();
+  if(!up.length)return "Nessuna verifica o interrogazione segnata, Cristian, e non te le invento. Dì «verifica di matematica venerdì» o «interrogazione di storia il 12 gennaio» e le tengo io col conto alla rovescia.";
+  return "Le tue verifiche e interrogazioni, Cristian:\n"+up.map((x,i)=>
+    (i+1)+". "+cap1(examLabel(x))+" — "+relDayLabel(dayFromIso(x.date))+
+    (x.time?" alle "+x.time:"")+" ("+examCountdown(x)+")").join("\n")+
+    "\nDì «preparami per la verifica» e studiamo mirati sulla prossima.";
+}
+const EXAM_MONTHS={gennaio:0,febbraio:1,marzo:2,aprile:3,maggio:4,giugno:5,luglio:6,
+  agosto:7,settembre:8,ottobre:9,novembre:10,dicembre:11};
+function parseExamDate(rest){
+  let date=null,time=parseClock(rest);
+  let r=" "+rest+" ";
+  let m=r.match(/\btra\s+(\d+)\s+giorn[oi]\b/);
+  if(m){date=addDays(new Date(),+m[1]);r=r.replace(m[0]," ");}
+  if(!date&&(m=r.match(/\b(oggi|domani|dopodomani)\b/))){
+    date=addDays(new Date(),m[1]==="oggi"?0:m[1]==="domani"?1:2);r=r.replace(m[0]," ");}
+  if(!date&&(m=r.match(new RegExp("\\b(?:il\\s+)?(\\d{1,2})\\s+("+Object.keys(EXAM_MONTHS).join("|")+")(?:\\s+(\\d{4}))?\\b")))){
+    const today=new Date();today.setHours(0,0,0,0);
+    date=new Date(m[3]?+m[3]:today.getFullYear(),EXAM_MONTHS[m[2]],+m[1]);
+    if(!m[3]&&date<today)date.setFullYear(date.getFullYear()+1);
+    if(date.getDate()!==+m[1])date=null;else r=r.replace(m[0]," ");}
+  if(!date&&(m=r.match(/\b(?:il\s+(\d{1,2})[\/.\- ](\d{1,2})|(\d{1,2})[\/.\-](\d{1,2}))(?:[\/.\- ](\d{2,4}))?\b/))){
+    const dd=+(m[1]||m[3]),mm=+(m[2]||m[4]);
+    const today=new Date();today.setHours(0,0,0,0);
+    let y=m[5]?+m[5]:today.getFullYear();if(y<100)y+=2000;
+    date=new Date(y,mm-1,dd);
+    if(!m[5]&&date<today)date.setFullYear(date.getFullYear()+1);
+    if(date.getDate()!==dd||date.getMonth()!==mm-1)date=null;else r=r.replace(m[0]," ");}
+  if(!date&&(m=r.match(new RegExp("\\b("+DAY_RE+")(\\s+prossim[oa])?\\b")))){
+    date=nextWeekday(DAY_NAMES[m[1]],null);
+    if(m[2]&&examDays({date:isoDay(date)})===0)date=addDays(date,7);
+    r=r.replace(m[0]," ");}
+  r=r.replace(/\balle\s+\d{1,2}(?:[:.]\d{2})?(?:\s+e\s+(?:mezza|un quarto))?\b/g," ")
+     .replace(/\balle\s+(?:una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici)(?:\s+e\s+(?:mezza|un quarto))?\b/g," ")
+     .replace(/\s+/g," ").trim();
+  return{date:date,time:time,rest:r};
+}
+function examsHandle(text,n,dry,R){
+  let m;
+  if(/^(cosa|che|come|perche|significato|definizione)\b/.test(n))return null;
+  if(/^(le mie verifiche|prossime verifiche|verifiche|le mie interrogazioni|prossime interrogazioni|che verifiche ho|prossima verifica|prossima interrogazione)$/.test(n))
+    return R(examsText(),upcomingExams().length?
+      [["PREPARAMI PER LA VERIFICA",()=>submitText("Preparami per la verifica")],
+       ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"verifiche, promemoria e impegni",false,R)]]:null);
+  if(m=n.match(/^(?:quando ho|quanto manca a(?:lla|ll)?|che giorno ho)\s+(?:la\s+|una\s+|l\s+)?(verifica|interrogazione)(?:\s+(?:di|in)\s+(.+?))?\s*\??$/)){
+    const subj=(m[2]||"").trim();
+    const hit=upcomingExams().find(x=>x.kind===m[1]&&(!subj||norm(x.subject)===norm(subj)||norm(x.subject).indexOf(norm(subj))>=0));
+    if(!hit)return R("Nessuna "+m[1]+(subj?" di "+subj:"")+" segnata, Cristian. Dimmela col giorno, per esempio «"+m[1]+" di "+(subj||"matematica")+" venerdì», e la tengo io.");
+    return R(cap1(examLabel(hit))+" "+relDayLabel(dayFromIso(hit.date))+(hit.time?" alle "+hit.time:"")+", Cristian: "+examCountdown(hit)+".",
+      [["PREPARAMI",()=>submitText("Preparami per la "+hit.kind+" di "+hit.subject)]]);
+  }
+  if(m=n.match(/^(?:preparami|prepariamoci)\s+per\s+(?:la\s+|una\s+)?(verifica|interrogazione)(?:\s+(?:di|in)\s+(.+?))?\s*$/)){
+    const subj=(m[2]||"").trim();
+    const hit=upcomingExams().find(x=>x.kind===m[1]&&(!subj||norm(x.subject)===norm(subj)||norm(x.subject).indexOf(norm(subj))>=0));
+    if(!hit)return R("Non ho una "+m[1]+(subj?" di "+subj:"")+" segnata da preparare, Cristian. Dimmela col giorno e poi ci prepariamo mirati, senza inventare date.");
+    const arg=hit.topic||hit.subject;
+    return R("Prepariamoci per la "+examLabel(hit)+" "+relDayLabel(dayFromIso(hit.date))+" ("+examCountdown(hit)+"), Cristian. Piano vero: interrogazione mirata su "+arg+", flashcard e ripasso. Parti quando vuoi tu.",
+      [["INTERROGAMI SU "+arg.toUpperCase().slice(0,24),()=>submitText("Interrogami su "+arg)],
+       ["PIANO DI STUDIO",()=>submitText("Piano di studio di "+arg)],
+       ["FLASHCARD",()=>submitText("Flashcard su "+arg)]]);
+  }
+  if(m=n.match(/^(?:cancella|togli|elimina)\s+(?:la\s+|una\s+)?(verifica|interrogazione)(?:\s+(?:di|in)\s+(.+?))?\s*$/)){
+    const subj=(m[2]||"").trim();
+    const hit=upcomingExams().find(x=>x.kind===m[1]&&(!subj||norm(x.subject)===norm(subj)));
+    if(!hit)return R("Nessuna "+m[1]+(subj?" di "+subj:"")+" da cancellare, Cristian.");
+    if(!dry){exams=exams.filter(x=>x!==hit);saveExams();}
+    return R("Cancellata: "+examLabel(hit)+" "+relDayLabel(dayFromIso(hit.date))+", Cristian.");
+  }
+  if(m=n.match(/^ho fatto\s+(?:la\s+|una\s+)?(verifica|interrogazione)(?:\s+(?:di|in)\s+(.+?))?\s*$/)){
+    const subj=(m[2]||"").trim();
+    const hit=upcomingExams().find(x=>x.kind===m[1]&&(!subj||norm(x.subject)===norm(subj)));
+    if(!hit)return R("Non avevo una "+m[1]+(subj?" di "+subj:"")+" segnata, Cristian, quindi non cancello niente a caso. Quando sai il voto dimmelo: «ho preso 7 di "+(subj||"matematica")+"» e tengo la media.");
+    if(!dry){exams=exams.filter(x=>x!==hit);saveExams();}
+    return R(cap1(examLabel(hit))+" fatta e tolta dall'elenco, Cristian. Quando sai il voto dimmelo così: «ho preso 7 di "+hit.subject+"» e aggiorno la media.");
+  }
+  let kind=null,rest=null;
+  if(m=n.match(/^(oggi|domani|dopodomani|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica)\s+(?:ho\s+|abbiamo\s+)?(?:una\s+|la\s+|un\s+)?(verifica|interrogazione|compito in classe)\s+(?:di\s+|in\s+|a\s+)?(.+)$/)){
+    kind=m[2]==="compito in classe"?"verifica":m[2];rest=m[3]+" "+m[1];}
+  else if(m=n.match(/^(?:segna(?:mi)?|aggiungi|ricordami(?:\s+che)?)?\s*(?:ho|abbiamo)?\s*(?:una\s+|la\s+|un\s+|il\s+)?(verifica|interrogazione|compito in classe)\s+(?:di\s+|in\s+|a\s+)?(.+)$/)){
+    kind=m[1]==="compito in classe"?"verifica":m[1];rest=m[2];}
+  if(!kind)return null;
+  const parsed=parseExamDate(rest);
+  let body=parsed.rest.replace(/\b(prossima settimana|settimana prossima)\b/g,"").trim();
+  let subject=body,topic="";
+  const su=body.match(/^(.+?)\s+su\s+(.+)$/);
+  if(su){subject=su[1].trim();topic=su[2].trim();}
+  subject=subject.replace(/^(di|in|a|il|la|lo|le|gli)\s+/,"").replace(/[?.!]+$/,"").trim();
+  topic=topic.replace(/[?.!]+$/,"").trim();
+  if(!subject||subject.split(" ").length>5)return null;
+  if(!parsed.date)
+    return R("Segno la "+kind+" di "+subject+", Cristian, ma mi serve il giorno vero: dì «"+kind+" di "+subject+" venerdì» oppure «"+kind+" di "+subject+" il 12 gennaio». Senza giorno non invento la data.");
+  const item={id:Date.now(),kind:kind,subject:subject,topic:topic,
+    date:isoDay(parsed.date),time:parsed.time||null};
+  const dup=exams.find(x=>x.kind===kind&&norm(x.subject)===norm(subject)&&x.date===item.date);
+  if(dup)return R("Ce l'hai già segnata, Cristian: "+examLabel(dup)+" "+relDayLabel(dayFromIso(dup.date))+" ("+examCountdown(dup)+"). Non la duplico.");
+  if(!dry){exams.push(item);exams=exams.filter(x=>examDays(x)>=-30);saveExams();}
+  return R("Segnata: "+examLabel(item)+" "+relDayLabel(parsed.date)+(item.time?" alle "+item.time:"")+
+    ", Cristian ("+examCountdown(item)+"). La ritrovi in briefing, in «le mie verifiche» e nel calendario .ics. Dì «preparami per la "+kind+"» e studiamo mirati.",
+    [["PREPARAMI",()=>submitText("Preparami per la "+kind+" di "+subject)],
+     ["LE MIE VERIFICHE",()=>submitText("Le mie verifiche")]]);
+}
+
 function dueFlashcards(){
   ensureStudy();
   return study.flashcards.filter(c=>!c.due||c.due<=Date.now());
@@ -2756,6 +2885,7 @@ function studyPromptContext(){
     (ls?"Ultimo punteggio salvato: "+ls+". ":"")+
     (plan?"Piano di studio di oggi: "+plan.items.map(x=>(x.done?"[fatto] ":"")+x.t).join("; ")+". ":"")+
     (Object.keys(grades).filter(k=>grades[k].length).length?"Medie voti: "+Object.keys(grades).filter(k=>grades[k].length).map(k=>k+" "+fmtNum(gradeAvg(grades[k]))).join(", ")+". ":"")+
+    (upcomingExams().length?"Prossima verifica/interrogazione: "+examLabel(upcomingExams()[0])+" "+relDayLabel(dayFromIso(upcomingExams()[0].date))+" ("+examCountdown(upcomingExams()[0])+"). ":"")+
     (Object.keys(lists).length?"Liste sue: "+Object.keys(lists).map(k=>k+" ("+lists[k].filter(x=>!x.done).length+" da fare)").join(", ")+". ":"");
 }
 const fmtNum=v=>{const r=Math.round(v*10000)/10000;
@@ -3621,7 +3751,7 @@ function diagnosisText(){
   "Jarvis Browser dentro Jarvis: «apri Jarvis Browser» modulo app/siti, «apri Instagram/YouTube/Spotify…» app diretta sul telefono con ripiego sul sito, «accedi a…» accesso ufficiale senza password viste o salvate, «cerca su Google…» su Google, pulsante per Jarvis Browser pubblicato.\n"+
   "Spotify: apro direttamente l'app, «La nostra playlist» e le ricerche («metti la nostra playlist», «cerca su Spotify…»); play, pausa e salta da qui richiedono il collegamento del tuo account Spotify.\n"+
   "Memoria personale: "+memory.length+" cose salvate su questo telefono, usate nelle risposte e con Groq («cosa sai di me», «dimentica…»).\n"+
-  "Studio: piano di studio, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
+  "Studio: piano di studio, "+upcomingExams().length+" verifiche/interrogazioni segnate da te col conto alla rovescia, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
   (ls?" (ultimo: "+ls+")":"")+".\n"+
   "Ponti veri pronti: condividi/copia (testo, note, liste, settimana, posizione), navigazione Maps, SMS ed email preparati, calendario .ics scaricabile, QR, password sicura, cronometro, concentrazione a cicli"+(cfg.focusMin?" ("+cfg.focusMin+" minuti salvati)":"")+".\n"+
   "Dati tuoi su questo telefono: "+notes.length+" note, "+Object.keys(lists).filter(k=>lists[k].length).length+" liste, "+
@@ -3706,6 +3836,9 @@ function icsDate(ts){const d=new Date(ts);const p=x=>String(x).padStart(2,"0");
 function calendarEvents(){
   const out=[],now=Date.now();
   upcomingReminders().forEach(r=>out.push({title:r.t,at:r.at,dur:15,desc:"Promemoria di Jarvis"}));
+  upcomingExams().forEach(x=>{const d=dayFromIso(x.date),p=(x.time||"08:00").split(":");
+    d.setHours(+p[0],+p[1]||0,0,0);
+    out.push({title:cap1(examLabel(x)),at:d.getTime(),dur:60,desc:"Verifica/interrogazione segnata in Jarvis"});});
   week.overrides.filter(o=>!o.cancelled&&o.time&&o.date>=isoDay(new Date())).forEach(o=>{
     const d=dayFromIso(o.date),p=o.time.split(":");d.setHours(+p[0],+p[1]||0,0,0);
     if(d.getTime()>now-3600000)out.push({title:o.title,at:d.getTime(),dur:o.dur||60,desc:"Impegno segnato giorno per giorno in Jarvis"});});
@@ -3735,7 +3868,7 @@ function downloadICS(events,label,dry,R){
 function exportDataObj(){
   return{app:"Jarvis di Cristian",exportedAt:new Date().toISOString(),
     notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,
-    casa:casa,week:week,lists:lists,study:study,grades:grades,
+    casa:casa,week:week,lists:lists,study:study,grades:grades,exams:exams,
     prefs:{city:cfg.city||"",home:cfg.home||"",rate:cfg.rate||1.02,vol:cfg.vol==null?1:cfg.vol,
       voice:cfg.voice!==false,device:cfg.device||"",bargeIn:cfg.bargeIn!==false,
       focusMin:cfg.focusMin||0,focusSessions:cfg.focusSessions||0}};
@@ -4209,6 +4342,7 @@ async function powerHandle(text,n,dry,R){
 
 async function newHandle(text,n,dry,R){
   const gr=gradesHandle(text,n,dry,R);if(gr!==null&&gr!==undefined)return gr;
+  const ex=examsHandle(text,n,dry,R);if(ex!==null&&ex!==undefined)return ex;
   const br=browserHandle(text,n,dry,R);if(br!==null&&br!==undefined)return br;
   const pw=await powerHandle(text,n,dry,R);if(pw!==null&&pw!==undefined)return pw;
   const sp=spotifyHandle(text,n,dry,R);if(sp!==null&&sp!==undefined)return sp;
@@ -4323,7 +4457,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• Jarvis Browser: «apri Jarvis Browser» modulo app/siti qui dentro, «apri Instagram / YouTube / TikTok…» app diretta sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» accesso ufficiale senza password viste o salvate, «cerca su Google…», pulsante per Jarvis Browser pubblicato\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…», voti: «ho preso 7,5 di matematica», «i miei voti», «che voto mi serve in matematica per arrivare a 7»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• Jarvis Browser: «apri Jarvis Browser» modulo app/siti qui dentro, «apri Instagram / YouTube / TikTok…» app diretta sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» accesso ufficiale senza password viste o salvate, «cerca su Google…», pulsante per Jarvis Browser pubblicato\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…», voti: «ho preso 7,5 di matematica», «i miei voti», «che voto mi serve in matematica per arrivare a 7»; verifiche: «verifica di matematica venerdì», «interrogazione di storia il 12 gennaio», «le mie verifiche», «preparami per la verifica»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
@@ -5061,7 +5195,7 @@ orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();
 console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resolveApp,url:JARVIS_BROWSER_URL,show:showBrowser},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
+window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resolveApp,url:JARVIS_BROWSER_URL,show:showBrowser},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,reminders:function(){return reminders;},exams:function(){return exams;},convo:function(){return convo;},week:function(){return week;},checkWeek:checkWeek,
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -5120,7 +5254,7 @@ window.__jarvis={build:BUILD_MARK,handle:handle,browser:{apps:APPS,resolve:resol
       "Routine completa","Converti 10 pollici in cm","Playlist di Vasco Rossi su Spotify",
       "Apri Jarvis Browser","Jarvis Browser","Apri Jarvis Browser pubblicato","Apri Instagram","Apri YouTube",
       "Apri TikTok","Instagram","Accedi a Spotify","Accedi a Instagram","Accedi a YouTube","Accedi a Vinted",
-      "Cerca su Google ricette facili","Cerca ricette su Google","Apri vinted.it","Apri WhatsApp","Accedi a WhatsApp","Ho preso 7,5 di matematica","Ho preso 6+ di italiano","I miei voti","Media di matematica","Che voto mi serve in matematica per arrivare a 7","Cancella ultimo voto di matematica"];
+      "Cerca su Google ricette facili","Cerca ricette su Google","Apri vinted.it","Apri WhatsApp","Accedi a WhatsApp","Ho preso 7,5 di matematica","Ho preso 6+ di italiano","I miei voti","Media di matematica","Che voto mi serve in matematica per arrivare a 7","Cancella ultimo voto di matematica","Verifica di matematica venerdì","Interrogazione di storia il 12 gennaio","Domani ho la verifica di inglese su i verbi irregolari","Le mie verifiche","Quando ho la verifica di matematica?","Preparami per la verifica","Verifica di fisica","Cancella verifica di matematica","Ho fatto la verifica di inglese","Cosa significa verifica di matematica?","Interrogami su storia"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
