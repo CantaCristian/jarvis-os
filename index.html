@@ -212,12 +212,13 @@ if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pick
 function stopBarge(){if(bargeRecog){const r=bargeRecog;bargeRecog=null;try{r.onresult=null;r.onend=null;r.onerror=null;r.abort();}catch(e){}}}
 function stopSpeak(){speakToken++;spokenNow="";stopBarge();
   try{speechSynthesis.cancel();}catch(e){}
-  if(mood==="speaking"){mood="idle";readyStatus();}}
+  if(mood==="speaking"){mood="idle";if(!continuousListen)readyStatus();}
+  scheduleContinuousResume();}
 /* Interrompere parlando: mentre parlo, se il microfono è già stato concesso
    una volta, ascolto «silenzio» e le frasi nuove. L'eco della mia voce lo
    scarto confrontando le parole con quello che sto dicendo. */
 function startBarge(token){
-  if(cfg.bargeIn===false||!micGranted||listening||bargeRecog)return;
+  if(cfg.bargeIn===false||!micGranted||(listening&&!continuousPaused)||bargeRecog)return;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)return;
   try{
@@ -231,7 +232,7 @@ function startBarge(token){
         else interim+=e.results[i][0].transcript;}
       const heard=norm(final||interim),spoken=norm(spokenNow);
       if(/^(silenzio|stop|fermati|basta|zitto|taci)\b/.test(heard)&&spoken.indexOf(heard.split(" ")[0])<0){
-        stopSpeak();setStatus("fermo · dimmi pure","");return;}
+        stopContinuousListening();stopSpeak();setStatus("fermo · dimmi pure","");return;}
       if(final){
         const words=heard.split(" ").filter(w=>w.length>2);
         if(words.length<2)return;
@@ -249,7 +250,8 @@ function startBarge(token){
 function speak(text){
   if(!cfg.voice||!("speechSynthesis" in window))return;
   const clean=String(text||"").replace(/[*_#`>]/g,"").trim();if(!clean)return;
-  stopSpeak();
+  stopSpeak();clearContinuousResume();
+  if(continuousListen)pauseContinuousMic();
   const token=++speakToken;spokenNow=clean;
   const parts=clean.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)||[clean];
   mood="speaking";setStatus("parlo · dì «silenzio» o toccami per fermarmi","busy");
@@ -259,7 +261,8 @@ function speak(text){
   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang="it-IT";if(voiceIt)u.voice=voiceIt;u.rate=cfg.rate||1.02;u.pitch=.92;u.volume=cfg.vol==null?1:cfg.vol;
     if(i===parts.length-1)u.onend=()=>{clearInterval(watchdog);
       if(token===speakToken){spokenNow="";stopBarge();
-        if(mood==="speaking"){mood="idle";readyStatus();}}};
+        if(mood==="speaking"){mood="idle";if(!continuousListen)readyStatus();}
+        scheduleContinuousResume();}};
     speechSynthesis.speak(u);});
 }
 function reply(text,actions,opts){
@@ -1777,7 +1780,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21-auto-adattamento";
+const BUILD_MARK="2026-12-21-continuo-ascolto";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -6049,20 +6052,99 @@ async function describeView(question){
 }
 
 /* ---------- microfono: capire al primo colpo, non bloccarsi ----------
-   Riconoscimento continuo con alternative, attesa della fine frase,
-   riavvio automatico se il browser chiude (no-speech/rete), «silenzio»
-   ferma tutto. Senza riconoscimento del browser: registro e trascrivo
-   con Groq, con stop automatico quando smetti di parlare. */
+   Un tocco sul microfono accende l'ascolto continuo: ogni frase viene
+   trascritta e mandata, poi riparto da solo ad ascoltare, finché un
+   altro tocco (o «silenzio») non lo spegne. Mentre parlo io il
+   microfono è in pausa, così non sento la mia voce. Riconoscimento
+   con alternative, attesa della fine frase, riavvio automatico se il
+   browser chiude (no-speech/rete). Senza riconoscimento del browser:
+   registro e trascrivo con Groq, frase dopo frase, con stop
+   automatico quando smetti di parlare. La nota vocale resta singola. */
 let recog=null,recorder=null,recChunks=[],listening=false;
 let recogWant=false,recogFinal="",recogTimer=null,recogRestarts=0,recogDone=false;
+let continuousListen=false,continuousPaused=false,resumeTimer=null,continuousWatchdog=null;
+let recStream=null,recDiscard=false,recErrStreak=0,listenGen=0;
 function setListening(on){listening=on;$("micbtn").classList.toggle("live",on);
   mood=on?"listening":"idle";
-  if(on)setStatus(voiceNoteMode?"nota vocale: ti ascolto…":"ti ascolto… dì «silenzio» per fermarmi","listen");
+  if(on)setStatus(voiceNoteMode?"nota vocale: ti ascolto…"
+    :continuousListen?"ascolto continuo · tocca il microfono per fermarmi"
+    :"ti ascolto… dì «silenzio» per fermarmi","listen");
   else readyStatus();}
+/* Pausa del microfono mentre penso/parlo: l'ascolto continuo resta
+   acceso (tasto illuminato), riparte da solo a risposta finita. */
+function pauseContinuousMic(){
+  continuousPaused=true;clearTimeout(recogTimer);
+  if(recog){try{recog.onresult=null;recog.onend=null;recog.onerror=null;recog.abort();}catch(e){}recog=null;}
+  recogWant=false;recogFinal="";
+  if(recorder&&recorder.state!=="inactive"){recDiscard=true;try{recorder.stop();}catch(e){}}
+}
+function clearContinuousResume(){if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}}
+function scheduleContinuousResume(ms){
+  if(!continuousListen)return;
+  clearContinuousResume();
+  resumeTimer=setTimeout(()=>{resumeTimer=null;resumeContinuousNow();},ms==null?450:ms);
+}
+function resumeContinuousNow(){
+  if(!continuousListen)return;
+  if(mood==="speaking")return; /* a fine voce riprogrammo io */
+  continuousPaused=false;setListening(true);
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){recogFinal="";recogRestarts=0;recogDone=false;recogWant=true;
+    $("inp").value="";startRecog();scheduleRecogFinish(20000);return;}
+  if(groqKey()&&navigator.mediaDevices&&window.MediaRecorder){recordWhisper();return;}
+  continuousListen=false;stopContinuousWatchdog();setListening(false);
+}
+function stopRecStream(){
+  if(recStream){try{recStream.getTracks().forEach(t=>t.stop());}catch(e){}recStream=null;}
+}
+/* Spegnimento totale dell'ascolto continuo, senza mandare niente.
+   Ritorna false se non era acceso: chi chiama tiene il vecchio giro. */
+function stopContinuousListening(){
+  if(!continuousListen)return false;
+  continuousListen=false;continuousPaused=false;listenGen++;
+  clearContinuousResume();stopContinuousWatchdog();clearTimeout(recogTimer);
+  recogWant=false;recogDone=true;recogFinal="";
+  if(recog){try{recog.onresult=null;recog.onend=null;recog.onerror=null;recog.abort();}catch(e){}recog=null;}
+  if(recorder&&recorder.state!=="inactive"){recDiscard=true;try{recorder.stop();}catch(e){}}
+  stopRecStream();setListening(false);
+  return true;
+}
+/* Rete di sicurezza: se resto in pausa senza parlare (risposta senza
+   voce, app aperta e richiusa, voce incastrata) riparto da solo. */
+function startContinuousWatchdog(){
+  stopContinuousWatchdog();let stuckSpeaking=0;
+  continuousWatchdog=setInterval(()=>{
+    if(!continuousListen){stopContinuousWatchdog();return;}
+    if(!continuousPaused||resumeTimer)return;
+    const synthSpeaking=("speechSynthesis" in window)&&speechSynthesis.speaking;
+    if(mood==="speaking"&&synthSpeaking){stuckSpeaking=0;return;}
+    if(mood==="speaking"&&!synthSpeaking){
+      if(++stuckSpeaking<2)return;
+      mood="idle";stuckSpeaking=0;
+    }
+    scheduleContinuousResume(300);
+  },4000);
+}
+function stopContinuousWatchdog(){
+  if(continuousWatchdog){clearInterval(continuousWatchdog);continuousWatchdog=null;}
+}
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&continuousListen&&continuousPaused&&mood!=="speaking")
+    scheduleContinuousResume(300);
+});
 function finishRecog(submit){
-  if(recogDone)return;recogDone=true;recogWant=false;
+  if(recogDone)return;
   clearTimeout(recogTimer);
   const text=(recogFinal||$("inp").value||"").trim();
+  if(continuousListen){
+    /* frase finita: la mando e resto in ascolto continuo, in pausa
+       mentre rispondo; senza frase (silenzio lungo) ricomincio */
+    $("inp").value="";pauseContinuousMic();
+    if(submit&&text)submitText(text);
+    else if(submit)scheduleContinuousResume(250);
+    return;
+  }
+  recogDone=true;recogWant=false;
   if(recog){try{recog.onresult=null;recog.onend=null;recog.onerror=null;recog.abort();}catch(e){}recog=null;}
   setListening(false);
   if(submit&&text){$("inp").value="";submitText(text);}
@@ -6097,16 +6179,20 @@ function startRecog(){
       else interim+=t;
     }
     $("inp").value=(recogFinal+" "+interim).trim();
+    if(recogFinal)recogRestarts=0;
     const heard=norm(recogFinal||interim);
-    if(/^(silenzio|stop|fermati|zitto|taci)$/.test(heard)){finishRecog(false);stopSpeak();
-      setStatus("fermo · dimmi pure","");return;}
+    if(/^(silenzio|stop|fermati|zitto|taci)$/.test(heard)){
+      if(!stopContinuousListening())finishRecog(false);
+      stopSpeak();setStatus("fermo · dimmi pure","");return;}
     /* fine frase: aspetto un attimo che tu finisca, poi parto subito */
     if(recogFinal&&!interim)scheduleRecogFinish(1400);
     else if(interim)scheduleRecogFinish(3200);
   };
   recog.onerror=e=>{
     if(e.error==="not-allowed"||e.error==="service-not-allowed"){
-      recogWant=false;recogDone=true;setListening(false);voiceNoteMode=false;
+      recogWant=false;recogDone=true;continuousListen=false;continuousPaused=false;
+      clearContinuousResume();stopContinuousWatchdog();
+      setListening(false);voiceNoteMode=false;
       reply("Microfono negato dal browser, Cristian. Concedi il permesso e riprova: senza, non ti sento e non fingo di sentirti.");
     }
     /* no-speech / network / aborted: onend riavvia da solo, non mi blocco */
@@ -6120,37 +6206,70 @@ function startRecog(){
   };
   try{recog.start();setListening(true);}
   catch(e){setTimeout(()=>{try{recog.start();setListening(true);}catch(e2){
+    continuousListen=false;continuousPaused=false;stopContinuousWatchdog();
     setListening(false);reply("Microfono non partito, Cristian: riprova tra un attimo o scrivimi.");}},350);}
 }
 function toggleListen(mode){
-  if(listening){
+  /* nota vocale chiesta mentre l'ascolto continuo è acceso: la prossima
+     frase diventa la nota, poi continuo ad ascoltare come prima */
+  if(mode==="note"&&continuousListen){
+    voiceNoteMode=true;
+    if(!continuousPaused)setStatus("nota vocale: ti ascolto…","listen");
+    return;
+  }
+  if(listening||continuousListen){
+    /* secondo tocco: spengo l'ascolto continuo; quello che stavi
+       dicendo lo mando lo stesso, come prima */
+    const wasContinuous=continuousListen;
+    continuousListen=false;continuousPaused=false;listenGen++;
+    clearContinuousResume();stopContinuousWatchdog();
     if(recog){finishRecog(true);return;}
     if(recorder&&recorder.state!=="inactive"){recorder.stop();return;}
-    setListening(false);return;
+    if(wasContinuous&&mood==="speaking")stopSpeak();
+    stopRecStream();setListening(false);return;
   }
-  stopSpeak();
+  stopSpeak();clearContinuousResume();
   if(currentAbort)try{currentAbort.abort();}catch(e){}
   voiceNoteMode=(mode==="note");
+  /* un tocco: ascolto continuo finché non ritocchi (nota: singola) */
+  continuousListen=!voiceNoteMode;continuousPaused=false;recErrStreak=0;listenGen++;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){
     recogFinal="";recogRestarts=0;recogDone=false;recogWant=true;
     $("inp").value="";
     startRecog();
-    scheduleRecogFinish(20000); /* mai appeso: dopo 20s chiudo e uso quello che ho */
+    scheduleRecogFinish(20000); /* mai appeso: dopo 20s uso quello che ho e continuo */
+    if(continuousListen)startContinuousWatchdog();
     return;
   }
-  if(groqKey()&&navigator.mediaDevices&&window.MediaRecorder){recordWhisper();return;}
-  voiceNoteMode=false;
+  if(groqKey()&&navigator.mediaDevices&&window.MediaRecorder){
+    if(continuousListen)startContinuousWatchdog();
+    recordWhisper();return;
+  }
+  continuousListen=false;voiceNoteMode=false;
   reply("Su questo browser il riconoscimento vocale non c'è"+(groqKey()?"":" e senza chiave Groq non posso trascrivere io")+
     ". Scrivimi qui sotto: rispondo lo stesso, subito."+(groqKey()?"":" Con la chiave in Impostazioni posso anche trascrivere la tua voce."));
 }
 async function recordWhisper(){
+  const gen=listenGen;
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    /* in continuo tengo lo stesso microfono aperto tra una frase e
+       l'altra: niente riaperture, riparto subito dopo la risposta */
+    if(!recStream||!recStream.active)
+      recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(gen!==listenGen){if(!continuousListen)stopRecStream();return;}
+    const stream=recStream;
     micGranted=true;
-    recChunks=[];recorder=new MediaRecorder(stream);
+    recChunks=[];recDiscard=false;recorder=new MediaRecorder(stream);
     recorder.ondataavailable=e=>recChunks.push(e.data);
-    recorder.onstop=async()=>{setListening(false);stream.getTracks().forEach(t=>t.stop());
+    recorder.onstop=async()=>{
+      const discard=recDiscard;recDiscard=false;
+      if(!continuousListen){setListening(false);stopRecStream();}
+      if(discard){ /* pausa mentre parlo io, o silenzio lungo: niente trascrizione */
+        if(continuousListen&&!continuousPaused)scheduleContinuousResume(250);
+        return;
+      }
+      continuousPaused=true; /* mentre trascrivo/rispondo non registro */
       setStatus("trascrivo…","busy");
       try{const fd=new FormData();
         fd.append("file",new Blob(recChunks,{type:recorder.mimeType||"audio/webm"}),"voce.webm");
@@ -6159,13 +6278,21 @@ async function recordWhisper(){
         const res=await fetch("https://api.groq.com/openai/v1/audio/transcriptions",
           {method:"POST",headers:{"Authorization":"Bearer "+groqKey()},body:fd});
         if(!res.ok)throw await groqErrFromRes(res);
-        const j=await res.json();readyStatus();
-        if(j.text&&j.text.trim())submitText(j.text.trim());
-        else{voiceNoteMode=false;reply("Non ho capito la registrazione, Cristian. Riprova o scrivimi.");}
-      }catch(e){readyStatus();voiceNoteMode=false;
+        const j=await res.json();recErrStreak=0;
+        if(j.text&&j.text.trim())await submitText(j.text.trim());
+        else if(continuousListen)scheduleContinuousResume(250);
+        else{voiceNoteMode=false;readyStatus();
+          reply("Non ho capito la registrazione, Cristian. Riprova o scrivimi.");}
+      }catch(e){
+        if(continuousListen&&++recErrStreak<3){scheduleContinuousResume(2500);return;}
+        continuousListen=false;continuousPaused=false;
+        clearContinuousResume();stopContinuousWatchdog();stopRecStream();
+        setListening(false);voiceNoteMode=false;
         reply("Trascrizione non riuscita, Cristian ("+groqFriendly(e)+"). Scrivimi pure, rispondo lo stesso.");}};
     recorder.start();setListening(true);
-    setStatus(voiceNoteMode?"nota vocale: registro…":"registro… smetti di parlare e parto io","listen");
+    setStatus(voiceNoteMode?"nota vocale: registro…"
+      :continuousListen?"ascolto continuo · tocca il microfono per fermarmi"
+      :"registro… smetti di parlare e parto io","listen");
     /* stop automatico dopo il silenzio, massimo 90 secondi */
     try{
       const AC=window.AudioContext||window.webkitAudioContext;
@@ -6180,13 +6307,19 @@ async function recordWhisper(){
         const rms=Math.sqrt(sum/data.length);
         if(rms>0.045){heard=true;quietSince=0;}
         else if(heard&&!quietSince)quietSince=Date.now();
-        if((heard&&quietSince&&Date.now()-quietSince>1700)||Date.now()-started>90000){
+        /* in continuo, 25s di silenzio: butto il pezzo vuoto e
+           ricomincio ad ascoltare senza trascrivere niente */
+        if(continuousListen&&!heard&&Date.now()-started>25000)recDiscard=true;
+        if((heard&&quietSince&&Date.now()-quietSince>1700)||Date.now()-started>90000
+            ||(continuousListen&&!heard&&Date.now()-started>25000)){
           clearInterval(tick);try{ac.close();}catch(e){}
           if(recorder.state!=="inactive")recorder.stop();
         }
       },160);
     }catch(e){setTimeout(()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();},30000);}
-  }catch(e){voiceNoteMode=false;
+  }catch(e){continuousListen=false;continuousPaused=false;
+    clearContinuousResume();stopContinuousWatchdog();stopRecStream();
+    setListening(false);voiceNoteMode=false;
     reply("Microfono non aperto: permesso negato o non disponibile. Scrivimi qui sotto.");}
 }
 
@@ -6315,7 +6448,7 @@ async function handle(raw,opts){
   if(cn.split(" ").length>8&&!COMMAND_START.test(cn)&&!isExactLocal(cn)&&!convo.turnHow)
     return answerQuestion(core,cn,dry,R);
   text=core;n=cn;
-  if(/^(silenzio|stop|fermati|zitto|basta cosi|taci)\b/.test(n)){if(!dry){stopSpeak();if(currentAbort)try{currentAbort.abort();}catch(e){}if(listening)toggleListen();}
+  if(/^(silenzio|stop|fermati|zitto|basta cosi|taci)\b/.test(n)){if(!dry){stopContinuousListening();stopSpeak();if(currentAbort)try{currentAbort.abort();}catch(e){}if(listening)toggleListen();}
     return reply("Fermo. Sono in ascolto quando vuoi.",null,{dry:dry,speak:false});}
   const daily=await dailyHandle(text,n,dry,R);
   if(daily!==null&&daily!==undefined)return daily;
@@ -6638,8 +6771,13 @@ function showSettings(){
 async function submitText(t){
   const text=String(t||"").trim();if(!text)return;
   lastActivity=Date.now();
-  if(voiceNoteMode){addMsg("me",text);return saveVoiceNote(text);}
-  stopSpeak();
+  /* ascolto continuo: in pausa mentre penso e parlo, riparte da solo
+     a risposta finita (o subito, se rispondo senza voce) */
+  if(continuousListen)pauseContinuousMic();
+  if(voiceNoteMode){addMsg("me",text);
+    try{return await saveVoiceNote(text);}
+    finally{if(continuousListen&&mood!=="speaking")scheduleContinuousResume();}}
+  stopSpeak();clearContinuousResume();
   if(currentAbort)try{currentAbort.abort();}catch(e){}
   $("chips").style.display="none";
   addMsg("me",text);
@@ -6647,6 +6785,7 @@ async function submitText(t){
   try{await handle(text);}
   catch(e){reply("Qualcosa si è inceppato, Cristian. Non resto muto: riprova, o dimmelo in un altro modo.");}
   if(mood!=="speaking"&&mood!=="listening")readyStatus();
+  if(continuousListen&&mood!=="speaking")scheduleContinuousResume();
 }
 $("bar").addEventListener("submit",e=>{e.preventDefault();
   const v=$("inp").value;$("inp").value="";submitText(v);});
