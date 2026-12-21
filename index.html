@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-21-tutto-piu-potente">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana.">
+<meta name="jarvis-build" content="2026-12-21-pc-windows-island">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana. Da computer: barra flottante Windows in alto, modi Comando/Detta/Scrivi, dettatura pulita, comandi vocali sul PC nella finestra giusta, memoria e voce locali, offline-first e pacchetto Windows con barra sempre sopra le finestre. Sul telefono: Dynamic Island Jarvis con ascolto, timer, promemoria e azioni.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,6 +99,103 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
 #updbar{display:none;align-items:center;gap:10px;border:1px solid var(--line2);background:rgba(245,158,11,.14);border-radius:14px;padding:9px 13px;font-size:15.5px}
 #updbar.on{display:flex}
 #updbar span{flex:1}
+/* ----- Dynamic Island Jarvis: solo modalità telefono -----
+   Pillola in alto stile Dynamic Island, espandibile al tocco.
+   Nota onesta: la vera Dynamic Island di iOS richiede app nativa /
+   Live Activity; qui è l'interfaccia Jarvis dentro la pagina web. */
+#island{display:none}
+body:not(.pc) #island{display:block;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(430px,calc(100vw - 24px));z-index:26;background:rgba(0,0,0,.93);border:1px solid rgba(34,211,238,.38);border-radius:24px;box-shadow:0 14px 38px rgba(0,0,0,.58),0 0 24px rgba(34,211,238,.16);color:var(--tx);cursor:pointer;overflow:hidden;transition:border-radius .32s ease,box-shadow .32s ease;-webkit-tap-highlight-color:transparent}
+body:not(.pc) #app{padding-top:64px}
+#island.open{border-radius:30px;box-shadow:0 22px 54px rgba(0,0,0,.66),0 0 34px rgba(34,211,238,.22)}
+#island.alert{border-color:rgba(245,158,11,.75);box-shadow:0 18px 44px rgba(0,0,0,.62),0 0 34px rgba(245,158,11,.32)}
+.island-main{display:flex;align-items:center;gap:10px;min-height:46px;padding:7px 14px 7px 10px}
+.island-orb{position:relative;width:32px;height:32px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 50%,#eafcff 0 12%,rgba(34,211,238,.85) 28%,rgba(34,211,238,.14) 62%,transparent 72%);box-shadow:0 0 16px rgba(34,211,238,.55)}
+.island-orb::after{content:"";position:absolute;inset:3px;border:1px solid rgba(245,158,11,.65);border-left-color:transparent;border-radius:50%;transform:rotate(24deg)}
+#island.listening .island-orb{box-shadow:0 0 22px rgba(34,211,238,.9)}
+#island.speaking .island-orb{background:radial-gradient(circle at 50% 50%,#fff7e6 0 12%,rgba(245,158,11,.9) 30%,rgba(245,158,11,.16) 62%,transparent 72%);box-shadow:0 0 22px rgba(245,158,11,.75)}
+.island-wave{display:none;align-items:center;gap:2.5px;height:22px;flex:none}
+.island-wave i{display:block;width:3px;height:8px;border-radius:99px;background:var(--cy);animation:islandwave .72s ease-in-out infinite}
+.island-wave i:nth-child(2){animation-delay:.1s}.island-wave i:nth-child(3){animation-delay:.2s}.island-wave i:nth-child(4){animation-delay:.3s}.island-wave i:nth-child(5){animation-delay:.4s}
+#island.listening .island-wave,#island.speaking .island-wave{display:flex}
+#island.speaking .island-wave i{background:var(--or)}
+@keyframes islandwave{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(2.15)}}
+.island-text{flex:1;min-width:0}
+.island-title{display:block;font-family:Rajdhani,sans-serif;font-weight:700;font-size:16.5px;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.island-sub{display:block;font-family:"Share Tech Mono",monospace;font-size:11px;color:var(--dim);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.island-count{font-family:"Share Tech Mono",monospace;font-size:14px;color:#ffd9a0;flex:none;white-space:nowrap}
+.island-chev{flex:none;color:var(--dim);font-size:17px;line-height:1;transition:transform .25s ease}
+#island.open .island-chev{transform:rotate(180deg)}
+.island-panel{display:none;padding:2px 14px 14px}
+#island.open .island-panel{display:block;animation:islandpanel .32s ease}
+@keyframes islandpanel{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+.island-rows{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.island-row{display:flex;align-items:center;gap:10px;background:rgba(6,34,54,.55);border:1px solid rgba(34,211,238,.2);border-radius:16px;padding:9px 11px}
+.island-row svg{width:19px;height:19px;flex:none;color:var(--cy)}
+.island-row .grow{flex:1;min-width:0}
+.island-row b{display:block;font-size:15.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.island-row small{display:block;color:var(--dim);font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.island-row .val{font-family:"Share Tech Mono",monospace;font-size:13px;color:#ffd9a0;flex:none;white-space:nowrap}
+.island-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.island-actions .btn{padding:7px 11px;font-size:12px;min-height:36px}
+.island-note{color:var(--dim);font-size:12.5px;line-height:1.4;margin-top:10px}
+@media(max-width:620px){body:not(.pc) #island{width:calc(100vw - 18px)}body:not(.pc) #app{padding-top:62px}.island-title{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.island-wave i{animation:none}#island{transition:none}#island.open .island-panel{animation:none}}
+@media print{#island{display:none!important}}
+body.island-off #island{display:none!important}
+body.island-off:not(.pc) #app{padding-top:10px}
+/* ----- modalità PC: barra flottante in alto, stessa identità Jarvis.
+   Sul telefono (body senza .pc) non cambia niente. ----- */
+#pcbar{display:none}
+body.pc #pcbar{display:block;position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(1060px,calc(100vw - 20px));z-index:25;background:linear-gradient(180deg,rgba(4,26,44,.97),rgba(2,14,26,.94));border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(34,211,238,.08),0 0 34px rgba(34,211,238,.14);backdrop-filter:blur(14px);overflow:hidden}
+body.pc #app{max-width:1060px;padding-top:150px}
+body.pc.pc-collapsed #app{padding-top:92px}
+body.pc header,body.pc #status{display:none}
+body.pc #orbwrap{min-height:150px}
+body.pc #log{max-height:30dvh}
+.pc-main{display:grid;grid-template-columns:auto auto minmax(180px,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px 8px}
+.pc-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.pc-brand canvas{width:46px;height:46px;flex:none}
+.pc-brand strong{display:block;font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:.28em;font-size:15px;color:#eaf9ff;text-shadow:0 0 14px rgba(34,211,238,.7);line-height:1.05}
+.pc-brand span{display:block;font-family:"Share Tech Mono",monospace;font-size:10px;letter-spacing:.14em;color:var(--or);margin-top:3px;white-space:nowrap}
+.pc-modes button{padding:10px 15px}
+.pc-modes button.on{background:linear-gradient(90deg,rgba(34,211,238,.32),rgba(245,158,11,.28));color:#fff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.35)}
+#pcform{display:flex;min-width:0}
+#pcinp{flex:1;min-width:0;background:rgba(1,10,20,.92);border:1px solid var(--line);border-radius:999px;color:var(--tx);font-family:Rajdhani,sans-serif;font-size:17px;padding:12px 17px;outline:none}
+#pcinp:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+#pcinp::placeholder{color:var(--dim)}
+#pcmic.live{border-color:var(--cy);color:var(--cy);box-shadow:0 0 18px rgba(34,211,238,.55)}
+.pc-sub{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;padding:0 12px 10px}
+.pc-sub .btn{padding:7px 10px;font-size:12px;min-height:36px}
+.pc-sub .pill{font-size:10px;padding:3px 7px;white-space:nowrap}
+#pcdot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex:none}
+#pcdot.busy{background:var(--or);box-shadow:0 0 10px var(--or)}
+#pcdot.listen{background:var(--cy);box-shadow:0 0 12px var(--cy)}
+#pcstatus{font-family:"Share Tech Mono",monospace;font-size:12px;color:var(--dim);flex:1 1 150px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-target{display:flex;align-items:center;gap:7px;text-transform:none;letter-spacing:.04em}
+.pc-select{background:rgba(1,10,20,.92);border:1px solid var(--line);border-radius:999px;color:var(--tx);font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;padding:7px 9px;outline:none;max-width:150px}
+.pc-select:focus{border-color:var(--cy)}
+#pcdrawer .btn{padding:7px 10px;font-size:12px;min-height:36px}
+#pcdrawer{display:none;border-top:1px solid rgba(34,211,238,.2);padding:12px;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:14px;max-height:min(52dvh,520px);overflow-y:auto}
+body.pc.pc-panel #pcdrawer{display:grid}
+body.pc.pc-collapsed .pc-sub,body.pc.pc-collapsed #pcdrawer{display:none!important}
+body.pc.pc-collapsed #pcform{display:none}
+body.pc.pc-collapsed .pc-main{grid-template-columns:auto auto 1fr auto auto;padding-bottom:10px}
+.pc-drawer-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pc-drawer-head h3,.pc-side h3{letter-spacing:.12em;font-size:14px;color:var(--cy);text-transform:uppercase;margin:0 0 7px}
+.pc-side h3{margin-top:14px}.pc-side h3:first-child{margin-top:0}
+#pccount{font-family:"Share Tech Mono",monospace;font-size:11.5px;color:var(--dim)}
+#pcdict{width:100%;min-height:118px;resize:vertical;background:rgba(1,10,20,.92);border:1px solid var(--line);border-radius:14px;color:var(--tx);font-family:Rajdhani,sans-serif;font-size:17px;line-height:1.5;padding:12px 14px;outline:none}
+#pcdict:focus{border-color:var(--cy)}
+.pc-side p{font-size:14.5px;line-height:1.45;color:var(--tx)}
+.pc-side .dim{color:var(--dim)}
+.pc-toggles{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.pc-toggle{appearance:none;border:1px solid var(--line);background:rgba(6,34,54,.55);color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.05em;padding:8px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.pc-toggle.on{color:#fff;border-color:var(--cy);background:rgba(34,211,238,.2)}
+#pcmemory{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--dim);line-height:1.4}
+#pcmemory b{color:var(--tx)}
+@media(max-width:900px){.pc-main{grid-template-columns:auto auto minmax(140px,1fr) auto auto}.pc-brand div{display:none}.pc-sub{flex-wrap:wrap}#pcdrawer{grid-template-columns:1fr}body.pc #app{padding-top:168px}}
+@media(max-width:620px){body.pc #pcbar{top:6px;width:calc(100vw - 12px);border-radius:18px}.pc-main{grid-template-columns:auto 1fr auto auto;padding:8px}.pc-modes{grid-column:1/-1;order:3}.pc-modes button{flex:1;padding:9px 6px}#pcform{order:4;grid-column:1/-1}.pc-brand canvas{width:38px;height:38px}body.pc #app{padding-top:218px}body.pc.pc-collapsed #app{padding-top:150px}#pcstatus{flex-basis:100%}.pc-sub .btn span{display:inline}}
+@media print{#pcbar{display:none!important}}
 @media(max-width:620px){.btn span{display:none}.btn{padding:8px 11px}.msg{font-size:16.5px}#log{max-height:30dvh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -131,6 +228,119 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
     <input id="inp" type="text" autocomplete="off" enterkeyhint="send" placeholder="Scrivi o parla con Jarvis…" aria-label="Scrivi a Jarvis">
     <button class="round" id="sendbtn" type="submit" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
   </form>
+</div>
+
+<div id="island" role="button" tabindex="0" aria-expanded="false" aria-label="Dynamic Island di Jarvis: tocca per espandere stato ascolto, timer, promemoria e azioni">
+  <div class="island-main">
+    <span class="island-orb" aria-hidden="true"></span>
+    <span class="island-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="island-text"><span class="island-title" id="islandtitle">Jarvis pronto</span><span class="island-sub" id="islandsub">Tocca per timer, promemoria e azioni</span></span>
+    <span class="island-count" id="islandcount"></span>
+    <span class="island-chev" aria-hidden="true">⌄</span>
+  </div>
+  <div class="island-panel">
+    <div class="island-rows">
+      <div class="island-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg>
+        <span class="grow"><b id="islandlisten">Ascolto spento</b><small id="islandlistensub">Tocca il microfono e parliamo</small></span>
+        <span class="val" id="islandlistenval"></span>
+      </div>
+      <div class="island-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span class="grow"><b id="islandtimer">Nessun timer</b><small id="islandtimersub">Dì «timer 5 minuti» o «pomodoro»</small></span>
+        <span class="val" id="islandtimerval"></span>
+      </div>
+      <div class="island-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+        <span class="grow"><b id="islandreminder">Nessun promemoria</b><small id="islandremindersub">Dì «ricordami tra 20 minuti di…»</small></span>
+        <span class="val" id="islandreminderval"></span>
+      </div>
+      <div class="island-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        <span class="grow"><b id="islandaction">Nessuna azione in corso</b><small id="islandactionsub">Qui vedi cosa sto facendo davvero</small></span>
+        <span class="val" id="islandactionval"></span>
+      </div>
+    </div>
+    <div class="island-actions">
+      <button class="btn hot" id="islandmic" type="button">MICROFONO</button>
+      <button class="btn" id="islandsilence" type="button">SILENZIO</button>
+      <button class="btn" id="islandreminders" type="button">PROMEMORIA</button>
+      <button class="btn" id="islandtimerbtn" type="button">TIMER 5 MIN</button>
+      <button class="btn" id="islandhide" type="button">NASCONDI</button>
+    </div>
+    <p class="island-note">Nota onesta: la vera Dynamic Island di iOS richiede un'app nativa con Live Activity. Nella pagina web questa è l'interfaccia Jarvis integrata in alto: stessi dati veri di ascolto, timer, promemoria e azioni, finché Jarvis resta aperto.</p>
+  </div>
+</div>
+
+<div id="pcbar" aria-label="Barra Jarvis per Windows">
+  <div class="pc-main">
+    <div class="pc-brand"><canvas id="pcorb" width="92" height="92" aria-hidden="true"></canvas><div><strong>JARVIS</strong><span>WINDOWS · LOCALE</span></div></div>
+    <div class="seg pc-modes" role="tablist" aria-label="Modo Jarvis PC">
+      <button type="button" data-pcmode="comando" role="tab">COMANDO</button>
+      <button type="button" data-pcmode="detta" role="tab">DETTA</button>
+      <button type="button" data-pcmode="scrivi" role="tab">SCRIVI</button>
+    </div>
+    <form id="pcform"><input id="pcinp" type="text" autocomplete="off" enterkeyhint="send" placeholder="Dimmi cosa fare sul PC…" aria-label="Comando per Jarvis sul PC"></form>
+    <button class="round" id="pcmic" type="button" aria-label="Parla con Jarvis sul PC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
+    <button class="btn" id="pcexpand" type="button" aria-label="Apri o chiudi il pannello PC">PANNELLO</button>
+  </div>
+  <div class="pc-sub">
+    <span id="pcdot"></span><span id="pcstatus">pronto sul PC</span>
+    <span class="pill" id="pcnetpill">LOCALE</span>
+    <span class="pill" id="pcbridgepill">PONTE DA PROVARE</span>
+    <label class="pc-target">Finestra
+      <select class="pc-select" id="pctarget" aria-label="Finestra in cui Jarvis deve agire">
+        <option value="attiva">Finestra attiva</option>
+        <option value="blocco note">Blocco note</option>
+        <option value="word">Word</option>
+        <option value="excel">Excel</option>
+        <option value="powerpoint">PowerPoint</option>
+        <option value="chrome">Chrome</option>
+        <option value="edge">Edge</option>
+        <option value="firefox">Firefox</option>
+        <option value="esplora file">Esplora file</option>
+        <option value="terminale">Terminale</option>
+        <option value="vs code">VS Code</option>
+        <option value="spotify">Spotify</option>
+        <option value="telegram">Telegram</option>
+        <option value="outlook">Outlook</option>
+        <option value="teams">Teams</option>
+        <option value="discord">Discord</option>
+      </select>
+    </label>
+    <button class="btn hot" id="pcpackage" type="button">SCARICA BARRA WINDOWS</button>
+    <button class="btn" id="pclinks" type="button">COLLEGAMENTI</button>
+  </div>
+  <div id="pcdrawer">
+    <section aria-label="Testo dettato o scritto">
+      <div class="pc-drawer-head"><h3 id="pcdrawertitle">Dettatura pulita</h3><span id="pccount"></span></div>
+      <textarea id="pcdict" placeholder="Detta pure: tolgo ehm e ripetizioni. Punteggiatura a voce: virgola, punto, punto interrogativo, a capo, nuovo paragrafo. «Fine dettatura» per tornare ai comandi."></textarea>
+      <div class="row">
+        <button class="btn hot" id="pcpaste" type="button">INCOLLA NELLA FINESTRA</button>
+        <button class="btn" id="pccopy" type="button">COPIA</button>
+        <button class="btn" id="pcsavenote" type="button">SALVA NOTA</button>
+        <button class="btn" id="pcdownload" type="button">SCARICA .TXT</button>
+        <button class="btn" id="pcclear" type="button">SVUOTA</button>
+      </div>
+    </section>
+    <section class="pc-side" aria-label="Intelligenza locale sul PC">
+      <h3>Locale prima di tutto</h3>
+      <p id="pcoffline"></p>
+      <div class="pc-toggles">
+        <button class="pc-toggle" id="pcofflinefirst" type="button">OFFLINE-FIRST</button>
+        <button class="pc-toggle" id="pclocalvoice" type="button">VOCE LOCALE</button>
+        <button class="pc-toggle" id="pccleandict" type="button">DETTATURA PULITA</button>
+      </div>
+      <h3>Memoria di questo PC</h3>
+      <div id="pcmemory"></div>
+      <div class="row">
+        <button class="btn" id="pccommands" type="button">COMANDI PC</button>
+        <button class="btn" id="pctestbridge" type="button">PROVA PONTE</button>
+        <button class="btn" id="pcwindict" type="button">DETTATURA WINDOWS</button>
+      </div>
+      <p class="dim" style="margin-top:10px">Scorciatoie nella pagina: Ctrl+Alt+J barra · Ctrl+Alt+M microfono · Ctrl+Alt+1/2/3 Comando/Detta/Scrivi. La barra che resta sopra le altre finestre è quella del pacchetto Windows scaricabile: una pagina del browser, da sola, non può stare sopra le altre app.</p>
+    </section>
+  </div>
 </div>
 
 <div class="sheet" id="sheet"><div class="card" id="card"></div></div>
@@ -214,8 +424,14 @@ function freshConvo(){return{lastQ:"",lastQTurn:-9,askedBefore:"",hisMood:"",moo
   turns:0,howStreak:0,lastHowAt:0,prevIntent:"",curIntent:"",prevUser:"",lastUser:"",turnMood:null,turnHow:false,
   prevMoodKind:"",followDepth:0,storyCount:0,usedReplies:[]};}
 let convo=freshConvo();
-function setStatus(t,kind){$("statustx").textContent=t;$("dot").className=kind||"";}
-function brainTag(){return groqKey()?"cervello Groq collegato":"cervello locale · chiave Groq in Impostazioni";}
+function setStatus(t,kind){$("statustx").textContent=t;$("dot").className=kind||"";
+  const ps=$("pcstatus"),pd=$("pcdot");
+  if(ps)ps.textContent=t;if(pd)pd.className=kind||"";
+  if(typeof islandSync==="function"){try{islandStatus={text:t,kind:kind||""};islandSync();}catch(e){}}}
+function brainTag(){
+  if(typeof pcIsMode==="function"&&pcIsMode())
+    return "PC "+PC_MODE_LABEL[pcMode()]+" · "+(navigator.onLine?"locale prima":"offline locale");
+  return groqKey()?"cervello Groq collegato":"cervello locale · chiave Groq in Impostazioni";}
 function readyStatus(){setStatus("pronto · "+brainTag(),"");}
 function addMsg(role,text,actions){
   const log=$("log");log.classList.add("on");
@@ -230,7 +446,10 @@ function addMsg(role,text,actions){
   return span;
 }
 let voiceIt=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();voiceIt=vs.find(v=>/^it/i.test(v.lang)&&/female|elsa|alice|federica/i.test(v.name))||vs.find(v=>/^it/i.test(v.lang))||null;}catch(e){}}
+function pickVoice(){try{const vs=speechSynthesis.getVoices();
+  const localIt=vs.find(v=>/^it/i.test(v.lang)&&v.localService);
+  if(typeof pcIsMode==="function"&&pcIsMode()&&cfg.pcLocalVoice!==false&&localIt){voiceIt=localIt;return;}
+  voiceIt=vs.find(v=>/^it/i.test(v.lang)&&/female|elsa|alice|federica/i.test(v.name))||localIt||vs.find(v=>/^it/i.test(v.lang))||null;}catch(e){}}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 function stopBarge(){if(bargeRecog){const r=bargeRecog;bargeRecog=null;try{r.onresult=null;r.onend=null;r.onerror=null;r.abort();}catch(e){}}}
 function stopSpeak(){speakToken++;spokenNow="";stopBarge();
@@ -340,6 +559,7 @@ function orbDraw(t){
   const core=octx.createRadialGradient(c,c,0,c,c,R*0.34);
   core.addColorStop(0,"rgba(230,252,255,.95)");core.addColorStop(.4,"rgba(34,211,238,.55)");core.addColorStop(1,"rgba(34,211,238,0)");
   octx.fillStyle=core;octx.beginPath();octx.arc(c,c,R*0.34*(1+amp*1.6),0,7);octx.fill();
+  if(typeof pcOrbDraw==="function")pcOrbDraw(t);
   requestAnimationFrame(orbDraw);
 }
 
@@ -362,12 +582,15 @@ const TRUTH=
 "• memoria personale vera, su questo telefono: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…». La uso nelle risposte e con Groq, e la cancelli quando vuoi\n"+
 "• Telegram: col codice del bot in Impostazioni (resta solo su questo telefono, mai nel file) rilevo la tua chat quando scrivi al bot e ti rispondo lì in italiano con Groq, finché Jarvis resta aperto\n"+
 "• voce: mi interrompi parlando o toccando l'orb, «silenzio» mi ferma subito; se mi inceppo, riprovo da solo invece di restare muto\n"+
+"• sul telefono, in alto, Dynamic Island Jarvis: pillola espandibile al tocco con stato ascolto, timer, promemoria e azioni in corso, dati veri aggiornati ogni secondo finché Jarvis resta aperto\n"+
 "• ponti veri del telefono: «condividi: …» e «copia: …» (anche note, liste, settimana, posizione), «portami a…» con navigazione vera, «messaggio a mamma: …» ed email preparate pronte da inviare, «scarica calendario» per il file .ics con promemoria e impegni (avviso anche a Jarvis chiuso), QR, password sicura, cronometro, concentrazione a cicli con statistiche\n"+
+"• da computer sono un assistente Windows con barra flottante in alto e tre modi chiari — Comando (capisco tutta la frase e agisco nella finestra giusta, senza conferme inutili), Detta (testo pulito da ehm e ripetizioni, punteggiatura a voce) e Scrivi (compongo naturale e incollo nella finestra scelta) — locale/offline prima, memoria e voce locali quando possibile, Groq solo quando serve\n"+
 "• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
-"• PC: il ponte installato sul computer e acceso; Alexa: una routine con webhook configurata dall'app Alexa sul telefono (il PC non serve), perché Alexa non accetta comandi diretti da una pagina; Telegram a pagina chiusa: il bot risponde solo finché Jarvis resta aperto; per rispondere H24 servirà il PC hub sempre acceso; Spotify completo (play/pausa/salta e doppioni nella playlist): serve il collegamento del tuo account; TV e dispositivi: li accendo e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero, altrimenti te lo dico chiaro\n"+
+"• PC: la barra sopra le ALTRE finestre e i comandi dentro Windows richiedono il pacchetto Windows scaricabile da Jarvis (barra nativa sempre in primo piano + ponte locale con token): una pagina del browser da sola non può stare sopra le altre app né comandarle, e non lo fingo. Senza pacchetto, in modalità PC funzionano già barra in alto dentro Jarvis, dettatura pulita, scrittura, copia e aperture web; il ponte installato sul computer e acceso sblocca finestre, volume, media, incolla nella finestra giusta e file; Alexa: una routine con webhook configurata dall'app Alexa sul telefono (il PC non serve), perché Alexa non accetta comandi diretti da una pagina; Telegram a pagina chiusa: il bot risponde solo finché Jarvis resta aperto; per rispondere H24 servirà il PC hub sempre acceso; Spotify completo (play/pausa/salta e doppioni nella playlist): serve il collegamento del tuo account; TV e dispositivi: li accendo e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero, altrimenti te lo dico chiaro\n"+
 "• automiglioramento: da questa pagina NON pubblico da solo su GitHub, non ho un token e non deve starci. Preparo la patch e la tengo in coda pronta; pubblica il ponte PC/server sempre acceso o la chat\n"+
+"• Dynamic Island vera di iOS: richiede app nativa con Live Activity. Nella pagina web la pillola in alto è l'interfaccia Jarvis integrata, con dati veri finché resto aperto; a pagina chiusa non resta sopra le altre app\n"+
 "• sostituire Siri del tutto: iOS non lo permette. La strada vera è una scorciatoia iPhone che mi apre (tasto Azione, tocco posteriore o «Ehi Siri, Jarvis») più l'icona in Home: da lì in poi parli con me, non con Siri\n\n"+
 "NON POSSO:\n"+
 "• entrare nei tuoi account o cliccare dentro i siti al posto tuo: io ti porto all'accesso ufficiale e apro l'app o il sito, poi accedi e tocchi tu. Le tue password non le vedo e non le salvo, mai\n"+
@@ -1287,12 +1510,14 @@ function beep(){try{const AC=window.AudioContext||window.webkitAudioContext;cons
 function setTimer(sec,label,dry){
   if(dry)return "Timer di "+Math.round(sec/60*10)/10+" minuti impostato"+(label?" per "+label:"")+".";
   const id=setTimeout(()=>{timers=timers.filter(t=>t.id!==id);beep();
+    if(typeof islandAlert==="function")islandAlert("Timer finito"+(label?": "+label:""));
     if(/pomodoro|studio/.test(label||""))
       reply("Cristian, sessione di studio finita. Pausa meritata: 5 minuti, poi se vuoi un altro pomodoro.",
         [["PAUSA 5 MINUTI",()=>reply(setTimer(5*60,"pausa",false))],
          ["ALTRO POMODORO",()=>reply(setTimer(25*60,"studio (pomodoro)",false))]]);
     else reply("Cristian, timer finito"+(label?": "+label:"")+".");},sec*1000);
   timers.push({id,at:Date.now()+sec*1000,label});
+  if(typeof islandSync==="function")islandSync();
   const m=Math.floor(sec/60),s2=sec%60;
   return "Timer impostato: "+(m?m+" minut"+(m===1?"o":"i"):"")+(m&&s2?" e ":"")+(s2?s2+" secondi":"")+(label?" per "+label:"")+". Ti avviso io.";
 }
@@ -1358,6 +1583,9 @@ function systemPrompt(){
   "Sostituire Siri del tutto è impossibile su iOS: la strada è la scorciatoia iPhone che ti apre. "+
   "NON puoi entrare nei suoi account, cliccare dentro i siti al posto suo, controllare TV/dispositivi senza collegamento vero, rispondere alle chiamate sul suo numero. "+
   "Da questa pagina non pubblichi da solo su GitHub: prepari patch in coda, pubblica il ponte/server o la chat. Bidoo, friggitrice e casco 3D sono fuori da Jarvis. Se ti chiede una di queste cose, dillo onestamente in una frase e offri l'alternativa vera. "+
+  (typeof pcIsMode==="function"&&pcIsMode()
+    ?"Adesso Cristian ti usa da computer Windows, barra flottante in alto, modo "+PC_MODE_LABEL[pcMode()]+" e finestra scelta "+pcTargetLabel(cfg.pcTarget)+". Tre modi: Comando (intenzione da tutta la frase, azione nella finestra giusta, niente conferme inutili), Detta (testo pulito dai riempitivi), Scrivi (testo naturale pronto da incollare). Locale/offline prima: comandi quotidiani, dettatura pulita, memoria PC e voce locale girano sul computer; tu entri solo quando serve ragionare o scrivere meglio. La barra sopra le altre finestre e i comandi dentro Windows li fa il pacchetto Windows con ponte locale: senza ponte acceso non fingere di aver comandato Windows. "
+    :"Sul telefono, in alto, c'è la Dynamic Island Jarvis: pillola espandibile con stato ascolto, timer, promemoria e azioni in corso. La vera Dynamic Island di iOS richiede app nativa con Live Activity: nella pagina web è interfaccia integrata, dillo così se Cristian lo chiede. ")+
   "Obiettivi di Cristian: "+objectives.join("; ")+". "+skillsPromptContext()+
   "Mai fingere di aver fatto un'azione che non hai fatto. "+
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
@@ -1431,6 +1659,8 @@ function groqBody(model,extra){
 }
 async function groqChat(text,opts){
   opts=opts||{};
+  if(typeof pcIsMode==="function"&&pcIsMode()&&!navigator.onLine)
+    throw new Error("Sei offline sul PC: resto locale, comandi e dettatura funzionano, il ragionamento libero torna con la rete");
   const key=groqKey();if(!key)throw new Error("nokey");
   const messages=[{role:"system",content:systemPrompt()}].concat(history.slice(-14),
     (history.length&&history[history.length-1].role==="user"&&history[history.length-1].content===text&&!opts.extraContext)?[]:
@@ -1804,7 +2034,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21-tutto-piu-potente";
+const BUILD_MARK="2026-12-21-pc-windows-island";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1856,6 +2086,7 @@ function addReminder(text,at,dry){
   const when=fmtWhen(at);
   if(dry)return "Promemoria impostato per "+when+": «"+text+"». Ti avviso finché Jarvis è aperto; a pagina chiusa serve la scorciatoia iPhone o il ponte PC sempre acceso.";
   reminders.push({id:Date.now(),t:text,at:at,done:false});saveReminders();
+  if(typeof islandSync==="function")islandSync();
   if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
   return "Promemoria impostato per "+when+": «"+text+"». Ti avviso io finché Jarvis resta aperto su questo dispositivo; per l'avviso anche a pagina chiusa serve la scorciatoia iPhone o il ponte PC sempre acceso — non fingo che il telefono mi tenga sveglio da solo.";
 }
@@ -1867,6 +2098,7 @@ function checkReminders(){
       const step=(r.recur==="daily"?1:7)*86400000;
       do{r.at+=step;}while(r.at<=Date.now());r.done=false;
     }else r.done=true;});saveReminders();beep();
+  if(typeof islandAlert==="function")islandAlert(due.length===1?("Promemoria: "+due[0].t):(due.length+" promemoria adesso"));
   const txt=due.length===1?("Cristian, promemoria: "+due[0].t+"."):("Cristian, "+due.length+" promemoria: "+due.map(r=>r.t).join("; ")+".");
   reply(txt);
   if("Notification" in window&&Notification.permission==="granted"){
@@ -1916,7 +2148,8 @@ async function briefing(kind,dry){
 }
 
 /* ----- ponte PC e Alexa: stato vero, mai dichiarato senza prova ----- */
-const bridgeBase=()=>String(cfg.bridgeUrl||"").trim().replace(/\/+$/,"");
+const bridgeBase=()=>String(cfg.bridgeUrl||"").trim().replace(/\/+$/,"")||
+  (cfg.device==="pc"?"http://127.0.0.1:8765":"");
 async function bridgeFetch(path,opts){
   const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),7000);
   try{return await fetch(bridgeBase()+path,Object.assign({signal:ctrl.signal,
@@ -1926,8 +2159,10 @@ async function bridgeFetch(path,opts){
 async function bridgePing(){
   if(!bridgeBase()){bridgeState={ok:false,msg:"ponte non configurato",at:Date.now()};return bridgeState;}
   try{const r=await bridgeFetch("/status");
+    let data=null;try{data=await r.json();}catch(e){}
+    if(r.ok&&data&&data.info&&typeof pcBridgeInfo!=="undefined")pcBridgeInfo=data.info;
     bridgeState=r.ok?{ok:true,msg:"ponte PC raggiungibile",at:Date.now()}
-      :{ok:false,msg:"il ponte risponde "+r.status,at:Date.now()};}
+      :{ok:false,msg:(data&&data.message)||("il ponte risponde "+r.status),at:Date.now()};}
   catch(e){bridgeState={ok:false,msg:"ponte non raggiungibile ("+e.message+")",at:Date.now()};}
   return bridgeState;
 }
@@ -1965,7 +2200,8 @@ async function alexaSend(cmd,dry){
       [["COLLEGAMENTI",()=>showLinks()]]);}
 }
 function linksStatusText(){
-  const pc=!bridgeBase()?"PC: ponte non configurato":("PC: "+bridgeState.msg+(bridgeState.at?" (provato alle "+fmtTime(bridgeState.at)+")":""));
+  const pc=(cfg.device==="pc"?"PC: modalità Windows, modo "+PC_MODE_LABEL[pcMode()]+", finestra "+pcTargetLabel(cfg.pcTarget)+", "+(navigator.onLine?"locale prima":"offline locale")+". Ponte: "+bridgeState.msg
+    :!bridgeBase()?"PC: ponte non configurato":("PC: "+bridgeState.msg+(bridgeState.at?" (provato alle "+fmtTime(bridgeState.at)+")":"")));
   const ax=!String(cfg.alexaHook||"").trim()?"Alexa: webhook non configurato":("Alexa: "+alexaState.msg+(alexaState.at?" (provato alle "+fmtTime(alexaState.at)+")":""));
   const fixedCount=week.events.filter(e=>e.fixed).length;
   const dayCount=week.overrides.filter(o=>!o.cancelled&&o.date>=isoDay(new Date())).length;
@@ -1987,6 +2223,1739 @@ function downloadFile(name,content,type){
   a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain"}));
   a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+
+/* ===== MODALITÀ PC WINDOWS: barra flottante, Comando / Detta / Scrivi =====
+   Direzione di Cristian: da computer Jarvis è un assistente Windows con
+   barra in alto, dettatura e comandi vocali sul PC, il più possibile
+   offline/locale, con intelligenza tipo Nixi: tre modi chiari, intenzione
+   letta da tutta la frase, azione nella finestra giusta, dettatura pulita
+   dai riempitivi, scrittura naturale, comandi quotidiani senza conferme
+   inutili, memoria locale e voce locale quando possibile.
+   Sul telefono non cambia niente: tutto questo vive solo con body.pc o
+   con comandi espliciti «sul PC …». La barra sopra le ALTRE finestre la
+   fa il pacchetto Windows scaricabile (barra nativa sempre in primo piano
+   + ponte locale): una pagina del browser non può farlo da sola e non
+   lo fingo. */
+if(["comando","detta","scrivi"].indexOf(cfg.pcMode)<0)cfg.pcMode="comando";
+if(!cfg.pcTarget)cfg.pcTarget="attiva";
+if(cfg.pcOfflineFirst===undefined)cfg.pcOfflineFirst=true;
+if(cfg.pcLocalVoice===undefined)cfg.pcLocalVoice=true;
+if(cfg.pcCleanDictation===undefined)cfg.pcCleanDictation=true;
+if(cfg.pcCloudWhenNeeded===undefined)cfg.pcCloudWhenNeeded=true;
+let pcDictation=String(LS.get("jarvis_pc_dettato","")||"");
+let pcMacros=LS.get("jarvis_pc_macro",[])||[];
+if(!Array.isArray(pcMacros))pcMacros=[];
+let pcMemory=LS.get("jarvis_pc_memoria",[])||[];
+if(!Array.isArray(pcMemory))pcMemory=[];
+let pcRecent=LS.get("jarvis_pc_recenti",[])||[];
+if(!Array.isArray(pcRecent))pcRecent=[];
+let pcBridgeInfo=null,pcMacroRunning=false,pcLastTarget="";
+const savePcDictation=()=>LS.set("jarvis_pc_dettato",pcDictation);
+const savePcMacros=()=>LS.set("jarvis_pc_macro",pcMacros.slice(0,60));
+const savePcMemory=()=>LS.set("jarvis_pc_memoria",pcMemory.slice(0,80));
+const savePcRecent=()=>LS.set("jarvis_pc_recenti",pcRecent.slice(0,30));
+const pcIsMode=()=>cfg.device==="pc";
+const pcMode=()=>cfg.pcMode||"comando";
+const PC_MODE_LABEL={comando:"Comando",detta:"Detta",scrivi:"Scrivi"};
+const PC_MODE_HINT={
+  comando:"Dimmi cosa fare sul PC…  «apri Word e scrivi…», «alza il volume»",
+  detta:"Detta pure: scrivo io, pulito. «Fine dettatura» per fermarti",
+  scrivi:"Dimmi cosa scrivere…  «scrivi a mamma che arrivo tardi»"};
+
+function pcLocalVoiceInfo(){
+  let it=null,local=null;
+  try{const vs=speechSynthesis.getVoices()||[];
+    it=vs.find(v=>/^it/i.test(v.lang))||null;
+    local=vs.find(v=>/^it/i.test(v.lang)&&v.localService)||null;}catch(e){}
+  return{it:it,local:local};
+}
+function pcOfflineText(){
+  const sr=("SpeechRecognition" in window||"webkitSpeechRecognition" in window);
+  const v=pcLocalVoiceInfo();
+  return (navigator.onLine?"Online, ma lavoro locale prima: ":"Offline: ")+
+    "comandi, dettatura pulita, scrittura base, note, liste, settimana, calcoli e memoria PC girano su questo computer. "+
+    (v.local?"Voce italiana locale pronta ("+v.local.name+"). ":
+      v.it?"Voce italiana presente ("+v.it.name+"); se è di rete la uso solo per parlare, i comandi restano locali. ":
+      "Voce italiana non trovata nel browser: uso quella di sistema. ")+
+    (sr?"Microfono del browser attivo (Chrome può usare la rete per trascrivere: la dettatura davvero locale è quella Windows del pacchetto, Win+H). ":
+      groqKey()?"Trascrizione vocale via Groq quando sei online. ":"Senza riconoscimento del browser serve la chiave Groq online o la dettatura Windows del pacchetto. ")+
+    (groqKey()?"Groq entra solo quando serve ragionare o scrivere meglio, non per i comandi quotidiani.":
+      "Senza chiave Groq resto locale: azioni e scrittura base sì, ragionamento libero no.");
+}
+function pcStatusText(){
+  return "PC · "+PC_MODE_LABEL[pcMode()]+" · finestra: "+(cfg.pcTarget||"attiva")+
+    " · "+(navigator.onLine?(cfg.pcOfflineFirst?"locale prima":"online"):"offline")+
+    " · ponte: "+(bridgeState.ok===true?"collegato":bridgeState.ok===false?"non risponde":"da provare");
+}
+function pcSyncUI(){
+  const bar=$("pcbar");if(!bar)return;
+  document.querySelectorAll("[data-pcmode]").forEach(b=>{
+    const on=b.dataset.pcmode===pcMode();
+    b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");});
+  const inp=$("pcinp");if(inp)inp.placeholder=PC_MODE_HINT[pcMode()];
+  const dict=$("pcdict");
+  if(dict&&document.activeElement!==dict&&dict.value!==pcDictation)dict.value=pcDictation;
+  const words=pcDictation.trim()?pcDictation.trim().split(/\s+/).length:0;
+  const count=$("pccount");
+  if(count)count.textContent=words?words+" parole · salvato su questo PC":"vuoto";
+  const title=$("pcdrawertitle");
+  if(title)title.textContent=pcMode()==="scrivi"?"Testo scritto per te":
+    pcMode()==="detta"?"Dettatura pulita":"Dettatura e testo pronto";
+  const net=$("pcnetpill");
+  if(net){net.textContent=navigator.onLine?(cfg.pcOfflineFirst?"LOCALE PRIMA":"ONLINE"):"OFFLINE · LOCALE";
+    net.className="pill "+(navigator.onLine?"warn":"ok");}
+  const bp=$("pcbridgepill");
+  if(bp){bp.textContent=bridgeState.ok===true?"PONTE COLLEGATO":
+      bridgeState.ok===false?"PONTE NON RISPONDE":"PONTE DA PROVARE";
+    bp.className="pill "+(bridgeState.ok===true?"ok":bridgeState.ok===false?"off":"warn");}
+  const off=$("pcoffline");
+  if(off){const v=pcLocalVoiceInfo();
+    off.textContent=(navigator.onLine?"Online, ma locale prima: ":"Offline: ")+
+      "comandi, dettatura pulita, scrittura base e memoria girano su questo PC. "+
+      (v.local?"Voce italiana locale pronta. ":"Voce locale quando il browser la offre. ")+
+      "Dettatura davvero locale: barra Windows / Win+H. Groq solo quando serve.";}
+  [["pcofflinefirst",cfg.pcOfflineFirst!==false],
+   ["pclocalvoice",cfg.pcLocalVoice!==false],
+   ["pccleandict",cfg.pcCleanDictation!==false]].forEach(([id,on])=>{
+     const el=$(id);if(el){el.classList.toggle("on",!!on);
+       el.setAttribute("aria-pressed",on?"true":"false");}});
+  const sel=$("pctarget");
+  if(sel&&sel.value!==cfg.pcTarget)sel.value=cfg.pcTarget||"attiva";
+  const mic=$("pcmic");if(mic)mic.classList.toggle("live",!!(listening||continuousListen));
+  const mem=$("pcmemory");
+  if(mem){
+    const bits=[];
+    if(pcMacros.length)bits.push("<span><b>"+pcMacros.length+" comandi imparati</b>: "+
+      esc(pcMacros.slice(0,3).map(m=>"«"+m.trigger+"»").join(", "))+"</span>");
+    pcMemory.slice(0,4).forEach(m=>bits.push("<span>"+esc(m.t)+"</span>"));
+    if(pcRecent.length)bits.push("<span>Ultimo: "+esc(pcRecent[0].label||pcRecent[0].text||"")+"</span>");
+    mem.innerHTML=bits.length?bits.join(""):
+      "<span>Niente ancora. Dì «quando dico studio, apri Word» e lo imparo qui, solo su questo PC.</span>";
+  }
+  document.body.classList.toggle("pc-panel",!!cfg.pcPanelOpen&&!cfg.pcCollapsed);
+  document.body.classList.toggle("pc-collapsed",!!cfg.pcCollapsed);
+  const exp=$("pcexpand");
+  if(exp)exp.textContent=cfg.pcCollapsed?"ESPANDI":cfg.pcPanelOpen?"RIDUCI":"PANNELLO";
+}
+function applyDeviceMode(){
+  document.body.classList.toggle("pc",pcIsMode());
+  document.body.classList.toggle("island-off",cfg.island===false);
+  if(typeof islandSync==="function")islandSync();
+  pcSyncUI();orbInit();
+  if(pcIsMode())setStatus(pcStatusText(),"");
+}
+function pcSetMode(mode,opts){
+  opts=opts||{};
+  if(["comando","detta","scrivi"].indexOf(mode)<0)mode="comando";
+  cfg.pcMode=mode;
+  if(mode==="detta"||mode==="scrivi")cfg.pcPanelOpen=true;
+  cfg.pcCollapsed=false;saveCfg();pcSyncUI();
+  const label=PC_MODE_LABEL[mode];
+  setStatus("modo "+label+" · "+(mode==="comando"?"dimmi cosa fare":
+    mode==="detta"?"detta pure, scrivo pulito":"dimmi cosa scrivere"),"listen");
+  if(opts.focus!==false){const inp=$("pcinp");if(inp)inp.focus();}
+  if(opts.mic&&!listening&&!continuousListen)toggleListen();
+  return label;
+}
+function pcRemember(kind,text){
+  const t=String(text||"").trim();if(!t)return;
+  pcMemory=pcMemory.filter(m=>norm(m.t)!==norm(t));
+  pcMemory.unshift({t:t,kind:kind||"pc",at:Date.now()});
+  savePcMemory();pcSyncUI();
+}
+function pcLogRecent(label,text){
+  pcRecent.unshift({label:String(label||text||"").slice(0,120),
+    text:String(text||"").slice(0,160),at:Date.now()});
+  savePcRecent();pcSyncUI();
+}
+function pcOrbDraw(t){
+  const c=$("pcorb");if(!c||!pcIsMode())return;
+  const x=c.getContext("2d"),s=c.width,mid=s/2;
+  x.clearRect(0,0,s,s);
+  const pulse=1+amp*1.8;
+  const g=x.createRadialGradient(mid,mid,0,mid,mid,mid);
+  g.addColorStop(0,"rgba(230,252,255,.95)");
+  g.addColorStop(.35,"rgba(34,211,238,.55)");
+  g.addColorStop(1,"rgba(34,211,238,0)");
+  x.fillStyle=g;x.beginPath();x.arc(mid,mid,mid*.52*pulse,0,7);x.fill();
+  x.lineWidth=2.4;x.strokeStyle="rgba(34,211,238,.75)";
+  x.beginPath();x.arc(mid,mid,mid*.78,rot*2,rot*2+4.5);x.stroke();
+  x.strokeStyle="rgba(245,158,11,.85)";
+  x.beginPath();x.arc(mid,mid,mid*.9,-rot*1.6,-rot*1.6+2.2);x.stroke();
+  for(let i=0;i<26;i++){
+    const a=rot*1.4+i*(Math.PI*2/26),r=mid*(.62+.16*Math.sin(t/420+i));
+    x.fillStyle=i%7===0?"rgba(255,170,60,.95)":"rgba(120,230,255,.9)";
+    x.beginPath();x.arc(mid+Math.cos(a)*r,mid+Math.sin(a)*r,1.7,0,7);x.fill();
+  }
+}
+
+/* ----- dettatura pulita: riempitivi via, punteggiatura detta, naturale ----- */
+function pcCleanDictation(raw){
+  let t=" "+String(raw||"").replace(/\s+/g," ").trim()+" ";
+  if(!t.trim())return "";
+  /* correzione esplicita: tengo solo la versione corretta */
+  const corr=t.split(/\b(?:correggo|anzi no|no aspetta)\b[:\s]*/i);
+  if(corr.length>1&&corr[corr.length-1].trim().length>2)t=" "+corr[corr.length-1]+" ";
+  if(cfg.pcCleanDictation!==false){
+    t=t.replace(/\b(ehm+|uhm+|mmm+|eh|ah|beh|cioe cioe|allora allora|tipo tipo|diciamo diciamo)\b[,\s]*/gi," ");
+    t=t.replace(/^\s*(allora|ecco|dunque|insomma|praticamente|diciamo)\b[,\s]+/i," ");
+    /* ripetizioni immediate da dettatura: «il il», «che che» */
+    t=t.replace(/\b(\w{2,})\s+\1\b/gi,(m,w)=>
+      /^(molto|tanto|piu|più|davvero|bene|male)$/i.test(w)?m:w);
+  }
+  /* maiuscolo/minuscolo sulla parola dopo */
+  t=t.replace(/\bmaiuscolo\s+(\w)/gi,(m,ch)=>ch.toUpperCase());
+  t=t.replace(/\bminuscolo\s+(\w)/gi,(m,ch)=>ch.toLowerCase());
+  /* punteggiatura detta a voce */
+  t=t.replace(/\bnuovo paragrafo\b/gi,"\n\n")
+     .replace(/\ba capo\b/gi,"\n")
+     .replace(/\bpunto e virgola\b/gi,";")
+     .replace(/\bpunto interrogativo\b/gi,"?")
+     .replace(/\bpunto esclamativo\b/gi,"!")
+     .replace(/\bdue punti\b/gi,":")
+     .replace(/\bvirgola\b/gi,",")
+     .replace(/\bapri parentesi\b/gi," (")
+     .replace(/\bchiudi parentesi\b/gi,") ")
+     .replace(/\bapri virgolette\b/gi," «")
+     .replace(/\bchiudi virgolette\b/gi,"» ")
+     .replace(/\btrattino\b/gi," - ")
+     .replace(/\bpunto\b(?!\s+(?:di|della|del|dei|delle|in|su|a)\b)/gi,".");
+  t=t.replace(/\s+([,.;:!?%])/g,"$1")
+     .replace(/([,.;:!?])(?=\S)/g,"$1 ")
+     .replace(/\(\s+/g,"(").replace(/\s+\)/g,")")
+     .replace(/[ \t]+/g," ")
+     .replace(/ *\n */g,"\n")
+     .trim();
+  /* maiuscola a inizio frase e dopo il punto */
+  t=t.replace(/(^|[.!?…]\s+|\n\s*)([a-zàèéìòù])/g,(m,pre,ch)=>pre+ch.toUpperCase());
+  return t;
+}
+function pcAppendDictation(raw){
+  const clean=pcCleanDictation(raw);
+  if(!clean)return "";
+  if(!pcDictation.trim())pcDictation=clean;
+  else if(/\n$/.test(pcDictation)||/^\n/.test(clean))pcDictation+=clean;
+  else pcDictation+=" "+clean;
+  savePcDictation();pcSyncUI();
+  return clean;
+}
+function pcLastSentenceCut(){
+  const t=pcDictation.trimEnd();
+  const m=t.match(/^([\s\S]*[.!?…])\s+[^.!?…]*$/);
+  pcDictation=m?m[1]:"";
+  savePcDictation();pcSyncUI();
+  return pcDictation;
+}
+
+/* ----- scrittura naturale locale: pulita, a tono, senza inventare fatti ----- */
+const PC_ACCENTS={perche:"perché",cioe:"cioè",gia:"già",piu:"più",puo:"può",
+  cosi:"così",pero:"però",anche:"anche",citta:"città",universita:"università",
+  attivita:"attività",qualita:"qualità",liberta:"libertà",verita:"verità"};
+function pcCleanWriting(raw){
+  let t=pcCleanDictation(raw);
+  t=t.replace(/\b(perche|cioe|gia|piu|puo|cosi|pero|citta|universita|attivita|qualita|liberta|verita)\b/gi,
+    m=>{const v=PC_ACCENTS[norm(m)]||m;
+      return m[0]===m[0].toUpperCase()?cap1(v):v;});
+  t=t.replace(/\bun po\b/gi,"un po'").replace(/\be'\b/g,"è")
+     .replace(/\bl ([aeiouàèéìòù])/gi,"l'$1")
+     .replace(/\bd ([aeiouàèéìòù])/gi,"d'$1");
+  if(t&&!/[.!?…:;»)]$/.test(t))t+=".";
+  return t;
+}
+function pcToneRewrite(text,tone){
+  let t=pcCleanWriting(text);
+  if(tone==="formale"){
+    t=t.replace(/^ciao\b/i,"Buongiorno")
+       .replace(/\bgrazie mille\b/gi,"La ringrazio molto")
+       .replace(/\bgrazie\b/gi,"La ringrazio")
+       .replace(/\bscusa\b/gi,"Mi scuso")
+       .replace(/\bpuoi\b/gi,"potrebbe")
+       .replace(/\bvuoi\b/gi,"vorrebbe")
+       .replace(/\bdimmi\b/gi,"mi faccia sapere");
+    if(!/^(buongiorno|gentile|egregio)/i.test(t))t="Buongiorno, "+t.charAt(0).toLowerCase()+t.slice(1);
+  }else if(tone==="gentile"){
+    if(!/\b(grazie|per favore)\b/i.test(t))t=t.replace(/[.!?]*$/,"")+", grazie.";
+    t=t.replace(/^dimmi\b/i,"Dimmi pure");
+  }else if(tone==="breve"){
+    t=t.replace(/\b(praticamente|in pratica|in realtà|comunque|allora|ecco|diciamo)\b[,\s]*/gi,"")
+       .replace(/\s+/g," ").trim();
+    t=cap1(t);
+  }else if(tone==="naturale"){
+    t=t.replace(/\bdesidero informarti che\b/gi,"ti dico che")
+       .replace(/\bvorrei comunicarti che\b/gi,"ti scrivo perché")
+       .replace(/\bin merito a\b/gi,"su");
+  }
+  return pcCleanWriting(t);
+}
+function pcComposeLocal(request){
+  const raw=String(request||"").trim();
+  const n=norm(raw);
+  let m;
+  /* riscrittura / correzione di un testo dato */
+  if(m=raw.match(/^(?:riscrivi|riscrivimi|correggi|correggimi|sistema|migliora)\s*(?:in modo\s+)?(formale|gentile|breve|naturale|semplice)?\s*[:\-]\s*([\s\S]+)$/i))
+    return pcToneRewrite(m[2],norm(m[1]||"naturale")==="semplice"?"breve":norm(m[1]||"naturale"));
+  if(m=raw.match(/^(?:testo|scrivi|detta|digita)\s*[:\-]\s*([\s\S]+)$/i))
+    return pcCleanWriting(m[1]);
+  /* messaggio / email a una persona */
+  if(m=raw.match(/^(?:scrivi|prepara|componi|fammi)\s+(?:un['’]?\s*|una\s+)?(messaggio|email|mail|lettera)\s+(?:a|alla|al|allo|per)\s+([^:,.]+?)(?:\s+che\s+|\s*[:\-]\s*|\s+dicendo\s+)([\s\S]+)$/i)){
+    const kind=norm(m[1]),who=m[2].trim(),body=pcCleanWriting(m[3]);
+    const formal=/prof|professor|insegnante|signor|dottor|scuola|segreteria/.test(norm(who));
+    const greet=formal?"Buongiorno":"Ciao "+who;
+    const core=body.replace(/[.!?]*$/,"");
+    const sentence=/^(arrivo|vengo|torno|parto|sono|ho|devo|posso|voglio|ti|le|vi)\b/i.test(core)
+      ?core.charAt(0).toLowerCase()+core.slice(1):core;
+    if(kind==="email"||kind==="mail"||kind==="lettera"){
+      return (formal?"Gentile "+who+",\n\n":"Ciao "+who+",\n\n")+
+        "ti scrivo perché "+sentence+".\n\n"+
+        (formal?"La ringrazio per l'attenzione.\nCordiali saluti,\nCristian":"Grazie!\nCristian");
+    }
+    return greet+", "+sentence+".";
+  }
+  /* «scrivi a mamma che arrivo tardi»: destinatario diretto, naturale */
+  if(m=raw.match(/^(?:scrivi|prepara|componi)\s+(?:a|alla|al|allo|per)\s+(.+?)\s+(?:che|dicendo)\s+([\s\S]+)$/i)||
+       raw.match(/^(?:scrivi|prepara|componi)\s+(?:a|alla|al|allo|per)\s+([^:\-]+?)\s*[:\-]\s*([\s\S]+)$/i)){
+    const who=m[1].trim().replace(/^(?:la|il|lo)\s+/i,"");
+    const body=pcCleanWriting(m[2]).replace(/[.!?]*$/,"");
+    const formal=/prof|insegnante|signor|dottor|segreteria/.test(norm(who));
+    const sentence=body.charAt(0).toLowerCase()+body.slice(1);
+    if(formal)return "Buongiorno "+who+",\n\n"+cap1(sentence)+".\n\nLa ringrazio.\nCristian";
+    return "Ciao "+who+", "+sentence+".";
+  }
+  /* tema / relazione: struttura vera, niente fatti inventati */
+  if(m=raw.match(/^(?:scrivi|prepara|componi|fammi)\s+(?:un\s+|una\s+)?(tema|relazione|testo|riassunto|introduzione|conclusione)\s+(?:su|di|del|della|sull|sulla)\s+(.+)$/i)){
+    const topic=m[2].trim().replace(/[.!?]*$/,"");
+    if(norm(m[1])==="introduzione")
+      return pcCleanWriting(topic+" è un argomento che merita di essere capito bene, perché riguarda da vicino la vita di ogni giorno. In questo testo lo affronto in modo semplice e ordinato, partendo da cosa significa e arrivando a perché è importante");
+    if(norm(m[1])==="conclusione")
+      return pcCleanWriting("In conclusione, "+topic+" non è solo un argomento da studiare: è qualcosa che aiuta a capire meglio il mondo intorno a noi. Proprio per questo vale la pena ricordarlo e saperlo spiegare con parole proprie");
+    return pcCleanWriting(topic+" è un argomento importante e va capito passo passo")+"\n\n"+
+      pcCleanWriting("Per prima cosa bisogna chiarire di cosa si parla: "+topic+" riguarda idee, fatti e conseguenze che si collegano tra loro. Capire questi collegamenti aiuta a non imparare a memoria, ma a ragionare davvero")+"\n\n"+
+      pcCleanWriting("In conclusione, studiare "+topic+" serve a formarsi un'opinione propria e a spiegare le cose con chiarezza, che è poi lo scopo vero dello studio");
+  }
+  /* «scrivi che …» / richiesta libera: la trasformo in testo naturale */
+  let body=raw.replace(/^(?:scrivi|scrivimi|prepara|componi|fammi|metti per iscritto)\s+(?:che\s+)?/i,"").trim();
+  if(body&&body!==raw)return pcCleanWriting(body);
+  return pcCleanWriting(raw);
+}
+async function pcCompose(request){
+  const local=pcComposeLocal(request);
+  const complex=/\b(tema|relazione|email|lettera|riscrivi|formale|argomenta|spiega|riassumi|poesia|storia)\b/.test(norm(request))||
+    String(request||"").length>180;
+  if(complex&&groqKey()&&navigator.onLine&&cfg.pcCloudWhenNeeded!==false){
+    try{
+      const out=await groqOnce([
+        {role:"system",content:"Sei Jarvis di Cristian in modo Scrivi sul PC. Restituisci SOLO il testo finale da incollare nella finestra, in italiano naturale e pulito, senza premesse, senza virgolette intorno, senza spiegazioni. Non inventare fatti personali che Cristian non ha detto. Se chiede un messaggio, scrivilo come lo scriverebbe lui, a tono con il destinatario."},
+        {role:"user",content:String(request||"")}],900);
+      const clean=String(out||"").trim();
+      if(clean)return{text:clean,via:"Groq"};
+    }catch(e){/* locale resta la strada vera */}
+  }
+  return{text:local,via:"locale"};
+}
+
+/* ----- app e finestre Windows: nomi veri, finestra giusta ----- */
+const PC_APPS={
+  "blocco note":{name:"Blocco note",exe:"notepad.exe",proc:"notepad",web:""},
+  "notepad":{name:"Blocco note",exe:"notepad.exe",proc:"notepad",web:""},
+  "word":{name:"Word",exe:"winword.exe",proc:"WINWORD",web:"https://www.office.com/launch/word"},
+  "excel":{name:"Excel",exe:"excel.exe",proc:"EXCEL",web:"https://www.office.com/launch/excel"},
+  "powerpoint":{name:"PowerPoint",exe:"powerpnt.exe",proc:"POWERPNT",web:"https://www.office.com/launch/powerpoint"},
+  "chrome":{name:"Chrome",exe:"chrome.exe",proc:"chrome",web:"https://www.google.com"},
+  "google chrome":{name:"Chrome",exe:"chrome.exe",proc:"chrome",web:"https://www.google.com"},
+  "edge":{name:"Edge",exe:"msedge.exe",proc:"msedge",web:"https://www.microsoft.com/edge"},
+  "microsoft edge":{name:"Edge",exe:"msedge.exe",proc:"msedge",web:"https://www.microsoft.com/edge"},
+  "firefox":{name:"Firefox",exe:"firefox.exe",proc:"firefox",web:"https://www.mozilla.org/firefox/"},
+  "esplora file":{name:"Esplora file",exe:"explorer.exe",proc:"explorer",web:""},
+  "explorer":{name:"Esplora file",exe:"explorer.exe",proc:"explorer",web:""},
+  "terminale":{name:"Terminale",exe:"wt.exe",proc:"WindowsTerminal",web:""},
+  "powershell":{name:"PowerShell",exe:"powershell.exe",proc:"powershell",web:""},
+  "vs code":{name:"VS Code",exe:"code.exe",proc:"Code",web:"https://vscode.dev"},
+  "visual studio code":{name:"VS Code",exe:"code.exe",proc:"Code",web:"https://vscode.dev"},
+  "spotify":{name:"Spotify",exe:"spotify.exe",proc:"Spotify",web:"https://open.spotify.com"},
+  "telegram":{name:"Telegram",exe:"Telegram.exe",proc:"Telegram",web:"https://web.telegram.org"},
+  "outlook":{name:"Outlook",exe:"outlook.exe",proc:"OUTLOOK",web:"https://outlook.live.com"},
+  "teams":{name:"Teams",exe:"ms-teams.exe",proc:"ms-teams",web:"https://teams.microsoft.com"},
+  "discord":{name:"Discord",exe:"Discord.exe",proc:"Discord",web:"https://discord.com/app"},
+  "zoom":{name:"Zoom",exe:"Zoom.exe",proc:"Zoom",web:"https://zoom.us"},
+  "calcolatrice":{name:"Calcolatrice",exe:"calc.exe",proc:"CalculatorApp",web:""},
+  "paint":{name:"Paint",exe:"mspaint.exe",proc:"mspaint",web:""},
+  "impostazioni":{name:"Impostazioni",exe:"ms-settings:",proc:"SystemSettings",web:""},
+  "gestione attivita":{name:"Gestione attività",exe:"taskmgr.exe",proc:"Taskmgr",web:""},
+  "task manager":{name:"Gestione attività",exe:"taskmgr.exe",proc:"Taskmgr",web:""},
+  "foto":{name:"Foto",exe:"ms-photos:",proc:"Photos",web:"https://photos.google.com"},
+  "calendario":{name:"Calendario",exe:"outlookcal:",proc:"",web:"https://calendar.google.com"}};
+const PC_FOLDERS={
+  "download":"Downloads","downloads":"Downloads","scaricati":"Downloads",
+  "documenti":"Documents","desktop":"Desktop","scrivania":"Desktop",
+  "immagini":"Pictures","foto":"Pictures","musica":"Music","video":"Videos",
+  "home":"Home","cartella utente":"Home","utente":"Home"};
+function pcResolveApp(target){
+  let t=norm(target).replace(/^(il|la|lo|l|gli|le|app|programma|finestra di|finestra)\s+/,"").trim();
+  if(PC_APPS[t])return Object.assign({key:t},PC_APPS[t]);
+  const keys=Object.keys(PC_APPS).sort((a,b)=>b.length-a.length);
+  for(const k of keys)if(t===k||t.indexOf(k)>=0)return Object.assign({key:k},PC_APPS[k]);
+  return null;
+}
+function pcInferTarget(cn){
+  const m=cn.match(/\b(?:nella finestra di|nella finestra|in|su|dentro)\s+(blocco note|word|excel|powerpoint|chrome|google chrome|edge|microsoft edge|firefox|esplora file|terminale|powershell|vs code|visual studio code|spotify|telegram|outlook|teams|discord|zoom)\b/);
+  if(m)return m[1];
+  if(pcLastTarget)return pcLastTarget;
+  return cfg.pcTarget||"attiva";
+}
+function pcTargetLabel(target){
+  if(!target||target==="attiva")return "finestra attiva";
+  const app=pcResolveApp(target);
+  return app?app.name:target;
+}
+
+/* ----- ponte locale: comandi veri, risposta vera, niente finzioni ----- */
+async function pcBridgeCommand(action,payload){
+  const body=Object.assign({action:action,source:"jarvis-pc",
+    mode:pcMode(),target:cfg.pcTarget||"attiva"},payload||{});
+  const r=await bridgeFetch("/command",{method:"POST",body:JSON.stringify(body)});
+  let data=null;
+  try{data=await r.json();}catch(e){}
+  if(!r.ok||(data&&data.ok===false)){
+    const msg=(data&&data.message)||("il ponte risponde "+r.status);
+    bridgeState={ok:false,msg:msg,at:Date.now()};pcSyncUI();
+    throw new Error(msg);
+  }
+  bridgeState={ok:true,msg:"ponte PC raggiungibile",at:Date.now()};
+  if(data&&data.info)pcBridgeInfo=data.info;
+  pcSyncUI();
+  return data||{ok:true};
+}
+function pcBridgeHelp(){
+  return "Per comandare davvero Windows mi serve il ponte locale acceso su questo PC, Cristian: "+
+    "tocca SCARICA BARRA WINDOWS nella barra in alto, apri il pacchetto e avvia «Avvia-Jarvis-Windows.bat». "+
+    "Poi incolla in Collegamenti il token che il ponte ti mostra (indirizzo già pronto: http://127.0.0.1:8765). "+
+    "Intanto comandi locali, dettatura pulita, scrittura, copia e aperture web funzionano già qui.";
+}
+async function pcDoBridge(action,payload,dry,R,opts){
+  opts=opts||{};
+  if(dry)return R(opts.dryText||("Sul PC eseguo davvero «"+action+"»"+
+    (payload&&payload.target&&payload.target!=="attiva"?" nella finestra "+pcTargetLabel(payload.target):"")+
+    " tramite il ponte locale, senza chiedere conferme inutili. Senza ponte acceso te lo dico chiaro e ti do il pacchetto Windows."));
+  try{
+    const data=await pcBridgeCommand(action,payload);
+    const msg=(data&&data.message)||opts.done||"Fatto sul PC, Cristian.";
+    pcLogRecent(msg,action);
+    if(opts.silent){setStatus(msg,"");return reply(msg,null,{silent:true});}
+    return reply(msg,null,{speak:false});
+  }catch(e){
+    if(opts.fallback)return opts.fallback(e);
+    return reply("Non l'ho fatto, Cristian: il ponte PC non ha eseguito «"+action+"» ("+e.message+").\n"+pcBridgeHelp(),
+      [["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))],
+       ["COLLEGAMENTI",()=>showLinks()]],{speak:false});
+  }
+}
+async function pcPasteToWindow(text,target,dry,R,opts){
+  opts=opts||{};
+  const clean=String(text||"");
+  if(!clean)return R("Niente da incollare, Cristian: dettami o scrivimi prima il testo.");
+  if(dry)return R("Incollo davvero questo testo nella "+pcTargetLabel(target)+
+    " tramite il ponte locale, senza conferme inutili: «"+clean.slice(0,140)+"»"+
+    (opts.enter?" e poi premo Invio, perché me l'hai chiesto tu.":". Senza ponte te lo copio negli appunti, pronto con Ctrl+V."));
+  return pcDoBridge("paste-text",{text:clean,target:target||cfg.pcTarget||"attiva",
+    enter:!!opts.enter},false,R,{
+    done:"Incollato nella "+pcTargetLabel(target)+", Cristian."+(opts.enter?" E inviato.":""),
+    silent:!!opts.silent,
+    fallback:async()=>{
+      await copyText(clean);
+      if(opts.silent){setStatus("copiato · Ctrl+V nella "+pcTargetLabel(target),"");
+        return "Testo copiato negli appunti: Ctrl+V nella "+pcTargetLabel(target)+".";}
+      return reply("Testo copiato negli appunti, Cristian: vai nella "+pcTargetLabel(target)+
+        " e premi Ctrl+V. Col ponte Windows acceso lo incollo io direttamente, senza passaggi.",
+        [["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))]],{speak:false});
+    }});
+}
+function pcBrowserScreenshot(dry,R){
+  if(dry)return R("Faccio uno screenshot vero: col ponte Windows lo salvo io in Immagini; senza ponte il browser ti chiede quale schermo condividere, perché da una pagina non posso catturarlo di nascosto.");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)
+    return R("Screenshot da questa pagina non disponibile, Cristian: col ponte Windows lo faccio io e lo salvo in Immagini.");
+  return reply("Tocca CATTURA SCHERMO e scegli lo schermo: il browser lo chiede per sicurezza, io non posso saltarlo. Col ponte Windows invece lo faccio da solo, senza finestre.",
+    [["CATTURA SCHERMO",async()=>{
+      try{
+        const stream=await navigator.mediaDevices.getDisplayMedia({video:true});
+        const v=document.createElement("video");v.srcObject=stream;await v.play();
+        const cv=document.createElement("canvas");
+        cv.width=v.videoWidth||1920;cv.height=v.videoHeight||1080;
+        cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+        stream.getTracks().forEach(t=>t.stop());
+        const a=document.createElement("a");a.href=cv.toDataURL("image/png");
+        a.download="jarvis-screenshot.png";document.body.appendChild(a);a.click();a.remove();
+        reply("Screenshot salvato, Cristian.");
+      }catch(e){reply("Screenshot annullato o non concesso, Cristian: niente è stato catturato.");}
+    }]],{speak:false});
+}
+
+/* ----- classificazione intenzione: tutta la frase, non un frammento ----- */
+function pcClassify(text){
+  const core=coreText(text),cn=norm(core);
+  const target=pcInferTarget(cn);
+  const out={mode:pcMode(),intent:"daily",target:target,confidence:.4,core:core};
+  const set=(intent,confidence)=>{out.intent=intent;out.confidence=confidence;return out;};
+  if(/\b(modo|modalita)\s+(comando|detta|dettatura|scrivi|scrittura|pc|telefono)\b/.test(cn)||
+     /^(inizia|avvia|fine|ferma|chiudi)\s+(la\s+)?dettatura\b/.test(cn))return set("mode-switch",.98);
+  if(pcMode()==="detta")return set("dictation",.95);
+  if(pcMode()==="scrivi")return set("writing",.95);
+  if(/\b(scarica|installa|prepara)\b.*\b(barra|pacchetto|ponte)\b.*\b(windows|pc)?\b/.test(cn))return set("windows-package",.95);
+  if(/\b(volume|muto|silenzia l audio|alza l audio|abbassa l audio)\b/.test(cn))return set("volume",.95);
+  if(/\b(pausa|riprendi|play|prossima canzone|brano successivo|canzone precedente|ferma la musica)\b/.test(cn))return set("media",.9);
+  if(/\b(screenshot|cattura.*schermo|foto allo schermo)\b/.test(cn))return set("screenshot",.95);
+  if(/\b(blocca|spegni|riavvia|sospendi|ibernazione)\b.*\b(pc|computer|windows|schermo)?\b/.test(cn)&&cn.split(" ").length<=7)return set("power",.92);
+  if(/\b(minimizza|massimizza|ingrandisci|riduci|affianca|sposta.*finestra|chiudi.*finestra|passa alla finestra|mostra desktop|vista attivita)\b/.test(cn))return set("window",.92);
+  if(/^(scrivi|digita|incolla|metti)\b.*\b(nella finestra|in word|in blocco note|qui|nel documento)\b/.test(cn))return set("type-window",.92);
+  if(/^(scrivi|prepara|componi|riscrivi|correggi)\b/.test(cn))return set("writing",.9);
+  if(/^(detta|dettami|trascrivi)\b/.test(cn))return set("dictation",.92);
+  if(/\b(apri|avvia|lancia|vai su|vai a|portami su)\b/.test(cn))return set("open",.88);
+  if(/\b(cerca|trova)\b.*\b(file|documento|cartella)\b/.test(cn))return set("search-files",.9);
+  if(/\b(batteria|spazio su disco|disco|ram|processore|stato del pc|come sta il pc)\b/.test(cn))return set("system-info",.9);
+  if(/\b(quando dico|impara comando|ricorda sul pc|memoria pc|comandi imparati)\b/.test(cn))return set("pc-memory",.92);
+  return out;
+}
+function pcCommandsText(){
+  return "Sul PC lavoro così, Cristian: tre modi chiari in alto.\n"+
+  "• COMANDO: capisco tutta la frase e agisco senza conferme inutili. «Apri Word», «in Chrome cerca la rivoluzione francese», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «affianca a sinistra», «apri Download», «cerca il file tema», «batteria del PC», «blocca il PC».\n"+
+  "• DETTA: tutto quello che dici diventa testo pulito, senza ehm e ripetizioni. Punteggiatura a voce: virgola, punto, a capo, nuovo paragrafo. «Fine dettatura», «copia dettato», «incolla nella finestra», «cancella ultima frase».\n"+
+  "• SCRIVI: mi dici cosa scrivere e lo compongo naturale. «Scrivi a mamma che arrivo tardi», «scrivi un'email alla professoressa che domani manco», «riscrivi formale: …», «correggi: …». Poi lo incollo nella finestra scelta o te lo copio.\n"+
+  "• Finestra giusta: scegli la finestra nella barra o dilla nella frase («in Word scrivi…», «nella finestra di Chrome cerca…»).\n"+
+  "• Memoria locale: «quando dico studio, apri Word e poi metti la nostra playlist», «comandi imparati», «memoria PC». Resta su questo computer.\n"+
+  "• Locale/offline: «stato offline», «usa solo locale», «voce locale». Groq solo quando serve ragionare o scrivere meglio.\n"+
+  "• Barra sopra le finestre: «scarica barra Windows» e hai barra nativa sempre in primo piano, ponte locale e copia offline di Jarvis.\n"+
+  "Conferma solo per spegnere/riavviare e cancellazioni definitive: il resto lo faccio e basta.";
+}
+
+/* ----- gestore PC: prima dei vecchi comandi, solo PC o «sul PC …» ----- */
+async function pcHandle(text,n,dry,R){
+  const core0=coreText(text);
+  let core=core0,cn=norm(core);
+  let explicitPc=false;
+  const pcPrefix=core.match(/^(?:sul pc|nel pc|su windows|windows|pc)\s*[:,-]?\s+(.+)$/i);
+  if(pcPrefix&&!/^(pc|windows)$/i.test(core0)){explicitPc=true;core=pcPrefix[1].trim();cn=norm(core);}
+  let m;
+
+  /* conferma solo per azioni definitive */
+  if(pending&&pending.type==="pcPower"){
+    if(/^(si|confermo|conferma|vai|fallo|ok)\b/.test(cn)){
+      const act=pending.action;pending=null;
+      if(dry)return R("Confermato da te: eseguo «"+act+"» sul PC tramite il ponte locale.");
+      return pcDoBridge(act,{confirm:true},false,R,{done:"Fatto, Cristian: "+act+" eseguito sul PC."});
+    }
+    if(/^(no|annulla|lascia|ferma|stop)\b/.test(cn)){pending=null;return R("Annullato, Cristian: il PC resta com'è.");}
+    pending=null;
+  }
+
+  /* cambio dispositivo / modo: chiaro, immediato */
+  if(/^(modalita pc|passa a pc|passa al pc|usa il pc|sono sul pc|sono al computer|modalita computer|barra pc|apri la barra pc|mostra la barra)$/.test(cn)){
+    if(dry)return R("Passo in modalità PC: barra flottante in alto con Comando, Detta e Scrivi, finestra scelta, stato locale e ponte. Sul telefono non cambia niente.");
+    cfg.device="pc";saveCfg();applyDeviceMode();pcSetMode(pcMode(),{focus:true});
+    return reply("Modalità PC attiva, Cristian: barra in alto, tre modi Comando / Detta / Scrivi. Dimmi cosa fare, detta, o dimmi cosa scrivere.",null,{speak:false});
+  }
+  if(/^(modalita telefono|passa a telefono|passa al telefono|sono sul telefono|torna al telefono)$/.test(cn)){
+    if(dry)return R("Torno in modalità telefono, con la grafica e i funzionamenti di sempre.");
+    cfg.device="telefono";saveCfg();applyDeviceMode();readyStatus();
+    return R("Modalità telefono, Cristian: tutto come sempre.");
+  }
+  if(m=cn.match(/^(?:modo|modalita|passa a|passa in|vai in|attiva)\s+(comando|detta|dettatura|scrivi|scrittura)$/)||
+     cn.match(/^(comando|detta|scrivi)$/)){
+    const mode=m[1]==="dettatura"?"detta":m[1]==="scrittura"?"scrivi":m[1];
+    if(dry)return R("Passo in modo "+PC_MODE_LABEL[mode]+" sul PC: "+
+      (mode==="comando"?"capisco tutta la frase e agisco nella finestra giusta, senza conferme inutili.":
+       mode==="detta"?"tutto quello che dici diventa testo pulito, senza ehm e ripetizioni, con punteggiatura a voce.":
+       "mi dici cosa scrivere e lo compongo naturale, pronto da incollare nella finestra scelta."));
+    if(!pcIsMode()){cfg.device="pc";saveCfg();applyDeviceMode();}
+    pcSetMode(mode,{focus:true});
+    return reply("Modo "+PC_MODE_LABEL[mode]+", Cristian. "+PC_MODE_HINT[mode],null,{speak:false});
+  }
+  if(/^(riduci barra|minimizza barra|nascondi barra|barra piccola)$/.test(cn)){
+    if(dry)return R("Riduco la barra PC in alto a pillola: modi e microfono restano a portata di mano.");
+    if(!pcIsMode()){cfg.device="pc";saveCfg();applyDeviceMode();}
+    cfg.pcCollapsed=true;cfg.pcPanelOpen=false;saveCfg();pcSyncUI();orbInit();
+    return reply("Barra ridotta, Cristian. Ctrl+Alt+J per riaprirla.",null,{speak:false});
+  }
+  if(/^(espandi barra|mostra barra|apri pannello pc|pannello pc)$/.test(cn)){
+    if(dry)return R("Espando la barra PC col pannello: dettatura, finestra, memoria locale e stato offline.");
+    if(!pcIsMode()){cfg.device="pc";saveCfg();applyDeviceMode();}
+    cfg.pcCollapsed=false;cfg.pcPanelOpen=true;saveCfg();pcSyncUI();orbInit();
+    return reply("Pannello PC aperto, Cristian.",null,{speak:false});
+  }
+  if(/^(inizia|avvia|apri|parti con)\s+(la\s+)?dettatura$/.test(cn)||cn==="dettatura"){
+    if(dry)return R("Avvio la dettatura sul PC: modo Detta, microfono continuo, testo pulito dai riempitivi e punteggiatura a voce. «Fine dettatura» per fermarti.");
+    if(!pcIsMode()){cfg.device="pc";saveCfg();applyDeviceMode();}
+    pcSetMode("detta",{focus:false,mic:true});
+    return reply("Detta pure, Cristian: scrivo pulito. «Fine dettatura» quando hai finito.",null,{speak:false});
+  }
+  if(/^(scarica|installa|prepara|dammi)\s+(la\s+)?(barra|pacchetto|ponte)(\s+windows|\s+pc)?$/.test(cn)||
+     /^(barra windows|pacchetto windows|ponte windows)$/.test(cn))
+    return pcDownloadPackage(dry,R);
+
+  if(!pcIsMode()&&!explicitPc)return null;
+
+  /* silenzio: mai dettato, mai scritto */
+  if(/^(silenzio|stop|fermati|zitto|taci|basta cosi)$/.test(cn)){
+    if(!dry){stopContinuousListening();stopSpeak();if(listening)toggleListen();}
+    return reply("Fermo. Sono in ascolto quando vuoi.",null,{dry:dry,speak:false});
+  }
+
+  /* comandi imparati: frase tua -> azione tua, memoria locale */
+  if(!pcMacroRunning&&pcMode()!=="detta"){
+    const macro=pcMacros.find(x=>norm(x.trigger)===cn);
+    if(macro){
+      if(dry)return R("Comando imparato sul PC: «"+macro.trigger+"» fa «"+macro.action+"», subito e senza conferme inutili.");
+      pcMacroRunning=true;
+      try{pcLogRecent("«"+macro.trigger+"»",macro.action);return await handle(macro.action);}
+      finally{pcMacroRunning=false;}
+    }
+  }
+  if(m=core.match(/^quando dico\s+(.+?)\s*[,:\-]\s*(?:fai\s+|esegui\s+)?(.+)$/i)||
+       core.match(/^impara comando\s*[:\-]\s*(.+?)\s*=\s*(.+)$/i)){
+    const trigger=m[1].trim().replace(/[«»"]/g,""),action=m[2].trim();
+    if(dry)return R("Imparo sul PC, in locale: quando dici «"+trigger+"» faccio «"+action+"» subito, senza conferme inutili. «Comandi imparati» per vederli.");
+    pcMacros=pcMacros.filter(x=>norm(x.trigger)!==norm(trigger));
+    pcMacros.unshift({trigger:trigger,action:action,at:Date.now()});savePcMacros();
+    pcRemember("macro","Comando imparato: «"+trigger+"» → "+action);
+    return reply("Imparato, Cristian: «"+trigger+"» ora fa «"+action+"». Resta solo su questo PC.",null,{speak:false});
+  }
+  if(/^(comandi imparati|le mie macro|macro pc|comandi pc imparati)$/.test(cn)){
+    if(!pcMacros.length)return R("Nessun comando imparato ancora, Cristian. Dì «quando dico studio, apri Word» e lo tengo in memoria locale su questo PC.");
+    return R("Comandi imparati su questo PC:\n"+pcMacros.map((x,i)=>(i+1)+". «"+x.trigger+"» → "+x.action).join("\n")+
+      "\n«Dimentica comando 1» per cancellarne uno.");
+  }
+  if(m=cn.match(/^(?:dimentica|cancella|elimina) comando\s+(\d+)$/)){
+    const i=+m[1]-1;
+    if(!pcMacros[i])return R("Non c'è un comando imparato numero "+m[1]+", Cristian.");
+    const t=pcMacros[i].trigger;
+    if(!dry){pcMacros.splice(i,1);savePcMacros();pcSyncUI();}
+    return R("Dimenticato il comando «"+t+"», Cristian.");
+  }
+  if(m=core.match(/^ricorda sul pc\s+(?:che\s+)?(.+)$/i)){
+    if(dry)return R("Lo salvo nella memoria locale di questo PC: «"+m[1].trim()+"».");
+    pcRemember("pc",m[1].trim());
+    memory.push({t:"Sul PC: "+m[1].trim(),at:Date.now()});saveMemory();
+    return reply("Segnato nella memoria di questo PC, Cristian: «"+m[1].trim()+"».",null,{speak:false});
+  }
+  if(/^(memoria pc|cosa ricordi sul pc|memoria del pc)$/.test(cn)){
+    if(!pcMemory.length&&!pcMacros.length)
+      return R("Memoria PC ancora vuota, Cristian. Dì «ricorda sul pc che preferisco Word per i temi» o «quando dico studio, apri Word».");
+    return R("Memoria locale di questo PC, Cristian:\n"+
+      pcMemory.map(x=>"• "+x.t).join("\n")+
+      (pcMacros.length?"\nComandi imparati: "+pcMacros.map(x=>"«"+x.trigger+"»").join(", "):""));
+  }
+  if(/^(comandi pc|aiuto pc|cosa puoi fare sul pc|comandi windows|aiuto windows)$/.test(cn))
+    return R(pcCommandsText(),[["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))],
+      ["COLLEGAMENTI",()=>showLinks()]]);
+  if(/^(stato pc|stato offline|sei offline|funzioni offline|locale|stato locale)$/.test(cn))
+    return R("Stato PC vero, Cristian.\nModo: "+PC_MODE_LABEL[pcMode()]+
+      ". Finestra: "+pcTargetLabel(cfg.pcTarget)+".\n"+pcOfflineText()+
+      "\nPonte Windows: "+(bridgeState.ok===true?"collegato e provato":
+        bridgeState.ok===false?"non risponde ("+bridgeState.msg+")":"da provare")+
+      ". Barra sopra le altre finestre: quella nativa del pacchetto Windows; nella pagina la barra resta in alto sopra Jarvis.");
+  if(/^(usa solo locale|modalita offline|offline first|solo locale|niente cloud)$/.test(cn)){
+    if(!dry){cfg.pcOfflineFirst=true;cfg.pcCloudWhenNeeded=false;saveCfg();pcSyncUI();}
+    return R("Solo locale, Cristian: comandi, dettatura pulita, scrittura base e memoria sul PC. Groq e ricerche restano fuori finché non dici «puoi usare internet».");
+  }
+  if(/^(puoi usare internet|usa internet quando serve|cloud quando serve|online quando serve)$/.test(cn)){
+    if(!dry){cfg.pcOfflineFirst=true;cfg.pcCloudWhenNeeded=true;saveCfg();pcSyncUI();}
+    return R("Locale prima, internet solo quando serve davvero: ragionamento, ricerche e scrittura più curata. I comandi quotidiani restano sul PC.");
+  }
+  if(/^(voce locale|usa la voce locale|parla con voce locale)$/.test(cn)){
+    if(!dry){cfg.pcLocalVoice=true;saveCfg();pickVoice();pcSyncUI();}
+    const v=pcLocalVoiceInfo();
+    return R(v.local?"Voce locale attiva, Cristian: "+v.local.name+", sul computer."
+      :"Voce locale cercata, Cristian: nel browser non trovo una voce italiana locale, uso "+(v.it?v.it.name:"quella di sistema")+". Nel pacchetto Windows la voce è quella di Windows.");
+  }
+  if(/^(dettatura windows|apri dettatura windows|win h|windows h)$/.test(cn)){
+    if(dry)return R("Avvio la dettatura di Windows (Win+H) tramite il ponte locale: è quella davvero locale, se la lingua italiana è installata su Windows.");
+    return pcDoBridge("windows-dictation",{},false,R,{
+      done:"Dettatura Windows avviata, Cristian: parla e Windows scrive nella finestra attiva.",
+      fallback:()=>reply("Dettatura Windows non avviata dal ponte, Cristian: premi Win+H sulla tastiera e detta nella finestra attiva. Col pacchetto Windows acceso la avvio io a voce.",
+        [["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))]],{speak:false})});
+  }
+  if(m=core.match(/^(?:usa|imposta|metti)\s+(.+?)\s+come finestra(?:\s+predefinita)?$/i)||
+       core.match(/^finestra\s*[:\-]\s*(.+)$/i)){
+    const target=norm(m[1]).replace(/^la\s+/,"");
+    const app=pcResolveApp(target);
+    const value=/attiva|corrente/.test(target)?"attiva":(app?app.key:target);
+    if(dry)return R("Da ora agisco nella finestra "+pcTargetLabel(value)+", finché non me ne dici un'altra.");
+    cfg.pcTarget=value;pcLastTarget=value;saveCfg();pcSyncUI();
+    pcRemember("finestra","Finestra preferita sul PC: "+pcTargetLabel(value));
+    return reply("Finestra impostata: "+pcTargetLabel(value)+", Cristian. Scrivo e agisco lì.",null,{speak:false});
+  }
+
+  /* ----- modo DETTA: tutto è testo, tranne i controlli ----- */
+  if(pcMode()==="detta"&&!explicitPc){
+    if(/^(fine dettatura|fine|ho finito|basta dettatura|chiudi dettatura|modalita comando|modo comando)$/.test(cn)){
+      if(dry)return R("Chiudo la dettatura e torno in modo Comando. Il testo resta salvato su questo PC, pronto da copiare o incollare.");
+      pcSetMode("comando",{focus:true});
+      const words=pcDictation.trim()?pcDictation.trim().split(/\s+/).length:0;
+      return reply("Dettatura chiusa, Cristian: "+words+" parole salvate su questo PC. «Incolla nella finestra» o «copia dettato» quando vuoi.",null,{speak:false});
+    }
+    if(/^(copia dettato|copia il dettato|copia testo)$/.test(cn)){
+      if(dry)return R("Copio il dettato negli appunti: «"+pcDictation.slice(0,140)+"»");
+      await copyText(pcDictation);
+      return reply("Dettato copiato, Cristian: Ctrl+V dove vuoi.",null,{speak:false});
+    }
+    if(/^(incolla dettato|incolla nella finestra|incolla il dettato|invia alla finestra|metti nella finestra)$/.test(cn))
+      return pcPasteToWindow(pcDictation,cfg.pcTarget,dry,R);
+    if(/^(salva dettato|salva come nota|salva nota)$/.test(cn)){
+      if(!pcDictation.trim())return R("Niente da salvare, Cristian: dettami prima qualcosa.");
+      if(dry)return R("Salvo il dettato nelle note di Jarvis, su questo dispositivo.");
+      notes.push({t:pcDictation,at:Date.now(),voice:true});saveNotes();
+      return reply("Dettato salvato nelle note, Cristian.",null,{speak:false});
+    }
+    if(/^(cancella ultima frase|togli ultima frase)$/.test(cn)){
+      if(dry)return R("Cancello l'ultima frase dettata e tengo il resto.");
+      pcLastSentenceCut();
+      return reply("Ultima frase tolta, Cristian. Resta: «"+pcDictation.slice(-120)+"»",null,{speak:false});
+    }
+    if(/^(cancella ultima parola|togli ultima parola)$/.test(cn)){
+      if(dry)return R("Cancello l'ultima parola dettata.");
+      pcDictation=pcDictation.trimEnd().replace(/\s*\S+$/,"");savePcDictation();pcSyncUI();
+      return reply("Ultima parola tolta, Cristian.",null,{speak:false});
+    }
+    if(/^(svuota dettato|cancella dettato|ricomincia dettatura)$/.test(cn)){
+      if(dry)return R("Svuoto il dettato salvato su questo PC.");
+      pcDictation="";savePcDictation();pcSyncUI();
+      return reply("Dettato svuotato, Cristian: ricominciamo puliti.",null,{speak:false});
+    }
+    if(/^(leggi dettato|leggimi il dettato)$/.test(cn))
+      return R(pcDictation.trim()?"Il tuo dettato, Cristian:\n"+pcDictation:"Dettato vuoto, Cristian.");
+    if(/^(nuovo paragrafo|a capo)$/.test(cn)){
+      if(dry)return R(cn==="a capo"?"Vado a capo nel dettato.":"Nuovo paragrafo nel dettato.");
+      pcDictation+=(cn==="a capo"?"\n":"\n\n");savePcDictation();pcSyncUI();
+      setStatus(cn==="a capo"?"a capo":"nuovo paragrafo","listen");
+      return reply(cn==="a capo"?"A capo.":"Nuovo paragrafo.",null,{silent:true});
+    }
+    if(dry)return R("In modo Detta lo scrivo pulito nel dettato, senza eseguirlo come comando: «"+pcCleanDictation(core)+"»");
+    const clean=pcAppendDictation(core);
+    pcLogRecent("Dettato: "+clean.slice(0,60),clean);
+    setStatus("dettato · "+(pcDictation.trim().split(/\s+/).length)+" parole","listen");
+    return reply(clean,null,{silent:true});
+  }
+
+  /* ----- modo SCRIVI: compongo naturale, poi incolla/copia ----- */
+  if(pcMode()==="scrivi"&&!explicitPc){
+    if(/^(fine scrittura|fine|modalita comando|modo comando|chiudi scrittura)$/.test(cn)){
+      if(dry)return R("Torno in modo Comando. Il testo scritto resta nel pannello, pronto da incollare.");
+      pcSetMode("comando",{focus:true});
+      return reply("Modo Comando, Cristian.",null,{speak:false});
+    }
+    if(/^(copia testo|copia quello che hai scritto|copia)$/.test(cn)){
+      if(dry)return R("Copio il testo scritto negli appunti.");
+      await copyText(pcDictation);
+      return reply("Copiato, Cristian: Ctrl+V nella finestra che vuoi.",null,{speak:false});
+    }
+    if(/^(incolla|incolla nella finestra|metti nella finestra|invia alla finestra)$/.test(cn))
+      return pcPasteToWindow(pcDictation,cfg.pcTarget,dry,R);
+    if(dry){
+      const local=pcComposeLocal(core);
+      return R("In modo Scrivi compongo il testo naturale"+(groqKey()&&navigator.onLine&&cfg.pcCloudWhenNeeded!==false?" (Groq solo se serve)":" in locale")+
+        " e lo preparo per la finestra "+pcTargetLabel(cfg.pcTarget)+": «"+local.slice(0,180)+"»");
+    }
+    const composed=await pcCompose(core);
+    pcDictation=composed.text;savePcDictation();pcSyncUI();
+    pcLogRecent("Scritto ("+composed.via+"): "+composed.text.slice(0,60),composed.text);
+    const wantsSend=/\b(e invia|e mandalo|invialo|mandalo)\b/.test(cn);
+    const pasted=await pcPasteToWindow(composed.text,cfg.pcTarget,false,R,{enter:wantsSend,silent:true});
+    return reply("Scritto per te, Cristian ("+composed.via+"):\n"+composed.text+
+      "\n"+String(pasted||"").replace(/^Incollato[^.]*\./,"Incollato nella "+pcTargetLabel(cfg.pcTarget)+"."),
+      [["COPIA",()=>copyText(composed.text).then(()=>reply("Copiato, Cristian.",null,{speak:false}))],
+       ["SALVA NOTA",()=>{notes.push({t:composed.text,at:Date.now()});saveNotes();
+         reply("Salvato nelle note, Cristian.",null,{speak:false});}]],{speak:false});
+  }
+
+  /* ----- modo COMANDO: intenzione da tutta la frase ----- */
+  const intent=pcClassify(core);
+  const target=intent.target||cfg.pcTarget||"attiva";
+  if(target&&target!=="attiva")pcLastTarget=target;
+
+  if(m=core.match(/^(?:detta|dettami|trascrivi)\s*[:\-]\s*([\s\S]+)$/i)){
+    if(dry)return R("Lo aggiungo al dettato pulito: «"+pcCleanDictation(m[1])+"»");
+    const clean=pcAppendDictation(m[1]);
+    if(!cfg.pcPanelOpen){cfg.pcPanelOpen=true;saveCfg();}
+    pcSyncUI();
+    return reply("Dettato pulito, Cristian: «"+clean+"»",null,{speak:false});
+  }
+  if(/^(fine dettatura|chiudi dettatura)$/.test(cn))
+    return R("Dettatura già chiusa, Cristian: sei in modo Comando. «Inizia dettatura» per ripartire.");
+  if(/^(copia dettato|copia il dettato)$/.test(cn)){
+    if(dry)return R("Copio il dettato negli appunti.");
+    await copyText(pcDictation);
+    return reply("Dettato copiato, Cristian.",null,{speak:false});
+  }
+  if(/^(incolla dettato|incolla nella finestra|incolla il dettato)$/.test(cn))
+    return pcPasteToWindow(pcDictation,target,dry,R);
+  if(m=core.match(/^(?:in|nella finestra di|su)\s+(blocco note|word|excel|powerpoint|chrome|edge|firefox|terminale|vs code|spotify|telegram|outlook|teams|discord)\s+(?:scrivi|digita|metti)\s*[:\-]?\s*([\s\S]+)$/i)||
+       core.match(/^(?:scrivi|digita|metti)\s+(?:nella finestra|nel documento|qui)\s*[:\-]\s*([\s\S]+)$/i)||
+       core.match(/^(?:digita|scrivi esattamente)\s*[:\-]\s*([\s\S]+)$/i)){
+    const tgt=m[2]?norm(m[1]):target;
+    const txt=pcCleanWriting(m[2]||m[1]);
+    if(dry)return R("Scrivo nella "+pcTargetLabel(tgt)+", pulito e senza conferme: «"+txt.slice(0,140)+"»");
+    pcDictation=txt;savePcDictation();pcSyncUI();
+    return pcPasteToWindow(txt,tgt,false,R);
+  }
+  if(/^(scrivi|prepara|componi|riscrivi|correggi)\b/i.test(core)&&
+     !/^scrivi a \w+\s*[:\-]/i.test(core)){
+    if(dry){
+      const local=pcComposeLocal(core);
+      return R("Capisco l'intenzione da tutta la frase: compongo il testo naturale e lo preparo per la finestra "+
+        pcTargetLabel(target)+": «"+local.slice(0,180)+"»");
+    }
+    const composed=await pcCompose(core);
+    pcDictation=composed.text;savePcDictation();
+    if(!cfg.pcPanelOpen){cfg.pcPanelOpen=true;saveCfg();}
+    pcSyncUI();pcLogRecent("Scritto ("+composed.via+")",composed.text);
+    const wantsSend=/\b(e invia|e mandalo|invialo|mandalo)\b/.test(cn);
+    await pcPasteToWindow(composed.text,target,false,R,{enter:wantsSend,silent:true});
+    return reply("Scritto, Cristian ("+composed.via+"):\n"+composed.text,
+      [["COPIA",()=>copyText(composed.text).then(()=>reply("Copiato, Cristian.",null,{speak:false}))]],{speak:false});
+  }
+
+  /* volume e media: istantanei, nessuna conferma */
+  if(/\b(volume|audio)\b/.test(cn)||/^(muto|silenzia|riattiva l audio)$/.test(cn)){
+    let action="volume-up",label="Volume alzato";
+    const level=cn.match(/volume\s+(?:a|al|del)?\s*(\d{1,3})\s*(?:%|per cento)?/);
+    if(/\b(muto|silenzia|azzera)\b/.test(cn)){action="volume-mute";label="Audio in muto";}
+    else if(/\b(abbassa|diminuisci|giù|giu|meno)\b/.test(cn)){action="volume-down";label="Volume abbassato";}
+    else if(level){action="volume-set";label="Volume al "+Math.min(100,+level[1])+"%";}
+    return pcDoBridge(action,{level:level?Math.min(100,+level[1]):undefined},dry,R,{
+      dryText:label+" sul PC tramite il ponte locale, subito e senza conferme.",
+      done:label+", Cristian.",silent:true});
+  }
+  if(/^(pausa|metti in pausa|ferma la musica|stop musica)$/.test(cn)||
+     /\b(metti in pausa|pausa musica|pausa spotify)\b/.test(cn))
+    return pcDoBridge("media",{key:"playpause"},dry,R,{dryText:"Metto in pausa sul PC tramite il ponte locale, subito.",done:"Pausa, Cristian.",silent:true});
+  if(/^(play|riprendi|riproduci|fai partire la musica|metti play)$/.test(cn))
+    return pcDoBridge("media",{key:"playpause"},dry,R,{dryText:"Faccio ripartire la riproduzione sul PC tramite il ponte locale.",done:"Play, Cristian.",silent:true});
+  if(/\b(prossima canzone|brano successivo|canzone successiva|salta canzone|avanti)\b/.test(cn)&&cn.split(" ").length<=6)
+    return pcDoBridge("media",{key:"next"},dry,R,{dryText:"Brano successivo sul PC tramite il ponte locale.",done:"Prossimo brano, Cristian.",silent:true});
+  if(/\b(canzone precedente|brano precedente|torna indietro)\b/.test(cn)&&cn.split(" ").length<=6)
+    return pcDoBridge("media",{key:"prev"},dry,R,{dryText:"Brano precedente sul PC tramite il ponte locale.",done:"Brano precedente, Cristian.",silent:true});
+
+  if(/\b(screenshot|cattura.*schermo|foto allo schermo|schermata)\b/.test(cn)&&cn.split(" ").length<=7){
+    if(dry)return pcBrowserScreenshot(true,R);
+    try{
+      const data=await pcBridgeCommand("screenshot",{});
+      return reply((data&&data.message)||"Screenshot salvato in Immagini, Cristian.",null,{speak:false});
+    }catch(e){return pcBrowserScreenshot(false,R);}
+  }
+  if(/^(blocca il pc|blocca il computer|blocca windows|blocca lo schermo|blocca)$/.test(cn))
+    return pcDoBridge("lock",{},dry,R,{dryText:"Blocco Windows subito tramite il ponte locale.",done:"PC bloccato, Cristian."});
+  if(m=cn.match(/^(spegni|riavvia|sospendi|ibernazione|metti in sospensione)( il pc| il computer| windows)?$/)){
+    const act=m[1]==="spegni"?"shutdown":m[1]==="riavvia"?"restart":"sleep";
+    const label=act==="shutdown"?"spegnere":act==="restart"?"riavviare":"sospendere";
+    if(dry)return R("Prima di "+label+" il PC ti chiedo una conferma sola, Cristian: è l'unico caso in cui non faccio tutto da solo.");
+    pending={type:"pcPower",action:act};
+    return reply("Sicuro, Cristian? Vuoi davvero "+label+" il PC? Dì «sì» e lo faccio, «annulla» e non tocco niente.",null,{speak:false});
+  }
+  if(/\b(batteria del pc|batteria|spazio su disco|quanto spazio|disco|stato del pc|come sta il pc|ram|processore)\b/.test(cn)&&cn.split(" ").length<=9){
+    if(dry)return R("Controllo batteria, disco e stato vero del PC tramite il ponte locale; senza ponte leggo la batteria dal browser se la espone, senza inventare numeri.");
+    try{
+      const data=await pcBridgeCommand("system-info",{});
+      return reply((data&&data.message)||"Stato PC letto dal ponte, Cristian.",null,{speak:false});
+    }catch(e){
+      if(navigator.getBattery){
+        try{const b=await navigator.getBattery();
+          return reply("Batteria del PC: "+Math.round(b.level*100)+"%"+(b.charging?", in carica":"")+
+            ", Cristian. Disco e resto li leggo col ponte Windows acceso.",null,{speak:false});}catch(err){}
+      }
+      return reply("Stato PC non letto, Cristian: serve il ponte Windows acceso. "+pcBridgeHelp(),
+        [["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))]],{speak:false});
+    }
+  }
+
+  /* finestre */
+  if(m=cn.match(/^(minimizza|massimizza|ingrandisci|riduci a icona|ripristina|affianca a sinistra|affianca a destra|metti a sinistra|metti a destra|centra la finestra|chiudi la finestra|chiudi questa finestra)(?:\s+(?:di\s+)?(.+))?$/)){
+    const verb=m[1],tgt=m[2]?norm(m[2]):target;
+    const action=verb.indexOf("minimizza")===0||verb.indexOf("riduci")===0?"window-minimize":
+      verb.indexOf("massimizza")===0||verb.indexOf("ingrandisci")===0?"window-maximize":
+      verb.indexOf("ripristina")===0?"window-restore":
+      verb.indexOf("sinistra")>=0?"window-snap-left":
+      verb.indexOf("destra")>=0?"window-snap-right":
+      verb.indexOf("centra")===0?"window-center":"window-close";
+    return pcDoBridge(action,{target:tgt},dry,R,{
+      dryText:"Agisco sulla finestra "+pcTargetLabel(tgt)+" ("+verb+") tramite il ponte locale, subito.",
+      done:"Fatto sulla finestra "+pcTargetLabel(tgt)+", Cristian.",silent:action!=="window-close"});
+  }
+  if(/^(mostra desktop|vai al desktop|desktop)$/.test(cn))
+    return pcDoBridge("show-desktop",{},dry,R,{dryText:"Mostro il desktop di Windows tramite il ponte locale.",done:"Desktop, Cristian.",silent:true});
+  if(/^(vista attivita|mostra le finestre|tutte le finestre|cambia finestra|finestra successiva)$/.test(cn))
+    return pcDoBridge("task-view",{},dry,R,{dryText:"Apro la vista attività di Windows tramite il ponte locale.",done:"Ecco le finestre, Cristian.",silent:true});
+  if(m=core.match(/^(?:passa a|vai a|portami su|mostrami|riportami su)\s+(?:la finestra di\s+)?(.+)$/i)){
+    const app=pcResolveApp(m[1]);
+    if(app)return pcDoBridge("focus-window",{target:app.key},dry,R,{
+      dryText:"Porto in primo piano la finestra di "+app.name+" tramite il ponte locale; se non è aperta la apro.",
+      done:app.name+" in primo piano, Cristian.",silent:true,
+      fallback:async()=>{
+        if(app.web){openURL(app.web,false);
+          return reply("Ponte non risponde, Cristian: ho aperto "+app.name+" nel browser. Col ponte acceso porto in primo piano la finestra vera.",null,{speak:false});}
+        return reply("Finestra di "+app.name+" non raggiunta, Cristian: serve il ponte Windows acceso.\n"+pcBridgeHelp(),
+          [["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))]],{speak:false});
+      }});
+  }
+
+  /* cartelle e file */
+  if(m=core.match(/^(?:apri|vai a|mostrami)\s+(?:la cartella\s+)?(download|downloads|scaricati|documenti|desktop|scrivania|immagini|musica|video|home|cartella utente)$/i)){
+    const folder=PC_FOLDERS[norm(m[1])]||"Home";
+    return pcDoBridge("open-folder",{folder:folder},dry,R,{
+      dryText:"Apro la cartella "+m[1]+" in Esplora file tramite il ponte locale.",
+      done:"Cartella "+m[1]+" aperta, Cristian.",silent:true});
+  }
+  if(m=core.match(/^(?:cerca|trova)\s+(?:il\s+|la\s+)?(?:file|documento|cartella)\s+(.+)$/i)||
+       core.match(/^(?:cerca|trova)\s+(.+?)\s+(?:nei file|sul pc|nel computer)$/i)){
+    const q=m[1].trim();
+    if(dry)return R("Cerco «"+q+"» nei tuoi file sul PC tramite il ponte locale e ti dico cosa trovo, senza aprire niente a caso.");
+    try{
+      const data=await pcBridgeCommand("search-files",{query:q});
+      return reply((data&&data.message)||("Nessun file trovato per «"+q+"», Cristian."),null,{speak:false});
+    }catch(e){
+      return reply("Ricerca file non fatta, Cristian: serve il ponte Windows acceso per guardare nei tuoi file.\n"+pcBridgeHelp(),
+        [["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))]],{speak:false});
+    }
+  }
+
+  /* apertura app / siti / ricerche nella finestra giusta */
+  if(m=core.match(/^(?:apri|avvia|lancia|vai su|vai a|portami su|mostrami)\s+(.+?)\s+(?:e\s+)?(?:cerca|cercami|ricerca)\s+(.+)$/i)){
+    const app=pcResolveApp(m[1]),site=resolveOpen(m[1]),q=m[2].trim();
+    const engine=app?app.key:(site?site.app.key:"google");
+    const url=searchURL(q,engine==="chrome"||engine==="edge"||engine==="firefox"?"google":engine);
+    if(dry)return R("Apro "+(app?app.name:site?site.name:m[1])+" e cerco «"+q+"» subito, nella finestra giusta, senza conferme.");
+    pcLastTarget=app?app.key:target;
+    if(app&&["chrome","edge","firefox"].indexOf(app.key)>=0){
+      try{await pcBridgeCommand("open-url",{url:url,target:app.key});}
+      catch(e){openURL(url,false);}
+    }else openURL(url,false);
+    setStatus("cerco «"+q+"»","");pcLogRecent("Cerca «"+q+"»",core);
+    return reply("Cerco «"+q+"» su "+(app?app.name:site?site.name:"Google")+".",null,{silent:true});
+  }
+  if(m=core.match(/^(?:in|nella finestra di|su)\s+(chrome|edge|firefox|youtube|google|spotify|amazon|wikipedia)\s+(?:cerca|cercami|ricerca)\s+(.+)$/i)){
+    const engine=norm(m[1]),q=m[2].trim();
+    const url=searchURL(q,["chrome","edge","firefox"].indexOf(engine)>=0?"google":engine);
+    if(dry)return R("Cerco «"+q+"» in "+m[1]+" subito, senza conferme.");
+    if(["chrome","edge","firefox"].indexOf(engine)>=0){
+      try{await pcBridgeCommand("open-url",{url:url,target:engine});}
+      catch(e){openURL(url,false);}
+    }else openURL(url,false);
+    setStatus("cerco «"+q+"»","");pcLogRecent("Cerca «"+q+"»",core);
+    return reply("Cerco «"+q+"».",null,{silent:true});
+  }
+  if(m=core.match(/^(?:apri|avvia|lancia|vai su|vai a|portami su|mostrami|entra in)\s+(.+)$/i)){
+    const dest=m[1].trim(),dn=norm(dest);
+    if(INTERNAL_TARGET.test(dn)&&!pcResolveApp(dest))return null;
+    const app=pcResolveApp(dest);
+    if(app){
+      if(dry)return R("Apro "+app.name+" sul PC subito: col ponte acceso l'app vera di Windows, senza ponte "+
+        (app.web?"la versione web nel browser":"te lo dico chiaro e ti do il pacchetto Windows")+". Nessuna conferma inutile.");
+      pcLastTarget=app.key;pcLogRecent("Apri "+app.name,core);
+      return pcDoBridge("open-app",{app:app.key,exe:app.exe,target:app.key},false,R,{
+        done:app.name+" aperto, Cristian.",silent:true,
+        fallback:async()=>{
+          if(explicitPc&&!pcIsMode())
+            return reply(app.name+" non aperto sul PC, Cristian: il ponte non risponde.\n"+pcBridgeHelp(),
+              [["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))]],{speak:false});
+          if(app.web){openURL(app.web,false);
+            setStatus(app.name+" aperto nel browser · ponte da accendere","");
+            return reply(app.name+" aperto nel browser, Cristian. Col ponte Windows acceso apro l'app vera sul PC.",null,{silent:true});}
+          if(/^ms-|^outlookcal:/.test(app.exe)){openSystem(app.exe);
+            return reply("Apro "+app.name+" da Windows, Cristian.",null,{silent:true});}
+          return reply(app.name+" non aperto, Cristian: è un'app di Windows e serve il ponte locale acceso.\n"+pcBridgeHelp(),
+            [["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))]],{speak:false});
+        }});
+    }
+    const site=resolveOpen(dest);
+    if(site){
+      if(dry)return R("Apro "+site.name+" sul PC subito, in una nuova scheda, senza conferme.");
+      if(explicitPc&&!pcIsMode())return bridgeOpen(dest,false);
+      openURL(site.url,false);pcLogRecent("Apri "+site.name,core);
+      setStatus(site.name+" aperto","");
+      return reply("Apro "+site.name+".",null,{silent:true});
+    }
+    if(/^(vai|portami|entra)/i.test(core))return null;
+    if(dry)return R("Cerco «"+dest+"» su Google sul PC subito, in una nuova scheda.");
+    openURL(searchURL(dest),false);
+    return reply("Cerco «"+dest+"» su Google.",null,{silent:true});
+  }
+  if(m=core.match(/^(?:accedi|login|entra)\s+(?:a|ad|in|su)?\s*(.+)$/i)){
+    const site=resolveOpen(m[1])||null;
+    const app=site?site.app:findAppIn(norm(m[1]));
+    if(app){
+      if(dry)return R("Ti porto all'accesso ufficiale di "+app.name+" sul PC: accedi tu lì, nessuna password vista o salvata da me.");
+      openURL(loginURLFor(app),false);
+      return reply("Accesso ufficiale "+app.name+".",null,{silent:true});
+    }
+  }
+  if(/^(prova il ponte|prova ponte|prova il pc|ponte collegato|il ponte funziona)$/.test(cn)){
+    if(dry)return R("Provo il ponte locale davvero e ti dico se risponde, senza dichiararlo collegato a parole.");
+    const s=await bridgePing();pcSyncUI();
+    return reply(s.ok?"Ponte Windows collegato davvero, Cristian: risponde su "+bridgeBase()+". Ora comandi, finestre e incolla nella finestra giusta funzionano sul PC."
+      :"Ponte Windows non raggiungibile, Cristian: "+s.msg+". "+pcBridgeHelp(),
+      s.ok?null:[["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))],
+        ["COLLEGAMENTI",()=>showLinks()]],{speak:false});
+  }
+  return null;
+}
+
+/* ----- pacchetto Windows: barra sempre sopra + ponte locale + offline ----- */
+function pcCrc32(bytes){
+  let table=pcCrc32.table;
+  if(!table){table=pcCrc32.table=[];
+    for(let n=0;n<256;n++){let c=n;
+      for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;
+      table[n]=c>>>0;}}
+  let crc=0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++)crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function pcZipStore(files){
+  const enc=new TextEncoder(),chunks=[],central=[];
+  let offset=0;
+  const u16=v=>[v&255,(v>>>8)&255];
+  const u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  files.forEach(f=>{
+    const name=enc.encode(f.name);
+    const data=typeof f.data==="string"?enc.encode(f.data):f.data;
+    const crc=pcCrc32(data);
+    const local=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),
+      u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),
+      u16(name.length),u16(0));
+    chunks.push(new Uint8Array(local),name,data);
+    const cen=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),
+      u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),
+      u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset));
+    central.push(new Uint8Array(cen),name);
+    offset+=local.length+name.length+data.length;
+  });
+  const centralSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),
+    u16(files.length),u16(files.length),u32(centralSize),u32(offset),u16(0)));
+  const all=chunks.concat(central,[end]);
+  const total=all.reduce((a,c)=>a+c.length,0);
+  const out=new Uint8Array(total);let pos=0;
+  all.forEach(c=>{out.set(c,pos);pos+=c.length;});
+  return out;
+}
+function pcLocalHtmlCopy(){
+  try{
+    const clone=document.documentElement.cloneNode(true);
+    const log=clone.querySelector("#log");if(log){log.innerHTML="";log.classList.remove("on");}
+    const card=clone.querySelector("#card");if(card)card.innerHTML="";
+    const sheet=clone.querySelector("#sheet");if(sheet)sheet.classList.remove("on");
+    const upd=clone.querySelector("#updbar");if(upd)upd.classList.remove("on");
+    clone.querySelectorAll("input,textarea").forEach(el=>{
+      el.removeAttribute("value");if(el.tagName==="TEXTAREA")el.textContent="";});
+    const body=clone.querySelector("body");
+    if(body)body.classList.add("pc");
+    let html="<!DOCTYPE html>\n"+clone.outerHTML;
+    const boot="<scr"+"ipt>try{var c=JSON.parse(localStorage.getItem('cfg')||'{}');"+
+      "c.device='pc';localStorage.setItem('cfg',JSON.stringify(c));}catch(e){}</scr"+"ipt>";
+    html=html.replace(/<script>\s*"use strict";/,boot+"<script>\n\"use strict\";");
+    return html;
+  }catch(e){return "<!DOCTYPE html><html lang=\"it\"><meta charset=\"utf-8\">"+
+    "<title>JARVIS</title><body style=\"background:#01050e;color:#d7f3ff;font-family:sans-serif\">"+
+    "<h1>JARVIS</h1><p>Apri Jarvis dal link e scegli Modalità PC in Impostazioni.</p></body></html>";}
+}
+function pcBridgeScript(){
+return String.raw`# Jarvis - Ponte locale Windows
+# Ascolta solo su 127.0.0.1. Token obbligatorio. Nessun comando libero:
+# solo azioni in elenco (apri app/siti/cartelle, finestre, volume, media,
+# incolla testo, screenshot, blocco, info sistema, ricerca file).
+param([int]$Port = 8765)
+$ErrorActionPreference = "SilentlyContinue"
+$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$TokenFile = Join-Path $Root "token.txt"
+if (-not (Test-Path $TokenFile)) {
+  $bytes = New-Object byte[] 24
+  [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+  $token = [Convert]::ToBase64String($bytes).Replace("+","").Replace("/","").Replace("=","")
+  Set-Content -Path $TokenFile -Value $token -Encoding ASCII
+}
+$Token = (Get-Content $TokenFile -Raw).Trim()
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class JarvisWin {
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+}
+"@
+$Shell = New-Object -ComObject WScript.Shell
+$Apps = @{
+  "blocco note"="notepad.exe"; "notepad"="notepad.exe"; "word"="winword.exe";
+  "excel"="excel.exe"; "powerpoint"="powerpnt.exe"; "chrome"="chrome.exe";
+  "edge"="msedge.exe"; "firefox"="firefox.exe"; "esplora file"="explorer.exe";
+  "terminale"="wt.exe"; "powershell"="powershell.exe"; "vs code"="code.exe";
+  "spotify"="spotify.exe"; "telegram"="Telegram.exe"; "outlook"="outlook.exe";
+  "teams"="ms-teams.exe"; "discord"="Discord.exe"; "zoom"="Zoom.exe";
+  "calcolatrice"="calc.exe"; "paint"="mspaint.exe"; "impostazioni"="ms-settings:";
+  "gestione attivita"="taskmgr.exe"; "foto"="ms-photos:"; "calendario"="outlookcal:"
+}
+$Procs = @{
+  "blocco note"="notepad"; "word"="WINWORD"; "excel"="EXCEL"; "powerpoint"="POWERPNT";
+  "chrome"="chrome"; "edge"="msedge"; "firefox"="firefox"; "esplora file"="explorer";
+  "terminale"="WindowsTerminal"; "powershell"="powershell"; "vs code"="Code";
+  "spotify"="Spotify"; "telegram"="Telegram"; "outlook"="OUTLOOK"; "teams"="ms-teams";
+  "discord"="Discord"; "zoom"="Zoom"; "calcolatrice"="CalculatorApp"; "paint"="mspaint"
+}
+function Send-Json($ctx, $obj, $status) {
+  $json = $obj | ConvertTo-Json -Depth 6 -Compress
+  $buf = [Text.Encoding]::UTF8.GetBytes($json)
+  $ctx.Response.StatusCode = $status
+  $ctx.Response.ContentType = "application/json; charset=utf-8"
+  $ctx.Response.Headers.Add("Access-Control-Allow-Origin", "*")
+  $ctx.Response.Headers.Add("Access-Control-Allow-Headers", "Content-Type, X-Jarvis-Token")
+  $ctx.Response.Headers.Add("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+  $ctx.Response.Headers.Add("Access-Control-Allow-Private-Network", "true")
+  $ctx.Response.OutputStream.Write($buf, 0, $buf.Length)
+  $ctx.Response.Close()
+}
+function Focus-Target($target) {
+  if (-not $target -or $target -eq "attiva") { return $true }
+  $procName = $Procs[$target]
+  if ($procName) {
+    $p = Get-Process -Name $procName -ErrorAction SilentlyContinue |
+      Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+    if ($p) {
+      [JarvisWin]::ShowWindow($p.MainWindowHandle, 9) | Out-Null
+      [JarvisWin]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+      Start-Sleep -Milliseconds 250
+      return $true
+    }
+  }
+  try { if ($Shell.AppActivate($target)) { Start-Sleep -Milliseconds 250; return $true } } catch {}
+  return $false
+}
+function Open-App($key) {
+  $exe = $Apps[$key]
+  if (-not $exe) { throw "App non in elenco: $key" }
+  Start-Process $exe
+  Start-Sleep -Milliseconds 600
+  Focus-Target $key | Out-Null
+}
+function Send-MediaKey([byte]$code) {
+  [JarvisWin]::keybd_event($code, 0, 0, [UIntPtr]::Zero)
+  [JarvisWin]::keybd_event($code, 0, 2, [UIntPtr]::Zero)
+}
+function Send-WinKey([byte]$code) {
+  [JarvisWin]::keybd_event(0x5B, 0, 0, [UIntPtr]::Zero)
+  [JarvisWin]::keybd_event($code, 0, 0, [UIntPtr]::Zero)
+  [JarvisWin]::keybd_event($code, 0, 2, [UIntPtr]::Zero)
+  [JarvisWin]::keybd_event(0x5B, 0, 2, [UIntPtr]::Zero)
+}
+function Paste-Text($text, $target, $enter) {
+  if ($target -and $target -ne "attiva") {
+    if (-not (Focus-Target $target)) { Open-App $target }
+  }
+  Set-Clipboard -Value $text
+  Start-Sleep -Milliseconds 180
+  $Shell.SendKeys("^v")
+  if ($enter) { Start-Sleep -Milliseconds 250; $Shell.SendKeys("{ENTER}") }
+}
+function Known-Folder($name) {
+  switch ($name) {
+    "Downloads" { return Join-Path $env:USERPROFILE "Downloads" }
+    "Documents" { return [Environment]::GetFolderPath("MyDocuments") }
+    "Desktop" { return [Environment]::GetFolderPath("Desktop") }
+    "Pictures" { return [Environment]::GetFolderPath("MyPictures") }
+    "Music" { return [Environment]::GetFolderPath("MyMusic") }
+    "Videos" { return [Environment]::GetFolderPath("MyVideos") }
+    default { return $env:USERPROFILE }
+  }
+}
+function System-Info {
+  $parts = @()
+  $b = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($b) { $parts += "Batteria $($b.EstimatedChargeRemaining)%." }
+  $d = Get-PSDrive C -ErrorAction SilentlyContinue
+  if ($d) { $parts += "Disco C: $([math]::Round($d.Free/1GB,1)) GB liberi." }
+  $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+  if ($os) { $parts += "RAM libera $([math]::Round($os.FreePhysicalMemory/1MB,1)) GB." }
+  if (-not $parts) { $parts += "Ponte attivo, ma Windows non mi ha dato i dati di sistema." }
+  return ($parts -join " ")
+}
+$listener = New-Object Net.HttpListener
+$listener.Prefixes.Add("http://127.0.0.1:$Port/")
+$listener.Start()
+Write-Host "Jarvis Ponte attivo su http://127.0.0.1:$Port"
+Write-Host "Token da incollare in Jarvis > Collegamenti: $Token"
+Write-Host "Chiudi questa finestra per fermare il ponte."
+while ($listener.IsListening) {
+  $ctx = $listener.GetContext()
+  try {
+    if ($ctx.Request.HttpMethod -eq "OPTIONS") {
+      Send-Json $ctx @{ ok = $true } 200
+      continue
+    }
+    if ($ctx.Request.Headers["X-Jarvis-Token"] -ne $Token) {
+      Send-Json $ctx @{ ok = $false; message = "token del ponte mancante o sbagliato" } 401
+      continue
+    }
+    $path = $ctx.Request.Url.AbsolutePath
+    $body = @{}
+    if ($ctx.Request.HasEntityBody) {
+      $reader = New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)
+      $raw = $reader.ReadToEnd()
+      if ($raw) { $body = $raw | ConvertFrom-Json }
+    }
+    if ($path -eq "/status") {
+      Send-Json $ctx @{ ok = $true; message = "ponte PC raggiungibile"; info = @{ system = System-Info } } 200
+      continue
+    }
+    if ($path -eq "/publish") {
+      Send-Json $ctx @{ ok = $false; message = "pubblicazione GitHub non configurata in questo ponte locale: serve token GitHub e repo sul PC, mai nella pagina" } 501
+      continue
+    }
+    if ($path -eq "/open") {
+      $url = [string]$body.url
+      if ($url -notmatch "^https?://") { throw "URL non valido" }
+      Start-Process $url
+      Send-Json $ctx @{ ok = $true; message = "Aperto sul PC." } 200
+      continue
+    }
+    if ($path -eq "/device") {
+      Send-Json $ctx @{ ok = $false; message = "dispositivi casa non collegati a questo ponte locale" } 501
+      continue
+    }
+    if ($path -ne "/command") {
+      Send-Json $ctx @{ ok = $false; message = "endpoint sconosciuto" } 404
+      continue
+    }
+    $action = [string]$body.action
+    $target = [string]$body.target
+    $msg = "Fatto sul PC."
+    switch ($action) {
+      "open-app" { Open-App ([string]$body.app); $msg = "App aperta sul PC." }
+      "open-url" {
+        $url = [string]$body.url
+        if ($url -notmatch "^https?://") { throw "URL non valido" }
+        if ($Apps[$target]) { Start-Process $Apps[$target] $url } else { Start-Process $url }
+        $msg = "Aperto sul PC."
+      }
+      "open-folder" { Start-Process explorer.exe (Known-Folder ([string]$body.folder)); $msg = "Cartella aperta." }
+      "focus-window" {
+        if (-not (Focus-Target $target)) { Open-App $target }
+        $msg = "Finestra in primo piano."
+      }
+      "paste-text" { Paste-Text ([string]$body.text) $target ([bool]$body.enter); $msg = "Incollato nella finestra giusta." }
+      "type-text" { Paste-Text ([string]$body.text) $target ([bool]$body.enter); $msg = "Scritto nella finestra giusta." }
+      "clipboard-set" { Set-Clipboard -Value ([string]$body.text); $msg = "Copiato negli appunti di Windows." }
+      "volume-up" { 1..4 | ForEach-Object { Send-MediaKey 0xAF }; $msg = "Volume alzato." }
+      "volume-down" { 1..4 | ForEach-Object { Send-MediaKey 0xAE }; $msg = "Volume abbassato." }
+      "volume-mute" { Send-MediaKey 0xAD; $msg = "Audio in muto o riattivato." }
+      "volume-set" {
+        1..50 | ForEach-Object { Send-MediaKey 0xAE }
+        $steps = [math]::Max(0, [math]::Min(50, [int]([int]$body.level / 2)))
+        if ($steps -gt 0) { 1..$steps | ForEach-Object { Send-MediaKey 0xAF } }
+        $msg = "Volume regolato circa al $($body.level)%."
+      }
+      "media" {
+        switch ([string]$body.key) {
+          "next" { Send-MediaKey 0xB0 }
+          "prev" { Send-MediaKey 0xB1 }
+          "stop" { Send-MediaKey 0xB2 }
+          default { Send-MediaKey 0xB3 }
+        }
+        $msg = "Comando media eseguito."
+      }
+      "window-minimize" { Focus-Target $target | Out-Null; Send-WinKey 0x28; $msg = "Finestra minimizzata." }
+      "window-maximize" { Focus-Target $target | Out-Null; Send-WinKey 0x26; $msg = "Finestra ingrandita." }
+      "window-restore" { Focus-Target $target | Out-Null; Send-WinKey 0x28; Start-Sleep -Milliseconds 200; Send-WinKey 0x26; $msg = "Finestra ripristinata." }
+      "window-snap-left" { Focus-Target $target | Out-Null; Send-WinKey 0x25; $msg = "Finestra affiancata a sinistra." }
+      "window-snap-right" { Focus-Target $target | Out-Null; Send-WinKey 0x27; $msg = "Finestra affiancata a destra." }
+      "window-center" {
+        Focus-Target $target | Out-Null
+        $h = [JarvisWin]::GetForegroundWindow()
+        $wa = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+        $w = [int]($wa.Width * 0.72); $hh = [int]($wa.Height * 0.78)
+        [JarvisWin]::MoveWindow($h, [int](($wa.Width-$w)/2), [int](($wa.Height-$hh)/2), $w, $hh, $true) | Out-Null
+        $msg = "Finestra centrata."
+      }
+      "window-close" { Focus-Target $target | Out-Null; $Shell.SendKeys("%{F4}"); $msg = "Finestra chiusa (se c'erano modifiche, Windows chiede di salvarle)." }
+      "show-desktop" { Send-WinKey 0x44; $msg = "Desktop mostrato." }
+      "task-view" { Send-WinKey 0x09; $msg = "Vista attivita aperta." }
+      "screenshot" {
+        $dir = [Environment]::GetFolderPath("MyPictures")
+        $file = Join-Path $dir ("Jarvis-screenshot-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".png")
+        $bounds = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+        $bmp = New-Object Drawing.Bitmap $bounds.Width, $bounds.Height
+        $g = [Drawing.Graphics]::FromImage($bmp)
+        $g.CopyFromScreen($bounds.Location, [Drawing.Point]::Empty, $bounds.Size)
+        $bmp.Save($file, [Drawing.Imaging.ImageFormat]::Png)
+        $g.Dispose(); $bmp.Dispose()
+        $msg = "Screenshot salvato in Immagini: $file"
+      }
+      "lock" { Start-Process rundll32.exe "user32.dll,LockWorkStation"; $msg = "PC bloccato." }
+      "sleep" {
+        if (-not $body.confirm) { throw "conferma mancante" }
+        Start-Process rundll32.exe "powrprof.dll,SetSuspendState 0,1,0"; $msg = "Sospensione avviata."
+      }
+      "shutdown" {
+        if (-not $body.confirm) { throw "conferma mancante" }
+        Start-Process shutdown.exe "/s /t 5"; $msg = "Spegnimento tra 5 secondi."
+      }
+      "restart" {
+        if (-not $body.confirm) { throw "conferma mancante" }
+        Start-Process shutdown.exe "/r /t 5"; $msg = "Riavvio tra 5 secondi."
+      }
+      "system-info" { $msg = System-Info }
+      "search-files" {
+        $q = [string]$body.query
+        $roots = @((Known-Folder "Documents"), (Known-Folder "Desktop"), (Known-Folder "Downloads"), (Known-Folder "Pictures")) | Where-Object { Test-Path $_ }
+        $hits = Get-ChildItem -Path $roots -Recurse -File -ErrorAction SilentlyContinue |
+          Where-Object { $_.Name -like "*$q*" } | Select-Object -First 12
+        if ($hits) {
+          $msg = "Trovati per '$q': " + (($hits | ForEach-Object { $_.FullName }) -join " | ")
+        } else { $msg = "Nessun file trovato per '$q' nella cartella utente." }
+      }
+      "windows-dictation" { Send-WinKey 0x48; $msg = "Dettatura Windows avviata (Win+H)." }
+      "jarvis-command" {
+        $done = $false
+        foreach ($name in @("msedge","chrome","firefox")) {
+          $p = Get-Process -Name $name -ErrorAction SilentlyContinue |
+            Where-Object { $_.MainWindowTitle -like "*JARVIS*" } | Select-Object -First 1
+          if ($p) {
+            [JarvisWin]::ShowWindow($p.MainWindowHandle, 9) | Out-Null
+            [JarvisWin]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+            Start-Sleep -Milliseconds 350
+            Paste-Text ([string]$body.text) "attiva" $true
+            $done = $true
+            break
+          }
+        }
+        if (-not $done) {
+          $local = Join-Path $Root "Jarvis-locale.html"
+          if (Test-Path $local) { Start-Process $local }
+          Set-Clipboard -Value ([string]$body.text)
+          $msg = "Jarvis locale aperto e comando copiato: incollalo nella barra con Ctrl+V."
+        } else { $msg = "Comando mandato a Jarvis." }
+      }
+      default { throw "Azione non in elenco: $action" }
+    }
+    Send-Json $ctx @{ ok = $true; message = $msg; info = @{ action = $action } } 200
+  } catch {
+    try { Send-Json $ctx @{ ok = $false; message = $_.Exception.Message } 500 } catch {}
+  }
+}
+`;
+}
+function pcBarScript(){
+return String.raw`# Jarvis - Barra Windows sempre sopra le altre finestre
+# Tre modi: Comando / Detta / Scrivi. Dettatura Windows locale quando la
+# lingua italiana e installata. Ctrl+Alt+J mostra/nasconde la barra.
+$ErrorActionPreference = "SilentlyContinue"
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+try { Add-Type -AssemblyName System.Speech } catch {}
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class JarvisBarWin {
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vk);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, System.UIntPtr extra);
+}
+"@
+$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$script:Mode = "comando"
+$script:PrevWindow = [IntPtr]::Zero
+$script:Recognizer = $null
+$Shell = New-Object -ComObject WScript.Shell
+
+function Clean-Text($t) {
+  if (-not $t) { return "" }
+  $s = " " + ($t -replace "\s+", " ").Trim() + " "
+  $s = $s -replace "\b(ehm+|uhm+|mmm+|eh|ah)\b[,\s]*", " "
+  $s = $s -replace "\bnuovo paragrafo\b", ([Environment]::NewLine + [Environment]::NewLine)
+  $s = $s -replace "\ba capo\b", [Environment]::NewLine
+  $s = $s -replace "\bpunto interrogativo\b", "?"
+  $s = $s -replace "\bpunto esclamativo\b", "!"
+  $s = $s -replace "\bdue punti\b", ":"
+  $s = $s -replace "\bvirgola\b", ","
+  $s = $s -replace "\bpunto\b(?!\s+(di|della|del|in|su)\b)", "."
+  $s = $s -replace "\s+([,.;:!?])", '$1'
+  $s = $s.Trim()
+  if ($s.Length -gt 0) { $s = $s.Substring(0,1).ToUpper() + $s.Substring(1) }
+  if ($s -and $s -notmatch "[.!?]$") { $s += "." }
+  return $s
+}
+function Paste-ToPrev($text) {
+  if (-not $text) { return }
+  Set-Clipboard -Value $text
+  if ($script:PrevWindow -ne [IntPtr]::Zero) {
+    [JarvisBarWin]::SetForegroundWindow($script:PrevWindow) | Out-Null
+    Start-Sleep -Milliseconds 220
+    $Shell.SendKeys("^v")
+  }
+}
+function Send-ToJarvis($text) {
+  $token = ""
+  $tokenFile = Join-Path $Root "token.txt"
+  if (Test-Path $tokenFile) { $token = (Get-Content $tokenFile -Raw).Trim() }
+  try {
+    $body = @{ action = "jarvis-command"; text = $text; target = "attiva" } | ConvertTo-Json
+    Invoke-RestMethod -Uri "http://127.0.0.1:8765/command" -Method Post -Body $body -ContentType "application/json" -Headers @{ "X-Jarvis-Token" = $token } -TimeoutSec 4 | Out-Null
+  } catch {
+    $local = Join-Path $Root "Jarvis-locale.html"
+    if (Test-Path $local) { Start-Process $local }
+    Set-Clipboard -Value $text
+  }
+}
+function Handle-Text($raw) {
+  $text = ($raw -replace "\s+", " ").Trim()
+  if (-not $text) { return }
+  $low = $text.ToLower()
+  if ($low -match "^(modo|modalita)\s+(comando|detta|dettatura|scrivi)$") {
+    Set-Mode $Matches[2]
+    return
+  }
+  if ($low -match "^(fine dettatura|fine)$" -and $script:Mode -eq "detta") {
+    Set-Mode "comando"
+    return
+  }
+  switch ($script:Mode) {
+    "detta" { Paste-ToPrev (Clean-Text $text) }
+    "scrivi" { Paste-ToPrev (Clean-Text $text) }
+    default { Send-ToJarvis $text }
+  }
+}
+
+$form = New-Object Windows.Forms.Form
+$form.Text = "JARVIS"
+$form.TopMost = $true
+$form.FormBorderStyle = "None"
+$form.BackColor = [Drawing.Color]::FromArgb(3, 18, 32)
+$form.ForeColor = [Drawing.Color]::FromArgb(215, 243, 255)
+$form.Width = 980
+$form.Height = 66
+$form.StartPosition = "Manual"
+$wa = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+$form.Left = [int](($wa.Width - $form.Width) / 2)
+$form.Top = 10
+$form.ShowInTaskbar = $false
+
+$brand = New-Object Windows.Forms.Label
+$brand.Text = "JARVIS"
+$brand.Font = New-Object Drawing.Font("Segoe UI", 15, [Drawing.FontStyle]::Bold)
+$brand.ForeColor = [Drawing.Color]::FromArgb(234, 249, 255)
+$brand.SetBounds(14, 8, 110, 28)
+$form.Controls.Add($brand)
+$sub = New-Object Windows.Forms.Label
+$sub.Text = "WINDOWS - LOCALE"
+$sub.Font = New-Object Drawing.Font("Consolas", 8)
+$sub.ForeColor = [Drawing.Color]::FromArgb(245, 158, 11)
+$sub.SetBounds(15, 38, 120, 18)
+$form.Controls.Add($sub)
+
+$script:ModeButtons = @{}
+$x = 140
+foreach ($m in @("comando","detta","scrivi")) {
+  $b = New-Object Windows.Forms.Button
+  $b.Text = $m.ToUpper()
+  $b.Tag = $m
+  $b.FlatStyle = "Flat"
+  $b.Font = New-Object Drawing.Font("Segoe UI", 10, [Drawing.FontStyle]::Bold)
+  $b.SetBounds($x, 14, 104, 38)
+  $b.Add_Click({ Set-Mode $this.Tag })
+  $form.Controls.Add($b)
+  $script:ModeButtons[$m] = $b
+  $x += 110
+}
+function Set-Mode($m) {
+  if ($m -eq "dettatura") { $m = "detta" }
+  $script:Mode = $m
+  foreach ($k in $script:ModeButtons.Keys) {
+    $btn = $script:ModeButtons[$k]
+    if ($k -eq $m) {
+      $btn.BackColor = [Drawing.Color]::FromArgb(8, 74, 110)
+      $btn.ForeColor = [Drawing.Color]::White
+    } else {
+      $btn.BackColor = [Drawing.Color]::FromArgb(6, 34, 54)
+      $btn.ForeColor = [Drawing.Color]::FromArgb(143, 195, 214)
+    }
+  }
+  $script:Input.Text = ""
+  switch ($m) {
+    "detta" { $script:Status.Text = "Detta: scrivo pulito nella finestra attiva" }
+    "scrivi" { $script:Status.Text = "Scrivi: dimmi cosa scrivere" }
+    default { $script:Status.Text = "Comando: dimmi cosa fare sul PC" }
+  }
+  $script:Input.Focus() | Out-Null
+}
+$script:Input = New-Object Windows.Forms.TextBox
+$script:Input.Font = New-Object Drawing.Font("Segoe UI", 13)
+$script:Input.BackColor = [Drawing.Color]::FromArgb(1, 10, 20)
+$script:Input.ForeColor = [Drawing.Color]::FromArgb(215, 243, 255)
+$script:Input.BorderStyle = "FixedSingle"
+$script:Input.SetBounds(478, 12, 330, 34)
+$script:Input.Add_KeyDown({
+  if ($_.KeyCode -eq "Enter") {
+    $_.SuppressKeyPress = $true
+    Handle-Text $script:Input.Text
+    $script:Input.Text = ""
+  }
+})
+$form.Controls.Add($script:Input)
+$script:Status = New-Object Windows.Forms.Label
+$script:Status.Font = New-Object Drawing.Font("Consolas", 8)
+$script:Status.ForeColor = [Drawing.Color]::FromArgb(143, 195, 214)
+$script:Status.SetBounds(480, 48, 330, 16)
+$form.Controls.Add($script:Status)
+
+$mic = New-Object Windows.Forms.Button
+$mic.Text = "MIC"
+$mic.FlatStyle = "Flat"
+$mic.Font = New-Object Drawing.Font("Segoe UI", 10, [Drawing.FontStyle]::Bold)
+$mic.BackColor = [Drawing.Color]::FromArgb(6, 34, 54)
+$mic.ForeColor = [Drawing.Color]::FromArgb(215, 243, 255)
+$mic.SetBounds(816, 14, 64, 38)
+$mic.Add_Click({ Toggle-Mic })
+$form.Controls.Add($mic)
+$hide = New-Object Windows.Forms.Button
+$hide.Text = "-"
+$hide.FlatStyle = "Flat"
+$hide.Font = New-Object Drawing.Font("Segoe UI", 14, [Drawing.FontStyle]::Bold)
+$hide.BackColor = [Drawing.Color]::FromArgb(6, 34, 54)
+$hide.ForeColor = [Drawing.Color]::FromArgb(215, 243, 255)
+$hide.SetBounds(888, 14, 40, 38)
+$hide.Add_Click({ $form.Hide() })
+$form.Controls.Add($hide)
+$close = New-Object Windows.Forms.Button
+$close.Text = "X"
+$close.FlatStyle = "Flat"
+$close.Font = New-Object Drawing.Font("Segoe UI", 11, [Drawing.FontStyle]::Bold)
+$close.BackColor = [Drawing.Color]::FromArgb(6, 34, 54)
+$close.ForeColor = [Drawing.Color]::FromArgb(255, 217, 160)
+$close.SetBounds(934, 14, 36, 38)
+$close.Add_Click({ $form.Close() })
+$form.Controls.Add($close)
+
+# trascina la barra dal bordo alto
+$script:Drag = $null
+$form.Add_MouseDown({ $script:Drag = $_.Location })
+$form.Add_MouseMove({
+  if ($script:Drag -and $_.Button -eq "Left") {
+    $form.Left += $_.X - $script:Drag.X
+    $form.Top += $_.Y - $script:Drag.Y
+  }
+})
+$form.Add_MouseUp({ $script:Drag = $null })
+
+$tray = New-Object Windows.Forms.NotifyIcon
+$tray.Icon = [Drawing.SystemIcons]::Application
+$tray.Text = "Jarvis Windows"
+$tray.Visible = $true
+$tray.Add_DoubleClick({ $form.Show(); $form.Activate() })
+$menu = New-Object Windows.Forms.ContextMenuStrip
+$showItem = $menu.Items.Add("Mostra barra Jarvis")
+$showItem.Add_Click({ $form.Show(); $form.Activate() })
+$exitItem = $menu.Items.Add("Esci")
+$exitItem.Add_Click({ $tray.Visible = $false; $form.Close() })
+$tray.ContextMenuStrip = $menu
+
+function Toggle-Mic {
+  if ($script:Recognizer) {
+    try { $script:Recognizer.RecognizeAsyncStop() } catch {}
+    $script:Recognizer = $null
+    $script:Status.Text = "Microfono fermo"
+    return
+  }
+  try {
+    $culture = [Globalization.CultureInfo]::GetCultureInfo("it-IT")
+    $rec = New-Object System.Speech.Recognition.SpeechRecognitionEngine $culture
+    $rec.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar))
+    $rec.SetInputToDefaultAudioDevice()
+    $rec.Add_SpeechRecognized({
+      $t = $_.Result.Text
+      if ($t) { Handle-Text $t }
+    })
+    $rec.RecognizeAsync([System.Speech.Recognition.RecognizeMode]::Multiple)
+    $script:Recognizer = $rec
+    $script:Status.Text = "Ascolto locale Windows: parla pure"
+  } catch {
+    $script:Status.Text = "Riconoscimento italiano non installato: uso Win+H"
+    [JarvisBarWin]::keybd_event(0x5B, 0, 0, [UIntPtr]::Zero)
+    [JarvisBarWin]::keybd_event(0x48, 0, 0, [UIntPtr]::Zero)
+    [JarvisBarWin]::keybd_event(0x48, 0, 2, [UIntPtr]::Zero)
+    [JarvisBarWin]::keybd_event(0x5B, 0, 2, [UIntPtr]::Zero)
+  }
+}
+
+$timer = New-Object Windows.Forms.Timer
+$timer.Interval = 180
+$script:HotkeyWasDown = $false
+$timer.Add_Tick({
+  $fg = [JarvisBarWin]::GetForegroundWindow()
+  if ($fg -ne $form.Handle -and $fg -ne [IntPtr]::Zero) { $script:PrevWindow = $fg }
+  $ctrl = ([JarvisBarWin]::GetAsyncKeyState(0x11) -band 0x8000) -ne 0
+  $alt = ([JarvisBarWin]::GetAsyncKeyState(0x12) -band 0x8000) -ne 0
+  $j = ([JarvisBarWin]::GetAsyncKeyState(0x4A) -band 0x8000) -ne 0
+  $down = $ctrl -and $alt -and $j
+  if ($down -and -not $script:HotkeyWasDown) {
+    if ($form.Visible) { $form.Hide() } else { $form.Show(); $form.Activate(); $script:Input.Focus() | Out-Null }
+  }
+  $script:HotkeyWasDown = $down
+})
+$timer.Start()
+Set-Mode "comando"
+[Windows.Forms.Application]::Run($form)
+$tray.Visible = $false
+`;
+}
+function pcPackageFiles(){
+  const readme=[
+"JARVIS WINDOWS - barra sopra le finestre, dettatura e comandi locali",
+"",
+"1) Doppio clic su Avvia-Jarvis-Windows.bat",
+"   Partono il ponte locale e la barra Jarvis sempre sopra le altre finestre.",
+"2) Nella finestra del ponte leggi il TOKEN e incollalo in Jarvis > Collegamenti.",
+"   Indirizzo ponte gia pronto in modalita PC: http://127.0.0.1:8765",
+"3) Apri Jarvis-locale.html (copia offline) oppure il tuo link Jarvis e scegli PC.",
+"4) Tre modi nella barra: COMANDO / DETTA / SCRIVI.",
+"   - Comando: apri Word, alza il volume, screenshot, minimizza la finestra...",
+"   - Detta: parli e Jarvis scrive pulito nella finestra attiva.",
+"   - Scrivi: dici cosa scrivere e Jarvis lo compone naturale.",
+"5) Ctrl+Alt+J mostra/nasconde la barra nativa. Trascinala dal bordo alto.",
+"",
+"Locale/offline: ponte e barra girano sul tuo PC, memoria e comandi imparati",
+"restano sul computer. La dettatura nativa usa Windows: se la lingua italiana",
+"di riconoscimento non e installata, la barra avvia Win+H.",
+"Groq/internet servono solo per ragionare, cercare o scrivere meglio.",
+"",
+"Sicurezza: il ponte ascolta solo su 127.0.0.1, chiede il token e accetta solo",
+"azioni in elenco. Niente comandi liberi, niente password, niente token GitHub.",
+"Spegnimento/riavvio: Jarvis chiede conferma prima.",
+"",
+"Per fermare tutto: chiudi la barra (X o icona vicino all'orologio) e la",
+"finestra del ponte."].join("\r\n");
+  const bat=[
+"@echo off",
+"cd /d %~dp0",
+"start \"Jarvis Ponte\" powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0Jarvis-Ponte.ps1\"",
+"timeout /t 1 /nobreak >nul",
+"start \"Jarvis Barra\" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"%~dp0Jarvis-Barra.ps1\"",
+"start \"\" \"%~dp0Jarvis-locale.html\""].join("\r\n");
+  return[
+    {name:"LEGGIMI-Jarvis-Windows.txt",data:readme},
+    {name:"Avvia-Jarvis-Windows.bat",data:bat},
+    {name:"Jarvis-Ponte.ps1",data:pcBridgeScript()},
+    {name:"Jarvis-Barra.ps1",data:pcBarScript()},
+    {name:"Jarvis-locale.html",data:pcLocalHtmlCopy()}];
+}
+function pcDownloadPackage(dry,R){
+  if(dry)return R("Preparo il pacchetto Windows vero da scaricare: barra nativa sempre sopra le altre finestre, ponte locale con token, avvio con un clic e copia offline di Jarvis. Tre modi Comando / Detta / Scrivi, dettatura locale Windows quando la lingua italiana è installata.");
+  const bytes=pcZipStore(pcPackageFiles());
+  const blob=new Blob([bytes],{type:"application/zip"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="Jarvis-Windows.zip";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  pcLogRecent("Pacchetto Windows scaricato","Jarvis-Windows.zip");
+  return reply("Pacchetto Windows scaricato, Cristian: apri Jarvis-Windows.zip, doppio clic su «Avvia-Jarvis-Windows.bat». Partono barra sempre sopra le finestre e ponte locale; poi incolla in Collegamenti il token che il ponte ti mostra. Dentro c'è anche Jarvis-locale.html, la copia offline già in modalità PC.",
+    [["COLLEGAMENTI",()=>showLinks()]],{speak:false});
+}
+
+/* ----- barra PC: collegamenti UI, scorciatoie, stato locale ----- */
+function pcInit(){
+  const bar=$("pcbar");if(!bar)return;
+  document.querySelectorAll("[data-pcmode]").forEach(b=>{
+    b.onclick=()=>pcSetMode(b.dataset.pcmode,{focus:b.dataset.pcmode!=="detta",
+      mic:b.dataset.pcmode==="detta"});
+  });
+  $("pcform").addEventListener("submit",e=>{
+    e.preventDefault();
+    const v=$("pcinp").value;$("pcinp").value="";
+    if(v.trim())submitText(v);
+  });
+  $("pcmic").onclick=()=>toggleListen();
+  $("pcexpand").onclick=()=>{
+    if(cfg.pcCollapsed){cfg.pcCollapsed=false;cfg.pcPanelOpen=true;}
+    else cfg.pcPanelOpen=!cfg.pcPanelOpen;
+    saveCfg();pcSyncUI();orbInit();
+  };
+  $("pcexpand").ondblclick=()=>{
+    cfg.pcCollapsed=true;cfg.pcPanelOpen=false;saveCfg();pcSyncUI();orbInit();
+  };
+  $("pctarget").onchange=e=>{
+    cfg.pcTarget=e.target.value;pcLastTarget=cfg.pcTarget;saveCfg();pcSyncUI();
+    setStatus("finestra: "+pcTargetLabel(cfg.pcTarget),"");
+  };
+  $("pcpackage").onclick=()=>pcDownloadPackage(false,(t,a)=>reply(t,a));
+  $("pclinks").onclick=showLinks;
+  $("pcdict").addEventListener("input",e=>{
+    pcDictation=e.target.value;savePcDictation();
+    const words=pcDictation.trim()?pcDictation.trim().split(/\s+/).length:0;
+    $("pccount").textContent=words?words+" parole · salvato su questo PC":"vuoto";
+  });
+  $("pccopy").onclick=async()=>{
+    await copyText(pcDictation);
+    reply(pcDictation?"Copiato, Cristian: Ctrl+V dove vuoi.":"Niente da copiare, Cristian.",null,{speak:false});
+  };
+  $("pcpaste").onclick=()=>pcPasteToWindow(pcDictation,cfg.pcTarget,false,(t,a)=>reply(t,a));
+  $("pcsavenote").onclick=()=>{
+    if(!pcDictation.trim()){reply("Niente da salvare, Cristian.",null,{speak:false});return;}
+    notes.push({t:pcDictation,at:Date.now(),voice:true});saveNotes();
+    reply("Salvato nelle note, Cristian.",null,{speak:false});
+  };
+  $("pcdownload").onclick=()=>{
+    downloadFile("jarvis-dettato.txt",pcDictation||"","text/plain");
+    reply("Testo scaricato, Cristian.",null,{speak:false});
+  };
+  $("pcclear").onclick=()=>{
+    pcDictation="";savePcDictation();pcSyncUI();
+    reply("Testo svuotato, Cristian.",null,{speak:false});
+  };
+  $("pcofflinefirst").onclick=()=>{
+    cfg.pcOfflineFirst=cfg.pcOfflineFirst===false;
+    if(cfg.pcOfflineFirst&&cfg.pcCloudWhenNeeded===undefined)cfg.pcCloudWhenNeeded=true;
+    saveCfg();pcSyncUI();
+    setStatus(cfg.pcOfflineFirst?"locale prima di tutto":"online quando serve","");
+  };
+  $("pclocalvoice").onclick=()=>{
+    cfg.pcLocalVoice=cfg.pcLocalVoice===false;saveCfg();pickVoice();pcSyncUI();
+    const v=pcLocalVoiceInfo();
+    setStatus(cfg.pcLocalVoice?(v.local?"voce locale: "+v.local.name:"voce locale cercata")
+      :"voce di sistema","");
+  };
+  $("pccleandict").onclick=()=>{
+    cfg.pcCleanDictation=cfg.pcCleanDictation===false;saveCfg();pcSyncUI();
+    setStatus(cfg.pcCleanDictation?"dettatura pulita attiva":"dettatura letterale","");
+  };
+  $("pccommands").onclick=()=>submitText("Comandi PC");
+  $("pctestbridge").onclick=()=>submitText("Prova il ponte");
+  $("pcwindict").onclick=()=>submitText("Dettatura Windows");
+  window.addEventListener("online",()=>{pcSyncUI();
+    if(pcIsMode())setStatus("rete tornata · resto locale prima","");});
+  window.addEventListener("offline",()=>{pcSyncUI();
+    if(pcIsMode())setStatus("offline · comandi e dettatura locali attivi","");});
+  document.addEventListener("keydown",e=>{
+    if(!pcIsMode()||!(e.ctrlKey&&e.altKey))return;
+    const k=String(e.key||"").toLowerCase();
+    if(k==="j"){e.preventDefault();
+      cfg.pcCollapsed=!cfg.pcCollapsed;saveCfg();pcSyncUI();orbInit();
+      if(!cfg.pcCollapsed)$("pcinp").focus();}
+    else if(k==="m"){e.preventDefault();toggleListen();}
+    else if(k==="1"){e.preventDefault();pcSetMode("comando");}
+    else if(k==="2"){e.preventDefault();pcSetMode("detta",{mic:true,focus:false});}
+    else if(k==="3"){e.preventDefault();pcSetMode("scrivi");}
+  });
+  try{
+    const q=new URLSearchParams(location.search);
+    if(q.get("pc")==="1"&&cfg.device!=="pc"){cfg.device="pc";saveCfg();}
+    const cmd=q.get("comando");
+    if(cmd)setTimeout(()=>submitText(cmd),600);
+  }catch(e){}
+  pcSyncUI();
 }
 
 /* ----- «migliorati»: patch vera in coda, pubblicazione onesta ----- */
@@ -2734,6 +4703,214 @@ function skillsPromptContext(){
     skills.map(s=>s.name).join("; ")+". ";
 }
 
+
+/* ===== DYNAMIC ISLAND JARVIS: solo telefono, dati veri =====
+   Pillola in alto stile Dynamic Island: stato ascolto, timer,
+   promemoria e azioni in corso, espandibile al tocco.
+   Onestà: la vera Dynamic Island di iOS richiede app nativa /
+   Live Activity; nella pagina web è l'interfaccia Jarvis integrata,
+   con gli stessi dati veri finché Jarvis resta aperto. */
+let islandOpen=false,islandAutoOpen=false,islandAlertUntil=0;
+let islandAction=null,islandStatus={text:"",kind:""},islandTick=null;
+function islandFmtCountdown(ms){
+  const s=Math.max(0,Math.ceil(ms/1000));
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;
+  return h?h+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")
+    :String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0");
+}
+function islandRelTime(at){
+  const diff=at-Date.now();
+  if(diff<=60000)return "adesso";
+  const min=Math.round(diff/60000);
+  if(min<60)return "tra "+min+" min";
+  const h=Math.floor(min/60),m=min%60;
+  if(h<24)return "tra "+h+"h"+(m?" "+m+"m":"");
+  return fmtWhen(at);
+}
+function islandData(){
+  let timer=null,reminder=null;
+  try{
+    const act=(typeof timers!=="undefined"?timers:[])
+      .filter(t=>t.at>Date.now()).sort((a,b)=>a.at-b.at);
+    timer=act[0]||null;
+    if(timer&&!timer.label)timer=Object.assign({},timer,{label:"Timer"});
+  }catch(e){}
+  try{reminder=upcomingReminders()[0]||null;}catch(e){}
+  const isListening=!!(typeof listening!=="undefined"&&listening);
+  const isContinuous=!!(typeof continuousListen!=="undefined"&&continuousListen);
+  const isPaused=!!(typeof continuousPaused!=="undefined"&&continuousPaused);
+  return{timer:timer,reminder:reminder,listening:isListening,
+    continuous:isContinuous,paused:isPaused,
+    speaking:mood==="speaking",thinking:mood==="thinking",
+    voiceNote:!!voiceNoteMode};
+}
+function islandSync(){
+  const el=$("island");if(!el)return;
+  document.body.classList.toggle("island-off",cfg.island===false);
+  if(cfg.device==="pc"||cfg.island===false)return;
+  const d=islandData(),now=Date.now();
+  const alerting=now<islandAlertUntil;
+  el.classList.toggle("open",islandOpen);
+  el.classList.toggle("alert",alerting);
+  el.classList.toggle("listening",d.listening||d.continuous);
+  el.classList.toggle("speaking",d.speaking);
+  el.setAttribute("aria-expanded",islandOpen?"true":"false");
+  let title="Jarvis pronto",sub="Tocca per timer, promemoria e azioni",count="";
+  if(alerting&&islandAction){
+    title=islandAction.label;sub="Tocca per i dettagli";
+  }else if(d.voiceNote&&(d.listening||d.continuous)){
+    title="Nota vocale";sub="Ti ascolto · trascrivo e riordino";
+  }else if(d.listening||d.continuous){
+    title=d.paused?"Ascolto in pausa":"Ti ascolto";
+    const interim=($("inp")&&$("inp").value||"").trim();
+    sub=interim?interim:(d.continuous?"Ascolto continuo · dì «silenzio» per fermarmi":"Parla pure, Cristian");
+  }else if(d.speaking){
+    title="Sto parlando";sub="Dì «silenzio» o toccami per fermarmi";
+  }else if(d.thinking||(islandAction&&islandAction.running)){
+    title=(islandAction&&islandAction.label)||"Ci penso io";
+    sub=islandStatus.text||"Azione in corso";
+  }else if(d.timer){
+    title=(d.timer.label||"Timer")+" in corso";
+    sub=d.reminder?("Poi: "+d.reminder.t+" · "+islandRelTime(d.reminder.at)):"Tocca per i dettagli";
+    count=islandFmtCountdown(d.timer.at-now);
+  }else if(d.reminder&&d.reminder.at-now<24*3600000){
+    title=d.reminder.t;
+    sub="Promemoria · "+fmtWhen(d.reminder.at);
+    count=islandRelTime(d.reminder.at);
+  }else if(d.reminder){
+    title="Jarvis pronto";
+    sub="Prossimo promemoria: "+d.reminder.t+" · "+fmtWhen(d.reminder.at);
+  }
+  $("islandtitle").textContent=title;
+  $("islandsub").textContent=sub;
+  $("islandcount").textContent=count;
+  /* pannello espanso: quattro righe, sempre dati veri */
+  $("islandlisten").textContent=d.voiceNote&&(d.listening||d.continuous)?"Nota vocale in ascolto":
+    d.listening||d.continuous?(d.paused?"Ascolto in pausa":"Ti sto ascoltando"):
+    d.speaking?"Sto parlando":"Ascolto spento";
+  $("islandlistensub").textContent=d.continuous?"Continuo: riparto dopo ogni risposta, «silenzio» per fermarmi":
+    d.listening?"Una frase alla volta, poi rispondo":
+    d.speaking?"Puoi interrompermi parlando o toccando l'orb":
+    "Tocca MICROFONO e parliamo";
+  $("islandlistenval").textContent=d.listening||d.continuous?"LIVE":d.speaking?"VOCE":"";
+  $("islandtimer").textContent=d.timer?((d.timer.label||"Timer")+" in corso"):"Nessun timer";
+  $("islandtimersub").textContent=d.timer?("Finisce alle "+fmtTime(d.timer.at)):"Dì «timer 5 minuti» o «pomodoro»";
+  $("islandtimerval").textContent=d.timer?islandFmtCountdown(d.timer.at-now):"";
+  $("islandreminder").textContent=d.reminder?d.reminder.t:"Nessun promemoria";
+  $("islandremindersub").textContent=d.reminder?fmtWhen(d.reminder.at):"Dì «ricordami tra 20 minuti di…»";
+  $("islandreminderval").textContent=d.reminder?islandRelTime(d.reminder.at):"";
+  const running=islandAction&&islandAction.running;
+  $("islandaction").textContent=running?islandAction.label:
+    islandAction?("Ultima: "+islandAction.label):"Nessuna azione in corso";
+  $("islandactionsub").textContent=running?(islandStatus.text||"Ci sto lavorando adesso"):
+    islandAction?("Fatta alle "+fmtTime(islandAction.at)):
+    "Qui vedi cosa sto facendo davvero";
+  $("islandactionval").textContent=running?"IN CORSO":"";
+  const micBtn=$("islandmic");
+  if(micBtn)micBtn.textContent=d.listening||d.continuous?"FERMA ASCOLTO":"MICROFONO";
+}
+function islandSetAction(label,running){
+  islandAction={label:String(label||"Azione").slice(0,90),
+    running:running!==false,at:Date.now()};
+  islandSync();
+}
+function islandDoneAction(label){
+  if(islandAction){
+    islandAction.running=false;
+    if(label)islandAction.label=String(label).slice(0,90);
+    islandAction.at=Date.now();
+  }
+  islandSync();
+}
+function islandAlert(label){
+  islandSetAction(label,false);
+  islandAlertUntil=Date.now()+7000;
+  if(cfg.device!=="pc"&&cfg.island!==false&&!islandOpen){
+    islandOpen=true;islandAutoOpen=true;
+    setTimeout(()=>{if(islandAutoOpen){islandOpen=false;islandAutoOpen=false;islandSync();}},7000);
+  }
+  islandSync();
+}
+function islandActionLabel(text){
+  const t=String(text||"").trim();
+  const n=norm(t);
+  if(/\b(timer|pomodoro)\b/.test(n))return "Timer in corso";
+  if(/\b(ricordami|promemoria|sveglia)\b/.test(n))return "Promemoria in preparazione";
+  if(/^(apri|accedi|vai|cerca)\b/.test(n))return "Apro / cerco per te";
+  if(/\b(meteo|briefing|routine)\b/.test(n))return "Preparo il briefing";
+  if(/\b(interrogami|spiegami|riassumi|flashcard|piano di studio)\b/.test(n))return "Studio con te";
+  if(/\b(nota|annota|appunta)\b/.test(n))return "Salvo la nota";
+  if(/\b(chiama|messaggio|sms|email)\b/.test(n))return "Preparo chiamata / messaggio";
+  if(/\b(migliorati|automiglioramento)\b/.test(n))return "Automiglioramento in corso";
+  if(/\b(camera|disegna|foto)\b/.test(n))return "Camera in corso";
+  return t.length>44?t.slice(0,44)+"…":t||"Azione in corso";
+}
+function islandHandle(text,n,dry,R){
+  const cn=norm(coreText(text));
+  if(/^(dynamic island|island|stato island|stato dynamic island|cosa mostra la dynamic island)$/.test(cn)){
+    if(cfg.device==="pc")
+      return R("La Dynamic Island è la pillola del telefono, Cristian: sul PC hai la barra flottante Windows in alto con Comando, Detta e Scrivi. Dì «modalità telefono» e la ritrovi in alto.");
+    const d=islandData();
+    return R("Dynamic Island Jarvis, Cristian: "+
+      (d.listening||d.continuous?"ti sto ascoltando":d.speaking?"sto parlando":"pronto")+
+      (d.timer?"; timer «"+(d.timer.label||"Timer")+"» ancora "+islandFmtCountdown(d.timer.at-Date.now()):"; nessun timer")+
+      (d.reminder?"; prossimo promemoria «"+d.reminder.t+"» "+islandRelTime(d.reminder.at):"; nessun promemoria")+
+      (islandAction&&islandAction.running?"; azione in corso: "+islandAction.label:"")+
+      ". Toccala in alto e si espande. Nota onesta: la vera Dynamic Island di iOS richiede app nativa con Live Activity; nella pagina web è l'interfaccia Jarvis integrata, con dati veri finché resto aperto.");
+  }
+  if(/^(apri|espandi|mostra)\s+(la\s+)?(dynamic island|island)$/.test(cn)){
+    if(dry)return R("Espando la Dynamic Island Jarvis in alto: ascolto, timer, promemoria e azioni in corso.");
+    if(cfg.device==="pc")return R("Sul PC hai la barra Windows in alto, Cristian: la Dynamic Island è del telefono. Dì «modalità telefono» per vederla.");
+    cfg.island=true;saveCfg();islandOpen=true;islandAutoOpen=false;islandSync();
+    return reply("Dynamic Island aperta, Cristian: ascolto, timer, promemoria e azioni in alto.",null,{speak:false});
+  }
+  if(/^(chiudi|riduci)\s+(la\s+)?(dynamic island|island)$/.test(cn)){
+    if(dry)return R("Riduco la Dynamic Island Jarvis a pillola in alto.");
+    islandOpen=false;islandAutoOpen=false;islandSync();
+    return reply("Dynamic Island ridotta a pillola, Cristian.",null,{speak:false});
+  }
+  if(/^(nascondi|spegni)\s+(la\s+)?(dynamic island|island)$/.test(cn)){
+    if(dry)return R("Nascondo la Dynamic Island Jarvis. La riaccendi in Impostazioni o con «mostra dynamic island».");
+    cfg.island=false;saveCfg();islandOpen=false;islandSync();
+    if(typeof applyDeviceMode==="function")applyDeviceMode();
+    return R("Dynamic Island nascosta, Cristian. «Mostra dynamic island» per rivederla.");
+  }
+  if(/^(mostra|accendi|riaccendi)\s+(la\s+)?(dynamic island|island)$/.test(cn)){
+    if(dry)return R("Mostro la Dynamic Island Jarvis in alto sul telefono.");
+    cfg.island=true;saveCfg();
+    if(typeof applyDeviceMode==="function")applyDeviceMode();
+    islandSync();
+    return reply("Dynamic Island attiva in alto, Cristian: toccala per espanderla.",null,{speak:false});
+  }
+  return null;
+}
+function islandInit(){
+  const el=$("island");if(!el)return;
+  el.addEventListener("click",e=>{
+    if(e.target.closest("button"))return;
+    islandOpen=!islandOpen;islandAutoOpen=false;islandSync();
+  });
+  el.addEventListener("keydown",e=>{
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();
+      islandOpen=!islandOpen;islandAutoOpen=false;islandSync();}
+    if(e.key==="Escape"){islandOpen=false;islandSync();}
+  });
+  $("islandmic").onclick=e=>{e.stopPropagation();toggleListen();setTimeout(islandSync,80);};
+  $("islandsilence").onclick=e=>{e.stopPropagation();
+    stopContinuousListening();stopSpeak();setStatus("fermo · dimmi pure","");islandSync();};
+  $("islandreminders").onclick=e=>{e.stopPropagation();islandOpen=false;islandSync();
+    submitText("I miei promemoria");};
+  $("islandtimerbtn").onclick=e=>{e.stopPropagation();submitText("Timer 5 minuti");};
+  $("islandhide").onclick=e=>{e.stopPropagation();
+    cfg.island=false;saveCfg();islandOpen=false;
+    if(typeof applyDeviceMode==="function")applyDeviceMode();
+    reply("Dynamic Island nascosta, Cristian. La riaccendi in Impostazioni o con «mostra dynamic island».",null,{speak:false});};
+  if(islandTick)clearInterval(islandTick);
+  islandTick=setInterval(()=>{if(cfg.device!=="pc")islandSync();},1000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)islandSync();});
+  islandSync();
+}
+
 async function migliora(goal,dry,opts){
   opts=opts||{};
   goal=String(goal||"").trim()||"miglioramento generale verso gli obiettivi di Cristian";
@@ -2812,6 +4989,7 @@ async function publishViaBridge(item){
 
 /* ----- aggiornamenti da GitHub: ricarica quando c'è la nuova versione ----- */
 async function checkUpdate(manual){
+  if(!navigator.onLine)return manual?"Sei offline, Cristian: controllo aggiornamenti rimandato, resto sulla versione aperta e lavoro in locale.":"";
   try{
     const r=await fetch(GH_RAW+"?t="+Date.now(),{cache:"no-store"});
     if(!r.ok)throw new Error("http"+r.status);
@@ -2843,20 +5021,21 @@ function pill(state,configured){
   return '<span class="pill warn">CONFIGURATO · DA PROVARE</span>';
 }
 function showLinks(){
-  const pcOk=!!bridgeBase(),axOk=!!String(cfg.alexaHook||"").trim();
+  const pcOk=!!bridgeBase()||cfg.device==="pc",axOk=!!String(cfg.alexaHook||"").trim();
   showSheet(closeBtn+"<h2>COLLEGAMENTI</h2>"+
   '<p class="dim">Telefono, PC e Alexa si parlano quando il collegamento è vero. Qui vedi lo stato provato, non dichiarato a parole.</p>'+
   '<div class="dev"><h3>TELEFONO <span class="pill ok">QUESTO DISPOSITIVO</span></h3>'+
   '<p>'+(navigator.onLine?"Online":"Offline")+' · cervello '+(groqKey()?"Groq collegato":"locale, chiave in Impostazioni")+
   ' · voce '+("speechSynthesis" in window?"sì":"no")+' · microfono '+(("SpeechRecognition" in window||"webkitSpeechRecognition" in window)?"sì":(groqKey()?"trascrivo io con Groq":"serve la chiave Groq"))+
   ' <span id="batt"></span></p>'+
+  '<p class="dim">In alto sul telefono: Dynamic Island Jarvis, pillola espandibile al tocco con stato ascolto, timer, promemoria e azioni in corso. Nota onesta: la vera Dynamic Island di iOS richiede app nativa con Live Activity; nella pagina web è l\'interfaccia Jarvis integrata, con dati veri finché resto aperto.</p>'+
   '<p class="dim">Per usarmi al posto di Siri: iOS non permette di sostituirla del tutto. Crea una scorciatoia iPhone «Jarvis» che apre questo link, mettila su tasto Azione o tocco posteriore (o dì «Ehi Siri, Jarvis») e aggiungi Jarvis alla schermata Home. Da lì in poi parli con me.</p></div>'+
   '<div class="dev"><h3>COMPUTER '+pill(bridgeState,pcOk)+'</h3>'+
-  '<p class="dim">Serve il ponte acceso sul PC: un piccolo programma che ascolta in casa tua e risponde a Jarvis (GET /status, POST /open, POST /publish). Il token GitHub per pubblicare sta sul PC, mai in questa pagina. Per raggiungerlo dal telefono fuori casa usa una rete privata tipo Tailscale. Stato: '+esc(bridgeState.msg)+'.</p>'+
-  '<label>Indirizzo del ponte PC</label><input class="field" id="bridgein" placeholder="http://100.x.x.x:8765" value="'+esc(cfg.bridgeUrl||"")+'">'+
+  '<p class="dim">Da computer: barra flottante in alto, tre modi Comando / Detta / Scrivi, dettatura pulita, scrittura naturale, memoria e voce locali, offline-first. Per comandare davvero Windows e stare sopra le altre finestre scarica il pacchetto Windows: barra nativa sempre in primo piano + ponte locale con token (GET /status, POST /open, POST /command). Il token GitHub per pubblicare sta sul PC, mai in questa pagina. Dal telefono fuori casa raggiungi il ponte con una rete privata tipo Tailscale. Stato: '+esc(bridgeState.msg)+'.</p>'+
+  '<label>Indirizzo del ponte PC</label><input class="field" id="bridgein" placeholder="http://127.0.0.1:8765" value="'+esc(cfg.bridgeUrl||"")+'">'+
   '<label style="display:block;margin-top:10px">Token del ponte (solo su questo dispositivo)</label><input class="field" id="bridgetok" type="password" placeholder="'+(cfg.bridgeToken?"token già salvato":"token scelto da te per il ponte")+'">'+
-  '<div class="row"><button class="btn hot" type="button" id="savebridge">SALVA</button><button class="btn" type="button" id="testbridge">PROVA COLLEGAMENTO</button></div>'+
-  '<p class="dim" style="margin-top:8px">Poi dì: «sul PC apri YouTube» o «sul PC accedi a…»: col PC hub collegato gli accessi autonomi li fa lui, con le credenziali fuori da questa pagina. Col PC sempre acceso, il ponte fa anche da cervello H24: scheduler, promemoria a pagina chiusa e pubblicazione automatica delle patch «migliorati».</p></div>'+
+  '<div class="row"><button class="btn hot" type="button" id="dlpackage">SCARICA BARRA WINDOWS</button><button class="btn" type="button" id="gopc">MODALITÀ PC</button><button class="btn" type="button" id="savebridge">SALVA</button><button class="btn" type="button" id="testbridge">PROVA COLLEGAMENTO</button></div>'+
+  '<p class="dim" style="margin-top:8px">Poi dì: «sul PC apri Word», «alza il volume», «in Word scrivi…», «inizia dettatura». Col PC sempre acceso, il ponte fa anche da hub H24: scheduler e promemoria a pagina chiusa; la pubblicazione GitHub richiede token e repo sul PC, mai in questa pagina.</p></div>'+
   '<div class="dev"><h3>ALEXA '+pill(alexaState,axOk)+'</h3>'+
   '<p class="dim">Si configura dal telefono con l\'app Alexa, il PC non serve: 1) app Alexa → collega Echo e dispositivi smart; 2) attiva una skill webhook (Voice Monkey o IFTTT) e crea la routine che reagisce; 3) incolla qui l\'indirizzo webhook; 4) PROVA ALEXA e confermami se ha reagito. Alexa non accetta comandi diretti da una pagina: la routine è il ponte vero. Stato: '+esc(alexaState.msg)+(cfg.alexaVerifiedAt?' · confermata da te il '+fmtWhen(cfg.alexaVerifiedAt):'')+'.</p>'+
   '<label>Indirizzo webhook Alexa</label><input class="field" id="alexain" placeholder="https://…" value="'+esc(cfg.alexaHook||"")+'">'+
@@ -2888,7 +5067,9 @@ function showLinks(){
   const saveBridge=()=>{cfg.bridgeUrl=$("bridgein").value.trim();
     const tk=$("bridgetok").value.trim();if(tk)cfg.bridgeToken=tk;saveCfg();};
   $("savebridge").onclick=()=>{saveBridge();bridgeState={ok:null,msg:"salvato, da provare",at:0};showLinks();};
-  $("testbridge").onclick=async()=>{saveBridge();await bridgePing();showLinks();
+  $("dlpackage").onclick=()=>pcDownloadPackage(false,(t,a)=>reply(t,a));
+  $("gopc").onclick=()=>{cfg.device="pc";saveCfg();hideSheet();applyDeviceMode();pcSetMode(pcMode());};
+  $("testbridge").onclick=async()=>{saveBridge();await bridgePing();pcSyncUI();showLinks();
     reply(bridgeState.ok?"Ponte PC collegato davvero, Cristian: risponde. Ora «sul PC apri…» funziona.":"Ponte PC non raggiungibile: "+bridgeState.msg+". Controlla che il computer e il ponte siano accesi.");};
   const saveAlexa=()=>{cfg.alexaHook=$("alexain").value.trim();saveCfg();};
   $("savealexa").onclick=()=>{saveAlexa();alexaState={ok:null,msg:"salvato, da provare",at:0};showLinks();};
@@ -2918,6 +5099,9 @@ function showLinks(){
       if(Array.isArray(j.soldi)){soldi=j.soldi;saveSoldi();}
       if(j.acqua&&typeof j.acqua==="object"){acqua=j.acqua;saveAcqua();}
       if(Array.isArray(j.skills)){skills=j.skills;saveSkills();}
+      if(typeof j.pcDictation==="string"){pcDictation=j.pcDictation;savePcDictation();}
+      if(Array.isArray(j.pcMacros)){pcMacros=j.pcMacros;savePcMacros();}
+      if(Array.isArray(j.pcMemory)){pcMemory=j.pcMemory;savePcMemory();}
       if(j.boost&&typeof j.boost==="object"){boost=j.boost;ensureBoost();saveBoost();}
       if(j.city){cfg.city=j.city;saveCfg();}
       if(j.prefs&&typeof j.prefs==="object"){
@@ -2929,7 +5113,14 @@ function showLinks(){
         if(j.prefs.device)cfg.device=String(j.prefs.device);
         if(j.prefs.focusMin)cfg.focusMin=+j.prefs.focusMin;
         if(j.prefs.focusSessions)cfg.focusSessions=+j.prefs.focusSessions;
+        if(j.prefs.pcMode)cfg.pcMode=String(j.prefs.pcMode);
+        if(j.prefs.pcTarget)cfg.pcTarget=String(j.prefs.pcTarget);
+        if(typeof j.prefs.pcOfflineFirst==="boolean")cfg.pcOfflineFirst=j.prefs.pcOfflineFirst;
+        if(typeof j.prefs.island==="boolean")cfg.island=j.prefs.island;
+        if(typeof j.prefs.pcLocalVoice==="boolean")cfg.pcLocalVoice=j.prefs.pcLocalVoice;
+        if(typeof j.prefs.pcCleanDictation==="boolean")cfg.pcCleanDictation=j.prefs.pcCleanDictation;
         saveCfg();}
+      applyDeviceMode();
       hideSheet();reply("Dati importati su questo dispositivo, Cristian: note, memoria, promemoria, settimana, liste, studio e casa aggiornati.");
     }).catch(()=>reply("File non valido, Cristian: importazione annullata, niente è stato toccato."));};
 }
@@ -3034,7 +5225,8 @@ function isExactLocal(cn){
   /^quanto fa .+$/.test(cn)||/^quanto ci metto (a|per) .+$/.test(cn)||
   /^(come|posso|puoi) (sostituisci|sostituire|collegare|collegarti).*(siri|alexa|pc).*$/.test(cn)||
   /^(dimmi|mostrami) (le mie note|i miei promemoria|la mia settimana|che ore sono|i collegamenti)$/.test(cn)||
-  /^(i miei obiettivi|obiettivi|miglioramenti|coda miglioramenti|automiglioramento|le mie abilita|abilita imparate|cosa hai imparato)$/.test(cn);
+  /^(i miei obiettivi|obiettivi|miglioramenti|coda miglioramenti|automiglioramento|le mie abilita|abilita imparate|cosa hai imparato)$/.test(cn)||
+  /^(modalita pc|modalita telefono|modo comando|modo detta|modo scrivi|comando|detta|scrivi|inizia dettatura|fine dettatura|comandi pc|stato pc|stato offline|memoria pc|comandi imparati|scarica barra windows|barra windows|dettatura windows|prova il ponte|riduci barra|espandi barra|dynamic island|island|stato island|apri dynamic island|chiudi dynamic island|nascondi dynamic island|mostra dynamic island)$/.test(cn);
 }
 function isInfoQuestion(core,cn){
   if(isExactLocal(cn))return false;
@@ -3049,7 +5241,7 @@ function isInfoQuestion(core,cn){
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(apri|accedi|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia|disegna|scrivi in aria|air writing|penna|gomma|salva disegno)\b/;
+const COMMAND_START=/^(modalita|modo|detta|dettatura|scrivi|volume|minimizza|massimizza|affianca|screenshot|blocca|quando dico|comandi pc|stato pc|memoria pc|scarica barra|apri|accedi|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia|disegna|scrivi in aria|air writing|penna|gomma|salva disegno)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -3113,8 +5305,13 @@ async function webAnswer(core,cn){
 async function answerQuestion(core,cn,dry,R){
   const topic=meaningWord(core,cn)||searchTopic(core,cn);
   if(dry)return R("Leggo tutta la frase: non è un comando locale secco, è una domanda/ricerca o una frase da capire intera. "+
-    (groqKey()?"La mando a Groq":"Cerco davvero sul web")+
+    (typeof pcIsMode==="function"&&pcIsMode()&&!navigator.onLine?"Sei offline sul PC: resto locale e non invento la risposta":
+     groqKey()?"La mando a Groq":"Cerco davvero sul web")+
     " e ti rispondo diretto su «"+topic+"», senza «ho trovato questo, clicca tu» e senza leggere solo la parte che conosco.");
+  if(typeof pcIsMode==="function"&&pcIsMode()&&!navigator.onLine){
+    const chat=localChat(core,cn,dry);if(chat)return R(chat);
+    return R("Offline sul PC, Cristian: su «"+topic+"» non invento una risposta. Comandi, dettatura, scrittura base, note e calcoli funzionano in locale; quando torna la rete te la cerco o la chiedo a Groq.",
+      [["NOTA",()=>submitText("Nota: cercare "+topic)]]);}
   const isSearch=/\b(cerca|cercami|ricerca|sul web|su internet|significato|definizione|cosa significa|che vuol dire)\b/.test(cn);
   /* Frase di conversazione/umore (es. «stacchiamo un po' la testa, sono
      stressato»): senza cervello rispondo io subito, niente ricerca web. */
@@ -4601,6 +6798,14 @@ function diagnosisText(){
   upcomingReminders().length+" promemoria attivi, "+timers.filter(t=>t.at>Date.now()).length+" timer attivi, "+
   Object.keys(contacts).length+" numeri salvati. Rete: "+(navigator.onLine?"online":"offline")+
   "; condivisione: "+(navigator.share?"sì":"copia negli appunti")+"; posizione: "+(navigator.geolocation?"col permesso":"no")+".\n"+
+  (cfg.device!=="pc"
+    ?"Telefono: Dynamic Island Jarvis in alto con ascolto, timer, promemoria e azioni in corso, espandibile al tocco. Nota onesta: la vera Dynamic Island di iOS richiede app nativa/Live Activity; qui è interfaccia web integrata con dati veri finché Jarvis è aperto.\n"
+    :"")+
+  (cfg.device==="pc"
+    ?"Modalità PC Windows: barra flottante in alto, modo "+PC_MODE_LABEL[pcMode()]+", finestra "+pcTargetLabel(cfg.pcTarget)+
+     ", "+(navigator.onLine?"locale prima":"offline locale")+", "+pcMacros.length+" comandi imparati e "+pcMemory.length+
+     " memorie PC locali, dettatura pulita e scrittura naturale. Barra sopra le altre finestre e comandi dentro Windows: pacchetto Windows con ponte locale.\n"
+    :"")+
   "Da collegare: Alexa "+ax+"; PC "+pc+"; Telegram: "+(tgToken()&&tgChatId()&&tgState.ok===true?"bot collegato, risponde in italiano finché Jarvis è aperto":tgToken()?"codice salvato, chat da rilevare":"bot da collegare in Impostazioni")+"; Spotify completo da collegare.\n"+
   "Non posso: entrare nei tuoi account, rispondere alle chiamate sul tuo numero, lavorare H24 a pagina chiusa o pubblicare da solo su GitHub senza un PC/server sempre acceso. Il resto è vero, e te lo dico sempre così.";
 }
@@ -4711,9 +6916,13 @@ function exportDataObj(){
   return{app:"Jarvis di Cristian",exportedAt:new Date().toISOString(),
     notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,
     casa:casa,week:week,lists:lists,study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,boost:(typeof boost!=="undefined"?boost:null),
+    pcDictation:pcDictation,pcMacros:pcMacros,pcMemory:pcMemory,
     prefs:{city:cfg.city||"",home:cfg.home||"",rate:cfg.rate||1.02,vol:cfg.vol==null?1:cfg.vol,
       voice:cfg.voice!==false,device:cfg.device||"",bargeIn:cfg.bargeIn!==false,
-      focusMin:cfg.focusMin||0,focusSessions:cfg.focusSessions||0}};
+      focusMin:cfg.focusMin||0,focusSessions:cfg.focusSessions||0,
+      pcMode:cfg.pcMode||"comando",pcTarget:cfg.pcTarget||"attiva",
+      pcOfflineFirst:cfg.pcOfflineFirst!==false,pcLocalVoice:cfg.pcLocalVoice!==false,island:cfg.island!==false,
+      pcCleanDictation:cfg.pcCleanDictation!==false}};
 }
 function startFocus(min,cycles,dry,R){
   min=Math.max(5,Math.min(120,min||25));cycles=Math.max(1,Math.min(8,cycles||1));
@@ -6451,6 +8660,8 @@ async function boostHandle(text,n,dry,R){
 }
 
 async function newHandle(text,n,dry,R){
+  const isl=islandHandle(text,n,dry,R);if(isl!==null&&isl!==undefined)return isl;
+  const pc=await pcHandle(text,n,dry,R);if(pc!==null&&pc!==undefined)return pc;
   const bo=await boostHandle(text,n,dry,R);if(bo!==null&&bo!==undefined)return bo;
   const skc=await skillCommandHandle(text,n,dry,R);if(skc!==null&&skc!==undefined)return skc;
   const br=browserHandle(text,n,dry,R);if(br!==null&&br!==undefined)return br;
@@ -6570,7 +8781,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• da computer Windows: barra flottante in alto, «modalità PC», modi «Comando / Detta / Scrivi», «inizia dettatura» e «fine dettatura», «in Word scrivi…», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «apri Download», «quando dico studio, apri Word», «comandi PC», «stato offline», «scarica barra Windows» per barra sempre sopra le finestre e ponte locale\n• telefono: tocca la Dynamic Island in alto per ascolto, timer, promemoria e azioni · «dynamic island» · «apri/chiudi dynamic island» · «nascondi/mostra dynamic island»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
@@ -6646,7 +8857,7 @@ function initDaily(){
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkUpdate(false);tgStartPolling();}});
   document.addEventListener("click",()=>{lastActivity=Date.now();},{passive:true});
   setInterval(()=>{
-    if(!cfg.idleImprove||!groqKey()||document.hidden)return;
+    if(!cfg.idleImprove||!groqKey()||document.hidden||!navigator.onLine)return;
     if(Date.now()-lastActivity<10*60000)return;
     const today=new Date().toDateString();
     if(cfg.idleDay===today)return;
@@ -6883,6 +9094,8 @@ let recogWant=false,recogFinal="",recogTimer=null,recogRestarts=0,recogDone=fals
 let continuousListen=false,continuousPaused=false,resumeTimer=null,continuousWatchdog=null;
 let recStream=null,recDiscard=false,recErrStreak=0,listenGen=0;
 function setListening(on){listening=on;$("micbtn").classList.toggle("live",on);
+  if(typeof islandSync==="function")setTimeout(islandSync,30);
+  const pm=$("pcmic");if(pm)pm.classList.toggle("live",on||continuousListen);
   mood=on?"listening":"idle";
   if(on)setStatus(voiceNoteMode?"nota vocale: ti ascolto…"
     :continuousListen?"ascolto continuo · tocca il microfono per fermarmi"
@@ -6957,7 +9170,7 @@ function finishRecog(submit){
   if(continuousListen){
     /* frase finita: la mando e resto in ascolto continuo, in pausa
        mentre rispondo; senza frase (silenzio lungo) ricomincio */
-    $("inp").value="";pauseContinuousMic();
+    $("inp").value="";if(typeof pcIsMode==="function"&&pcIsMode())$("pcinp").value="";pauseContinuousMic();
     if(submit&&text)submitText(text);
     else if(submit)scheduleContinuousResume(250);
     return;
@@ -6997,6 +9210,7 @@ function startRecog(){
       else interim+=t;
     }
     $("inp").value=(recogFinal+" "+interim).trim();
+    if(typeof pcIsMode==="function"&&pcIsMode())$("pcinp").value=$("inp").value;
     if(recogFinal)recogRestarts=0;
     const heard=norm(recogFinal||interim);
     if(/^(silenzio|stop|fermati|zitto|taci)$/.test(heard)){
@@ -7058,6 +9272,12 @@ function toggleListen(mode){
     startRecog();
     scheduleRecogFinish(20000); /* mai appeso: dopo 20s uso quello che ho e continuo */
     if(continuousListen)startContinuousWatchdog();
+    return;
+  }
+  if(typeof pcIsMode==="function"&&pcIsMode()&&!navigator.onLine){
+    continuousListen=false;voiceNoteMode=false;
+    reply("Offline sul PC, Cristian: qui il browser non trascrive in locale. Premi Win+H per la dettatura Windows, oppure avvia la barra del pacchetto Windows: quella detta in locale quando la lingua italiana è installata. Comandi scritti e dettatura pulita restano attivi.",
+      [["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))]],{speak:false});
     return;
   }
   if(groqKey()&&navigator.mediaDevices&&window.MediaRecorder){
@@ -7460,21 +9680,27 @@ function dataSnapshot(){
   delete cfgSafe.lkey;delete cfgSafe.tgToken;delete cfgSafe.bridgeToken;
   return JSON.stringify({notes:notes,memory:memory,contacts:contacts,casa:casa,
     reminders:reminders,objectives:objectives,improveQ:improveQ,week:week,lists:lists,
-    study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,boost:boost,cfg:cfgSafe});
+    study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,boost:boost,cfg:cfgSafe,
+    pcDictation:pcDictation,pcMacros:pcMacros,pcMemory:pcMemory});
 }
 function dataRestore(json){
   const j=JSON.parse(json);
   notes=j.notes;memory=j.memory;contacts=j.contacts;casa=j.casa;reminders=j.reminders;
   objectives=j.objectives;improveQ=j.improveQ;week=j.week;lists=j.lists;study=j.study;
   scuola=j.scuola;soldi=j.soldi;acqua=j.acqua;skills=j.skills;boost=j.boost;
+  if(typeof j.pcDictation==="string")pcDictation=j.pcDictation;
+  if(Array.isArray(j.pcMacros))pcMacros=j.pcMacros;
+  if(Array.isArray(j.pcMemory))pcMemory=j.pcMemory;
   const secrets={lkey:cfg.lkey,tgToken:cfg.tgToken,bridgeToken:cfg.bridgeToken};
   cfg=Object.assign({},j.cfg,secrets);
   saveNotes();saveMemory();saveContacts();saveCasa();saveReminders();saveObjectives();
   saveImprove();saveWeek();saveLists();ensureStudy();saveStudy();ensureScuola();saveScuola();
   saveSoldi();saveAcqua();saveSkills();ensureBoost();saveBoost();saveCfg();
+  savePcDictation();savePcMacros();savePcMemory();
+  if(typeof applyDeviceMode==="function")applyDeviceMode();
   pending=null;
 }
-const MULTI_START=/^(nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
+const MULTI_START=/^(nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|detta|scrivi|volume|minimizza|massimizza|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
 async function handle(raw,opts){
   opts=opts||{};const dry=!!opts.dry;
   const text=String(raw||"").trim();if(!text)return "";
@@ -7613,7 +9839,10 @@ function showSettings(){
     '<p class="dim" style="margin-top:8px">Mentre parlo ascolto «silenzio» e le frasi nuove, dopo che mi hai concesso il microfono una volta. Toccare l\'orb o il microfono mi ferma sempre.</p>'+
     "<h3>Dispositivo</h3><div class=\"seg\"><button type=\"button\" id=\"dphone\" class=\""+(cfg.device!=="pc"?"on":"")+"\">TELEFONO</button>"+
     "<button type=\"button\" id=\"dpc\" class=\""+(cfg.device==="pc"?"on":"")+"\">PC</button></div>"+
-    '<p class="dim" style="margin-top:8px">La scelta è tua, la ricordo su questo dispositivo. Sul telefono resto leggero.</p>'+
+    '<p class="dim" style="margin-top:8px">La scelta è tua, la ricordo su questo dispositivo. Sul telefono resto leggero e non cambio niente. Su PC divento barra flottante Windows in alto: Comando / Detta / Scrivi, dettatura pulita, comandi nella finestra giusta, memoria e voce locali, offline-first. Barra sopra le altre finestre: pacchetto Windows in Collegamenti.</p>'+
+    "<h3>Dynamic Island (telefono)</h3><div class=\"seg\"><button type=\"button\" id=\"islandon\" class=\""+(cfg.island===false?"":"on")+"\">DYNAMIC ISLAND ON</button>"+
+    "<button type=\"button\" id=\"islandoff\" class=\""+(cfg.island===false?"on":"")+"\">OFF</button></div>"+
+    '<p class="dim" style="margin-top:8px">Pillola in alto stile Dynamic Island: stato ascolto, timer, promemoria e azioni in corso, espandibile al tocco. Nota onesta: la vera Dynamic Island di iOS richiede app nativa con Live Activity; nella pagina web è l\'interfaccia Jarvis integrata, con dati veri finché resto aperto.</p>'+
     "<h3>Città e casa</h3>"+
     '<label>Città per il meteo</label><input class="field" id="cityin" placeholder="La tua città" value="'+esc(cfg.city||"")+'">'+
     '<label style="display:block;margin-top:10px">Indirizzo di casa (per «portami a casa»)</label><input class="field" id="homein" placeholder="Via e città" value="'+esc(cfg.home||"")+'">'+
@@ -7652,8 +9881,10 @@ function showSettings(){
   $("boff").onclick=()=>{cfg.bargeIn=false;saveCfg();stopBarge();showSettings();};
   $("von").onclick=()=>{cfg.voice=true;saveCfg();showSettings();speak("Voce attiva, Cristian.");};
   $("voff").onclick=()=>{cfg.voice=false;saveCfg();stopSpeak();showSettings();};
-  $("dphone").onclick=()=>{cfg.device="telefono";saveCfg();orbInit();showSettings();};
-  $("dpc").onclick=()=>{cfg.device="pc";saveCfg();orbInit();showSettings();};
+  $("dphone").onclick=()=>{cfg.device="telefono";saveCfg();applyDeviceMode();showSettings();};
+  $("dpc").onclick=()=>{cfg.device="pc";saveCfg();applyDeviceMode();showSettings();};
+  $("islandon").onclick=()=>{cfg.island=true;saveCfg();applyDeviceMode();showSettings();};
+  $("islandoff").onclick=()=>{cfg.island=false;saveCfg();applyDeviceMode();showSettings();};
   $("saveplace").onclick=()=>{cfg.city=$("cityin").value.trim();cfg.home=$("homein").value.trim();saveCfg();
     reply("Segnato, Cristian: città e casa restano solo su questo telefono. «Meteo» e «portami a casa» ora vanno da soli.");};
   $("golinks2").onclick=showLinks;
@@ -7669,16 +9900,17 @@ async function submitText(t){
   /* ascolto continuo: in pausa mentre penso e parlo, riparte da solo
      a risposta finita (o subito, se rispondo senza voce) */
   if(continuousListen)pauseContinuousMic();
-  if(voiceNoteMode){addMsg("me",text);
-    try{return await saveVoiceNote(text);}
+  if(voiceNoteMode){addMsg("me",text);islandSetAction("Nota vocale in salvataggio");
+    try{const out=await saveVoiceNote(text);islandDoneAction("Nota vocale salvata");return out;}
     finally{if(continuousListen&&mood!=="speaking")scheduleContinuousResume();}}
   stopSpeak();clearContinuousResume();
   if(currentAbort)try{currentAbort.abort();}catch(e){}
   $("chips").style.display="none";
-  addMsg("me",text);
+  addMsg("me",text);islandSetAction(islandActionLabel(text));
   history.push({role:"user",content:text});if(history.length>24)history=history.slice(-24);
   try{await handle(text);}
   catch(e){reply("Qualcosa si è inceppato, Cristian. Non resto muto: riprova, o dimmelo in un altro modo.");}
+  islandDoneAction();
   if(mood!=="speaking"&&mood!=="listening")readyStatus();
   if(continuousListen&&mood!=="speaking")scheduleContinuousResume();
 }
@@ -7704,11 +9936,20 @@ $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))hideSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideSheet();if(camStream)closeCamera();}});
 orbC.addEventListener("click",()=>{if(mood==="speaking")stopSpeak();else toggleListen();});
 window.addEventListener("resize",orbInit);
-orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();tgInit();
-console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
+pcInit();islandInit();applyDeviceMode();requestAnimationFrame(orbDraw);readyStatus();initDaily();tgInit();
+console.log("[JARVIS] assistente giornaliero · dispositivo="+(cfg.device||"telefono")+" · modoPC="+pcMode()+" · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
 window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;},skillTests:async function(s){return runSkillTests(validateSkill(s));},runSkill:function(s,inputs){return runSkill(validateSkill(s),inputs);},extractNumbers:extractNumbers,matchSkill:function(t){return matchSkill(norm(coreText(t)));},looksComputable:function(t){return looksComputable(coreText(t),norm(coreText(t)));},browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg,extractToken:tgExtractToken,pairCodeFromText:tgPairCodeFromText,botURL:tgBotURL};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},scuola:function(){return scuola;},soldi:function(){return soldi;},checkWeek:checkWeek,air:function(){return{on:airOn,color:airColor,eraser:airEraser,hands:airHandsOk};},setAir:setAir,airHand:airHand,airClear:airClear,
+  island:{state:function(){const d=islandData();return{open:islandOpen,enabled:cfg.island!==false,
+      listening:d.listening,continuous:d.continuous,speaking:d.speaking,
+      timer:d.timer?{label:d.timer.label,at:d.timer.at}:null,
+      reminder:d.reminder?{t:d.reminder.t,at:d.reminder.at}:null,
+      action:islandAction};},sync:islandSync},
+  pc:{classify:pcClassify,cleanDictation:pcCleanDictation,cleanWriting:pcCleanWriting,composeLocal:pcComposeLocal,
+    zipBytes:pcZipStore,packageFiles:function(){return pcPackageFiles().map(f=>({name:f.name,size:f.data.length}));},
+    state:function(){return{device:cfg.device,mode:pcMode(),target:cfg.pcTarget,dictation:pcDictation,
+      macros:pcMacros,memory:pcMemory,offlineFirst:cfg.pcOfflineFirst,localVoice:cfg.pcLocalVoice};}},
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -7787,7 +10028,11 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
       "Nota: interesse composto 1000 5 3","Quanto fa dodici per sette",
       "Impara a prepararmi per l'allenamento con nota e timer",
       "Organizza la mia serata di studio con nota, timer e promemoria",
-      "Crea una poesia sul mare","Annulla ultima azione","Rifai ultima azione","Cosa posso annullare","Nota: latte e poi ricordami tra 10 minuti di uscire","Cerca ovunque: latte","Aggiungi latte, pane e uova alla lista della spesa","Ricordami tra mezz'ora di bere","Ricordami domani sera di preparare lo zaino","Timer dieci minuti","I miei contatti","Fissa nota 1","Note fissate","Ho studiato 40 minuti di storia","Quanto ho studiato questa settimana","Nuova abitudine: leggere 10 minuti","Ho fatto l'abitudine leggere 10 minuti","Le mie abitudini","Oggi mi sento 7 su 10","Ho dormito 7 ore e mezza","Quanto ho dormito","Ho fatto 8000 passi","Segna data importante: compleanno di mamma il 15 marzo","Le mie date importanti","Quanti giorni mancano al compleanno di mamma","Obiettivo risparmio 50 euro per le cuffie","Quanto mi manca per le cuffie","Conviene 500 grammi a 3 euro o 1 chilo a 5,50 euro","In che materia vado peggio","Andamento voti","Se prendo 8 in matematica che media avrò","Quanto devo prendere nelle prossime 2 verifiche per avere 7 in matematica","Obiettivo media 7","Allenamento matematica","Allenamento tabelline","Formula dell'area del cerchio","Formula di Pitagora","Domani in sintesi","Riepilogo della settimana","Ordina alfabeticamente: banana, mela, arancia","Elimina duplicati: latte, pane, latte","Scegli a caso tra pizza, sushi, panino","Estrai dalla lista della spesa","Quanti giorni tra il 1 gennaio e il 15 marzo","Quanti anni ha chi è nato il 15 marzo 2010","Salute dei dati","Ultimo backup","Routine buongiorno"];
+      "Crea una poesia sul mare","Annulla ultima azione","Rifai ultima azione","Cosa posso annullare","Nota: latte e poi ricordami tra 10 minuti di uscire","Cerca ovunque: latte","Aggiungi latte, pane e uova alla lista della spesa","Ricordami tra mezz'ora di bere","Ricordami domani sera di preparare lo zaino","Timer dieci minuti","I miei contatti","Fissa nota 1","Note fissate","Ho studiato 40 minuti di storia","Quanto ho studiato questa settimana","Nuova abitudine: leggere 10 minuti","Ho fatto l'abitudine leggere 10 minuti","Le mie abitudini","Oggi mi sento 7 su 10","Ho dormito 7 ore e mezza","Quanto ho dormito","Ho fatto 8000 passi","Segna data importante: compleanno di mamma il 15 marzo","Le mie date importanti","Quanti giorni mancano al compleanno di mamma","Obiettivo risparmio 50 euro per le cuffie","Quanto mi manca per le cuffie","Conviene 500 grammi a 3 euro o 1 chilo a 5,50 euro","In che materia vado peggio","Andamento voti","Se prendo 8 in matematica che media avrò","Quanto devo prendere nelle prossime 2 verifiche per avere 7 in matematica","Obiettivo media 7","Allenamento matematica","Allenamento tabelline","Formula dell'area del cerchio","Formula di Pitagora","Domani in sintesi","Riepilogo della settimana",      "Modalità PC","Modo Detta","Modo Scrivi","Modo Comando","Inizia dettatura","Fine dettatura","Dynamic Island","Apri dynamic island","Chiudi dynamic island",
+      "Comandi PC","Stato offline","Scarica barra Windows","Sul PC apri Word","Sul PC alza il volume",
+      "Detta: ehm domani virgola punto interrogativo","In Word scrivi: ciao mamma arrivo tardi",
+      "Scrivi a mamma che arrivo tardi","Quando dico studio, apri Word","Comandi imparati","Memoria PC",
+      "Ordina alfabeticamente: banana, mela, arancia","Elimina duplicati: latte, pane, latte","Scegli a caso tra pizza, sushi, panino","Estrai dalla lista della spesa","Quanti giorni tra il 1 gennaio e il 15 marzo","Quanti anni ha chi è nato il 15 marzo 2010","Salute dei dati","Ultimo backup","Routine buongiorno"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
