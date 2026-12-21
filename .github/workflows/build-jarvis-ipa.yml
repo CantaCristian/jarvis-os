@@ -1,0 +1,31 @@
+name: Build Jarvis IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Jarvis/**'
+      - 'JarvisWidget/**'
+      - 'Shared/**'
+      - 'Jarvis.xcodeproj/**'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila senza firma
+        run: |
+          xcodebuild -project Jarvis.xcodeproj -scheme Jarvis -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Impacchetta IPA
+        run: |
+          APP=$(find build -name "Jarvis.app" -path "*Release-iphoneos*" | head -1)
+          test -n "$APP"
+          ls "$APP/PlugIns"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r Jarvis-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jarvis-unsigned-ipa
+          path: Jarvis-unsigned.ipa
