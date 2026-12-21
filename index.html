@@ -55,6 +55,11 @@ form#bar{display:flex;gap:8px;align-items:center}
 #sendbtn{border-color:var(--line2);color:#ffd9a0}
 .sheet{position:fixed;inset:0;background:rgba(1,5,14,.72);display:none;align-items:flex-end;justify-content:center;z-index:30}
 .sheet.on{display:flex}
+/* parita' vocale: con una sezione aperta, microfono/scrittura e ultima
+   risposta restano raggiungibili sopra la scheda, stessa identita' */
+body.sheet-open form#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(680px,calc(100vw - 20px));z-index:35;background:rgba(1,10,20,.94);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 14px 38px rgba(0,0,0,.55)}
+body.sheet-open #log.on{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(680px,calc(100vw - 20px));max-height:24dvh;z-index:34;background:rgba(1,8,18,.88);border:1px solid var(--line);border-radius:18px;padding:10px;backdrop-filter:blur(8px)}
+body.sheet-open .card{padding-bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .card{background:var(--panel2);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;width:min(680px,100%);max-height:86dvh;overflow-y:auto;padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .card h2{font-family:Orbitron,sans-serif;letter-spacing:.22em;font-size:16px;margin-bottom:12px;color:#eaf9ff}
 .card h3{letter-spacing:.12em;font-size:14px;color:var(--cy);margin:16px 0 7px;text-transform:uppercase}
@@ -787,6 +792,7 @@ const TRUTH=
 "• «migliorati»: leggo il mio codice da GitHub, Groq prepara una patch piccola con test e rollback, e la tengo in coda pronta per la pubblicazione. Nel tempo libero, con la pagina aperta, posso prepararne una da solo sui tuoi obiettivi\n"+
 "• auto-adattamento: se mi chiedi una cosa che non so ancora fare — un calcolo, una formula o una procedura di azioni — chiedo il pezzo di codice a Groq, lo assimilo come abilità, lo provo 25 volte (risultati attesi, robustezza, ripetibilità, sicurezza) e solo se passa tutte le prove lo uso subito e lo salvo su questo telefono: dalla prossima volta lo faccio da solo, anche senza Groq e senza rete. La prima volta può volerci fino a un minuto. «Le mie abilità» per vederle, «prova abilità…» per riprovarne una, «dimentica abilità…» per cancellarla. Ogni abilità assimilata entra anche in coda automiglioramento per essere pubblicata nel codice. Per funzioni nuove che non sono calcoli, formule o procedure componibili resta «migliorati»: patch in coda con test e rollback\n"+
 "• controllo gli aggiornamenti su GitHub: quando esce una nuova versione, questo dispositivo la ricarica\n"+
+"• ogni sezione e ogni modulo li fai anche parlando: «quali sezioni ci sono», «apri sezione calendario», dentro «compila il modulo» (ti chiedo un campo alla volta), «campo città: Roma», «premi salva», «leggi il modulo», «chiudi sezione». Solo incollare codici/password e scegliere un file restano al tocco, perché iOS non li lascia fare a voce\n"+
 "• leggo TUTTA la frase: un comando locale parte solo se la frase intera è quel comando. Domande, significati e «cerca sul web» vanno a Groq o a una ricerca vera e ti rispondo diretto, mai «ho trovato questo, clicca tu»\n"+
 "• gestisco la tua settimana in modo malleabile: mi aggiorni giorno per giorno e un cambio vale solo per quel giorno; un orario diventa fisso solo quando dici tu «fisso». Gli esempi che mi fai sono esempi: non li inserisco come tuoi orari. Imparo quanto ci metti a fare le attività e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
 "• aiuto studio da primo superiore: «piano di studio», «spiegami semplice…», «interrogami su…» una domanda alla volta con correzione e punteggio salvato, «riassumi: …», compiti passo passo, schema e flashcard salvate con ripasso a scadenza («ripasso flashcard»); traduttore, calcoli e conversioni, liste («aggiungi … alla lista della spesa»), nota vocale trascritta e riordinata, timer e pomodoro, «cosa devo fare oggi/domani», promemoria legati alla settimana («ricordami prima di… di…»), meteo di oggi e domani, briefing solo quando me lo chiedi tu\n"+
@@ -2310,7 +2316,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21g-funzioni-vere";
+const BUILD_MARK="2026-12-22a-moduli-a-voce";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -6129,7 +6135,7 @@ function isInfoQuestion(core,cn){
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(programma missione|missioni programmate|centro operativo|battito dispositivi|wake on lan|sveglia il pc|accendi il pc|gesti a distanza|calibra gesti|voce jarvis|voce britannica|conferma|confermo|modalita|modo|detta|dettatura|scrivi|volume|minimizza|massimizza|affianca|screenshot|blocca|quando dico|comandi pc|stato pc|memoria pc|scarica barra|ordina|prepara|glovo|carrello|apri|accedi|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia|disegna|scrivi in aria|air writing|penna|gomma|salva disegno|scuola|argo|didup|bacheca|centro approvazioni|registro azioni|modifica memoria|inizia il primo blocco|blocco fatto|salta blocco)\b/;
+const COMMAND_START=/^(apri sezione|vai alla sezione|sezione|modulo|pannello|quali sezioni|quali moduli|compila il modulo|riempi il modulo|leggi il modulo|chiudi sezione|campo|premi|tocca il pulsante|quali campi|quali pulsanti|programma missione|missioni programmate|centro operativo|battito dispositivi|wake on lan|sveglia il pc|accendi il pc|gesti a distanza|calibra gesti|voce jarvis|voce britannica|conferma|confermo|modalita|modo|detta|dettatura|scrivi|volume|minimizza|massimizza|affianca|screenshot|blocca|quando dico|comandi pc|stato pc|memoria pc|scarica barra|ordina|prepara|glovo|carrello|apri|accedi|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia|disegna|scrivi in aria|air writing|penna|gomma|salva disegno|scuola|argo|didup|bacheca|centro approvazioni|registro azioni|modifica memoria|inizia il primo blocco|blocco fatto|salta blocco)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -15695,11 +15701,578 @@ function callName(name,dry){
   if(!dry)openSystem("tel:"+num);
   return reply("Chiamo "+name+".",null,{dry:dry});
 }
+/* ===== PARITA' VOCALE TOTALE: ogni sezione/modulo anche parlando =====
+   Regola di Cristian: qualsiasi cosa si fa dai moduli e dalle sezioni
+   toccando, si deve poter fare anche a voce. Qui non c'e' un elenco
+   scritto a mano di pulsanti: leggo il pannello vero aperto sullo
+   schermo (campi, menu, spunte, cursori, pulsanti) e lo rendo
+   comandabile parlando:
+   - «apri sezione impostazioni» / «vai al modulo settimana» apre ogni
+     sezione e ti dice campi e pulsanti che contiene;
+   - «compila il modulo» ti chiede un campo alla volta e scrive le tue
+     risposte (salta / fine / annulla quando vuoi);
+   - «campo città: Roma», «metti 2000 nel campo obiettivo calorie»,
+     «imposta ora a 18 e 30» riempiono un campo preciso;
+   - «premi salva», «tocca aggiungi», «scegli forte» premono il pulsante
+     o l'opzione veri; se il nome e' ambiguo te li elenco numerati;
+   - «leggi il modulo», «quali campi ci sono», «quali pulsanti ci sono»
+     descrivono la sezione aperta; «chiudi sezione» la chiude.
+   Limiti veri, detti chiari: i campi password/codice non si dettano
+   (li incolli tu, come sempre) e i file da caricare si scelgono col
+   tocco, perche' iOS non lascia scegliere un file a voce. */
+const VM_SECTIONS=[
+  {name:"Collegamenti",bare:true,aliases:["collegamenti","telefono pc alexa","dispositivi collegati","connessioni"],open:()=>showLinks()},
+  {name:"La mia settimana",bare:true,aliases:["settimana","la mia settimana","orari","orari della settimana"],open:()=>showWeek()},
+  {name:"Note e liste",bare:false,aliases:["note","note e liste","liste","le mie note"],open:()=>showNotes()},
+  {name:"Casa",bare:false,aliases:["casa","stanze","mappa casa"],open:()=>showCasa()},
+  {name:"Impostazioni",bare:true,aliases:["impostazioni","opzioni","preferenze"],open:()=>showSettings()},
+  {name:"Automiglioramento",bare:true,aliases:["automiglioramento","miglioramenti","coda miglioramenti","abilita","le mie abilita","obiettivi"],open:()=>showImprove()},
+  {name:"Centro approvazioni",bare:true,aliases:["centro approvazioni","approvazioni","registro azioni"],open:()=>showApprovalsPanel()},
+  {name:"Memoria · Cosa sai di me",bare:true,aliases:["memoria","cosa sai di me","memoria modificabile","memoria personale"],open:()=>showMemoryPanel()},
+  {name:"Scuola · Argo / DidUP",bare:true,aliases:["scuola","argo","didup","riquadro scuola","bacheca scuola"],open:()=>showSchoolPanel()},
+  {name:"Calendario",bare:true,aliases:["calendario","eventi","i miei eventi"],open:()=>showCalendarPanel()},
+  {name:"Routine automatiche",bare:true,aliases:["routine automatiche","automazioni","le mie automazioni","routine"],open:()=>showAutomationsPanel()},
+  {name:"Backup",bare:true,aliases:["backup","copia dei dati","esporta dati"],open:()=>showBackupPanel()},
+  {name:"Studio creativo",bare:true,aliases:["studio creativo","studio","immagini e video","editor foto"],open:()=>showStudio()},
+  {name:"Glovo · ordine e tracking",bare:false,aliases:["glovo","ordini glovo","carrello glovo","tracking glovo","ordine glovo"],open:()=>showGlovoPanel()},
+  {name:"Camera · Vista Viva",bare:false,aliases:["camera","vista viva","fotocamera"],open:async()=>{await openCamera();},cam:true},
+  {name:"Dynamic Island",bare:true,aliases:["dynamic island","island","pillola"],open:()=>{cfg.island=true;islandOpen=true;islandAutoOpen=false;saveCfg();islandSync();},noPanel:true},
+  {name:"Barra PC",bare:true,aliases:["barra pc","pannello pc","jarvis pc","modo pc"],open:()=>{cfg.device="pc";saveCfg();applyDeviceMode();const d=$("pcdrawer");if(d)d.classList.add("on");},noPanel:true}
+];
+let vmLastButtons=[];
+function vmSheetOpen(){const s=$("sheet");return !!(s&&s.classList.contains("on"));}
+function vmVisible(el){
+  if(!el||el.disabled)return false;
+  const r=el.getClientRects&&el.getClientRects();
+  if(!r||!r.length)return false;
+  const cs=window.getComputedStyle?getComputedStyle(el):null;
+  return !cs||(cs.display!=="none"&&cs.visibility!=="hidden");
+}
+function vmPanelTitle(){
+  const h=document.querySelector("#card h2");
+  return h?h.textContent.trim():"sezione";
+}
+function vmLabelFor(el){
+  if(!el)return "";
+  const aria=el.getAttribute&&el.getAttribute("aria-label");
+  if(aria)return aria.trim();
+  if(el.id){
+    const lab=document.querySelector('label[for="'+el.id+'"]');
+    if(lab&&lab.textContent.trim())return lab.textContent.trim();
+  }
+  const wrap=el.closest&&el.closest("label");
+  if(wrap&&wrap.textContent.trim())return wrap.textContent.replace(/\s+/g," ").trim();
+  let p=el.previousElementSibling;
+  while(p){
+    if(/^(LABEL|SPAN|H3|P)$/.test(p.tagName)&&p.textContent.trim()&&p.textContent.trim().length<=70)
+      return p.textContent.replace(/\s+/g," ").trim();
+    if(p.querySelector&&p.querySelector("input,select,textarea,button"))break;
+    p=p.previousElementSibling;
+  }
+  const par=el.parentElement;
+  if(par){
+    const sib=par.previousElementSibling;
+    if(sib&&/^(LABEL|H3)$/.test(sib.tagName)&&sib.textContent.trim())return sib.textContent.trim();
+    const first=par.querySelector("span,label");
+    if(first&&first!==el&&first.textContent.trim()&&first.textContent.trim().length<=50&&
+       !first.querySelector("input,select,textarea"))return first.textContent.replace(/\s+/g," ").trim();
+  }
+  if(el.placeholder)return el.placeholder.replace(/[….]+$/,"").trim();
+  if(el.title)return el.title.trim();
+  return (el.id||"campo").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ");
+}
+function vmFields(){
+  if(!vmSheetOpen())return [];
+  return Array.from(document.querySelectorAll("#card input,#card textarea,#card select"))
+    .filter(el=>vmVisible(el)&&el.type!=="hidden"&&!el.readOnly);
+}
+function vmFieldKind(el){
+  if(el.tagName==="SELECT")return "menu";
+  if(el.tagName==="TEXTAREA")return "testo lungo";
+  const t=(el.type||"text").toLowerCase();
+  if(t==="password")return "codice";
+  if(t==="file")return "file";
+  if(t==="checkbox"||t==="radio")return "spunta";
+  if(t==="range")return "cursore";
+  if(t==="date")return "data";
+  if(t==="time")return "ora";
+  if(t==="number"||t==="tel")return "numero";
+  if(t==="email")return "email";
+  if(t==="url")return "link";
+  return "testo";
+}
+function vmFieldValueText(el){
+  const k=vmFieldKind(el);
+  if(k==="codice")return el.value?"già salvato (non lo leggo)":"vuoto, da incollare a mano";
+  if(k==="file")return "si sceglie col tocco";
+  if(k==="spunta")return el.checked?"attivo":"spento";
+  if(el.tagName==="SELECT"){
+    const o=el.options[el.selectedIndex];
+    return o?o.text.trim():"";
+  }
+  return el.value?String(el.value):"vuoto";
+}
+function vmButtons(){
+  const scopes=[];
+  if(vmSheetOpen())scopes.push("#card");
+  const cam=$("cam");
+  if(cam&&cam.classList.contains("on"))scopes.push("#cam");
+  scopes.push("header nav","#chips","#island","#pcbar");
+  const seen=new Set(),out=[];
+  scopes.forEach(sel=>{
+    document.querySelectorAll(sel+" button").forEach(b=>{
+      if(seen.has(b)||!vmVisible(b))return;
+      seen.add(b);
+      const label=(b.textContent||"").replace(/\s+/g," ").trim()||(b.getAttribute("aria-label")||"").trim();
+      if(label)out.push({el:b,label:label,n:norm(label),
+        aria:norm(b.getAttribute("aria-label")||""),
+        hot:b.classList.contains("hot"),inPanel:sel==="#card"});
+    });
+  });
+  return out;
+}
+function vmTokens(s){return norm(s).split(" ").filter(w=>w.length>1&&
+  !/^(il|lo|la|le|i|gli|un|una|di|del|della|dei|delle|a|al|alla|e|per|con|su|nel|nella)$/.test(w));}
+function vmScore(query,target){
+  const q=norm(query),t=norm(target);
+  if(!q||!t)return 0;
+  if(q===t)return 100;
+  if(t.startsWith(q)||q.startsWith(t))return 80;
+  if(t.indexOf(q)>=0)return 65;
+  const qt=vmTokens(q),tt=vmTokens(t);
+  if(!qt.length)return 0;
+  const hit=qt.filter(w=>tt.some(x=>x===w||x.startsWith(w)||w.startsWith(x))).length;
+  return Math.round(60*hit/qt.length);
+}
+function vmBest(query,items,labelFn){
+  let best=null,bestScore=0,ties=[];
+  items.forEach(it=>{
+    const s=vmScore(query,labelFn(it));
+    if(s>bestScore){bestScore=s;best=it;ties=[it];}
+    else if(s===bestScore&&s>0)ties.push(it);
+  });
+  return {best:best,score:bestScore,ties:ties};
+}
+function vmFlash(el){
+  try{
+    el.scrollIntoView({block:"center",behavior:"smooth"});
+    const old=el.style.outline,oldOff=el.style.outlineOffset;
+    el.style.outline="2px solid #22d3ee";el.style.outlineOffset="2px";
+    setTimeout(()=>{el.style.outline=old;el.style.outlineOffset=oldOff;},1700);
+  }catch(e){}
+}
+const VM_NUMWORDS={zero:0,uno:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,
+  dieci:10,undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,diciassette:17,
+  diciotto:18,diciannove:19,venti:20,trenta:30,quaranta:40,cinquanta:50,sessanta:60,
+  settanta:70,ottanta:80,novanta:90,cento:100};
+function vmNumber(text){
+  const n=norm(text);
+  const m=n.match(/-?\d+(?:[.,]\d+)?/);
+  if(m)return parseFloat(m[0].replace(",","."));
+  const words=n.split(" ");
+  let total=null;
+  words.forEach(w=>{if(w in VM_NUMWORDS)total=(total||0)+VM_NUMWORDS[w];});
+  return total;
+}
+function vmParseTime(text){
+  const n=norm(text);
+  if(/\bmezzogiorno\b/.test(n))return "12:00";
+  if(/\bmezzanotte\b/.test(n))return "00:00";
+  let m=n.match(/(\d{1,2})[:.](\d{2})/);
+  let h=null,min=0;
+  if(m){h=+m[1];min=+m[2];}
+  else if((m=n.match(/(\d{1,2})\s+e\s+(\d{1,2})/))){h=+m[1];min=+m[2];}
+  else if((m=n.match(/(?:alle|ore|h)\s*(\d{1,2})\b/))){h=+m[1];}
+  else{
+    const words=n.split(" ");
+    for(const w of words){if(w in VM_NUMWORDS&&VM_NUMWORDS[w]<=23){h=VM_NUMWORDS[w];break;}}
+    if(h===null){const v=vmNumber(n);if(v!==null&&v>=0&&v<=23)h=Math.floor(v);}
+  }
+  if(h===null||h>23||min>59)return null;
+  if(/\b(sera|pomeriggio)\b/.test(n)&&h<12)h+=12;
+  if(/\bnotte\b/.test(n)&&h===12)h=0;
+  return String(h).padStart(2,"0")+":"+String(min).padStart(2,"0");
+}
+const VM_MONTHS={gennaio:0,febbraio:1,marzo:2,aprile:3,maggio:4,giugno:5,luglio:6,
+  agosto:7,settembre:8,ottobre:9,novembre:10,dicembre:11};
+function vmParseDate(text){
+  const n=norm(text),now=new Date();
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(/\bdopodomani\b/.test(n)){const d=new Date(now);d.setDate(d.getDate()+2);return iso(d);}
+  if(/\bdomani\b/.test(n)){const d=new Date(now);d.setDate(d.getDate()+1);return iso(d);}
+  if(/\boggi\b/.test(n))return iso(now);
+  let m=n.match(/(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?/);
+  if(m){
+    let y=m[3]?+m[3]:now.getFullYear();if(y<100)y+=2000;
+    const d=new Date(y,+m[2]-1,+m[1]);
+    if(d.getDate()===+m[1])return iso(d);
+    return null;
+  }
+  m=n.match(/(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?:\s+(\d{4}))?/);
+  if(m){
+    const y=m[3]?+m[3]:now.getFullYear();
+    const d=new Date(y,VM_MONTHS[m[2]],+m[1]);
+    if(d.getDate()===+m[1])return iso(d);
+  }
+  return null;
+}
+function vmSetField(el,rawValue){
+  const kind=vmFieldKind(el),label=vmLabelFor(el);
+  const value=String(rawValue||"").trim();
+  if(kind==="codice")
+    return {ok:false,msg:"Il campo «"+label+"» è un codice: quello lo incolli tu col tocco, non si detta a voce. Resta solo su questo telefono."};
+  if(kind==="file")
+    return {ok:false,msg:"Il campo «"+label+"» è un file: iOS non lascia sceglierlo a voce, serve un tocco lì. Tutto il resto del modulo lo compilo io parlando."};
+  if(kind==="spunta"){
+    const n=norm(value);
+    const on=/^(si|attiva|attivo|accendi|spunta|vero|on|metti)\b/.test(n);
+    const off=/^(no|disattiva|spento|spegni|togli|falso|off)\b/.test(n);
+    if(!on&&!off)return {ok:false,msg:"Per «"+label+"» dimmi sì o no, Cristian."};
+    el.checked=on;
+  }else if(el.tagName==="SELECT"){
+    const opts=Array.from(el.options).map(o=>({el:o,label:o.text.trim()}));
+    const r=vmBest(value,opts,o=>o.label);
+    if(!r.best||r.score<40)
+      return {ok:false,msg:"Nel menu «"+label+"» non trovo «"+value+"». Le scelte sono: "+
+        opts.map(o=>o.label).join(", ")+"."};
+    el.value=r.best.el.value;
+  }else if(kind==="ora"){
+    const t=vmParseTime(value);
+    if(!t)return {ok:false,msg:"Non ho capito l'ora per «"+label+"»: dimmela così, «18 e 30» oppure «alle 9»."};
+    el.value=t;
+  }else if(kind==="data"){
+    const d=vmParseDate(value);
+    if(!d)return {ok:false,msg:"Non ho capito la data per «"+label+"»: dimmela così, «domani», «22 dicembre» oppure «22/12»."};
+    el.value=d;
+  }else if(kind==="numero"||kind==="cursore"){
+    const v=vmNumber(value);
+    if(v===null)return {ok:false,msg:"Per «"+label+"» mi serve un numero, Cristian: «"+value+"» non lo è."};
+    let val=v;
+    if(kind==="cursore"){
+      const mn=parseFloat(el.min||"0"),mx=parseFloat(el.max||"100");
+      val=Math.max(mn,Math.min(mx,v));
+    }
+    el.value=String(val);
+  }else{
+    el.value=value;
+  }
+  try{
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+    el.dispatchEvent(new Event("change",{bubbles:true}));
+  }catch(e){}
+  vmFlash(el);
+  return {ok:true,msg:"«"+label+"»: "+vmFieldValueText(el)+"."};
+}
+function vmPanelSummary(){
+  const fields=vmFields(),btns=vmButtons().filter(b=>b.inPanel);
+  const title=vmPanelTitle();
+  let s="Sezione «"+title+"» aperta, Cristian.";
+  if(fields.length){
+    s+="\nCampi ("+fields.length+"): "+fields.slice(0,10).map(el=>
+      vmLabelFor(el)+" ["+vmFieldKind(el)+", "+vmFieldValueText(el)+"]").join("; ")+
+      (fields.length>10?"; e altri "+(fields.length-10):"")+".";
+    s+="\nDì «compila il modulo» e te li chiedo uno alla volta, oppure «campo "+vmLabelFor(fields[0])+": …» per riempirne uno preciso.";
+  }else s+="\nNessun campo da compilare qui.";
+  if(btns.length)
+    s+="\nPulsanti: "+btns.slice(0,12).map(b=>b.label).join(" · ")+
+      (btns.length>12?" · …":"")+". Dì «premi …» col nome del pulsante.";
+  s+="\n«Leggi il modulo» per sentirla tutta, «chiudi sezione» per chiuderla.";
+  return s;
+}
+function vmSectionsText(){
+  return "Tutte le sezioni le fai anche parlando, Cristian:\n"+
+    VM_SECTIONS.map(s=>"• "+s.name).join("\n")+
+    "\nDì «apri sezione impostazioni» (o qualsiasi altra) e ti leggo campi e pulsanti. "+
+    "Dentro una sezione: «compila il modulo» ti chiede un campo alla volta, "+
+    "«campo città: Roma» riempie un campo preciso, «premi salva» preme il pulsante vero, "+
+    "«leggi il modulo» te la descrive, «chiudi sezione» la chiude. "+
+    "Solo due cose restano al tocco, per verità: incollare codici e password, e scegliere un file da caricare.";
+}
+function vmFindSection(query,bareOnly){
+  const q=norm(query).replace(/^(la|le|il|lo|i|gli|l)\s+/,"").trim();
+  let best=null,bestScore=0;
+  VM_SECTIONS.forEach(sec=>{
+    if(bareOnly&&!sec.bare)return;
+    sec.aliases.forEach(a=>{
+      const s=vmScore(q,a);
+      if(s>bestScore){bestScore=s;best=sec;}
+    });
+  });
+  return bestScore>=55?best:null;
+}
+async function vmOpenSection(sec,dry,R){
+  if(dry)
+    return R("Apro la sezione «"+sec.name+"» e ti leggo campi e pulsanti: da lì «compila il modulo», «campo …: …» e «premi …» fanno tutto a voce.");
+  await sec.open();
+  if(sec.cam)
+    return R("Camera aperta, Cristian. A voce: «foto», «luce», «effetti», «disegna», «gira camera», «chiudi camera». I pulsanti in alto li premi anche dicendo «premi» e il loro nome.");
+  if(sec.noPanel)
+    return R("«"+sec.name+"» aperta, Cristian. I suoi pulsanti li premi a voce: dì «premi» e il nome, per esempio «premi microfono». «Quali sezioni ci sono» per l'elenco completo.");
+  return R(vmPanelSummary());
+}
+function vmPressButton(query,dry,R){
+  const btns=vmButtons();
+  const r=vmBest(query,btns,b=>b.label);
+  const rAria=vmBest(query,btns,b=>b.aria||"");
+  const cand=(rAria.score>r.score)?rAria:r;
+  if(!cand.best||cand.score<45)return null;
+  const ties=cand.ties.filter(b=>b.label===cand.best.label);
+  if(ties.length>1&&cand.score<100){
+    vmLastButtons=ties;
+    if(!dry)pending={type:"voicePick",items:ties.map(b=>({label:b.label,id:b.el.id||""}))};
+    return R("Ci sono "+ties.length+" pulsanti «"+cand.best.label+"» qui, Cristian. Dimmi il numero:\n"+
+      ties.map((b,i)=>(i+1)+". "+b.label+(b.inPanel?" (in questa sezione)":"")).join("\n")+
+      "\nOppure dì «annulla».");
+  }
+  const b=cand.best;
+  if(dry)return R("Premo il pulsante «"+b.label+"»"+(b.inPanel?" di questa sezione":"")+", Cristian.");
+  vmFlash(b.el);
+  b.el.click();
+  return R("Premuto «"+b.label+"», Cristian."+
+    (vmSheetOpen()?" Sei nella sezione «"+vmPanelTitle()+"»: «leggi il modulo» o «compila il modulo» quando vuoi.":""));
+}
+function vmAskField(state){
+  const el=state.queue[state.idx];
+  const label=vmLabelFor(el),kind=vmFieldKind(el);
+  const cur=vmFieldValueText(el);
+  let hint="";
+  if(kind==="menu")hint=" Scelte: "+Array.from(el.options).map(o=>o.text.trim()).join(", ")+".";
+  else if(kind==="spunta")hint=" Dimmi sì o no.";
+  else if(kind==="ora")hint=" Dimmela così: «18 e 30».";
+  else if(kind==="data")hint=" Dimmela così: «domani» o «22 dicembre».";
+  else if(kind==="numero"||kind==="cursore")hint=" Mi serve un numero.";
+  return "Campo "+(state.idx+1)+" di "+state.queue.length+": «"+label+"» ("+kind+
+    (cur&&cur!=="vuoto"?", ora: "+cur:"")+
+    "). Dimmelo, oppure «salta», «fine» o «annulla»."+hint;
+}
+function vmStartFill(all,dry,R){
+  if(!vmSheetOpen())
+    return R("Nessuna sezione aperta, Cristian. Dì prima «apri sezione …» — per esempio «apri sezione calendario» — e poi «compila il modulo»: te lo chiedo campo per campo.");
+  const fields=vmFields().filter(el=>!["codice","file"].includes(vmFieldKind(el)));
+  const skipped=vmFields().filter(el=>["codice","file"].includes(vmFieldKind(el)));
+  if(!fields.length)
+    return R("In questa sezione («"+vmPanelTitle()+"») non ci sono campi compilabili a voce, Cristian."+
+      (skipped.length?" Restano al tocco: "+skipped.map(el=>vmLabelFor(el)+" ("+vmFieldKind(el)+")").join(", ")+".":"")+
+      " I pulsanti li premi con «premi …».");
+  const empty=fields.filter(el=>vmFieldKind(el)==="spunta"?!el.checked:!String(el.value||"").trim());
+  const queue=all||!empty.length?fields:empty;
+  if(dry)
+    return R("Ti compilo il modulo «"+vmPanelTitle()+"» a voce: "+queue.length+" campo/i ("+
+      queue.map(el=>vmLabelFor(el)).join(", ")+"), uno alla volta. «Salta» per saltare, «fine» per chiudere.");
+  pending={type:"voiceForm",queue:queue,idx:0,done:[]};
+  return R("Compiliamo «"+vmPanelTitle()+"» parlando, Cristian: "+queue.length+" campo/i."+
+    (skipped.length?" Salto da solo "+skipped.map(el=>vmLabelFor(el)).join(", ")+" (codici e file restano al tocco).":"")+
+    "\n"+vmAskField(pending));
+}
+function vmFinishFill(state,R){
+  const btns=vmButtons().filter(b=>b.inPanel&&b.n!=="chiudi");
+  const hot=btns.filter(b=>b.hot);
+  const show=(hot.length?hot:btns).slice(0,6);
+  pending=null;
+  return R("Modulo compilato a voce, Cristian."+
+    (state.done.length?"\n"+state.done.map(d=>"• "+d).join("\n"):" Niente cambiato.")+
+    (show.length?"\nPer confermare dì «premi "+show[0].label.toLowerCase()+"»"+
+      (show.length>1?", oppure: "+show.slice(1).map(b=>"«premi "+b.label.toLowerCase()+"»").join(", "):"")+"."
+      :"")+
+    "\n«Leggi il modulo» per ricontrollare, «chiudi sezione» per uscire.");
+}
+function vmPendingHandle(text,n,dry,R){
+  if(pending&&pending.type==="voicePick"){
+    if(/^(annulla|lascia|niente|no)$/.test(n)){pending=null;return R("Va bene, Cristian: non premo niente.");}
+    const ord={primo:1,secondo:2,terzo:3,quarto:4,quinto:5,sesto:6};
+    let idx=null;
+    const m=n.match(/\d+/);
+    if(m)idx=+m[0]-1;
+    else for(const k in ord)if(n.indexOf(k)>=0)idx=ord[k]-1;
+    if(idx===null){const v=vmNumber(n);if(v!==null)idx=v-1;}
+    const item=idx!==null?vmLastButtons[idx]:null;
+    if(!item)return R("Dimmi il numero del pulsante, Cristian: da 1 a "+vmLastButtons.length+", oppure «annulla».");
+    pending=null;
+    if(dry)return R("Premo il pulsante numero "+(idx+1)+": «"+item.label+"».");
+    vmFlash(item.el);item.el.click();
+    return R("Premuto «"+item.label+"», Cristian.");
+  }
+  if(pending&&pending.type==="voiceForm"){
+    const state=pending;
+    if(/^(annulla|lascia stare|stop modulo)$/.test(n)){
+      pending=null;
+      return R("Compilazione fermata, Cristian. I campi già detti restano scritti"+
+        (state.done.length?":\n"+state.done.map(d=>"• "+d).join("\n"):"")+
+        ".\n«Compila il modulo» per riprendere, «chiudi sezione» per uscire.");
+    }
+    if(/^(fine|basta|ho finito|finito|chiudi modulo)$/.test(n))return vmFinishFill(state,R);
+    if(/^(chiudi|chiudi sezione|chiudi pannello|torna indietro)$/.test(n)){
+      pending=null;if(!dry)hideSheet();
+      return R("Sezione chiusa, Cristian. I campi già detti restano scritti nel modulo finché non lo riapri.");
+    }
+    const pm=text.match(/^(?:premi|tocca|clicca|seleziona)\s+(?:il\s+|la\s+|lo\s+)?(?:pulsante\s+|tasto\s+|bottone\s+)?(.+)$/i);
+    if(pm){pending=null;const out=vmPressButton(pm[1].trim(),dry,R);
+      if(out)return out;
+      pending=state;
+      return R("Quel pulsante non lo trovo qui, Cristian. "+vmAskField(state));}
+    if(/^(ripeti|cosa|che campo|dove siamo)$/.test(n))return R(vmAskField(state));
+    if(/^(salta|avanti|prossimo|prossimo campo|passa)$/.test(n)){
+      state.idx++;
+      if(state.idx>=state.queue.length)return vmFinishFill(state,R);
+      return R("Saltato. "+vmAskField(state));
+    }
+    const el=state.queue[state.idx];
+    if(!el||!document.contains(el)){pending=null;
+      return R("Il modulo è cambiato sotto di me, Cristian: riaprilo con «apri sezione …» e dì «compila il modulo».");}
+    const res=vmSetField(el,text);
+    if(!res.ok)return R(res.msg+"\n"+vmAskField(state));
+    state.done.push(res.msg.replace(/\.$/,""));
+    state.idx++;
+    if(state.idx>=state.queue.length)return vmFinishFill(state,R);
+    return R(res.msg+"\n"+vmAskField(state));
+  }
+  return null;
+}
+async function voiceModuleHandle(text,n,dry,R){
+  let m;
+  /* elenco sezioni / aiuto moduli */
+  if(/^(quali|che|elenco|lista|mostrami|dimmi)?\s*(sezioni|moduli|pannelli)( ci sono| hai| di jarvis)?$/.test(n)||
+     /^(sezioni a voce|moduli a voce|comandi moduli|cosa posso fare parlando|cosa posso fare a voce|tutto a voce|parita vocale)$/.test(n))
+    return R(vmSectionsText());
+  /* apertura esplicita di una sezione/modulo/pannello */
+  if((m=text.match(/^(?:apri|vai|mostra|mostrami|portami|entra|passa)\s+(?:a\s+|alla\s+|al\s+|nel\s+|nella\s+|nelle\s+|in\s+)?(?:la\s+|le\s+|il\s+|lo\s+|i\s+|gli\s+)?(?:sezione|modulo|pannello|scheda)\s+(.+)$/i))||
+     (m=text.match(/^(?:sezione|modulo|pannello|scheda)\s+(.+)$/i))){
+    const sec=vmFindSection(m[1],false);
+    if(sec)return vmOpenSection(sec,dry,R);
+    return R("Non ho una sezione «"+m[1].trim()+"», Cristian.\n"+vmSectionsText());
+  }
+  /* apertura diretta: «apri impostazioni», «vai alla settimana» */
+  if((m=text.match(/^(?:apri|vai|portami|passa)\s+(?:a\s+|alla\s+|al\s+|nel\s+|nella\s+|nelle\s+|in\s+)?(.+)$/i))){
+    const sec=vmFindSection(m[1],true);
+    if(sec&&norm(m[1]).split(" ").length<=4)return vmOpenSection(sec,dry,R);
+  }
+  /* chiusura sezione */
+  if(/^(chiudi|nascondi)\s+(la\s+|il\s+)?(sezione|modulo|pannello|scheda)$/.test(n)||
+     (vmSheetOpen()&&/^(chiudi|torna indietro|indietro|esci)$/.test(n))){
+    if(!vmSheetOpen())return R("Nessuna sezione aperta da chiudere, Cristian.");
+    if(!dry)hideSheet();
+    return R("Sezione chiusa, Cristian. Dimmi pure.");
+  }
+  /* lettura della sezione aperta */
+  if(/^(leggi|descrivi|mostrami|dimmi)\s+(il\s+|la\s+)?(modulo|pannello|sezione|scheda)( aperto| aperta)?$/.test(n)||
+     /^cosa c e in (questa|questo) (sezione|modulo|pannello)$/.test(n)){
+    if(!vmSheetOpen())
+      return R("Nessuna sezione aperta, Cristian. «Quali sezioni ci sono» per l'elenco, poi «apri sezione …» e te la leggo tutta.");
+    return R(vmPanelSummary());
+  }
+  if(/^(quali|che|elenco|lista)\s+(campi|pulsanti|bottoni|tasti)( ci sono| ha| hai)?( qui| in questa sezione| nel modulo)?$/.test(n)){
+    if(!vmSheetOpen())
+      return R("Apri prima una sezione, Cristian: «apri sezione calendario», poi «quali campi ci sono».");
+    if(/\bcampi\b/.test(n)){
+      const f=vmFields();
+      return R(f.length?"Campi di «"+vmPanelTitle()+"», Cristian:\n"+
+        f.map((el,i)=>(i+1)+". "+vmLabelFor(el)+" ("+vmFieldKind(el)+"): "+vmFieldValueText(el)).join("\n")+
+        "\n«Compila il modulo» e te li chiedo uno alla volta."
+        :"Nessun campo in «"+vmPanelTitle()+"», Cristian.");
+    }
+    const b=vmButtons().filter(x=>x.inPanel);
+    vmLastButtons=b;
+    return R(b.length?"Pulsanti di «"+vmPanelTitle()+"», Cristian:\n"+
+      b.map((x,i)=>(i+1)+". "+x.label).join("\n")+
+      "\nDì «premi» e il nome, oppure «premi il numero 2»."
+      :"Nessun pulsante in «"+vmPanelTitle()+"», Cristian.");
+  }
+  /* compilazione guidata */
+  if(/^(compila|riempi|completa)\s+(il\s+|questo\s+|tutto\s+il\s+)?(modulo|pannello|sezione|scheda)( a voce| parlando)?$/.test(n)||
+     /^(compila|riempi)\s+tutto( a voce)?$/.test(n)||
+     /^guidami (nel|a compilare il) modulo$/.test(n))
+    return vmStartFill(/\btutto\b/.test(n),dry,R);
+  /* riempimento diretto di un campo */
+  let fieldName=null,fieldValue=null;
+  if((m=text.match(/^campo\s+(.+?)\s*[:=]\s*(.+)$/i))){fieldName=m[1];fieldValue=m[2];}
+  else if((m=text.match(/^(?:metti|scrivi|inserisci)\s+(.+?)\s+nel campo\s+(.+)$/i))){fieldValue=m[1];fieldName=m[2];}
+  else if((m=text.match(/^(?:imposta|segna)\s+(?:il campo\s+|campo\s+)?(.+?)\s+(?:a|su|come)\s+(.+)$/i))&&vmSheetOpen()){fieldName=m[1];fieldValue=m[2];}
+  if(fieldName!==null){
+    if(!vmSheetOpen())
+      return R("Per scrivere nel campo «"+fieldName.trim()+"» apro prima la sua sezione, Cristian: dì «apri sezione …» e poi ridimmelo. «Quali sezioni ci sono» per l'elenco.");
+    const fields=vmFields();
+    const r=vmBest(fieldName,fields,el=>vmLabelFor(el));
+    if(!r.best||r.score<40)
+      return R("In «"+vmPanelTitle()+"» non trovo il campo «"+fieldName.trim()+"», Cristian. I campi sono: "+
+        fields.map(el=>vmLabelFor(el)).join(", ")+".");
+    if(dry)return R("Scrivo «"+fieldValue.trim()+"» nel campo «"+vmLabelFor(r.best)+"» di «"+vmPanelTitle()+"».");
+    const res=vmSetField(r.best,fieldValue);
+    return R(res.ok?res.msg+" «Premi …» per confermare, o «compila il modulo» per il resto.":res.msg);
+  }
+  /* svuota un campo */
+  if((m=text.match(/^(?:svuota|cancella|pulisci)\s+(?:il\s+)?campo\s+(.+)$/i))){
+    if(!vmSheetOpen())return R("Nessuna sezione aperta, Cristian: apri prima la sezione del campo.");
+    const r=vmBest(m[1],vmFields(),el=>vmLabelFor(el));
+    if(!r.best||r.score<40)return R("Quel campo non lo trovo in «"+vmPanelTitle()+"», Cristian.");
+    if(vmFieldKind(r.best)==="codice")return R("Il campo «"+vmLabelFor(r.best)+"» è un codice: lo rimuovi tu col pulsante nella sezione, non a voce.");
+    if(!dry){r.best.value="";try{r.best.dispatchEvent(new Event("input",{bubbles:true}));
+      r.best.dispatchEvent(new Event("change",{bubbles:true}));}catch(e){}vmFlash(r.best);}
+    return R("Campo «"+vmLabelFor(r.best)+"» svuotato, Cristian.");
+  }
+  /* scelta in un menu / spunta */
+  if((m=text.match(/^(?:scegli|seleziona)\s+(.+)$/i))&&vmSheetOpen()){
+    const selects=vmFields().filter(el=>el.tagName==="SELECT");
+    for(const sel of selects){
+      const opts=Array.from(sel.options).map(o=>({el:o,label:o.text.trim()}));
+      const r=vmBest(m[1],opts,o=>o.label);
+      if(r.best&&r.score>=55){
+        if(dry)return R("Scelgo «"+r.best.label+"» nel menu «"+vmLabelFor(sel)+"».");
+        const res=vmSetField(sel,r.best.label);
+        return R(res.msg);
+      }
+    }
+    const pressed=vmPressButton(m[1].trim(),dry,R);
+    if(pressed)return pressed;
+  }
+  if((m=text.match(/^(attiva|disattiva|spunta|togli la spunta a|accendi|spegni)\s+(.+)$/i))&&vmSheetOpen()){
+    const checks=vmFields().filter(el=>vmFieldKind(el)==="spunta");
+    const r=vmBest(m[2],checks,el=>vmLabelFor(el));
+    if(r.best&&r.score>=45){
+      const on=/^(attiva|spunta|accendi)$/i.test(m[1]);
+      if(dry)return R((on?"Attivo":"Spengo")+" «"+vmLabelFor(r.best)+"», Cristian.");
+      const res=vmSetField(r.best,on?"sì":"no");
+      return R(res.msg);
+    }
+  }
+  /* pressione pulsante per nome o numero */
+  if((m=text.match(/^(?:premi|tocca|clicca|schiaccia|pigia)\s+(?:il\s+|la\s+|lo\s+)?(?:pulsante\s+|tasto\s+|bottone\s+)?(.+)$/i))){
+    const q=m[1].trim();
+    const numM=norm(q).match(/^(?:numero\s+)?(\d{1,2})$/);
+    if(numM&&vmLastButtons.length){
+      const item=vmLastButtons[+numM[1]-1];
+      if(item){
+        if(dry)return R("Premo il pulsante numero "+numM[1]+": «"+item.label+"».");
+        vmFlash(item.el);item.el.click();
+        return R("Premuto «"+item.label+"», Cristian.");
+      }
+    }
+    const out=vmPressButton(q,dry,R);
+    if(out)return out;
+    if(vmSheetOpen())
+      return R("In «"+vmPanelTitle()+"» non trovo un pulsante «"+q+"», Cristian. «Quali pulsanti ci sono» e te li elenco numerati.");
+    return null; /* fuori dai moduli: «clicca su…» resta il discorso onesto sui siti */
+  }
+  /* nome esatto di un pulsante della sezione aperta: lo premo */
+  if(vmSheetOpen()&&n.split(" ").length<=5&&!/^(si|no|ok|grazie|ciao|annulla|fine|salta)$/.test(n)){
+    const inPanel=vmButtons().filter(b=>b.inPanel&&b.n===n&&b.n!=="chiudi");
+    if(inPanel.length===1){
+      if(dry)return R("Premo «"+inPanel[0].label+"» in «"+vmPanelTitle()+"», Cristian.");
+      vmFlash(inPanel[0].el);inPanel[0].el.click();
+      return R("Premuto «"+inPanel[0].label+"», Cristian.");
+    }
+  }
+  return null;
+}
+
 async function handleCore(raw,opts){
   opts=opts||{};const dry=!!opts.dry;
   let text=String(raw||"").trim();if(!text)return "";
   let n=norm(text);convo.turns++;observeUser(text,n);
   const R=(t,a)=>reply(t,a,{dry:dry,silent:!!opts.quiet});
+  if(pending&&(pending.type==="voiceForm"||pending.type==="voicePick")){
+    const vmOut=vmPendingHandle(text,n,dry,R);
+    if(vmOut!==null&&vmOut!==undefined)return vmOut;
+  }
 
   if(pending&&pending.type==="number"){
     const num=cleanNum(text);
@@ -15804,6 +16377,8 @@ async function handleCore(raw,opts){
   let core=coreText(text);
   if(!core)return R(varied("dimmi",["Dimmi, Cristian. Sono in ascolto.","Eccomi, Cristian. Dimmi pure.","Presente. Che facciamo?"]));
   let cn=norm(core);
+  const vm=await voiceModuleHandle(core,cn,dry,R);
+  if(vm!==null&&vm!==undefined)return vm;
   const fresh=await newHandle(core,cn,dry,R);
   if(fresh!==null&&fresh!==undefined)return fresh;
   if(isInfoQuestion(core,cn))return answerQuestion(core,cn,dry,R);
@@ -16094,7 +16669,7 @@ function dataRestore(json){
   if(typeof applyDeviceMode==="function")applyDeviceMode();
   pending=null;
 }
-const MULTI_START=/^(programma missione|missioni programmate|centro operativo|battito dispositivi|wake on lan|gesti a distanza|calibra gesti|voce jarvis|aggiungi evento|calendario|eventi di|automatizza|le mie automazioni|backup|fai backup|cerca nella memoria|cerca ovunque|prepara email|scrivi email|bozze email|prova voce|stato voce|stato alexa|diario|sul pc|nel pc|metti in coda|coda pc|avvisami|chiamami|ho mangiato|ho bevuto|quante calorie|calorie di oggi|cerca prodotto|quanto costa|portami|cerca .* vicino a me|approvazioni|nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|detta|scrivi|volume|minimizza|massimizza|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|ordina|glovo|carrello|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
+const MULTI_START=/^(apri sezione|sezione|modulo|compila il modulo|leggi il modulo|chiudi sezione|campo|premi|programma missione|missioni programmate|centro operativo|battito dispositivi|wake on lan|gesti a distanza|calibra gesti|voce jarvis|aggiungi evento|calendario|eventi di|automatizza|le mie automazioni|backup|fai backup|cerca nella memoria|cerca ovunque|prepara email|scrivi email|bozze email|prova voce|stato voce|stato alexa|diario|sul pc|nel pc|metti in coda|coda pc|avvisami|chiamami|ho mangiato|ho bevuto|quante calorie|calorie di oggi|cerca prodotto|quanto costa|portami|cerca .* vicino a me|approvazioni|nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|detta|scrivi|volume|minimizza|massimizza|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|ordina|glovo|carrello|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
 async function handle(raw,opts){
   opts=opts||{};const dry=!!opts.dry;
   const text=String(raw||"").trim();if(!text)return "";
@@ -17634,8 +18209,8 @@ async function studioHandle(text,n,dry,R){
 
 
 /* ---------- pannelli: note, casa, impostazioni ---------- */
-function showSheet(html){$("card").innerHTML=html;$("sheet").classList.add("on");}
-function hideSheet(){$("sheet").classList.remove("on");}
+function showSheet(html){$("card").innerHTML=html;$("sheet").classList.add("on");document.body.classList.add("sheet-open");}
+function hideSheet(){$("sheet").classList.remove("on");document.body.classList.remove("sheet-open");}
 const closeBtn='<button class="btn x" type="button" onclick="hideSheet()">CHIUDI</button>';
 function showNotes(){
   showSheet(closeBtn+"<h2>NOTE</h2>"+
@@ -18014,7 +18589,7 @@ pcInit();islandInit();hubInit();glovoInit();applyDeviceMode();requestAnimationFr
 console.log("[JARVIS] assistente giornaliero · dispositivo="+(cfg.device||"telefono")+" · modoPC="+pcMode()+" · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;},skillTests:async function(s){return runSkillTests(validateSkill(s));},runSkill:function(s,inputs){return runSkill(validateSkill(s),inputs);},extractNumbers:extractNumbers,matchSkill:function(t){return matchSkill(norm(coreText(t)));},looksComputable:function(t){return looksComputable(coreText(t),norm(coreText(t)));},browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg,extractToken:tgExtractToken,pairCodeFromText:tgPairCodeFromText,botURL:tgBotURL};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},scuola:function(){return scuola;},soldi:function(){return soldi;},checkWeek:checkWeek,air:function(){return{on:airOn,color:airColor,eraser:airEraser,hands:airHandsOk};},setAir:setAir,airHand:airHand,airClear:airClear,
+window.__jarvis={build:BUILD_MARK,handle:handle,voiceModules:{sections:function(){return VM_SECTIONS.map(s=>s.name);},panelOpen:vmSheetOpen,panelTitle:vmPanelTitle,fields:function(){return vmFields().map(el=>({label:vmLabelFor(el),kind:vmFieldKind(el),value:vmFieldValueText(el)}));},buttons:function(){return vmButtons().map(b=>b.label);}},skills:function(){return skills;},skillTests:async function(s){return runSkillTests(validateSkill(s));},runSkill:function(s,inputs){return runSkill(validateSkill(s),inputs);},extractNumbers:extractNumbers,matchSkill:function(t){return matchSkill(norm(coreText(t)));},looksComputable:function(t){return looksComputable(coreText(t),norm(coreText(t)));},browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg,extractToken:tgExtractToken,pairCodeFromText:tgPairCodeFromText,botURL:tgBotURL};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},scuola:function(){return scuola;},soldi:function(){return soldi;},checkWeek:checkWeek,air:function(){return{on:airOn,color:airColor,eraser:airEraser,hands:airHandsOk};},setAir:setAir,airHand:airHand,airClear:airClear,
   fx:function(){return{mode:fxMode,name:FX_MODES[fxMode],hand:!!fxHand,face:!!fxFace};},setFx:setFx,
   whatsapp:function(phone,text){return openWhatsApp(true,phone,text);},
   glovo:{orders:function(){return glovoOrders;},active:glovoActive,parse:glovoParseOrder,
