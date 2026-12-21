@@ -41,8 +41,8 @@ nav{margin-left:auto;display:flex;gap:7px}
 .msg.me{align-self:flex-end;background:rgba(245,158,11,.16);border:1px solid var(--line2);border-bottom-right-radius:5px}
 .msg.jv{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
 .msg .acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-#chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
-.chip{appearance:none;border:1px solid var(--line);background:rgba(6,34,54,.55);color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:600;font-size:14px;padding:7px 13px;border-radius:999px;cursor:pointer;min-height:36px}
+#chips{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center}
+.chip{appearance:none;border:1px solid var(--line);background:rgba(6,34,54,.55);color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:600;font-size:13px;padding:5px 11px;border-radius:999px;cursor:pointer;min-height:30px;white-space:nowrap}
 .chip:hover{color:var(--tx);border-color:var(--cy)}
 form#bar{display:flex;gap:8px;align-items:center}
 #inp{flex:1;min-width:0;background:rgba(3,18,32,.9);border:1px solid var(--line);border-radius:999px;color:var(--tx);font-family:Rajdhani,sans-serif;font-size:17px;padding:13px 18px;outline:none}
@@ -264,11 +264,6 @@ body[data-mood="listening"] #hint{color:var(--cy)}
     <button class="chip" type="button" data-say="Tutto bene?">Tutto bene?</button>
     <button class="chip" type="button" data-say="Briefing">Briefing</button>
     <button class="chip" type="button" data-say="La mia settimana">Settimana</button>
-    <button class="chip" type="button" data-say="Collegamenti">Telefono · PC · Alexa</button>
-    <button class="chip" type="button" data-say="Cosa può fare l'agente PC">Agente PC · controllo totale</button>
-    <button class="chip" type="button" data-say="Studio creativo">Studio creativo · immagini, video, luce</button>
-    <button class="chip" type="button" data-say="Preparami due Happy Meal del McDonald's su Glovo">Glovo · 2 Happy Meal</button>
-    <button class="chip" type="button" data-say="Migliorati">Migliorati</button>
   </div>
   <form id="bar">
     <button class="round" id="micbtn" type="button" aria-label="Parla con Jarvis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
