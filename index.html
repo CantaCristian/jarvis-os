@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-21-auto-adattamento">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera, posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
+<meta name="jarvis-build" content="2026-12-21-disegno-in-aria">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,9 +78,17 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
 #cam{position:fixed;inset:0;background:#000;z-index:40;display:none}
 #cam.on{display:block}
 #cam video{width:100%;height:100%;object-fit:cover;transform-origin:center}
-#camhud{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:8px;align-items:center}
-#camlabel{font-family:"Share Tech Mono",monospace;font-size:12.5px;color:#dff6ff;background:rgba(1,10,20,.72);border:1px solid var(--line);border-radius:999px;padding:8px 13px}
-#camhud .btn{margin-left:auto;background:rgba(1,10,20,.8)}
+#camhud{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:2}
+#camlabel{font-family:"Share Tech Mono",monospace;font-size:12.5px;color:#dff6ff;background:rgba(1,10,20,.72);border:1px solid var(--line);border-radius:999px;padding:8px 13px;flex:1 1 150px}
+#camhud .btn{background:rgba(1,10,20,.8)}
+#aircv{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#cam.air #aircv{pointer-events:auto;touch-action:none}
+#airdot{position:absolute;z-index:2;width:22px;height:22px;border:2px solid var(--cy);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;display:none;box-shadow:0 0 12px rgba(34,211,238,.8)}
+#airbar{position:absolute;left:10px;right:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:2;display:none;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:rgba(1,10,20,.78);border:1px solid var(--line);border-radius:18px;padding:10px}
+#airbar.on{display:flex}
+#airbar .sw{appearance:none;width:36px;height:36px;border-radius:50%;border:2px solid rgba(215,243,255,.35);cursor:pointer;flex:none;padding:0}
+#airbar .sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(34,211,238,.7),0 0 14px rgba(34,211,238,.65)}
+#airbar .btn{background:rgba(1,10,20,.85)}
 .dev{border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px;background:rgba(6,34,54,.45)}
 .dev h3{margin:0 0 5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .pill{font-family:"Share Tech Mono",monospace;font-size:11px;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim);text-transform:none}
@@ -128,7 +136,22 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
 <div class="sheet" id="sheet"><div class="card" id="card"></div></div>
 <div id="cam">
   <video id="camv" playsinline muted autoplay></video>
-  <div id="camhud"><span id="camlabel">camera</span><button class="btn" id="camshot" type="button">FOTO</button><button class="btn" id="camread" type="button">LEGGI TESTO</button><button class="btn" id="camflip" type="button">GIRA</button><button class="btn" id="camclose" type="button">CHIUDI</button></div>
+  <canvas id="aircv" aria-label="Disegno in aria sopra la camera"></canvas>
+  <div id="airdot"></div>
+  <div id="camhud"><span id="camlabel">camera</span><button class="btn" id="camdraw" type="button">DISEGNA</button><button class="btn" id="camshot" type="button">FOTO</button><button class="btn" id="camread" type="button">LEGGI TESTO</button><button class="btn" id="camflip" type="button">GIRA</button><button class="btn" id="camclose" type="button">CHIUDI</button></div>
+  <div id="airbar" aria-label="Strumenti disegno in aria">
+    <button class="sw on" type="button" data-c="#22d3ee" style="background:#22d3ee" aria-label="Penna ciano"></button>
+    <button class="sw" type="button" data-c="#ff7a00" style="background:#ff7a00" aria-label="Penna arancione"></button>
+    <button class="sw" type="button" data-c="#34d399" style="background:#34d399" aria-label="Penna verde"></button>
+    <button class="sw" type="button" data-c="#fb7185" style="background:#fb7185" aria-label="Penna rosa"></button>
+    <button class="sw" type="button" data-c="#facc15" style="background:#facc15" aria-label="Penna gialla"></button>
+    <button class="sw" type="button" data-c="#ffffff" style="background:#ffffff" aria-label="Penna bianca"></button>
+    <button class="sw" type="button" data-c="#ef4444" style="background:#ef4444" aria-label="Penna rossa"></button>
+    <button class="sw" type="button" data-c="#3b82f6" style="background:#3b82f6" aria-label="Penna blu"></button>
+    <button class="btn" id="airerase" type="button">GOMMA</button>
+    <button class="btn" id="airclear" type="button">CANCELLA</button>
+    <button class="btn hot" id="airsave" type="button">SALVA</button>
+  </div>
 </div>
 
 <script>
@@ -1780,7 +1803,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21-continuo-ascolto";
+const BUILD_MARK="2026-12-21-disegno-in-aria";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -3022,7 +3045,7 @@ function isInfoQuestion(core,cn){
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(apri|accedi|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia)\b/;
+const COMMAND_START=/^(apri|accedi|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia|disegna|scrivi in aria|air writing|penna|gomma|salva disegno)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -5114,6 +5137,34 @@ async function powerHandle(text,n,dry,R){
       return R("Torcia "+(camTorch?"accesa":"spenta")+", Cristian.");
     }catch(e){return R("La torcia da questa pagina il telefono non me la lascia comandare, Cristian: la accendi dal Centro di Controllo. Non fingo un interruttore che non ho.");}
   }
+  if(/^(disegna in aria|scrivi in aria|air writing|disegno in aria|apri (il )?disegno( in aria)?|penna in aria)$/.test(tn)){
+    if(dry)return R("Apro la camera in air writing: indice alzato da solo disegna in aria, indice+medio ferma il tratto; sotto colori, gomma, cancella e salva. Camera frontale specchiata come uno specchio.");
+    const ok=await openAir();if(!ok)return "";
+    return R("Air writing attivo, Cristian: alza solo l'indice davanti alla camera e muovilo per disegnare; alza anche il medio per fermare il tratto. Sotto trovi colori, GOMMA, CANCELLA e SALVA. Se la mano non viene vista, disegna col dito sullo schermo.");
+  }
+  if(/^(chiudi|fine|esci dal|ferma) (il )?disegno( in aria)?$/.test(tn)||tn==="fine air writing"){
+    if(dry)return R("Chiudo l'air writing e torno alla camera normale con pinza per zoomare; il disegno resta finché non lo cancelli.");
+    if(airOn)setAir(false);
+    return R("Air writing chiuso, Cristian: camera normale, pinza per zoomare. Il disegno resta sul suo livello: riapri DISEGNA e lo ritrovi, CANCELLA lo azzera.");
+  }
+  if(/^(cancella|pulisci) (il )?disegno$/.test(tn)){
+    if(dry)return R("Cancello tutto il disegno in aria, senza toccare altro.");
+    airClear();return R("Disegno cancellato, Cristian: foglio in aria pulito.");
+  }
+  if(/^(salva|scarica) (il )?disegno$/.test(tn))return saveAirDrawing(dry,R);
+  if(m=tn.match(/^(?:penna|colore|disegna in|scrivi in) (ciano|azzurr[oa]|arancione|verde|rosa|giall[oa]|bianc[oa]|ross[oa]|blu)$/)){
+    const cname=m[1].replace(/rossa$/,"rosso").replace(/gialla$/,"giallo")
+      .replace(/bianca$/,"bianco").replace(/^azzurr[oa]$/,"ciano");
+    const c=AIR_COLORS.find(x=>x[0]===cname);
+    if(dry)return R("Metto la penna in aria di colore "+m[1]+".");
+    if(c)airSetColor(c[1]);
+    return R("Penna "+m[1]+", Cristian: indice alzato e disegni in aria.");
+  }
+  if(/^(gomma|usa la gomma|gomma in aria)$/.test(tn)){
+    if(dry)return R("Metto la gomma in aria: indice alzato da solo cancella il tratto dove passi.");
+    airEraser=true;airSyncBar();
+    return R("Gomma attiva, Cristian: indice alzato da solo e passi sopra il tratto per cancellarlo. Tocca un colore per tornare a disegnare.");
+  }
   /* --- batteria e rete veri --- */
   if(/^(batteria|quanta batteria|livello batteria|carica del telefono)$/.test(tn)){
     if(dry)return R("Controllo la batteria vera se il browser me la lascia leggere; su iPhone spesso non la espone alle pagine e te lo dico chiaro.");
@@ -5980,7 +6031,8 @@ function initDaily(){
 
 /* ---------- camera e gesti: solo col permesso, zoom vero ---------- */
 let camStream=null,camZoom=1,gestureLoop=null,handsObj=null;
-function setZoom(z){camZoom=Math.max(1,Math.min(3.5,z));
+function setZoom(z){if(airOn){camZoom=1;airApplyView();return;}
+  camZoom=Math.max(1,Math.min(3.5,z));
   $("camv").style.transform="scale("+camZoom+")";
   $("camlabel").textContent="camera · zoom "+camZoom.toFixed(1)+"x";
   try{const tr=camStream&&camStream.getVideoTracks()[0];
@@ -5995,6 +6047,7 @@ async function openCamera(){
     $("camv").srcObject=camStream;$("cam").classList.add("on");setZoom(1);
     $("camlabel").textContent="camera · due dita per zoomare";
     loadGestures();
+    if(airOn){airResize();airApplyView();airLabel();}
     return true;
   }catch(e){
     reply("Camera non aperta: il permesso non c'è o è stato negato. Se vuoi, concedilo dal browser e dimmi «apri camera»: senza permesso non vedo niente, e non fingo di vedere.");
@@ -6002,6 +6055,7 @@ async function openCamera(){
   }
 }
 function closeCamera(){
+  if(airOn)setAir(false);
   $("cam").classList.remove("on");
   if(gestureLoop){cancelAnimationFrame(gestureLoop);gestureLoop=null;}
   if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
@@ -6014,7 +6068,9 @@ async function loadGestures(){
     handsObj=new window.Hands({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/"+f});
     handsObj.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.6});
     handsObj.onResults(r=>{
-      const lm=r.multiHandLandmarks&&r.multiHandLandmarks[0];if(!lm)return;
+      const lm=r.multiHandLandmarks&&r.multiHandLandmarks[0];
+      if(airOn){airHand(lm||null);return;}
+      if(!lm)return;
       const d=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y);
       const open=[8,12,16,20].every(i=>Math.hypot(lm[i].x-lm[0].x,lm[i].y-lm[0].y)>0.28);
       if(open&&d>0.16){setZoom(1);$("camlabel").textContent="mano aperta · zoom azzerato";}
@@ -6024,17 +6080,152 @@ async function loadGestures(){
       try{await handsObj.send({image:$("camv")});}catch(e){}
       gestureLoop=requestAnimationFrame(tick);};
     tick();
-    $("camlabel").textContent="camera · pinza per zoomare, mano aperta azzera";
+    if(airOn)airLabel();
+    else $("camlabel").textContent="camera · pinza per zoomare, mano aperta azzera";
   }catch(e){
-    $("camlabel").textContent="camera · gesti non disponibili qui, usa due dita per zoomare";
+    if(airOn){airHandsOk=false;airLabel();}
+    else $("camlabel").textContent="camera · gesti non disponibili qui, usa due dita per zoomare";
   }
 }
 (function pinch(){
   let startD=0,startZ=1;
   const el=$("cam");
-  el.addEventListener("touchstart",e=>{if(e.touches.length===2){startD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);startZ=camZoom;}},{passive:true});
-  el.addEventListener("touchmove",e=>{if(e.touches.length===2&&startD){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(startZ*d/startD);}},{passive:true});
-  el.addEventListener("wheel",e=>{setZoom(camZoom+(e.deltaY<0?0.15:-0.15));},{passive:true});
+  el.addEventListener("touchstart",e=>{if(airOn)return;if(e.touches.length===2){startD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);startZ=camZoom;}},{passive:true});
+  el.addEventListener("touchmove",e=>{if(airOn)return;if(e.touches.length===2&&startD){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(startZ*d/startD);}},{passive:true});
+  el.addEventListener("wheel",e=>{if(!airOn)setZoom(camZoom+(e.deltaY<0?0.15:-0.15));},{passive:true});
+})();
+/* ---------- air writing: disegnare in aria nella Vista Viva ----------
+   Indice alzato da solo = penna giù; indice+medio alzati (o pugno) = penna su.
+   Camera frontale specchiata come uno specchio, così il tratto segue la mano.
+   Il disegno vive su un canvas sopra il video: SALVA scarica foto+disegno
+   insieme. Se il tracciamento mani non parte, si disegna col dito sullo
+   schermo. Zoom e pinza restano fermi finché l'air writing è attivo. */
+let airOn=false,airColor="#22d3ee",airEraser=false,airPrev=null,airSmooth=null,airDrawing=false,airHandsOk=false;
+const AIR_COLORS=[["ciano","#22d3ee"],["arancione","#ff7a00"],["verde","#34d399"],["rosa","#fb7185"],
+  ["giallo","#facc15"],["bianco","#ffffff"],["rosso","#ef4444"],["blu","#3b82f6"]];
+function airMirror(){return camFacing==="user";}
+function airResize(){
+  const cv=$("aircv");if(!cv)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
+  if(cv.width===w&&cv.height===h)return;
+  const old=document.createElement("canvas");old.width=cv.width;old.height=cv.height;
+  if(cv.width)old.getContext("2d").drawImage(cv,0,0);
+  cv.width=w;cv.height=h;
+  if(old.width)cv.getContext("2d").drawImage(old,0,0,w,h);
+}
+function airLabel(){$("camlabel").textContent=airHandsOk
+  ?"air writing · indice alzato disegna, indice+medio ferma"
+  :"air writing · inquadra la mano, o disegna col dito sullo schermo";}
+function airApplyView(){$("camv").style.transform=airMirror()?"scaleX(-1)":"scale(1)";}
+function airSyncBar(){
+  document.querySelectorAll("#airbar .sw").forEach(b=>{
+    b.classList.toggle("on",!airEraser&&b.dataset.c===airColor);});
+  $("airerase").classList.toggle("hot",airEraser);
+  $("airdot").style.borderColor=airEraser?"#ffffff":airColor;
+}
+function setAir(on){
+  airOn=!!on;airPrev=null;airSmooth=null;airDrawing=false;
+  $("cam").classList.toggle("air",airOn);
+  $("airbar").classList.toggle("on",airOn);
+  $("camdraw").classList.toggle("hot",airOn);
+  $("airdot").style.display="none";
+  if(airOn){camZoom=1;airResize();airApplyView();airLabel();airSyncBar();}
+  else if(camStream){setZoom(1);
+    $("camlabel").textContent="camera · pinza per zoomare, mano aperta azzera";}
+}
+async function openAir(){
+  const ok=await openCamera();if(!ok)return false;
+  setAir(true);return true;
+}
+function airSetColor(c){airColor=c;airEraser=false;airSyncBar();}
+function airClear(){const cv=$("aircv");
+  cv.getContext("2d").clearRect(0,0,cv.width,cv.height);
+  airPrev=null;airSmooth=null;if(airOn)airLabel();}
+function airPoint(lm){
+  /* landmark normalizzato -> pixel schermo, tenendo conto del crop cover */
+  const v=$("camv"),vw=innerWidth,vh=innerHeight;
+  const iw=v.videoWidth||vw,ih=v.videoHeight||vh;
+  const sc=Math.max(vw/iw,vh/ih),dw=iw*sc,dh=ih*sc;
+  return{x:(vw-dw)/2+(airMirror()?1-lm.x:lm.x)*dw,y:(vh-dh)/2+lm.y*dh};
+}
+function airStrokeTo(p){
+  const cv=$("aircv"),ctx=cv.getContext("2d");
+  const dpr=cv.width/Math.max(1,innerWidth);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  if(airEraser){ctx.globalCompositeOperation="destination-out";
+    ctx.strokeStyle="rgba(0,0,0,1)";ctx.lineWidth=38*dpr;ctx.shadowBlur=0;}
+  else{ctx.globalCompositeOperation="source-over";
+    ctx.strokeStyle=airColor;ctx.lineWidth=6*dpr;
+    ctx.shadowColor=airColor;ctx.shadowBlur=10*dpr;}
+  if(!airPrev){
+    ctx.beginPath();ctx.arc(p.x*dpr,p.y*dpr,ctx.lineWidth/2,0,7);
+    ctx.fillStyle=ctx.strokeStyle;ctx.fill();
+  }else{
+    ctx.beginPath();ctx.moveTo(airPrev.x*dpr,airPrev.y*dpr);
+    ctx.lineTo(p.x*dpr,p.y*dpr);ctx.stroke();
+  }
+  ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;
+  airPrev=p;
+}
+function airHand(lm){
+  if(!lm){airPrev=null;airSmooth=null;airDrawing=false;
+    $("airdot").style.display="none";return;}
+  airHandsOk=true;
+  const up=(tip,pip)=>Math.hypot(lm[tip].x-lm[0].x,lm[tip].y-lm[0].y)>
+                      Math.hypot(lm[pip].x-lm[0].x,lm[pip].y-lm[0].y)+0.02;
+  const penDown=up(8,6)&&!up(12,10);
+  const raw=airPoint(lm[8]);
+  if(!airSmooth)airSmooth=raw;
+  airSmooth={x:airSmooth.x+(raw.x-airSmooth.x)*0.55,
+             y:airSmooth.y+(raw.y-airSmooth.y)*0.55};
+  const dot=$("airdot");dot.style.display="block";
+  dot.style.left=airSmooth.x+"px";dot.style.top=airSmooth.y+"px";
+  if(penDown){
+    if(!airDrawing){airDrawing=true;airPrev=null;
+      $("camlabel").textContent=airEraser?"gomma in aria":"sto disegnando in aria";}
+    if(!airPrev||Math.hypot(airSmooth.x-airPrev.x,airSmooth.y-airPrev.y)>2.5)
+      airStrokeTo({x:airSmooth.x,y:airSmooth.y});
+  }else if(airDrawing){airDrawing=false;airPrev=null;airLabel();}
+}
+async function saveAirDrawing(dry,R){
+  if(dry)return R("Salvo il disegno in aria: scarico un'immagine con la foto della camera e il disegno sopra, pronta da condividere.");
+  const ok=await openCamera();if(!ok)return "";
+  if(!airOn)setAir(true);
+  airResize();
+  const cv=$("aircv"),out=document.createElement("canvas");
+  out.width=cv.width;out.height=cv.height;
+  const ctx=out.getContext("2d"),v=$("camv");
+  const iw=v.videoWidth||out.width,ih=v.videoHeight||out.height;
+  const sc=Math.max(out.width/iw,out.height/ih),dw=iw*sc,dh=ih*sc;
+  ctx.fillStyle="#01050e";ctx.fillRect(0,0,out.width,out.height);
+  ctx.save();
+  if(airMirror()){ctx.translate(out.width,0);ctx.scale(-1,1);}
+  try{ctx.drawImage(v,(out.width-dw)/2,(out.height-dh)/2,dw,dh);}catch(e){}
+  ctx.restore();
+  ctx.drawImage(cv,0,0);
+  const url=out.toDataURL("image/png");
+  const dl=()=>{const a=document.createElement("a");a.href=url;a.download="jarvis-disegno.png";
+    document.body.appendChild(a);a.click();a.remove();};
+  dl();
+  return reply("Disegno salvato, Cristian: immagine scaricata con camera e tratto in aria insieme.",
+    [["SCARICA ANCORA",dl],
+     ["CONDIVIDI DISEGNO",async()=>{try{const blob=await(await fetch(url)).blob();
+       const f=new File([blob],"jarvis-disegno.png",{type:"image/png"});
+       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
+       else reply("Condivisione non disponibile qui: il disegno è già scaricato.");}catch(e){}}]]);
+}
+/* riserva vera: dito sullo schermo quando la mano non viene tracciata */
+(function airTouch(){
+  const cv=$("aircv");let down=false;
+  cv.addEventListener("pointerdown",e=>{if(!airOn)return;down=true;airPrev=null;
+    airStrokeTo({x:e.clientX,y:e.clientY});e.preventDefault();});
+  cv.addEventListener("pointermove",e=>{if(!airOn||!down)return;
+    airStrokeTo({x:e.clientX,y:e.clientY});e.preventDefault();});
+  const end=()=>{down=false;airPrev=null;};
+  cv.addEventListener("pointerup",end);
+  cv.addEventListener("pointercancel",end);
+  window.addEventListener("resize",()=>{if(airOn)airResize();});
 })();
 async function describeView(question){
   const ok=await openCamera();if(!ok)return "";
@@ -6480,7 +6671,7 @@ async function handle(raw,opts){
   if(/\b(apri|attiva|accendi) (la )?camera\b/.test(n)||n==="camera"){
     if(dry)return R("Apro la camera, col tuo permesso: pinza per zoomare, mano aperta azzera.");
     const ok=await openCamera();
-    return ok?R("Camera aperta. Pinza della mano per zoomare, mano aperta per azzerare, due dita se i gesti non partono.",null):"";
+    return ok?R("Camera aperta. Pinza della mano per zoomare, mano aperta per azzerare, due dita se i gesti non partono. Tocca DISEGNA (o dì «disegna in aria») per l'air writing col dito.",null):"";
   }
   let m;
   if((m=text.match(/^(?:apri|vai su|vai a|lancia|mostrami)\s+(.+)$/i))&&!INTERNAL_TARGET.test(norm(m[1]))){
@@ -6800,6 +6991,11 @@ $("camclose").onclick=closeCamera;
 $("camshot").onclick=()=>capturePhoto(false,(t,a)=>reply(t,a));
 $("camread").onclick=()=>describeView("Leggi tutto il testo visibile in questa immagine, parola per parola. Se non c'è testo, dillo.");
 $("camflip").onclick=()=>submitText("Gira camera");
+$("camdraw").onclick=async()=>{if(airOn)setAir(false);else await openAir();};
+document.querySelectorAll("#airbar .sw").forEach(b=>b.onclick=()=>airSetColor(b.dataset.c));
+$("airerase").onclick=()=>{airEraser=!airEraser;airSyncBar();airLabel();};
+$("airclear").onclick=()=>airClear();
+$("airsave").onclick=()=>saveAirDrawing(false,(t,a)=>reply(t,a));
 $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))hideSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideSheet();if(camStream)closeCamera();}});
 orbC.addEventListener("click",()=>{if(mood==="speaking")stopSpeak();else toggleListen();});
@@ -6808,7 +7004,7 @@ orbInit();requestAnimationFrame(orbDraw);readyStatus();initDaily();tgInit();
 console.log("[JARVIS] assistente giornaliero · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;},skillTests:async function(s){return runSkillTests(validateSkill(s));},runSkill:function(s,inputs){return runSkill(validateSkill(s),inputs);},extractNumbers:extractNumbers,matchSkill:function(t){return matchSkill(norm(coreText(t)));},looksComputable:function(t){return looksComputable(coreText(t),norm(coreText(t)));},browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg,extractToken:tgExtractToken,pairCodeFromText:tgPairCodeFromText,botURL:tgBotURL};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},scuola:function(){return scuola;},soldi:function(){return soldi;},checkWeek:checkWeek,
+window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;},skillTests:async function(s){return runSkillTests(validateSkill(s));},runSkill:function(s,inputs){return runSkill(validateSkill(s),inputs);},extractNumbers:extractNumbers,matchSkill:function(t){return matchSkill(norm(coreText(t)));},looksComputable:function(t){return looksComputable(coreText(t),norm(coreText(t)));},browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg,extractToken:tgExtractToken,pairCodeFromText:tgPairCodeFromText,botURL:tgBotURL};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},scuola:function(){return scuola;},soldi:function(){return soldi;},checkWeek:checkWeek,air:function(){return{on:airOn,color:airColor,eraser:airEraser,hands:airHandsOk};},setAir:setAir,airHand:airHand,airClear:airClear,
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -6862,7 +7058,7 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
       "Rimanda promemoria di 10 minuti","Concentrazione 25 minuti per 4 sessioni","Cronometro","Ferma cronometro",
       "Quando sono libero domani?","Meteo prossimi giorni a Roma","Sconto 30% su 80","Media di 7 8 9",
       "Quanti giorni mancano a Natale?","Lancia una moneta","Genera password","Crea qr di https://example.com",
-      "Scatta foto","Leggi il testo","Gira camera","Batteria","Rete","Statistiche studio","Ripasso di oggi",
+      "Scatta foto","Leggi il testo","Gira camera","Disegna in aria","Penna rossa","Gomma","Cancella disegno","Salva disegno","Chiudi disegno","Batteria","Rete","Statistiche studio","Ripasso di oggi",
       "Scarica le flashcard","Cerca nelle note: latte","Cosa ricordi su studio?","Esporta tutto","Importa dati",
       "Routine completa","Converti 10 pollici in cm","Playlist di Vasco Rossi su Spotify",
       "Apri Jarvis Browser","Jarvis Browser","Cerca informazioni sulla rivoluzione francese","Accedi al mio account Instagram","Apri il mio profilo TikTok","Portami su Gmail","Voglio cercare ricette facili","Come si usa Instagram?","Non aprire Instagram","Apri Instagram","Apri YouTube",
