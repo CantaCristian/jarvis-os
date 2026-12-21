@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-21-hub-coda-avvisi">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana. Da computer: barra flottante Windows in alto, modi Comando/Detta/Scrivi, dettatura pulita, comandi vocali sul PC nella finestra giusta, memoria e voce locali, offline-first e pacchetto Windows con barra sempre sopra le finestre. Sul telefono: Dynamic Island Jarvis con ascolto, timer, promemoria e azioni. Hub: controllo del computer da ovunque tramite coda compiti per il PC (a PC spento restano in coda finché si accende), avviso o chiamata Jarvis quando un compito è finito o per promemoria e timer (vera telefonata con numero VoIP), approvazione per i passi rischiosi, mappe con luoghi e distanze veri, contacalorie, cerca prodotti con prezzi dal vivo.">
+<meta name="jarvis-build" content="2026-12-21-scuola-briefing-approvazioni">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana. Da computer: barra flottante Windows in alto, modi Comando/Detta/Scrivi, dettatura pulita, comandi vocali sul PC nella finestra giusta, memoria e voce locali, offline-first e pacchetto Windows con barra sempre sopra le finestre. Sul telefono: Dynamic Island Jarvis con ascolto, timer, promemoria e azioni. Hub: controllo del computer da ovunque tramite coda compiti per il PC (a PC spento restano in coda finché si accende), avviso o chiamata Jarvis quando un compito è finito o per promemoria e timer (vera telefonata con numero VoIP), approvazione per i passi rischiosi, mappe con luoghi e distanze veri, contacalorie, cerca prodotti con prezzi dal vivo. Scuola Argo/DidUP in sola lettura dal PC hub (compiti, verifiche, voti, orario, bacheca, novità dal confronto snapshot; credenziali mai nella pagina), briefing mattina/sera su richiesta o opt-in a orario, centro approvazioni con registro azioni, memoria cosa sai di me modificabile, piano di studio 25/5 dai compiti veri.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -584,6 +584,8 @@ const TRUTH=
 "• leggo TUTTA la frase: un comando locale parte solo se la frase intera è quel comando. Domande, significati e «cerca sul web» vanno a Groq o a una ricerca vera e ti rispondo diretto, mai «ho trovato questo, clicca tu»\n"+
 "• gestisco la tua settimana in modo malleabile: mi aggiorni giorno per giorno e un cambio vale solo per quel giorno; un orario diventa fisso solo quando dici tu «fisso». Gli esempi che mi fai sono esempi: non li inserisco come tuoi orari. Imparo quanto ci metti a fare le attività e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
 "• aiuto studio da primo superiore: «piano di studio», «spiegami semplice…», «interrogami su…» una domanda alla volta con correzione e punteggio salvato, «riassumi: …», compiti passo passo, schema e flashcard salvate con ripasso a scadenza («ripasso flashcard»); traduttore, calcoli e conversioni, liste («aggiungi … alla lista della spesa»), nota vocale trascritta e riordinata, timer e pomodoro, «cosa devo fare oggi/domani», promemoria legati alla settimana («ricordami prima di… di…»), meteo di oggi e domani, briefing solo quando me lo chiedi tu\n"+
+"• riquadro Scuola Argo/DidUP in sola lettura: compiti, verifiche, voti, orario e bacheca quando il PC hub è collegato (snapshot dal ponte, novità dal confronto con quello prima, avvisi importanti evidenziati); senza collegamento vedi i dati segnati da te e te lo dico chiaro. Credenziali Argo solo sul PC hub, mai in questa pagina; niente giustificazioni o prenotazioni da Jarvis\n"
+"• briefing mattina e sera su richiesta («briefing mattina», «briefing sera», con priorità numero uno) e, solo se li accendi tu, automatici a orario finché resto aperto: di default spenti, nessuna sveglia da me. Centro approvazioni con registro azioni («centro approvazioni», «registro azioni»): ogni passo rischioso aspetta il tuo sì e ogni azione vera resta scritta. Memoria «cosa sai di me» modificabile riga per riga dal pannello o a voce («modifica memoria 2: …»). Piano di studio 25/5 dai compiti veri: blocchi da 25 minuti e pause da 5 su compiti, verifiche, flashcard e materia debole («piano di studio 25/5», «inizia il primo blocco», «blocco fatto»)\n"
 "• scuola e vita quotidiana, salvati solo su questo telefono: voti e medie per materia («ho preso 7 in matematica», «le mie medie», «quanto devo prendere per avere 6 in…»), verifiche e interrogazioni in programma con avviso la sera prima, compiti per domani, orario scolastico e zaino, spese/paghetta/saldo, acqua bevuta, sonno a cicli, fusi orari, cambio valuta BCE vero, respirazione guidata a voce\n"+
 "• affidabilità su tutto: ogni cambio ai dati si annulla con «annulla ultima azione» (e si rifà), comandi multipli con «e poi», «cerca ovunque: …» in tutti i tuoi dati, analisi voti con materia debole/forte e andamento, simulazioni di media senza salvare, allenamento di matematica corretto da me con punteggio, registro studio/abitudini/sonno/umore, date importanti, obiettivo di risparmio, «domani in sintesi» e «riepilogo della settimana» dai tuoi dati veri\n"+
 "• Spotify: «metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l'app Spotify sul telefono (link ufficiale https, iOS apre l'app da solo senza chiedere consenso; sito se l'app non c'è) e la tua playlist «La nostra playlist». Play, pausa e salta brano da qui richiedono il collegamento del tuo account Spotify: finché non c'è, te lo apro pronto e premi play lì, senza fingere il controllo\n"+
@@ -1524,7 +1526,11 @@ function setTimer(sec,label,dry,opts){
     if(typeof notifyAlert==="function")notifyAlert("timer","Timer finito"+(label?": "+label:""),
       "Cristian, timer finito"+(label?": "+label:"")+".",{call:!!(opts&&opts.call)});
     else beep();
-    if(/pomodoro|studio/.test(label||""))
+    if(/^studio blocco/.test(label||""))
+      reply("Cristian, blocco di studio finito: "+label.replace(/^studio blocco \d+: /,"")+". Dì «blocco fatto» e ti do la pausa da 5 minuti, poi il prossimo blocco.",
+        [["BLOCCO FATTO",()=>submitText("Blocco fatto")],
+         ["PAUSA 5 MINUTI",()=>reply(setTimer(5*60,"pausa studio",false))]]);
+    else if(/pomodoro|studio/.test(label||""))
       reply("Cristian, sessione di studio finita. Pausa meritata: 5 minuti, poi se vuoi un altro pomodoro.",
         [["PAUSA 5 MINUTI",()=>reply(setTimer(5*60,"pausa",false))],
          ["ALTRO POMODORO",()=>reply(setTimer(25*60,"studio (pomodoro)",false))]]);
@@ -1599,7 +1605,7 @@ function systemPrompt(){
   (typeof pcIsMode==="function"&&pcIsMode()
     ?"Adesso Cristian ti usa da computer Windows, barra flottante in alto, modo "+PC_MODE_LABEL[pcMode()]+" e finestra scelta "+pcTargetLabel(cfg.pcTarget)+". Tre modi: Comando (intenzione da tutta la frase, azione nella finestra giusta, niente conferme inutili), Detta (testo pulito dai riempitivi), Scrivi (testo naturale pronto da incollare). Locale/offline prima: comandi quotidiani, dettatura pulita, memoria PC e voce locale girano sul computer; tu entri solo quando serve ragionare o scrivere meglio. La barra sopra le altre finestre e i comandi dentro Windows li fa il pacchetto Windows con ponte locale: senza ponte acceso non fingere di aver comandato Windows. "
     :"Sul telefono, in alto, c'è la Dynamic Island Jarvis: pillola espandibile con stato ascolto, timer, promemoria e azioni in corso. La vera Dynamic Island di iOS richiede app nativa con Live Activity: nella pagina web è interfaccia integrata, dillo così se Cristian lo chiede. ")+
-  "Hub: la pagina controlla il PC da ovunque tramite coda compiti («sul PC…», «coda pc»: a PC spento i compiti restano in coda finché si accende e il ponte è raggiungibile), avvisa o chiama in Jarvis quando un compito è finito o per promemoria/timer (vera telefonata solo con numero VoIP collegato), chiede approvazione per i passi rischiosi, mappe con luoghi veri, contacalorie con valori indicativi, cerca prodotti con prezzi dal vivo sui siti. Se Cristian li chiede, digli il comando esatto e il limite vero. "+
+  "Hub: la pagina controlla il PC da ovunque tramite coda compiti («sul PC…», «coda pc»: a PC spento i compiti restano in coda finché si accende e il ponte è raggiungibile), avvisa o chiama in Jarvis quando un compito è finito o per promemoria/timer (vera telefonata solo con numero VoIP collegato), chiede approvazione per i passi rischiosi, mappe con luoghi veri, contacalorie con valori indicativi, cerca prodotti con prezzi dal vivo sui siti. Scuola Argo/DidUP sola lettura dal PC hub (snapshot compiti/verifiche/voti/orario/bacheca; credenziali mai nella pagina, SPID/CIE non automatizzabili; senza PC hub solo dati segnati da Cristian, mai inventati), briefing mattina/sera, centro approvazioni e registro azioni, memoria modificabile, piano studio 25/5. Se Cristian li chiede, digli il comando esatto e il limite vero. "+
   "Obiettivi di Cristian: "+objectives.join("; ")+". "+skillsPromptContext()+
   "Mai fingere di aver fatto un'azione che non hai fatto. "+
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
@@ -2048,7 +2054,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21-hub-coda-avvisi";
+const BUILD_MARK="2026-12-21-scuola-briefing-approvazioni";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -2122,14 +2128,16 @@ function checkReminders(){
 async function briefing(kind,dry){
   const d=new Date(),t=nowParts(),up=upcomingReminders();
   const lines=[];
-  if(kind==="buonanotte")lines.push("Buonanotte in preparazione, Cristian. Sono le "+t.str+".");
+  if(kind==="mattina")lines.push("Briefing del mattino, Cristian. Sono le "+t.str+" di "+d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+": ecco oggi, senza giri.");
+  else if(kind==="sera")lines.push("Briefing della sera, Cristian. Sono le "+t.str+": prepariamo domani stasera, così domattina è già tutto pronto.");
+  else if(kind==="buonanotte")lines.push("Buonanotte in preparazione, Cristian. Sono le "+t.str+".");
   else if(kind==="esco")lines.push("Prima di uscire, Cristian, ecco l'essenziale. Sono le "+t.str+".");
   else if(kind==="rientro")lines.push("Bentornato, Cristian. Sono le "+t.str+".");
   else lines.push(greetWord()+", Cristian. Sono le "+t.str+" di "+d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+".");
   if(cfg.city&&!dry){
     try{const w=await weatherCity(cfg.city);if(w)lines.push(w);}catch(e){}
   }else if(cfg.city)lines.push("Meteo di "+cfg.city+": te lo controllo vero quando me lo chiedi dal vivo.");
-  else if(kind==="briefing"||kind==="buongiorno"||kind==="esco")
+  else if(kind==="briefing"||kind==="buongiorno"||kind==="esco"||kind==="mattina")
     lines.push("Per il meteo nel briefing dimmi una volta «imposta città Roma» con la tua città: poi lo metto sempre qui.");
   const soon=up.filter(r=>r.at<Date.now()+36*3600000).slice(0,4);
   lines.push(soon.length?("Promemoria: "+soon.map(r=>"«"+r.t+"» "+fmtWhen(r.at)).join("; ")+".")
@@ -2137,27 +2145,27 @@ async function briefing(kind,dry){
   if(notes.length)lines.push("Note salvate: "+notes.length+". Ultima: «"+notes[notes.length-1].t+"».");
   const here=roomById(casa.presence);
   if(here&&(kind==="rientro"||kind==="briefing"))lines.push("In casa ti ho segnato in "+here.name.toLowerCase()+".");
-  if((kind==="buongiorno"||kind==="briefing")&&objectives.length)
+  if((kind==="buongiorno"||kind==="briefing"||kind==="mattina")&&objectives.length)
     lines.push("Obiettivo in testa: "+objectives[0]+".");
   weekBriefLines(kind).forEach(l=>lines.push(l));
   const openLists=Object.keys(lists).map(k=>({k:k,n:lists[k].filter(x=>!x.done).length})).filter(x=>x.n);
   if(openLists.length)lines.push("Liste aperte: "+openLists.map(x=>x.k+" ("+x.n+" da fare)").join(", ")+".");
-  if(study.topic&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"))
+  if(study.topic&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="mattina"||kind==="sera"))
     lines.push("Studio in corso: "+study.topic+". Dì «interrogami» e ti faccio le domande.");
   const dueCards=dueFlashcards().length;
-  if(dueCards&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"))
+  if(dueCards&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="mattina"))
     lines.push("Flashcard da ripassare: "+dueCards+". Dì «ripasso flashcard» e te le chiedo una alla volta.");
   schoolBriefLines(kind).forEach(l=>lines.push(l));
   if(typeof boostBriefLines==="function")boostBriefLines(kind).forEach(l=>lines.push(l));
   const planToday=studyPlanToday();
-  if(planToday&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="esco")){
+  if(planToday&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="esco"||kind==="mattina"||kind==="sera")){
     const leftItems=planToday.items.filter(x=>!x.done);
     lines.push(leftItems.length?("Piano di studio di oggi: "+leftItems.map(x=>x.t).join("; ")+".")
       :"Piano di studio di oggi: completato. Bravo, Cristian.");
   }
-  if(kind==="buonanotte"&&dueCards)
+  if((kind==="buonanotte"||kind==="sera")&&dueCards)
     lines.push("Domani hai "+dueCards+" flashcard da ripassare: ci pensiamo domani, ora riposa.");
-  if(kind==="buonanotte")lines.push(dayPlan(1).split("\n").slice(0,3).join(" "));
+  if(kind==="buonanotte"||kind==="sera")lines.push(dayPlan(1).split("\n").slice(0,3).join(" "));
   if(typeof hubBriefLines==="function")hubBriefLines(kind).forEach(l=>lines.push(l));
   if(kind==="buonanotte")lines.push("Niente sveglia automatica da me: se vuoi, dì «sveglia alle 7:30» e ti avviso finché resto aperto, oppure usa la sveglia iPhone e al risveglio chiamami con la scorciatoia.");
   return lines.join("\n");
@@ -5177,11 +5185,18 @@ function showLinks(){
   '<label>Indirizzo webhook Alexa</label><input class="field" id="alexain" placeholder="https://…" value="'+esc(cfg.alexaHook||"")+'">'+
   '<div class="row"><button class="btn hot" type="button" id="savealexa">SALVA</button><button class="btn" type="button" id="testalexa">PROVA</button></div>'+
   '<p class="dim" style="margin-top:8px">Poi dì: «Alexa, accendi la luce» o «accendi la TV del salone» e io mando il comando alla routine. Per farmi parlare da Alexa serve la skill collegata al ponte/server: quello è il passo H24.</p></div>'+
+  '<div class="dev"><h3>SCUOLA · ARGO / DIDUP '+(typeof argoState==="function"&&argoState().connected?'<span class="pill ok">SOLA LETTURA · AGGIORNATO</span>':'<span class="pill off">NON COLLEGATO</span>')+'</h3>'+
+  '<p class="dim">Riquadro Scuola in sola lettura: compiti, verifiche, voti, orario e bacheca quando il PC hub è collegato (snapshot dal ponte, novità dal confronto, avvisi importanti evidenziati). Credenziali Argo solo sul PC hub, mai in questa pagina; SPID/CIE non automatizzabili. Senza collegamento: dati segnati da te, niente di inventato. Stato: '+(typeof argoStatusLine==="function"?esc(argoStatusLine()):"da collegare")+'</p>'+
+  '<div class="row"><button class="btn hot" type="button" id="goscuola">RIQUADRO SCUOLA</button>'+
+  '<button class="btn" type="button" id="goargo">AGGIORNA ARGO</button>'+
+  '<button class="btn" type="button" id="goplan255">PIANO STUDIO 25/5</button></div></div>'+
   '<div class="dev"><h3>AVVISI, APPROVAZIONI, MAPPE, CALORIE, PRODOTTI</h3>'+
   '<p class="dim">Quando un compito PC è finito, per promemoria e timer: '+(typeof notifyModeLabel==="function"?esc(notifyModeLabel()):"avviso")+'. La vera telefonata sul tuo numero richiede un numero VoIP con webhook (in Impostazioni); senza, chiamata Jarvis a schermo intero con suoneria e voce, più avviso Telegram se il bot è collegato. Approvazione per i passi rischiosi: '+esc(cfg.approvalMode||"rischiose")+'. Mappe con luoghi e distanze veri, contacalorie con valori indicativi, cerca prodotti con prezzi dal vivo sui siti.</p>'+
   '<div class="row"><button class="btn hot" type="button" id="goavvisi">IMPOSTAZIONI AVVISI</button>'+
   '<button class="btn" type="button" id="testcall">PROVA CHIAMATA</button>'+
-  '<button class="btn" type="button" id="gocalorie">CALORIE DI OGGI</button></div></div>'+
+  '<button class="btn" type="button" id="gocalorie">CALORIE DI OGGI</button>'+
+  '<button class="btn" type="button" id="goapprovals">CENTRO APPROVAZIONI</button>'+
+  '<button class="btn" type="button" id="gomemory">COSA SAI DI ME</button></div></div>'+
   '<div class="dev"><h3>SPOTIFY <span class="pill warn">APP DIRETTA · PLAYBACK DA COLLEGARE</span></h3>'+
   '<p class="dim">«Metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l\'app Spotify sul telefono, ripiego sul sito, e «La nostra playlist». Play, pausa, salta brano e controllo dei doppioni da qui richiedono il collegamento del tuo account Spotify: finché non c\'è, non fingo il controllo.</p>'+
   '<div class="row"><button class="btn hot" type="button" id="goplaylist">LA NOSTRA PLAYLIST</button>'+
@@ -5220,6 +5235,11 @@ function showLinks(){
   const ga=$("goavvisi");if(ga)ga.onclick=showSettings;
   const tc=$("testcall");if(tc)tc.onclick=()=>{hideSheet();submitText("Prova chiamata");};
   const gc=$("gocalorie");if(gc)gc.onclick=()=>{hideSheet();submitText("Calorie di oggi");};
+  const gs=$("goscuola");if(gs)gs.onclick=()=>showSchoolPanel();
+  const gar=$("goargo");if(gar)gar.onclick=()=>{hideSheet();submitText("Aggiorna Argo");};
+  const gp=$("goplan255");if(gp)gp.onclick=()=>{hideSheet();submitText("Piano di studio 25/5");};
+  const gap=$("goapprovals");if(gap)gap.onclick=()=>showApprovalsPanel();
+  const gm=$("gomemory");if(gm)gm.onclick=()=>showMemoryPanel();
   $("goplaylist").onclick=()=>openSpotifyPlaylist();
   $("gospotify").onclick=()=>openSpotifyApp();
   $("gotelegramset").onclick=showSettings;
@@ -5249,6 +5269,7 @@ function showLinks(){
       if(Array.isArray(j.pcMacros)){pcMacros=j.pcMacros;savePcMacros();}
       if(Array.isArray(j.pcMemory)){pcMemory=j.pcMemory;savePcMemory();}
       if(Array.isArray(j.pcQueue)){pcQueue=j.pcQueue;savePcQueue();}
+      if(Array.isArray(j.actionLog)){actionLog=j.actionLog;saveActionLog();}
       if(Array.isArray(j.foodLog)){foodLog=j.foodLog;saveFoodLog();}
       if(j.savedPlaces&&typeof j.savedPlaces==="object"){savedPlaces=j.savedPlaces;saveSavedPlaces();}
       if(j.boost&&typeof j.boost==="object"){boost=j.boost;ensureBoost();saveBoost();}
@@ -5272,6 +5293,8 @@ function showLinks(){
         if(j.prefs.approvalMode)cfg.approvalMode=String(j.prefs.approvalMode);
         if(j.prefs.kcalGoal)cfg.kcalGoal=+j.prefs.kcalGoal;
         if(j.prefs.school)cfg.school=String(j.prefs.school);
+        if(typeof j.prefs.briefMorning==="string")cfg.briefMorning=j.prefs.briefMorning;
+        if(typeof j.prefs.briefEvening==="string")cfg.briefEvening=j.prefs.briefEvening;
         saveCfg();}
       applyDeviceMode();
       hideSheet();reply("Dati importati su questo dispositivo, Cristian: note, memoria, promemoria, settimana, liste, studio e casa aggiornati.");
@@ -5374,7 +5397,7 @@ function isExactLocal(cn){
   /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa|diagnosi|diagnosi onesta|stato vero|cosa sai di me|la mia memoria|le mie flashcard|ripasso flashcard|piano di studio|il mio piano di studio|i miei punteggi|la mia routine|routine|apri spotify|metti la nostra playlist|la nostra playlist|ripeti|esporta i miei dati|apri instagram|apri youtube)$/.test(cn)||
   /^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana|cosa devo fare oggi|che devo fare oggi|cosa devo fare domani|che devo fare domani|le mie attivita|attivita da fare|le mie liste|liste|pomodoro|timer studio|nota vocale|interrogami|quanto manca al timer)$/.test(cn)||
   /^(dispositivi|i miei dispositivi|homekit|prova alexa|test alexa|alexa va|funziona alexa|prova il pc|il pc e collegato|pc collegato)$/.test(cn)||
-  /^(briefing|meteo|che tempo fa.*|meteo (a|in|di) .+)$/.test(cn)||
+  /^(briefing|briefing mattina|briefing sera|briefing del mattino|briefing della sera|scuola|riquadro scuola|argo|didup|bacheca|centro approvazioni|registro azioni|cosa hai fatto|aggiorna argo|collega argo|piano di studio 25 5|inizia il primo blocco|blocco fatto|meteo|che tempo fa.*|meteo (a|in|di) .+)$/.test(cn)||
   /^quanto fa .+$/.test(cn)||/^quanto ci metto (a|per) .+$/.test(cn)||
   /^(come|posso|puoi) (sostituisci|sostituire|collegare|collegarti).*(siri|alexa|pc).*$/.test(cn)||
   /^(dimmi|mostrami) (le mie note|i miei promemoria|la mia settimana|che ore sono|i collegamenti)$/.test(cn)||
@@ -5394,7 +5417,7 @@ function isInfoQuestion(core,cn){
   if(core.indexOf("?")>=0)return true;
   return false;
 }
-const COMMAND_START=/^(modalita|modo|detta|dettatura|scrivi|volume|minimizza|massimizza|affianca|screenshot|blocca|quando dico|comandi pc|stato pc|memoria pc|scarica barra|apri|accedi|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia|disegna|scrivi in aria|air writing|penna|gomma|salva disegno)\b/;
+const COMMAND_START=/^(modalita|modo|detta|dettatura|scrivi|volume|minimizza|massimizza|affianca|screenshot|blocca|quando dico|comandi pc|stato pc|memoria pc|scarica barra|apri|accedi|vai|lancia|mostrami|cerca|chiama|nota|annota|appunta|ricordami|ricorda che|dimentica|memorizza|preferisco|aggiungi|cancella|imposta|metti|ascolta|salta|accendi|spegni|collegati|condividi|proietta|alexa|sul pc|nel pc|manda|sms|timer|routine|briefing|migliorati|automigliorati|sono in|sto in|mi trovo in|il numero di|prova|mostra|leggi|sveglia|devo|ho da fare|inizio|comincio|ho finito|finito|oggi|domani|dopodomani|da ora|niente|sposta|anticipa|posticipa|segna|togli|non vado|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|che ho|cosa ho|quando ho|a che ora|la mia settimana|settimana|dispositivi|homekit|collegamenti|comandi|aiuto|impostazioni|camera|chiudi|silenzio|stop|fermati|grazie|ciao|buongiorno|buonasera|buon pomeriggio|salve|ehi|hey|abito a|alza|abbassa|pausa|riproduci|obiettivo|il mio obiettivo|controlla aggiornamenti|dillo ad alexa|spiegami|spiega|interrogami|riassumi|traduci|converti|lista|pomodoro|riordina|studiamo|ripassiamo|ripasso|piano di studio|schema|flashcard|aiutami|quanto manca|diagnosi|ripeti|esporta|modalita concentrazione|parla piu|voce|condividi|copia|portami|navigazione|messaggio|email|cronometro|concentrazione|scarica|calendario|evento|scatta|leggi|batteria|rete|quando sono libero|statistiche|ripasso di oggi|cerca nelle note|modifica nota|rimanda|interrompimi|routine completa|backup|importa|gira camera|torcia|disegna|scrivi in aria|air writing|penna|gomma|salva disegno|scuola|argo|didup|bacheca|centro approvazioni|registro azioni|modifica memoria|inizia il primo blocco|blocco fatto|salta blocco)\b/;
 function searchTopic(core,cn){
   let t=core.replace(/\?+$/,"").trim();
   t=t.replace(/^(puoi|potresti)\s+/i,"").replace(/^(cercarmi|cerca|cercare|ricerca)\s+(sul web\s+|su internet\s+|online\s+)?/i,"");
@@ -5830,13 +5853,13 @@ function weekText(){
 }
 function weekBriefLines(kind){
   const lines=[];
-  const d=kind==="buonanotte"?addDays(new Date(),1):addDays(new Date(),0);
+  const d=(kind==="buonanotte"||kind==="sera")?addDays(new Date(),1):addDays(new Date(),0);
   const ev=eventsOn(d);
-  if(ev.length)lines.push((kind==="buonanotte"?"Domani":"Oggi")+" in programma: "+
+  if(ev.length)lines.push(((kind==="buonanotte"||kind==="sera")?"Domani":"Oggi")+" in programma: "+
     ev.map(e=>e.title+(e.time?" alle "+e.time:" (orario da dire)")).join("; ")+".");
   const pend=pendingTasks();
   if(pend.length)lines.push("Da fare: "+pend.slice(0,3).map(t=>t.title+" (~"+estimateTask(t.title).min+" min)").join("; ")+".");
-  if(kind!=="buonanotte"){
+  if(kind!=="buonanotte"&&kind!=="sera"){
     const nx=nextEvent();
     if(nx){const left=Math.round((nx.at-Date.now())/60000);
       if(left>=0)lines.push("Prossimo impegno: "+nx.e.title+" alle "+nx.e.time+
@@ -6683,6 +6706,7 @@ function memorySave(fact,key,dry){
   if(!updated&&!memory.some(x=>norm(x.t)===norm(clean)))
     memory.push(key?{t:clean,at:Date.now(),k:key}:{t:clean,at:Date.now()});
   memory=memory.slice(-80);saveMemory();
+  if(typeof logAction==="function")logAction("memoria",(updated?"Aggiornato: ":"Aggiunto: ")+"«"+clean+"»");
   return (updated?"Aggiornato nella memoria":"Ricorderò")+", Cristian: «"+clean+"». Resta solo su questo telefono, mai nel file. Ora so "+memory.length+" cos"+(memory.length===1?"a":"e")+" di te: «cosa sai di me» per vederle.";
 }
 function memoryFind(subject){
@@ -6711,8 +6735,9 @@ function memoryHandle(text,n,dry,R){
         memory.map((x,i)=>(i+1)+". "+x.t).join("\n"))
       :"Nessuna preferenza o nome salvato ancora, Cristian.";
     if(extra.length)s+="\nAltro che so dai tuoi dati veri: "+extra.join("; ")+".";
-    s+="\nDì «dimentica…» per cancellare una cosa, «ricorda che…» per aggiungerne.";
-    return R(s);
+    s+="\nDì «dimentica…» per cancellare una cosa, «ricorda che…» per aggiungerne, «modifica memoria 2: …» per correggere una riga.";
+    return R(s,[["APRI MEMORIA MODIFICABILE",()=>showMemoryPanel()],
+      ["NOTE",()=>showNotes()]]);
   }
   if(/^(dimentica tutto|cancella tutta la memoria|svuota la memoria|dimentica la memoria)$/.test(tn)){
     if(!memory.length)return R("La memoria è già vuota, Cristian: niente da dimenticare.");
@@ -6733,7 +6758,8 @@ function memoryHandle(text,n,dry,R){
     });
     if(!hits.length)
       return R("Nella memoria non trovo «"+what+"», Cristian, quindi non cancello niente a caso. Dì «cosa sai di me» e te la elenco tutta.");
-    if(!dry){memory=memory.filter(x=>hits.indexOf(x)<0);saveMemory();}
+    if(!dry){memory=memory.filter(x=>hits.indexOf(x)<0);saveMemory();
+      if(typeof logAction==="function")logAction("memoria","Dimenticato: "+hits.map(x=>"«"+x.t+"»").join("; "));}
     return R("Dimenticato, Cristian: "+hits.map(x=>"«"+x.t+"»").join("; ")+
       ". Restano "+(dry?memory.length:memory.length)+" cose in memoria.");
   }
@@ -6941,7 +6967,8 @@ function diagnosisText(){
   ", briefing e routine, settimana malleabile ("+fixed+" orari fissi detti da te, "+oneOff+" impegni giorno per giorno), promemoria, note, liste, meteo, timer e pomodoro, chiamate e SMS preparati, camera col permesso.\n"+
   "Ricerche su Google e accessi diretti ad app/login ufficiali in silenzio, decisi dalla frase intera: nessuna schermata browser, nessun tasto, nessuna password vista o salvata. Accessi autonomi veri dal PC hub quando sarà collegato.\n"+
   "Spotify: apro direttamente l'app, «La nostra playlist» e le ricerche («metti la nostra playlist», «cerca su Spotify…»); play, pausa e salta da qui richiedono il collegamento del tuo account Spotify.\n"+
-  "Memoria personale: "+memory.length+" cose salvate su questo telefono, usate nelle risposte e con Groq («cosa sai di me», «dimentica…»).\n"+
+  "Memoria personale: "+memory.length+" cose salvate su questo telefono, usate nelle risposte e con Groq, modificabili riga per riga («cosa sai di me», «modifica memoria 2: …», «dimentica…»).\n"+
+  "Scuola Argo/DidUP: "+(typeof argoStatusLine==="function"?argoStatusLine():"non collegato")+" Riquadro con compiti, verifiche, voti, orario e bacheca («scuola», «aggiorna Argo», «bacheca»); credenziali solo sul PC hub, sola lettura. Briefing mattina/sera su richiesta"+((cfg.briefMorning||cfg.briefEvening)?" e automatici accesi da te (mattina "+(cfg.briefMorning||"spento")+", sera "+(cfg.briefEvening||"spento")+", finché resto aperto)":"; automatici spenti di default, come hai voluto")+". Centro approvazioni e registro azioni: "+(typeof pendingApprovals==="function"?pendingApprovals().length:0)+" in attesa, "+(typeof actionLog!=="undefined"?actionLog.length:0)+" azioni registrate. Piano studio 25/5 dai compiti veri («piano di studio 25/5», «inizia il primo blocco», «blocco fatto»).\n"+
   "Auto-adattamento: "+skills.length+" abilità imparate da solo (codice chiesto a Groq, provato 25 volte ciascuna prima di assimilarla), eseguite su questo telefono anche senza Groq («le mie abilità»). Una cosa nuova che non so fare la imparo così, fino a un minuto la prima volta.\n"+
   "Studio: piano di studio, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
   (ls?" (ultimo: "+ls+")":"")+".\n"+
@@ -7074,6 +7101,7 @@ function exportDataObj(){
     pcDictation:pcDictation,pcMacros:pcMacros,pcMemory:pcMemory,
     pcQueue:(typeof pcQueue!=="undefined"?pcQueue:[]),
     approvals:(typeof approvals!=="undefined"?approvals:[]),
+    actionLog:(typeof actionLog!=="undefined"?actionLog:[]),
     foodLog:(typeof foodLog!=="undefined"?foodLog:[]),
     learnedFoods:(typeof learnedFoods!=="undefined"?learnedFoods:{}),
     savedPlaces:(typeof savedPlaces!=="undefined"?savedPlaces:{}),
@@ -7084,7 +7112,8 @@ function exportDataObj(){
       pcOfflineFirst:cfg.pcOfflineFirst!==false,pcLocalVoice:cfg.pcLocalVoice!==false,island:cfg.island!==false,
       pcCleanDictation:cfg.pcCleanDictation!==false,
       notifyMode:cfg.notifyMode||"avviso",approvalMode:cfg.approvalMode||"rischiose",
-      kcalGoal:cfg.kcalGoal||0,school:cfg.school||""}};
+      kcalGoal:cfg.kcalGoal||0,school:cfg.school||"",
+      briefMorning:cfg.briefMorning||"",briefEvening:cfg.briefEvening||""}};
 }
 function startFocus(min,cycles,dry,R){
   min=Math.max(5,Math.min(120,min||25));cycles=Math.max(1,Math.min(8,cycles||1));
@@ -7595,6 +7624,11 @@ function ensureScuola(){
   if(!Array.isArray(scuola.tests))scuola.tests=[];
   if(!Array.isArray(scuola.homework))scuola.homework=[];
   if(!scuola.timetable||typeof scuola.timetable!=="object")scuola.timetable={};
+  if(!scuola.argo||typeof scuola.argo!=="object")
+    scuola.argo={connected:false,updatedAt:0,source:"",homework:[],tests:[],grades:[],timetable:{},notices:[],news:[]};
+  ["homework","tests","grades","notices","news"].forEach(k=>{
+    if(!Array.isArray(scuola.argo[k]))scuola.argo[k]=[];});
+  if(!scuola.argo.timetable||typeof scuola.argo.timetable!=="object")scuola.argo.timetable={};
   return scuola;
 }
 ensureScuola();
@@ -7702,19 +7736,38 @@ function testLine(x){
 function schoolBriefLines(kind){
   ensureScuola();
   const lines=[];
-  const tests=upcomingTests().filter(x=>daysUntil(x.date)<=7);
-  if(tests.length&&(kind==="briefing"||kind==="buongiorno"||kind==="esco"||kind==="buonanotte"))
+  const morning=(kind==="briefing"||kind==="buongiorno"||kind==="esco"||kind==="mattina");
+  const evening=(kind==="briefing"||kind==="rientro"||kind==="buonanotte"||kind==="sera");
+  const tests=(typeof allTests==="function"?allTests():upcomingTests())
+    .filter(x=>daysUntil(x.date)<=7);
+  if(tests.length&&(morning||evening))
     lines.push("Scuola: "+tests.slice(0,3).map(testLine).join("; ")+".");
-  const hwTom=homeworkDue(isoDay(addDays(new Date(),1)));
-  const hwToday=homeworkDue(isoDay(new Date()));
-  if(hwToday.length&&(kind==="briefing"||kind==="buongiorno"))
+  const hwAll=(typeof allHomework==="function")?allHomework():homeworkDue();
+  const hwTom=hwAll.filter(x=>x.due===isoDay(addDays(new Date(),1)));
+  const hwToday=hwAll.filter(x=>x.due===isoDay(new Date()));
+  if(hwToday.length&&morning)
     lines.push("Compiti per oggi ancora aperti: "+hwToday.map(x=>capFirst(x.subj)).join(", ")+". Dì «compiti di … fatti» quando li chiudi.");
-  if(hwTom.length&&(kind==="briefing"||kind==="rientro"||kind==="buonanotte"))
+  if(hwTom.length&&evening)
     lines.push("Compiti per domani: "+hwTom.map(x=>capFirst(x.subj)+(x.text?": "+x.text:"")).join("; ")+".");
-  if(kind==="buonanotte"){
-    const dow=addDays(new Date(),1).getDay();
-    const mats=scuola.timetable[dow];
-    if(mats&&mats.length)lines.push("Domani a scuola: "+mats.map(capFirst).join(", ")+". Zaino quando vuoi: dì «prepara lo zaino».");
+  if(kind==="buonanotte"||kind==="sera"||kind==="mattina"){
+    const d=kind==="mattina"?new Date():addDays(new Date(),1);
+    const tt=(typeof timetableFor==="function")?timetableFor(d)
+      :{mats:scuola.timetable[d.getDay()]||[],src:""};
+    if(tt.mats.length)lines.push((kind==="mattina"?"Oggi":"Domani")+" a scuola: "+
+      tt.mats.map(capFirst).join(", ")+(kind==="mattina"?".":". Zaino quando vuoi: dì «prepara lo zaino»."));
+  }
+  const a=scuola.argo;
+  if(a&&a.connected&&(morning||evening)){
+    lines.push("Argo aggiornato "+fmtWhen(a.updatedAt)+" (sola lettura).");
+    const imp=(a.notices||[]).filter(x=>typeof noticeImportant==="function"&&noticeImportant(x));
+    if(imp.length)lines.push("Bacheca importante: "+imp.slice(0,3).map(x=>x.title||x.text).join("; ")+".");
+    if(a.news&&a.news.length&&kind!=="briefing")
+      lines.push("Novità scuola: "+a.news.slice(0,3).join("; ")+".");
+    const grades=(typeof allGrades==="function")?allGrades():[];
+    if(grades.length&&(kind==="sera"||kind==="mattina")){
+      const last=grades[grades.length-1];
+      lines.push("Ultimo voto: "+fmtGrade(last.v)+" in "+capFirst(last.subj)+".");
+    }
   }
   return lines;
 }
@@ -7728,6 +7781,11 @@ function schoolPromptContext(){
     medie.map(x=>x.subj+" media "+fmtGrade(x.avg)+" su "+x.n+" voti").join(", ")+". ";
   if(tests.length)s+="Verifiche/interrogazioni in programma: "+tests.map(testLine).join("; ")+". ";
   if(hw.length)s+="Compiti per domani: "+hw.map(x=>x.subj+(x.text?": "+x.text:"")).join("; ")+". ";
+  const a=scuola.argo;
+  if(a&&a.connected)s+="Argo/DidUP sola lettura collegato, snapshot aggiornato "+
+    fmtWhen(a.updatedAt)+": "+a.homework.length+" compiti, "+a.tests.length+
+    " verifiche, "+a.grades.length+" voti, "+a.notices.length+" avvisi bacheca. ";
+  else s+="Argo/DidUP non ancora collegato: non inventare compiti, voti o avvisi di scuola. ";
   return s;
 }
 function schoolDiagText(){
@@ -8822,6 +8880,665 @@ async function boostHandle(text,n,dry,R){
 }
 
 
+
+/* ===== P0 DALLA RICERCA: scuola Argo/DidUP sola lettura, briefing
+   mattina/sera, centro approvazioni + registro azioni, memoria
+   «cosa sai di me» modificabile, piano di studio 25/5 =====
+   Grafica e funzionamenti esistenti invariati: stessi pannelli (.dev,
+   .note, .btn), stessi comandi, stessa voce.
+   Limiti veri, detti sempre: non esiste un'API ufficiale Argo per
+   studenti/famiglie; la lettura vera la fa il futuro PC hub in locale
+   (client sola lettura tipo didupwrapper/didup-mcp) e questa pagina
+   riceve solo lo snapshot dal ponte (GET /argo) o da un file snapshot
+   importato da Cristian. Credenziali Argo MAI in questa pagina, mai
+   in chat, mai nel prompt: codice scuola + utente + password stanno
+   solo sul PC hub; SPID/CIE non sono automatizzabili (secondo
+   fattore). Sola lettura: niente giustificazioni, adesioni o
+   prenotazioni colloqui da Jarvis. Briefing automatici spenti di
+   default (come ha chiesto Cristian): si accendono solo su sua
+   richiesta e partono finché Jarvis resta aperto o col PC hub. */
+
+/* ---------- registro azioni: cosa ha fatto Jarvis, consultabile ---------- */
+let actionLog=LS.get("jarvis_registro_azioni",[])||[];
+if(!Array.isArray(actionLog))actionLog=[];
+const saveActionLog=()=>LS.set("jarvis_registro_azioni",actionLog.slice(-200));
+function logAction(kind,text){
+  actionLog.push({at:Date.now(),kind:String(kind||"azione"),text:String(text||"").slice(0,240)});
+  actionLog=actionLog.slice(-200);saveActionLog();
+}
+function actionLogText(limit){
+  const list=actionLog.slice(-(limit||15)).reverse();
+  if(!list.length)return "Registro azioni vuoto, Cristian: da ora segno qui approvazioni, compiti PC, sincronizzazioni scuola, briefing, memoria e blocchi di studio, così vedi sempre cosa ho fatto davvero.";
+  return "Registro azioni, Cristian (ultime "+list.length+"):\n"+
+    list.map(x=>"• "+fmtWhen(x.at)+" — ["+x.kind+"] "+x.text).join("\n")+
+    "\n«Centro approvazioni» per il pannello completo, «cancella registro azioni» per svuotarlo (ti chiedo conferma).";
+}
+function showApprovalsPanel(){
+  const pend=(typeof pendingApprovals==="function")?pendingApprovals():[];
+  const decided=(typeof approvals!=="undefined"?approvals:[])
+    .filter(a=>a.status!=="in attesa").slice(-10).reverse();
+  showSheet(closeBtn+"<h2>CENTRO APPROVAZIONI</h2>"+
+    '<p class="dim">I passi rischiosi (L2/L3: inviare a tuo nome, cancellare, comprare, spegnere il PC, pubblicare, script) non partono senza il tuo sì. Modalità attuale: <b>'+esc(cfg.approvalMode||"rischiose")+'</b> — la cambi in Impostazioni o dicendo «approvazione solo per i rischi» / «chiedimi sempre approvazione».</p>'+
+    "<h3>In attesa ("+pend.length+")</h3>"+
+    (pend.length?pend.map((a,i)=>'<div class="note"><span><b>'+(i+1)+'. «'+esc(a.text)+'»</b><br><span class="dim">Rischio '+esc(a.level)+": "+esc(a.why)+" · chiesto "+esc(fmtWhen(a.at))+'</span></span>'+
+      '<span style="display:flex;gap:6px;flex:none"><button class="mini" type="button" data-appr-ok="'+esc(a.id)+'">APPROVA</button>'+
+      '<button class="mini" type="button" data-appr-no="'+esc(a.id)+'">RIFIUTA</button></span></div>').join("")
+      :'<p class="dim">Nessuna approvazione in attesa. Quando un passo è rischioso, lo trovi qui e nella Dynamic Island.</p>')+
+    "<h3>Decise di recente</h3>"+
+    (decided.length?decided.map(a=>'<div class="note"><span>«'+esc(a.text)+'»<br><span class="dim">'+esc(a.status)+(a.decidedAt?" · "+esc(fmtWhen(a.decidedAt)):"")+"</span></span></div>").join("")
+      :'<p class="dim">Nessuna decisione registrata ancora.</p>')+
+    "<h3>Registro azioni</h3>"+
+    (actionLog.length?actionLog.slice(-15).reverse().map(x=>'<div class="note"><span><span class="pill">'+esc(x.kind)+'</span> '+esc(x.text)+'<br><span class="dim">'+esc(fmtWhen(x.at))+"</span></span></div>").join("")
+      :'<p class="dim">Ancora niente nel registro: approvazioni, compiti PC, scuola, briefing, memoria e studio finiscono qui.</p>')+
+    '<div class="row"><button class="btn hot" type="button" id="apprsettings">IMPOSTAZIONI</button>'+
+    '<button class="btn" type="button" id="apprqueue">CODA PC</button>'+
+    '<button class="btn" type="button" id="apprclearlog">CANCELLA REGISTRO</button></div>');
+  document.querySelectorAll("[data-appr-ok]").forEach(b=>b.onclick=async()=>{
+    await resolveApproval(b.dataset.apprOk,true);showApprovalsPanel();});
+  document.querySelectorAll("[data-appr-no]").forEach(b=>b.onclick=async()=>{
+    await resolveApproval(b.dataset.apprNo,false);showApprovalsPanel();});
+  $("apprsettings").onclick=showSettings;
+  $("apprqueue").onclick=()=>{hideSheet();submitText("Coda pc");};
+  $("apprclearlog").onclick=()=>{hideSheet();submitText("Cancella registro azioni");};
+}
+
+/* ---------- memoria «cosa sai di me» modificabile ---------- */
+function memoryType(x){
+  const t=String((x&&x.t)||"");
+  if(/^(preferisce|mi piace|non mi piace|adoro|odio)/i.test(t))return "preferenza";
+  if(/si chiama/i.test(t))return "nome";
+  if(/allerg/i.test(t))return "salute";
+  return "fatto";
+}
+function showMemoryPanel(msg){
+  showSheet(closeBtn+"<h2>COSA SAI DI ME</h2>"+
+    '<p class="dim">La mia memoria su di te, salvata solo su questo telefono e usata nelle risposte (anche con Groq). Modifica o dimentica ogni riga: correggo subito e segno la modifica nel registro azioni. Niente viene inventato: qui c\'è solo quello che mi hai detto tu.</p>'+
+    (msg?'<p style="margin-top:8px">'+esc(msg)+"</p>":"")+
+    (memory.length?memory.map((x,i)=>'<div class="note" style="align-items:center"><span style="flex:1;min-width:0"><span class="pill">'+esc(memoryType(x))+'</span>'+
+      '<input class="field" id="memin'+i+'" value="'+esc(x.t)+'" aria-label="Memoria '+(i+1)+'" style="margin-top:6px"></span>'+
+      '<span style="display:flex;gap:6px;flex:none"><button class="mini" type="button" data-memsave="'+i+'">SALVA</button>'+
+      '<button class="mini" type="button" data-memdel="'+i+'">DIMENTICA</button></span></div>').join("")
+      :'<p class="dim" style="margin-top:8px">Ancora niente salvato su di te. Aggiungi la prima cosa qui sotto o dì «ricorda che…».</p>')+
+    '<h3>Aggiungi</h3><div class="row"><input class="field" id="memnew" placeholder="Es. Preferisce studiare la sera" style="flex:1;margin:0">'+
+    '<button class="btn hot" type="button" id="memadd">RICORDA</button></div>'+
+    '<p class="dim" style="margin-top:10px">A voce: «cosa sai di me», «ricorda che…», «modifica memoria 2: …», «dimentica…». Città meteo, argomento di studio e orari fissi stanno nei loro dati veri e li vedi nel briefing.</p>');
+  document.querySelectorAll("[data-memsave]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.memsave,v=$("memin"+i).value.trim();
+    if(!memory[i]||!v){showMemoryPanel("Riga vuota: non salvo niente, Cristian.");return;}
+    const old=memory[i].t;
+    if(norm(old)===norm(v)){showMemoryPanel("Nessuna modifica alla riga "+(i+1)+".");return;}
+    memory[i]=Object.assign({},memory[i],{t:v,at:Date.now()});saveMemory();
+    logAction("memoria","Modificata riga "+(i+1)+": «"+old+"» → «"+v+"»");
+    showMemoryPanel("Memoria aggiornata, Cristian: «"+v+"».");});
+  document.querySelectorAll("[data-memdel]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.memdel;if(!memory[i])return;
+    const old=memory[i].t;memory.splice(i,1);saveMemory();
+    logAction("memoria","Dimenticato: «"+old+"»");
+    showMemoryPanel("Dimenticato, Cristian: «"+old+"». Restano "+memory.length+" cose in memoria.");});
+  $("memadd").onclick=()=>{
+    const v=$("memnew").value.trim();if(!v)return;
+    if(memory.some(x=>norm(x.t)===norm(v))){showMemoryPanel("Quella cosa la ricordo già, Cristian.");return;}
+    memory.push({t:v,at:Date.now()});memory=memory.slice(-80);saveMemory();
+    logAction("memoria","Aggiunto: «"+v+"»");
+    showMemoryPanel("Ricorderò, Cristian: «"+v+"». Ora so "+memory.length+" cose di te.");};
+}
+
+/* ---------- scuola Argo/DidUP: snapshot sola lettura + diff ---------- */
+function argoState(){ensureScuola();return scuola.argo;}
+function argoDate(v){
+  if(v==null||v==="")return "";
+  if(typeof v==="number")return isoDay(new Date(v>1e12?v:v*1000));
+  const s=String(v).trim();
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return m[1]+"-"+m[2]+"-"+m[3];
+  m=s.match(/^(\d{1,2})[\/](\d{1,2})[\/](\d{2,4})/);
+  if(m)return (+m[3]<100?2000+ +m[3]:+m[3])+"-"+String(+m[2]).padStart(2,"0")+"-"+String(+m[1]).padStart(2,"0");
+  const d=new Date(s);return isNaN(d)?"":isoDay(d);
+}
+function argoPick(o,keys){
+  for(const k of keys)if(o&&o[k]!=null&&o[k]!=="")return o[k];
+  return "";
+}
+function normalizeArgoSnapshot(j,source){
+  if(!j||typeof j!=="object")throw new Error("snapshot non valido");
+  const root=(j.snapshot&&typeof j.snapshot==="object")?j.snapshot
+    :(j.data&&typeof j.data==="object")?j.data
+    :(j.argo&&typeof j.argo==="object")?j.argo:j;
+  const known=["homework","compiti","tests","verifiche","grades","voti","notices","bacheca","avvisi","timetable","orario","updatedAt"];
+  if(!known.some(k=>root[k]!=null))throw new Error("snapshot Argo non riconosciuto");
+  const arr=keys=>{for(const k of keys)if(Array.isArray(root[k]))return root[k];return[];};
+  const subjOf=o=>cleanSubj(String(argoPick(o,["subj","materia","subject","disciplina","nomeMateria"])||"").toLowerCase());
+  const homework=arr(["homework","compiti","assignments"]).map(o=>({
+    subj:subjOf(o),text:String(argoPick(o,["text","compito","descrizione","description","titolo","title"])||"").trim(),
+    due:argoDate(argoPick(o,["due","data","scadenza","date","dataConsegna"])),done:!!o.done,src:"argo"}))
+    .filter(x=>x.subj||x.text);
+  const tests=arr(["tests","verifiche","interrogazioni","prove"]).map(o=>({
+    kind:String(argoPick(o,["kind","tipo","type"])||"verifica").toLowerCase(),
+    subj:subjOf(o),topic:String(argoPick(o,["topic","argomento","descrizione","text"])||"").trim(),
+    date:argoDate(argoPick(o,["date","data","giorno"])),done:!!o.done,src:"argo"}))
+    .filter(x=>x.subj&&x.date);
+  const grades=arr(["grades","voti","marks"]).map(o=>{
+    const raw=argoPick(o,["v","voto","valore","value","grade"]);
+    const v=typeof raw==="number"?raw:parseFloat(String(raw).replace(",","."));
+    const d=argoDate(argoPick(o,["at","data","date","giorno"]));
+    return{subj:subjOf(o),v:v,at:d?dayFromIso(d).getTime():Date.now(),src:"argo"};})
+    .filter(x=>x.subj&&x.v>=1&&x.v<=10);
+  const notices=arr(["notices","bacheca","avvisi","comunicazioni","news"]).map(o=>({
+    title:String(argoPick(o,["title","titolo","oggetto"])||"").trim(),
+    text:String(argoPick(o,["text","testo","descrizione","body","contenuto"])||"").trim(),
+    at:argoDate(argoPick(o,["at","data","date","giorno"])),src:"argo"}))
+    .filter(x=>x.title||x.text);
+  const timetable={};
+  const tt=root.timetable||root.orario||root.schedule||{};
+  const dayKey=k=>{
+    const n=norm(String(k));
+    if(DAY_NAMES[n]!=null)return DAY_NAMES[n];
+    const num=parseInt(k,10);return(num>=0&&num<=6)?num:null;};
+  const matsOf=v=>(Array.isArray(v)?v:String(v||"").split(/[,;]/))
+    .map(x=>cleanSubj(String(typeof x==="object"?(argoPick(x,["subj","materia","subject","nome"])||""):x).toLowerCase()))
+    .filter(Boolean);
+  if(Array.isArray(tt))tt.forEach(o=>{
+    const d=dayKey(argoPick(o,["day","giorno","dow","weekday"]));
+    if(d!=null)timetable[d]=matsOf(o.subjects||o.materie||o.lessons||o.lezioni||[]);});
+  else if(tt&&typeof tt==="object")Object.keys(tt).forEach(k=>{
+    const d=dayKey(k);if(d!=null)timetable[d]=matsOf(tt[k]);});
+  const updRaw=argoPick(root,["updatedAt","aggiornatoAlle","timestamp","at"]);
+  const upd=typeof updRaw==="number"?(updRaw>1e12?updRaw:updRaw*1000)
+    :(updRaw&&!isNaN(new Date(updRaw))?new Date(updRaw).getTime():Date.now());
+  return{connected:true,updatedAt:upd,source:String(source||root.source||"PC hub"),
+    homework:homework,tests:tests,grades:grades,timetable:timetable,notices:notices};
+}
+function argoKeys(a){
+  const s=new Set();
+  (a.homework||[]).forEach(x=>s.add("hw|"+norm(x.subj)+"|"+x.due+"|"+norm(x.text)));
+  (a.tests||[]).forEach(x=>s.add("te|"+norm(x.subj)+"|"+x.date+"|"+norm(x.kind)));
+  (a.grades||[]).forEach(x=>s.add("gr|"+norm(x.subj)+"|"+x.v+"|"+isoDay(new Date(x.at))));
+  (a.notices||[]).forEach(x=>s.add("no|"+norm(x.title)+"|"+norm(x.text).slice(0,80)));
+  return s;
+}
+function applyArgoSnapshot(j,source){
+  const prev=argoState();
+  const first=!prev.connected;
+  const prevKeys=argoKeys(prev);
+  const snap=normalizeArgoSnapshot(j,source);
+  const news=[];
+  if(first){
+    news.push("Primo collegamento Argo in sola lettura: "+snap.homework.length+" compiti, "+
+      snap.tests.length+" verifiche/interrogazioni, "+snap.grades.length+" voti, "+
+      snap.notices.length+" avvisi in bacheca.");
+  }else{
+    snap.homework.forEach(x=>{
+      if(!prevKeys.has("hw|"+norm(x.subj)+"|"+x.due+"|"+norm(x.text)))
+        news.push("Nuovo compito: "+capFirst(x.subj)+(x.due?" per "+relDayLabel(dayFromIso(x.due)):"")+(x.text?" — "+x.text:""));});
+    snap.tests.forEach(x=>{
+      if(!prevKeys.has("te|"+norm(x.subj)+"|"+x.date+"|"+norm(x.kind)))
+        news.push("Nuova "+x.kind+": "+capFirst(x.subj)+" "+relDayLabel(dayFromIso(x.date))+(x.topic?" su "+x.topic:""));});
+    snap.grades.forEach(x=>{
+      if(!prevKeys.has("gr|"+norm(x.subj)+"|"+x.v+"|"+isoDay(new Date(x.at))))
+        news.push("Nuovo voto: "+fmtGrade(x.v)+" in "+capFirst(x.subj));});
+    snap.notices.forEach(x=>{
+      if(!prevKeys.has("no|"+norm(x.title)+"|"+norm(x.text).slice(0,80)))
+        news.push("Bacheca: "+(x.title||x.text));});
+  }
+  snap.news=news.slice(0,12);
+  scuola.argo=snap;saveScuola();
+  logAction("scuola","Argo aggiornato ("+snap.source+"): "+snap.homework.length+" compiti, "+
+    snap.tests.length+" verifiche, "+snap.grades.length+" voti, "+snap.notices.length+" avvisi"+
+    (news.length&&!first?"; novità: "+news.length:""));
+  return{snap:snap,news:snap.news,first:first};
+}
+async function syncArgoCore(){
+  if(!bridgeBase())throw new Error("ponte-non-configurato");
+  const r=await bridgeFetch("/argo",{method:"GET"},20000);
+  if(r.status===404||r.status===501)throw new Error("ponte-senza-argo");
+  let data=null;try{data=await r.json();}catch(e){}
+  if(!r.ok)throw new Error((data&&data.message)||("il ponte risponde "+r.status));
+  if(!data)throw new Error("snapshot vuoto dal ponte");
+  return applyArgoSnapshot(data,"PC hub");
+}
+async function syncArgo(dry,R){
+  if(dry)return R("Aggiorno la scuola da Argo/DidUP in sola lettura: chiedo lo snapshot al PC hub (le credenziali stanno solo lì, mai in questa pagina), confronto con quello di prima e ti dico solo le novità: nuovi compiti, verifiche, voti e avvisi in bacheca. Senza PC hub collegato te lo dico chiaro e tengo l'ultimo snapshot con la sua ora.");
+  try{
+    const res=await syncArgoCore();
+    const s=res.snap;
+    return R("Scuola aggiornata da Argo, Cristian, in sola lettura ("+fmtWhen(s.updatedAt)+"): "+
+      s.homework.length+" compiti, "+s.tests.length+" verifiche/interrogazioni, "+
+      s.grades.length+" voti, "+s.notices.length+" avvisi in bacheca."+
+      (res.news.length?"\nNovità:\n"+res.news.map(x=>"• "+x).join("\n")
+        :"\nNessuna novità rispetto all'ultimo aggiornamento: silenzio, come deve essere."),
+      [["RIQUADRO SCUOLA",()=>showSchoolPanel()],
+       ["PIANO STUDIO 25/5",()=>submitText("Piano di studio 25/5")]]);
+  }catch(e){
+    const a=argoState();
+    const last=a.connected?" Ultimo snapshot buono: "+fmtWhen(a.updatedAt)+" ("+a.source+"), lo tengo finché il PC non risponde.":"";
+    if(e.message==="ponte-non-configurato")
+      return R("Argo non è ancora collegato, Cristian, e non fingo compiti o voti. La strada vera: sul futuro PC hub gira il lettore Argo in sola lettura con le tue credenziali salvate solo lì (codice scuola + utente + password; SPID/CIE non si automatizzano), e Jarvis riceve lo snapshot dal ponte. Intanto nel riquadro Scuola vedi compiti, verifiche, voti e orario segnati da te, e puoi importare uno snapshot JSON."+last,
+        [["RIQUADRO SCUOLA",()=>showSchoolPanel()],["COLLEGAMENTI",()=>showLinks()]]);
+    if(e.message==="ponte-senza-argo")
+      return R("Il ponte PC risponde, Cristian, ma non ha ancora il modulo Argo: sul PC va aggiunto il lettore DidUP in sola lettura che espone lo snapshot a Jarvis. Nessuna password in questa pagina, mai."+last,
+        [["RIQUADRO SCUOLA",()=>showSchoolPanel()],["COLLEGAMENTI",()=>showLinks()]]);
+    return R("Aggiornamento Argo non riuscito, Cristian ("+e.message+"): PC spento, ponte fermo o rete privata da sistemare. Non invento dati di scuola."+last,
+      [["RIQUADRO SCUOLA",()=>showSchoolPanel()],["COLLEGAMENTI",()=>showLinks()]]);
+  }
+}
+function allHomework(){
+  ensureScuola();const seen=new Set(),out=[];
+  const push=x=>{
+    const k=norm(x.subj)+"|"+(x.due||"")+"|"+norm(x.text||"");
+    if(seen.has(k))return;seen.add(k);out.push(x);};
+  scuola.homework.filter(x=>!x.done).forEach(x=>push(Object.assign({src:"tu"},x)));
+  const today=isoDay(new Date());
+  argoState().homework.filter(x=>!x.done&&(!x.due||x.due>=today)).forEach(push);
+  return out.sort((a,b)=>(a.due||"9999")<(b.due||"9999")?-1:1);
+}
+function allTests(){
+  ensureScuola();const seen=new Set(),out=[];
+  const push=x=>{
+    const k=norm(x.subj)+"|"+x.date+"|"+norm(x.kind||"verifica");
+    if(seen.has(k))return;seen.add(k);out.push(x);};
+  upcomingTests().forEach(x=>push(Object.assign({src:"tu"},x)));
+  const today=isoDay(new Date());
+  argoState().tests.filter(x=>!x.done&&x.date>=today).forEach(push);
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+}
+function allGrades(){
+  ensureScuola();const seen=new Set(),out=[];
+  const push=x=>{
+    const k=norm(x.subj)+"|"+x.v+"|"+isoDay(new Date(x.at||Date.now()));
+    if(seen.has(k))return;seen.add(k);out.push(x);};
+  scuola.grades.forEach(x=>push(Object.assign({src:"tu"},x)));
+  argoState().grades.forEach(push);
+  return out.sort((a,b)=>(a.at||0)-(b.at||0));
+}
+function timetableFor(date){
+  ensureScuola();const dow=date.getDay();
+  const argo=argoState().timetable[dow];
+  if(argo&&argo.length)return{mats:argo,src:"Argo"};
+  const mine=scuola.timetable[dow];
+  if(mine&&mine.length)return{mats:mine,src:"segnato da te"};
+  return{mats:[],src:""};
+}
+function noticeImportant(x){
+  return /\b(sciopero|uscita anticipata|entrata posticipata|verifica|interrogazione|scadenza|assemblea|sospensione|chiusura|colloqui|pagella|scrutinio)\b/i
+    .test(norm((x.title||"")+" "+(x.text||"")));
+}
+function argoStatusLine(){
+  const a=argoState();
+  if(a.connected)return "Argo/DidUP collegato in sola lettura ("+a.source+"), aggiornato "+fmtWhen(a.updatedAt)+".";
+  return "Argo/DidUP non ancora collegato: qui sotto solo i dati segnati da te, niente di inventato.";
+}
+function schoolPanelText(){
+  const a=argoState(),hw=allHomework(),tests=allTests(),grades=allGrades();
+  const tom=addDays(new Date(),1),tt=timetableFor(tom);
+  const lines=["Riquadro Scuola, Cristian. "+argoStatusLine()];
+  lines.push(hw.length?"Compiti aperti: "+hw.slice(0,6).map(x=>capFirst(x.subj)+
+    (x.due?" per "+relDayLabel(dayFromIso(x.due)):"")+(x.text?": "+x.text:"")+
+    (x.src==="argo"?" (Argo)":"")).join("; ")+"."
+    :"Compiti: nessuno aperto segnato.");
+  lines.push(tests.length?"Verifiche/interrogazioni: "+tests.slice(0,4).map(testLine).join("; ")+"."
+    :"Verifiche: nessuna in programma segnata.");
+  if(grades.length){
+    const last=grades[grades.length-1];
+    lines.push("Ultimo voto: "+fmtGrade(last.v)+" in "+capFirst(last.subj)+
+      (last.src==="argo"?" (Argo)":"")+". Media generale sui voti che ho: "+
+      fmtGrade(avgOf(grades))+" su "+grades.length+" voti.");
+  }else lines.push("Voti: nessuno salvato ancora.");
+  lines.push(tt.mats.length?"Orario di domani ("+DAY_LABEL[tom.getDay()]+", "+tt.src+"): "+
+    tt.mats.map(capFirst).join(", ")+"."
+    :"Orario di domani: non segnato e non lo invento.");
+  const imp=a.notices.filter(noticeImportant);
+  lines.push(a.connected?(a.notices.length?"Bacheca: "+a.notices.length+" avvisi"+
+      (imp.length?", "+imp.length+" importanti (sciopero/uscita/verifica/scadenza): "+
+        imp.slice(0,3).map(x=>x.title||x.text).join("; "):"")+"."
+      :"Bacheca: nessun avviso nello snapshot.")
+    :"Bacheca: arriva con Argo collegato dal PC hub.");
+  if(a.news&&a.news.length)lines.push("Ultime novità: "+a.news.slice(0,4).join("; ")+".");
+  return lines.join("\n");
+}
+function showSchoolPanel(){
+  const a=argoState(),hw=allHomework(),tests=allTests(),grades=allGrades();
+  const tom=addDays(new Date(),1),tt=timetableFor(tom);
+  const medie=mediePerMateria();
+  const pillHtml=a.connected?'<span class="pill ok">ARGO SOLA LETTURA · '+esc(fmtWhen(a.updatedAt))+'</span>'
+    :'<span class="pill off">ARGO NON COLLEGATO</span>';
+  const listOr=(items,empty)=>items.length?items.join(""):'<p class="dim">'+empty+"</p>";
+  showSheet(closeBtn+"<h2>SCUOLA · ARGO / DIDUP</h2>"+
+    '<div class="dev"><h3>STATO '+pillHtml+"</h3>"+
+    '<p class="dim">'+esc(argoStatusLine())+" Sola lettura: compiti, verifiche, voti, orario e bacheca. Niente giustificazioni, adesioni o prenotazioni da Jarvis: quelle le fai tu nell'app ufficiale. Le credenziali Argo stanno solo sul PC hub, mai in questa pagina e mai in chat; SPID/CIE non sono automatizzabili. Client non ufficiali (tipo didupwrapper/didup-mcp) possono rompersi se Argo cambia: in quel caso te lo dico e restano i dati segnati da te.</p>"+
+    '<div class="row"><button class="btn hot" type="button" id="argosync">AGGIORNA DA PC HUB</button>'+
+    '<label class="btn" for="argoimport" style="text-transform:none">IMPORTA SNAPSHOT</label>'+
+    '<input type="file" id="argoimport" accept="application/json" style="display:none">'+
+    '<button class="btn" type="button" id="argoplan">PIANO STUDIO 25/5</button></div>'+
+    (a.news&&a.news.length?'<p style="margin-top:8px"><b>Ultime novità</b><br>'+a.news.map(esc).join("<br>")+"</p>":"")+
+    "</div>"+
+    "<h3>Compiti</h3>"+listOr(hw.slice(0,10).map(x=>'<div class="note"><span><b>'+esc(capFirst(x.subj))+"</b>"+
+      (x.due?" · per "+esc(relDayLabel(dayFromIso(x.due))):"")+(x.text?"<br>"+esc(x.text):"")+
+      '</span><span class="pill'+(x.src==="argo"?" ok":"")+'">'+(x.src==="argo"?"ARGO":"TU")+"</span></div>"),
+      "Nessun compito aperto. Dì «compiti di matematica per domani: …» oppure collega Argo dal PC hub.")+
+    "<h3>Verifiche e interrogazioni</h3>"+listOr(tests.slice(0,8).map(x=>'<div class="note"><span>'+esc(testLine(x))+
+      '</span><span class="pill'+(x.src==="argo"?" ok":"")+'">'+(x.src==="argo"?"ARGO":"TU")+"</span></div>"),
+      "Nessuna verifica in programma. Dì «verifica di storia venerdì» e la tengo io.")+
+    "<h3>Voti e medie</h3>"+
+    (grades.length?'<p>Ultimo voto: <b>'+esc(fmtGrade(grades[grades.length-1].v))+" in "+
+      esc(capFirst(grades[grades.length-1].subj))+"</b> · media generale sui voti che ho: <b>"+
+      esc(fmtGrade(avgOf(grades)))+"</b> ("+grades.length+" voti)</p>"+
+      (medie.length?medie.map(x=>'<div class="note"><span>'+esc(capFirst(x.subj))+'</span><span class="pill">'+
+        esc(fmtGrade(x.avg))+" · "+x.n+" voti</span></div>").join("")
+        :'<p class="dim">Medie per materia dai voti Argo nello snapshot qui sopra; «le mie medie» usa i voti segnati da te.</p>')
+      :'<p class="dim">Nessun voto salvato. Dì «ho preso 7 in matematica» oppure collega Argo.</p>')+
+    "<h3>Orario di domani</h3>"+
+    (tt.mats.length?'<p>'+esc(capFirst(DAY_LABEL[tom.getDay()]))+" ("+esc(tt.src)+"): <b>"+
+      esc(tt.mats.map(capFirst).join(", "))+"</b>. «Prepara lo zaino» per la lista di stasera.</p>"
+      :'<p class="dim">Orario non segnato e non lo invento: «orario di '+esc(DAY_LABEL[tom.getDay()])+
+        ': matematica, italiano, …» una volta, oppure arriva da Argo.</p>')+
+    "<h3>Bacheca</h3>"+listOr(a.notices.slice(0,10).map(x=>'<div class="note"><span>'+
+      (x.title?"<b>"+esc(x.title)+"</b>":"")+((x.title&&x.text)?"<br>":"")+esc(x.text)+
+      (x.at?'<br><span class="dim">'+esc(relDayLabel(dayFromIso(x.at)))+"</span>":"")+
+      '</span>'+(noticeImportant(x)?'<span class="pill warn">IMPORTANTE</span>':"")+"</div>"),
+      a.connected?"Nessun avviso in bacheca nello snapshot."
+        :"La bacheca arriva con Argo collegato dal PC hub: scioperi, uscite e scadenze te li evidenzio io."));
+  $("argosync").onclick=async()=>{hideSheet();await submitText("Aggiorna Argo");};
+  $("argoplan").onclick=()=>{hideSheet();submitText("Piano di studio 25/5");};
+  $("argoimport").onchange=e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    f.text().then(txt=>{
+      const res=applyArgoSnapshot(JSON.parse(txt),"snapshot importato da te");
+      showSchoolPanel();
+      reply("Snapshot scuola importato, Cristian: "+res.snap.homework.length+" compiti, "+
+        res.snap.tests.length+" verifiche, "+res.snap.grades.length+" voti, "+
+        res.snap.notices.length+" avvisi. Sola lettura, come sempre."+
+        (res.news.length?"\n"+res.news.map(x=>"• "+x).join("\n"):""));
+    }).catch(()=>reply("File snapshot non valido, Cristian: niente è stato toccato. Serve il JSON dello snapshot Argo dal PC hub."));};
+}
+async function checkArgoAuto(){
+  const a=argoState();
+  if(!a.connected||!bridgeBase()||document.hidden||!navigator.onLine)return;
+  if(Date.now()-(a.updatedAt||0)<6*3600000)return;
+  try{
+    const res=await syncArgoCore();
+    if(res.news.length&&!res.first){
+      reply("Novità da Argo, Cristian:\n"+res.news.map(x=>"• "+x).join("\n"),
+        [["RIQUADRO SCUOLA",()=>showSchoolPanel()]]);
+      if(typeof notifyAlert==="function")
+        notifyAlert("scuola","Novità da Argo",res.news[0]);
+    }
+  }catch(e){/* silenzio: riprovo più tardi, ultimo snapshot resta */}
+}
+
+/* ---------- briefing mattina/sera: opt-in, silenzio fuori orario ---------- */
+function briefingScheduleText(){
+  const m=cfg.briefMorning||"",s=cfg.briefEvening||"";
+  if(!m&&!s)return "Briefing automatici spenti, Cristian, come hai voluto tu: niente sveglia o briefing alle 8 da solo. «Briefing mattina» e «briefing sera» quando li chiedi; se vuoi accenderli dì «briefing mattina alle 7» o «briefing sera alle 21» e partono finché Jarvis resta aperto (a pagina chiusa serve il PC hub).";
+  return "Briefing automatici, Cristian: mattina "+(m?("alle "+m):"spento")+
+    ", sera "+(s?("alle "+s):"spento")+
+    ". Partono finché Jarvis resta aperto su questo dispositivo; a pagina chiusa serve il PC hub sempre acceso. Fuori da questi orari taccio, salvo novità vere. «Niente briefing automatici» per spegnerli.";
+}
+function priorityLine(kind){
+  const tests=allTests(),hw=allHomework();
+  const tomIso=isoDay(addDays(new Date(),1)),todayIso=isoDay(new Date());
+  const testSoon=tests.find(x=>x.date===tomIso||x.date===todayIso);
+  if(testSoon)return "Priorità numero uno: "+testLine(testSoon)+".";
+  const hwSoon=hw.find(x=>x.due===todayIso||x.due===tomIso);
+  if(hwSoon)return "Priorità numero uno: compiti di "+capFirst(hwSoon.subj)+
+    (hwSoon.due===todayIso?" per oggi":" per domani")+(hwSoon.text?" — "+hwSoon.text:"")+".";
+  const appr=(typeof pendingApprovals==="function")?pendingApprovals():[];
+  if(appr.length)return "Priorità numero uno: decidere l'approvazione in attesa («"+appr[0].text+"»).";
+  if(dueFlashcards().length)return "Priorità numero uno: "+dueFlashcards().length+" flashcard da ripassare.";
+  if(objectives.length)return "Priorità numero uno: "+objectives[0]+".";
+  return kind==="sera"?"Priorità numero uno: zaino pronto e domani senza sorprese."
+    :"Priorità numero uno: partire tranquillo, niente in scadenza segnata.";
+}
+async function checkBriefings(){
+  const now=new Date();
+  const hhmm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const today=isoDay(now);
+  const jobs=[["mattina",cfg.briefMorning,"briefLastMorning"],
+              ["sera",cfg.briefEvening,"briefLastEvening"]];
+  for(const job of jobs){
+    const kind=job[0],at=job[1],key=job[2];
+    if(!at||at!==hhmm||cfg[key]===today)continue;
+    cfg[key]=today;saveCfg();
+    const text=await briefing(kind,false);
+    logAction("briefing","Briefing "+kind+" automatico delle "+at);
+    reply(text,[["RIQUADRO SCUOLA",()=>showSchoolPanel()],
+      ["PIANO STUDIO 25/5",()=>submitText("Piano di studio 25/5")]]);
+    if(typeof notifyAlert==="function")
+      notifyAlert("briefing","Briefing "+kind,"Cristian, ecco il tuo briefing "+kind+".");
+    try{
+      if(typeof tgToken==="function"&&tgToken()&&tgChatId())
+        await tgSend(tgChatId(),text);
+    }catch(e){}
+  }
+}
+
+/* ---------- piano di studio 25/5 dai dati veri ---------- */
+function studyBlockLine(x,i){
+  return "Blocco "+(i+1)+" · 25 min"+(x.done?" [fatto]":"")+" — "+x.t+
+    (x.why?" ("+x.why+")":"");
+}
+function buildStudyPlan(topic,when,dry,R){
+  topic=String(topic||"").trim();
+  const blocks=[],covered=new Set();
+  const add=(t,subj,why)=>{
+    if(blocks.length>=6)return;
+    blocks.push({t:t,subj:subj||"",min:25,breakMin:5,done:false,why:why||""});
+    if(subj)covered.add(norm(subj));};
+  allTests().filter(x=>daysUntil(x.date)<=7).slice(0,3).forEach(x=>{
+    add("Preparazione "+x.kind+" di "+capFirst(x.subj)+(x.topic?" su "+x.topic:""),
+      x.subj,relDayLabel(dayFromIso(x.date)));
+    if(daysUntil(x.date)<=1&&blocks.length<6)
+      add("Simulazione e domande su "+capFirst(x.subj),x.subj,"prova vicina: richiamo attivo");
+  });
+  const limitIso=isoDay(addDays(new Date(),when==="domani"?1:1));
+  allHomework().filter(x=>!x.due||x.due<=limitIso).slice(0,4).forEach(x=>{
+    add("Compiti di "+capFirst(x.subj)+(x.text?": "+x.text:""),x.subj,
+      x.due?("per "+relDayLabel(dayFromIso(x.due))):"");});
+  const due=dueFlashcards().length;
+  if(due)add("Ripasso flashcard: "+due+" da fare, una alla volta","","dì «ripasso flashcard»");
+  if(topic&&!covered.has(norm(topic)))
+    add("Studio mirato su "+topic,topic,"argomento chiesto da te");
+  const grades=allGrades();
+  if(grades.length&&blocks.length<6){
+    const by={};
+    grades.forEach(g=>{const k=norm(g.subj);
+      if(!by[k])by[k]={subj:g.subj,list:[]};by[k].list.push(g);});
+    const weak=Object.keys(by).map(k=>({subj:by[k].subj,avg:avgOf(by[k].list)}))
+      .sort((a,b)=>a.avg-b.avg)[0];
+    if(weak&&weak.avg<6.5&&!covered.has(norm(weak.subj)))
+      add("Ripasso mirato di "+capFirst(weak.subj),weak.subj,
+        "materia più debole: media "+fmtGrade(weak.avg));
+  }
+  const studyTask=pendingTasks().find(x=>/compit|stud|ripass|eserciz/i.test(x.title));
+  if(studyTask&&blocks.length<6)
+    add("Attività segnata da te: "+studyTask.title,"","circa "+estimateTask(studyTask.title).min+" minuti stimati");
+  if(!blocks.length){
+    if(dry)return R("Piano di studio 25/5 vero, Cristian: blocchi da 25 minuti e pause da 5 costruiti su compiti, verifiche, flashcard e materia debole. Se non ho dati di scuola segnati, ti chiedo l'argomento invece di inventare materie.");
+    return R("Per un piano 25/5 vero mi serve almeno un dato tuo, Cristian: compiti, una verifica, flashcard da ripassare o un argomento («piano di studio di storia»). Non invento materie. Intanto: "+argoStatusLine(),
+      [["RIQUADRO SCUOLA",()=>showSchoolPanel()]]);
+  }
+  const total=blocks.length*25+(blocks.length-1)*5;
+  if(dry)return R("Piano di studio 25/5 per "+when+", Cristian: "+blocks.length+" blocchi da 25 minuti con pause da 5 ("+total+" minuti in tutto), costruito su compiti, verifiche in arrivo, flashcard e materia debole dai tuoi dati veri. Primo blocco: "+blocks[0].t+".");
+  if(when==="oggi"){
+    study.plan={date:isoDay(new Date()),topic:topic,items:blocks,at:Date.now(),
+      current:-1,blockMin:25,breakMin:5};
+    if(topic)study.topic=topic;
+    saveStudy();
+    logAction("studio","Piano 25/5 creato: "+blocks.length+" blocchi ("+total+" minuti)");
+  }
+  const nx=when==="oggi"?nextEvent():null;
+  const fit=nx?("\nAttenzione ai tempi: tra "+Math.max(0,Math.round((nx.at-Date.now())/60000))+
+    " minuti hai "+nx.e.title.toLowerCase()+" alle "+nx.e.time+
+    ": se il piano non ci sta, fai i primi blocchi e sposta il resto dopo."):"";
+  return R("Piano di studio 25/5 per "+when+", Cristian: "+blocks.length+" blocchi da 25 minuti, pause da 5, "+total+" minuti in tutto.\n"+
+    blocks.map(studyBlockLine).join("\n")+fit+
+    (when==="oggi"?"\nSalvato per oggi: dì «inizia il primo blocco» e faccio partire il timer, «blocco fatto» quando chiudi e ti do la pausa."
+      :"\nPer domani non lo fisso come orario: domani me lo confermi e partiamo, giorno per giorno."),
+    [["INIZIA PRIMO BLOCCO",()=>submitText("Inizia il primo blocco")],
+     ["RIQUADRO SCUOLA",()=>showSchoolPanel()],
+     ["RIPASSO FLASHCARD",()=>submitText("Ripasso flashcard")]]);
+}
+function startStudyBlock(dry,R){
+  const plan=studyPlanToday();
+  if(!plan)return R("Oggi non hai un piano 25/5 salvato, Cristian. Dì «piano di studio 25/5» e te lo costruisco su compiti e verifiche veri, poi partiamo col primo blocco.",
+    [["PIANO STUDIO 25/5",()=>submitText("Piano di studio 25/5")]]);
+  const i=plan.items.findIndex(x=>!x.done);
+  if(i<0)return R("Piano di studio completato tutto, Cristian. Bravo. Chiusura vera: 3 domande di richiamo con «interrogami» o nota vocale con le 3 cose capite davvero.",
+    [["INTERROGAMI",()=>submitText("Interrogami")],["NOTA VOCALE",()=>submitText("Nota vocale")]]);
+  if(dry)return R("Faccio partire il blocco "+(i+1)+" da 25 minuti: "+plan.items[i].t+". Telefono lontano, alla fine pausa da 5 e blocco successivo.");
+  plan.current=i;saveStudy();
+  logAction("studio","Blocco "+(i+1)+" iniziato: "+plan.items[i].t);
+  return R(setTimer(25*60,"studio blocco "+(i+1)+": "+plan.items[i].t,false)+
+    "\nBlocco "+(i+1)+" di "+plan.items.length+": "+plan.items[i].t+
+    ". Telefono lontano, Cristian: alla fine ti avviso io, pausa da 5 e poi il prossimo. «Blocco fatto» se finisci prima.",
+    [["BLOCCO FATTO",()=>submitText("Blocco fatto")]]);
+}
+function finishStudyBlock(dry,R,skip){
+  const plan=studyPlanToday();
+  if(!plan)return R("Nessun piano 25/5 attivo oggi, Cristian. Dì «piano di studio 25/5» e partiamo dai tuoi compiti veri.");
+  let i=(typeof plan.current==="number"&&plan.current>=0&&plan.items[plan.current]&&!plan.items[plan.current].done)
+    ?plan.current:plan.items.findIndex(x=>!x.done);
+  if(i<0)return R("Piano già completato tutto, Cristian. Bravo: 3 domande di richiamo e chiudiamo in bellezza.",
+    [["INTERROGAMI",()=>submitText("Interrogami")],["NOTA VOCALE",()=>submitText("Nota vocale")]]);
+  if(dry)return R((skip?"Salto":"Chiudo")+" il blocco "+(i+1)+" ("+plan.items[i].t+")"+
+    (skip?" senza segnarlo fatto":" e lo segno fatto")+", poi pausa da 5 minuti e blocco successivo, o chiusura con 3 domande di richiamo se era l'ultimo.");
+  const doneBlock=plan.items[i];
+  doneBlock.done=true;if(skip)doneBlock.skipped=true;
+  plan.current=-1;saveStudy();
+  if(!skip&&typeof boost!=="undefined"){
+    try{ensureBoost();boost.studyLog.push({min:25,subj:doneBlock.subj||"studio",at:Date.now()});saveBoost();}catch(e){}
+  }
+  logAction("studio","Blocco "+(i+1)+(skip?" saltato":": fatto")+" — "+doneBlock.t);
+  const left=plan.items.filter(x=>!x.done);
+  if(!left.length)
+    return R("Piano 25/5 completato, Cristian: "+plan.items.length+" blocchi chiusi. Bravo.\nChiusura vera, 3 domande di richiamo: dì «interrogami» e te le faccio una alla volta con punteggio, oppure nota vocale con le 3 cose capite davvero.",
+      [["INTERROGAMI",()=>submitText("Interrogami")],
+       ["NOTA VOCALE",()=>submitText("Nota vocale")],
+       ["RIPASSO FLASHCARD",()=>submitText("Ripasso flashcard")]]);
+  return R((skip?"Blocco saltato":"Blocco fatto")+", Cristian: «"+doneBlock.t+"». Pausa meritata: 5 minuti, poi blocco "+
+    (plan.items.indexOf(left[0])+1)+": "+left[0].t+". Restano "+left.length+" blocchi.\n"+
+    setTimer(5*60,"pausa studio",false),
+    [["INIZIA PROSSIMO ORA",()=>submitText("Inizia il prossimo blocco")],
+     ["IL MIO PIANO",()=>submitText("Il mio piano di studio")]]);
+}
+
+/* ---------- comandi P0: frase intera, prima degli altri giri ---------- */
+async function p0Handle(text,n,dry,R){
+  const core=coreText(text),cn=norm(core);
+  let m;
+  /* scuola Argo/DidUP */
+  if(/^(scuola|riquadro scuola|argo|didup|didup famiglia|registro elettronico|apri scuola|mostra scuola|novita scuola|novita argo|novita didup)$/.test(cn)){
+    if(!dry)showSchoolPanel();
+    return R(schoolPanelText(),
+      [["AGGIORNA ARGO",()=>submitText("Aggiorna Argo")],
+       ["PIANO STUDIO 25/5",()=>submitText("Piano di studio 25/5")],
+       ["COLLEGAMENTI",()=>showLinks()]]);
+  }
+  if(/^(aggiorna argo|sincronizza argo|aggiorna didup|sincronizza didup|aggiorna la scuola|controlla argo|controlla didup|scarica i compiti da argo)$/.test(cn))
+    return syncArgo(dry,R);
+  if(/^(collega argo|collega didup|collega la scuola|accedi a didup|accedi a argo|accesso didup|accesso argo)$/.test(cn)){
+    if(!dry)showSchoolPanel();
+    return R("Collegamento Argo vero, Cristian, senza password in questa pagina: 1) sul PC hub gira il lettore DidUP in sola lettura; 2) codice scuola, utente e password li metti solo lì, in locale (SPID/CIE non si automatizzano: serve l'utenza studente); 3) Jarvis chiede lo snapshot al ponte e ti mostra compiti, verifiche, voti, orario e bacheca con le novità. Finché il PC non c'è, riquadro Scuola coi dati segnati da te e import snapshot. Mai password in chat o nel file pubblico.",
+      [["RIQUADRO SCUOLA",()=>showSchoolPanel()],["COLLEGAMENTI",()=>showLinks()]]);
+  }
+  if(/^(bacheca|avvisi bacheca|avvisi scuola|bacheca scuola|cosa c e in bacheca)$/.test(cn)){
+    const a=argoState();
+    if(!a.connected)return R("Bacheca non ancora collegata, Cristian: arriva con Argo in sola lettura dal PC hub. Non invento avvisi di scuola. Dì «collega argo» per la strada vera.",
+      [["RIQUADRO SCUOLA",()=>showSchoolPanel()]]);
+    if(!a.notices.length)return R("Bacheca vuota nello snapshot Argo, Cristian (aggiornato "+fmtWhen(a.updatedAt)+"). Silenzio vero, nessuna novità.");
+    const imp=a.notices.filter(noticeImportant);
+    return R("Bacheca Argo, Cristian (aggiornata "+fmtWhen(a.updatedAt)+"):\n"+
+      a.notices.slice(0,8).map(x=>"• "+(noticeImportant(x)?"[IMPORTANTE] ":"")+
+        (x.title?x.title+(x.text?" — ":""):"")+x.text).join("\n")+
+      (imp.length?"\nImportanti: "+imp.length+" (sciopero, uscita, verifica o scadenza).":""),
+      [["RIQUADRO SCUOLA",()=>showSchoolPanel()]]);
+  }
+  /* briefing mattina/sera + programmazione opt-in */
+  if(m=cn.match(/^briefing (mattina|del mattino|mattutino|sera|della sera|serale)(?: alle (\d{1,2})(?:[:.](\d{2}))?)?$/)){
+    const kind=/sera|serale/.test(m[1])?"sera":"mattina";
+    if(m[2]){
+      const at=String(Math.min(23,+m[2])).padStart(2,"0")+":"+String(Math.min(59,+(m[3]||0))).padStart(2,"0");
+      if(dry)return R("Accendo il briefing "+kind+" automatico alle "+at+", Cristian: parte finché Jarvis resta aperto; a pagina chiusa serve il PC hub. Fuori orario taccio salvo novità vere.");
+      if(kind==="mattina")cfg.briefMorning=at;else cfg.briefEvening=at;
+      saveCfg();logAction("briefing","Briefing "+kind+" automatico acceso alle "+at);
+      return R("Briefing "+kind+" acceso alle "+at+", Cristian. Verità in una riga: parte finché Jarvis resta aperto su questo dispositivo; a pagina chiusa lo farà il PC hub sempre acceso. «Niente briefing automatici» per spegnerlo.");
+    }
+    const base=await briefing(kind,dry);
+    return R(base+"\n"+priorityLine(kind),
+      [["RIQUADRO SCUOLA",()=>showSchoolPanel()],
+       ["PIANO STUDIO 25/5",()=>submitText("Piano di studio 25/5")],
+       ["CENTRO APPROVAZIONI",()=>submitText("Centro approvazioni")]]);
+  }
+  if(/^(niente briefing automatici|spegni i briefing|spegni briefing automatici|briefing automatici off)$/.test(cn)){
+    if(!dry){cfg.briefMorning="";cfg.briefEvening="";saveCfg();
+      logAction("briefing","Briefing automatici spenti");}
+    return R("Briefing automatici spenti, Cristian. «Briefing mattina» e «briefing sera» restano quando li chiedi tu, senza sveglie da parte mia.");
+  }
+  if(m=cn.match(/^spegni briefing (mattina|sera)$/)){
+    const kind=m[1];
+    if(!dry){if(kind==="mattina")cfg.briefMorning="";else cfg.briefEvening="";saveCfg();
+      logAction("briefing","Briefing "+kind+" automatico spento");}
+    return R("Briefing "+kind+" automatico spento, Cristian. "+briefingScheduleText());
+  }
+  if(/^(stato briefing|briefing automatici|quando fai il briefing)$/.test(cn))
+    return R(briefingScheduleText(),
+      [["BRIEFING MATTINA",()=>submitText("Briefing mattina")],
+       ["BRIEFING SERA",()=>submitText("Briefing sera")]]);
+  /* centro approvazioni + registro azioni */
+  if(/^(centro approvazioni|apri approvazioni|pannello approvazioni)$/.test(cn)){
+    const pend=(typeof pendingApprovals==="function")?pendingApprovals():[];
+    if(!dry)showApprovalsPanel();
+    return R(pend.length?("Centro approvazioni aperto, Cristian: "+pend.length+
+        " in attesa. Prima: «"+pend[0].text+"» (rischio "+pend[0].level+"). Approva o rifiuta dal pannello o dì «approva 1» / «rifiuta 1».")
+      :"Centro approvazioni aperto, Cristian: nessuna approvazione in attesa. Nel pannello trovi decisioni recenti e registro azioni.",
+      [["REGISTRO AZIONI",()=>submitText("Registro azioni")],
+       ["CODA PC",()=>submitText("Coda pc")]]);
+  }
+  if(/^(registro azioni|cosa hai fatto|storico azioni|registro|le tue azioni|cosa hai fatto oggi)$/.test(cn))
+    return R(actionLogText(15),
+      [["CENTRO APPROVAZIONI",()=>submitText("Centro approvazioni")]]);
+  if(/^(cancella registro azioni|svuota registro azioni|pulisci registro azioni)$/.test(cn)){
+    if(dry)return R("Prima di cancellare il registro azioni ("+actionLog.length+" voci) ti chiedo l'approvazione, Cristian: è la storia di cosa ho fatto.");
+    const gate=approvalGate(core,{type:"clearActionLog"},dry,R,true);
+    if(gate)return gate;
+    actionLog=[];saveActionLog();logAction("registro","Registro azioni cancellato da Cristian");
+    return R("Registro azioni cancellato, Cristian. Da ora ricomincio a segnare cosa faccio.");
+  }
+  /* memoria modificabile */
+  if(/^(modifica cosa sai di me|apri memoria|memoria modificabile|modifica la memoria|correggi la memoria)$/.test(cn)){
+    if(!dry)showMemoryPanel();
+    return R(memory.length?("Memoria aperta, Cristian: "+memory.length+
+        " cose salvate su questo telefono, ognuna modificabile o da dimenticare dal pannello. A voce: «modifica memoria 2: …».")
+      :"Memoria aperta, Cristian: ancora niente salvato su di te. Aggiungi dal pannello o dì «ricorda che…».");
+  }
+  if(m=core.match(/^(?:modifica|correggi|cambia)\s+(?:la\s+)?memoria\s+(\d+)[:\s]+(.+)$/i)||
+     core.match(/^memoria\s+(\d+)[:]\s*(.+)$/i)){
+    const i=+m[1]-1,v=m[2].trim().replace(/[.]+$/,"");
+    if(!memory[i])return R("Non c'è una riga di memoria numero "+m[1]+", Cristian. Dì «cosa sai di me» e te le elenco numerate.");
+    if(dry)return R("Modifico la riga "+m[1]+" della memoria: «"+memory[i].t+"» diventa «"+v+"», e segno la modifica nel registro azioni.");
+    const old=memory[i].t;
+    memory[i]=Object.assign({},memory[i],{t:v,at:Date.now()});saveMemory();
+    logAction("memoria","Modificata riga "+m[1]+": «"+old+"» → «"+v+"»");
+    return R("Memoria corretta, Cristian: riga "+m[1]+" ora dice «"+v+"». «Cosa sai di me» per rivederla tutta.",
+      [["APRI MEMORIA",()=>showMemoryPanel()]]);
+  }
+  /* piano di studio 25/5 + blocchi */
+  if(m=core.match(/^(?:fai|fammi|prepara|organizza|organizzami)?\s*(?:un\s+|il\s+)?piano (?:di )?studio\s*25\s*\/\s*5(?:\s+(?:di|su)\s+(.+?))?(?:\s+per\s+(oggi|domani))?\s*$/i)||
+     core.match(/^(?:fai|fammi|prepara|organizza|organizzami)?\s*(?:un\s+|il\s+)?piano di studio(?:\s+(?:di|su)\s+(.+?))?(?:\s+per\s+(oggi|domani))?\s*$/i)||
+     core.match(/^cosa studio (oggi|domani)\??$/i)||
+     core.match(/^organizza(?:mi)? lo studio(?:\s+(?:di|su)\s+(.+))?\s*$/i)){
+    let topic=(m[1]&&!/^(oggi|domani)$/i.test(m[1]))?m[1].replace(/[?.!]+$/,"").trim():"";
+    const when=/domani/.test(cn)?"domani":"oggi";
+    return buildStudyPlan(topic,when,dry,R);
+  }
+  if(/^(inizia il primo blocco|inizia il prossimo blocco|inizia blocco studio|parti col primo blocco|avvia blocco studio|inizia il blocco)$/.test(cn))
+    return startStudyBlock(dry,R);
+  if(/^(blocco fatto|ho finito il blocco|finito il blocco|blocco completato)$/.test(cn))
+    return finishStudyBlock(dry,R,false);
+  if(/^(salta blocco|salta il blocco|salta questo blocco)$/.test(cn))
+    return finishStudyBlock(dry,R,true);
+  return null;
+}
+
 /* ===== HUB: coda compiti PC, avvisi/chiamata, approvazioni, mappe,
    contacalorie, cerca prodotti =====
    Direzione di Cristian: controllare il computer da ovunque tramite coda
@@ -8896,6 +9613,7 @@ function askApproval(text,risk,action,dry,R){
   const a={id:hubId(),at:Date.now(),text:text,why:risk.why,level:risk.level,
     status:"in attesa",action:action};
   approvals.push(a);saveApprovals();
+  if(typeof logAction==="function")logAction("approvazione","Chiesta approvazione (rischio "+risk.level+"): «"+text+"»");
   pending={type:"approval",id:a.id};
   if(typeof islandSync==="function")islandSync();
   return R("Fermo un attimo, Cristian: questo è un passo rischioso e voglio la tua approvazione prima.\n«"+text+"»\nRischio "+risk.level+": "+risk.why+".\nDì «approvo» e lo faccio, «rifiuta» e non tocco niente.",
@@ -8906,6 +9624,7 @@ async function resolveApproval(id,ok){
   const a=approvals.find(x=>x.id===id);
   if(!a||a.status!=="in attesa")return reply("Quella approvazione non è più in attesa, Cristian.");
   a.status=ok?"approvata":"rifiutata";a.decidedAt=Date.now();saveApprovals();
+  if(typeof logAction==="function")logAction("approvazione",(ok?"Approvato: ":"Rifiutato: ")+"«"+a.text+"»");
   if(pending&&pending.type==="approval"&&pending.id===id)pending=null;
   if(typeof islandSync==="function")islandSync();
   if(!ok)return reply("Rifiutato, Cristian: «"+a.text+"» non lo faccio. Niente è stato toccato.");
@@ -8919,6 +9638,11 @@ async function resolveApproval(id,ok){
     const c=pcQueue.filter(t=>t.status==="in coda").length;
     pcQueue=pcQueue.filter(t=>t.status!=="in coda");savePcQueue();
     return reply("Coda PC svuotata, Cristian: "+c+" compiti in attesa cancellati. Quelli già fatti restano nello storico.");
+  }
+  if(act.type==="clearActionLog"){
+    const c=actionLog.length;actionLog=[];saveActionLog();
+    logAction("registro","Registro azioni cancellato da Cristian ("+c+" voci)");
+    return reply("Registro azioni cancellato, Cristian: "+c+" voci tolte. Da ora ricomincio a segnare cosa faccio.");
   }
   if(act.type==="clearFood"){
     const today=isoDay(new Date()),c=foodLog.filter(x=>x.date===today).length;
@@ -9045,6 +9769,7 @@ function enqueuePcTask(text,opts){
     notBefore:opts.notBefore||0,priority:opts.priority||"normale",
     approved:!!opts.approved,result:""};
   pcQueue.push(t);savePcQueue();
+  if(typeof logAction==="function")logAction("pc","Compito in coda per il PC hub: «"+t.text+"»"+(t.approved?" (approvato da te)":""));
   if(typeof islandSync==="function")islandSync();
   return t;
 }
@@ -9087,6 +9812,8 @@ async function flushPcQueue(){
         const before=t.status;
         if(res.status==="fatto"){t.status="fatto";t.doneAt=Date.now();t.result=res.message||"";}
         else if(res.status==="errore"){t.status="errore";t.doneAt=Date.now();t.result=res.message||"";}
+        if(before==="in coda"&&t.status!=="in coda"&&typeof logAction==="function")
+          logAction("pc","Compito PC "+t.status+": «"+t.text+"»"+(t.result?" ("+t.result+")":""));
         if(before==="in coda"&&t.status!=="in coda"&&!t.notified){
           t.notified=true;
           notifyAlert("compito",t.status==="fatto"?"Compito PC finito":"Compito PC non riuscito",
@@ -9107,6 +9834,7 @@ async function flushPcQueue(){
         const msg=(d&&d.message)||"";
         if(/copiato/i.test(msg)){t.status="consegnato";t.result=msg;}
         else{t.status="fatto";t.doneAt=Date.now();t.result=msg;}
+        if(typeof logAction==="function")logAction("pc","Compito PC "+t.status+": «"+t.text+"»");
         if(!t.notified){t.notified=true;
           notifyAlert("compito",t.status==="fatto"?"Compito PC finito":"Compito consegnato al PC",
             "Cristian, «"+t.text+"» "+(t.status==="fatto"?"eseguito sul PC.":"consegnato: incollalo in Jarvis sul PC con Ctrl+V."));}
@@ -9408,10 +10136,10 @@ function productSearch(q,dry,R){
 /* ---------- riepiloghi per briefing, collegamenti, diagnosi ---------- */
 function hubBriefLines(kind){
   const out=[],pend=queuePending(),appr=pendingApprovals();
-  if(appr.length)out.push("Approvazioni in attesa: "+appr.length+" («"+appr[0].text+"»). Dì «approvo» o «rifiuta».");
+  if(appr.length)out.push("Approvazioni in attesa: "+appr.length+" («"+appr[0].text+"»). Dì «approvo», «rifiuta» o apri il «centro approvazioni».");
   if(pend.length)out.push("Compiti in coda per il PC hub: "+pend.length+", primo «"+pend[0].text+"». A PC spento restano in coda finché si accende.");
   const tot=foodTotals(foodToday());
-  if(tot.kcal&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="buonanotte"))
+  if(tot.kcal&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="buonanotte"||kind==="mattina"||kind==="sera"))
     out.push("Calorie di oggi: circa "+tot.kcal+" kcal."+foodGoalText(tot));
   return out;
 }
@@ -9767,6 +10495,7 @@ async function hubHandle(text,n,dry,R){
 }
 
 async function newHandle(text,n,dry,R){
+  const p0=await p0Handle(text,n,dry,R);if(p0!==null&&p0!==undefined)return p0;
   const hub=await hubHandle(text,n,dry,R);if(hub!==null&&hub!==undefined)return hub;
   const isl=islandHandle(text,n,dry,R);if(isl!==null&&isl!==undefined)return isl;
   const pc=await pcHandle(text,n,dry,R);if(pc!==null&&pc!==undefined)return pc;
@@ -9889,7 +10618,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• da computer Windows: barra flottante in alto, «modalità PC», modi «Comando / Detta / Scrivi», «inizia dettatura» e «fine dettatura», «in Word scrivi…», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «apri Download», «quando dico studio, apri Word», «comandi PC», «stato offline», «scarica barra Windows» per barra sempre sopra le finestre e ponte locale\n• telefono: tocca la Dynamic Island in alto per ascolto, timer, promemoria e azioni · «dynamic island» · «apri/chiudi dynamic island» · «nascondi/mostra dynamic island»\n• hub: «sul PC apri Word» da ovunque (coda compiti PC: a PC spento restano in coda finché si accende), «coda pc», «esegui coda pc ora», «cancella compito 1», «quando il pc si accende apri Word», «avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami», «prova chiamata» (vera telefonata solo col numero VoIP), «approvazioni» e «approva 1» per i passi rischiosi, «cerca una farmacia vicino a me» con distanze vere, «dove si trova…», «salva luogo: palestra a…», «i miei luoghi», «ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000», «cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo approvazione\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• da computer Windows: barra flottante in alto, «modalità PC», modi «Comando / Detta / Scrivi», «inizia dettatura» e «fine dettatura», «in Word scrivi…», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «apri Download», «quando dico studio, apri Word», «comandi PC», «stato offline», «scarica barra Windows» per barra sempre sopra le finestre e ponte locale\n• telefono: tocca la Dynamic Island in alto per ascolto, timer, promemoria e azioni · «dynamic island» · «apri/chiudi dynamic island» · «nascondi/mostra dynamic island»\n• hub: «sul PC apri Word» da ovunque (coda compiti PC: a PC spento restano in coda finché si accende), «coda pc», «esegui coda pc ora», «cancella compito 1», «quando il pc si accende apri Word», «avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami», «prova chiamata» (vera telefonata solo col numero VoIP), «approvazioni» e «approva 1» per i passi rischiosi, «cerca una farmacia vicino a me» con distanze vere, «dove si trova…», «salva luogo: palestra a…», «i miei luoghi», «ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000», «cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo approvazione\n• scuola Argo/DidUP sola lettura: «scuola» (riquadro compiti/verifiche/voti/orario/bacheca), «aggiorna Argo» (snapshot dal PC hub, solo novità), «bacheca», «collega Argo» (credenziali solo sul PC, mai qui)\n• briefing e controllo: «briefing mattina», «briefing sera», «briefing mattina alle 7» / «briefing sera alle 21» (opt-in, finché resto aperto), «niente briefing automatici», «centro approvazioni», «registro azioni», «cosa hai fatto»\n• memoria modificabile: «cosa sai di me», «apri memoria», «modifica memoria 2: …»\n• piano studio 25/5: «piano di studio 25/5», «inizia il primo blocco», «blocco fatto», «salta blocco»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
@@ -9959,6 +10688,11 @@ async function dailyHandle(text,n,dry,R){
 function initDaily(){
   checkReminders();checkWeek().catch(()=>{});
   setInterval(checkReminders,20000);
+  if(typeof checkBriefings==="function"){
+    setTimeout(()=>checkBriefings().catch(()=>{}),5000);
+    setInterval(()=>{checkBriefings().catch(()=>{});
+      if(typeof checkArgoAuto==="function")checkArgoAuto().catch(()=>{});},30000);
+  }
   setInterval(()=>checkWeek().catch(()=>{}),30000);
   setTimeout(()=>checkUpdate(false),3000);
   setInterval(()=>checkUpdate(false),15*60000);
@@ -10792,6 +11526,7 @@ function dataSnapshot(){
     pcDictation:pcDictation,pcMacros:pcMacros,pcMemory:pcMemory,
     pcQueue:(typeof pcQueue!=="undefined"?pcQueue:[]),
     approvals:(typeof approvals!=="undefined"?approvals:[]),
+    actionLog:(typeof actionLog!=="undefined"?actionLog:[]),
     foodLog:(typeof foodLog!=="undefined"?foodLog:[]),
     learnedFoods:(typeof learnedFoods!=="undefined"?learnedFoods:{}),
     savedPlaces:(typeof savedPlaces!=="undefined"?savedPlaces:{})});
@@ -10806,6 +11541,7 @@ function dataRestore(json){
   if(Array.isArray(j.pcMemory))pcMemory=j.pcMemory;
   if(Array.isArray(j.pcQueue))pcQueue=j.pcQueue;
   if(Array.isArray(j.approvals))approvals=j.approvals;
+  if(Array.isArray(j.actionLog))actionLog=j.actionLog;
   if(Array.isArray(j.foodLog))foodLog=j.foodLog;
   if(j.learnedFoods&&typeof j.learnedFoods==="object")learnedFoods=j.learnedFoods;
   if(j.savedPlaces&&typeof j.savedPlaces==="object")savedPlaces=j.savedPlaces;
@@ -10816,6 +11552,7 @@ function dataRestore(json){
   saveSoldi();saveAcqua();saveSkills();ensureBoost();saveBoost();saveCfg();
   savePcDictation();savePcMacros();savePcMemory();
   if(typeof savePcQueue==="function"){savePcQueue();saveApprovals();saveFoodLog();saveLearnedFoods();saveSavedPlaces();}
+  if(typeof saveActionLog==="function")saveActionLog();
   if(typeof applyDeviceMode==="function")applyDeviceMode();
   pending=null;
 }
@@ -10899,7 +11636,10 @@ function showNotes(){
       :"Nessuna flashcard salvata. Dì «flashcard su…» e te le creo e salvo.")+
     (lastScoreText()?"<br>Ultimo punteggio: "+esc(lastScoreText())+".":"")+
     (studyPlanToday()?"<br>Piano di studio di oggi: "+esc(studyPlanToday().items.map(x=>(x.done?"[fatto] ":"")+x.t).join("; "))+".":"")+"</p>"+
-    '<div class="row"><button class="btn hot" type="button" id="goplan">PIANO DI STUDIO</button>'+
+    '<div class="row"><button class="btn hot" type="button" id="gomemedit">MEMORIA MODIFICABILE</button>'+
+    '<button class="btn" type="button" id="goschool2">RIQUADRO SCUOLA</button>'+
+    '<button class="btn" type="button" id="goappr2">CENTRO APPROVAZIONI</button></div>'+
+    '<div class="row"><button class="btn hot" type="button" id="goplan">PIANO STUDIO 25/5</button>'+
     '<button class="btn" type="button" id="goreview">RIPASSO FLASHCARD</button>'+
     '<button class="btn" type="button" id="goscores">PUNTEGGI</button></div>'+
     '<div class="row"><button class="btn" type="button" id="copynotes">COPIA NOTE</button>'+
@@ -10918,7 +11658,10 @@ function showNotes(){
   $("sharenotes").onclick=()=>shareReply(notes.length?"Le mie note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"):"Nessuna nota.","le tue note",false,(t,a)=>reply(t,a));
   $("dlnote").onclick=()=>{hideSheet();submitText("Scarica le note");};
   $("dlcal2").onclick=()=>downloadICS(calendarEvents(),"promemoria e impegni",false,(t,a)=>reply(t,a));
-  $("goplan").onclick=()=>{hideSheet();submitText("Piano di studio");};
+  $("goplan").onclick=()=>{hideSheet();submitText("Piano di studio 25/5");};
+  const gme=$("gomemedit");if(gme)gme.onclick=()=>showMemoryPanel();
+  const gs2=$("goschool2");if(gs2)gs2.onclick=()=>showSchoolPanel();
+  const ga2=$("goappr2");if(ga2)ga2.onclick=()=>showApprovalsPanel();
   $("goreview").onclick=()=>{hideSheet();submitText("Ripasso flashcard");};
   $("goscores").onclick=()=>{hideSheet();submitText("I miei punteggi");};
 }
@@ -10988,6 +11731,18 @@ function showSettings(){
     '<div class="row"><button class="btn hot" type="button" id="savekcal">SALVA OBIETTIVO</button>'+
     '<button class="btn" type="button" id="gocalorie2">CALORIE DI OGGI</button></div>'+
     '<p class="dim" style="margin-top:8px">«Ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi». Valori medi indicativi: l\'etichetta vince sempre, non è un parere medico.</p>'+
+    "<h3>Briefing mattina e sera</h3>"+
+    '<p class="dim">Spenti di default, come hai voluto tu: nessuna sveglia o briefing automatico da solo. Se li accendi, partono a orario finché Jarvis resta aperto (a pagina chiusa serve il PC hub). Fuori orario taccio, salvo novità vere.</p>'+
+    '<label>Briefing mattina (vuoto = spento)</label><input class="field" id="briefm" type="time" value="'+esc(cfg.briefMorning||"")+'">'+
+    '<label style="display:block;margin-top:10px">Briefing sera (vuoto = spento)</label><input class="field" id="briefs" type="time" value="'+esc(cfg.briefEvening||"")+'">'+
+    '<div class="row"><button class="btn hot" type="button" id="savebrief">SALVA BRIEFING</button>'+
+    '<button class="btn" type="button" id="briefnowm">BRIEFING MATTINA ORA</button>'+
+    '<button class="btn" type="button" id="briefnows">BRIEFING SERA ORA</button></div>'+
+    "<h3>Scuola, approvazioni, memoria</h3>"+
+    '<p class="dim">'+(typeof argoStatusLine==="function"?esc(argoStatusLine()):"Argo non collegato")+' Credenziali Argo solo sul PC hub, mai qui. Approvazioni in attesa: '+(typeof pendingApprovals==="function"?pendingApprovals().length:0)+'. Memoria: '+memory.length+' cose modificabili.</p>'+
+    '<div class="row"><button class="btn hot" type="button" id="goschool3">RIQUADRO SCUOLA</button>'+
+    '<button class="btn" type="button" id="goappr3">CENTRO APPROVAZIONI</button>'+
+    '<button class="btn" type="button" id="gomem3">COSA SAI DI ME</button></div>'+
     "<h3>Telefono, PC, Alexa</h3>"+
     '<div class="row"><button class="btn" type="button" id="golinks2">COLLEGAMENTI</button>'+
     '<button class="btn" type="button" id="goimprove2">AUTOMIGLIORAMENTO</button></div>'+
@@ -11027,6 +11782,15 @@ function showSettings(){
   $("islandoff").onclick=()=>{cfg.island=false;saveCfg();applyDeviceMode();showSettings();};
   $("saveplace").onclick=()=>{cfg.city=$("cityin").value.trim();cfg.home=$("homein").value.trim();saveCfg();
     reply("Segnato, Cristian: città e casa restano solo su questo telefono. «Meteo» e «portami a casa» ora vanno da soli.");};
+  const sb=$("savebrief");if(sb)sb.onclick=()=>{
+    cfg.briefMorning=$("briefm").value||"";cfg.briefEvening=$("briefs").value||"";
+    saveCfg();logAction("briefing","Orari briefing salvati: mattina "+(cfg.briefMorning||"spento")+", sera "+(cfg.briefEvening||"spento"));
+    showSettings();reply(briefingScheduleText());};
+  const bnm=$("briefnowm");if(bnm)bnm.onclick=()=>{hideSheet();submitText("Briefing mattina");};
+  const bns=$("briefnows");if(bns)bns.onclick=()=>{hideSheet();submitText("Briefing sera");};
+  const gs3=$("goschool3");if(gs3)gs3.onclick=()=>showSchoolPanel();
+  const ga3=$("goappr3");if(ga3)ga3.onclick=()=>showApprovalsPanel();
+  const gm3=$("gomem3");if(gm3)gm3.onclick=()=>showMemoryPanel();
   $("golinks2").onclick=showLinks;
   $("goimprove2").onclick=showImprove;
   const setNotify=m=>{cfg.notifyMode=m;saveCfg();showSettings();
@@ -11108,6 +11872,9 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
     zipBytes:pcZipStore,packageFiles:function(){return pcPackageFiles().map(f=>({name:f.name,size:f.data.length}));},
     state:function(){return{device:cfg.device,mode:pcMode(),target:cfg.pcTarget,dictation:pcDictation,
       macros:pcMacros,memory:pcMemory,offlineFirst:cfg.pcOfflineFirst,localVoice:cfg.pcLocalVoice};}},
+  p0:{argo:function(){return argoState();},actionLog:function(){return actionLog;},
+    schoolText:schoolPanelText,applyArgo:applyArgoSnapshot,
+    briefingSchedule:briefingScheduleText},
   hub:{queue:function(){return pcQueue;},approvals:function(){return approvals;},
     food:function(){return foodLog;},places:function(){return savedPlaces;},
     notify:function(){return{mode:cfg.notifyMode,voip:voipState.msg,log:notifyLog};},
@@ -11204,7 +11971,13 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
       "Quante calorie ha una pizza margherita","Calorie di oggi","Calorie della settimana",
       "Obiettivo calorie 2000","Segna 300 calorie per la merenda","Cancella ultimo alimento",
       "Cerca prodotto cuffie bluetooth","Quanto costa un iPhone","Compra le cuffie",
-      "Aggiungi cuffie alla lista desideri","Cancella tutte le note","Routine buongiorno"];
+      "Aggiungi cuffie alla lista desideri","Cancella tutte le note","Routine buongiorno",
+      "Scuola","Aggiorna Argo","Collega Argo","Bacheca","Briefing mattina","Briefing sera",
+      "Briefing mattina alle 7","Briefing sera alle 21","Niente briefing automatici","Stato briefing",
+      "Centro approvazioni","Registro azioni","Cosa hai fatto","Cancella registro azioni",
+      "Apri memoria","Modifica memoria 1: preferisce studiare la sera",
+      "Piano di studio 25/5","Piano di studio di storia","Inizia il primo blocco",
+      "Blocco fatto","Salta blocco"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
