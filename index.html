@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-21b-agente-pc-controllo-totale">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana. Da computer: barra flottante Windows in alto, modi Comando/Detta/Scrivi, dettatura pulita, comandi vocali sul PC nella finestra giusta, memoria e voce locali, offline-first e pacchetto Windows con barra sempre sopra le finestre. Sul telefono: Dynamic Island Jarvis con ascolto, timer, promemoria e azioni. Hub: controllo del computer da ovunque tramite coda compiti per il PC (a PC spento restano in coda finché si accende), avviso o chiamata Jarvis quando un compito è finito o per promemoria e timer (vera telefonata con numero VoIP), approvazione per i passi rischiosi, mappe con luoghi e distanze veri, contacalorie, cerca prodotti con prezzi dal vivo. Scuola Argo/DidUP in sola lettura dal PC hub (compiti, verifiche, voti, orario, bacheca, novità dal confronto snapshot; credenziali mai nella pagina), briefing mattina/sera su richiesta o opt-in a orario, centro approvazioni con registro azioni, memoria cosa sai di me modificabile, piano di studio 25/5 dai compiti veri. Agente PC controllo totale: obiettivo in linguaggio naturale, piano di passi, esecuzione dal ponte Windows con osservazione di finestre e schermo, verifica visiva, ripianificazione automatica, approvazioni per i passi rischiosi, procedure imparate dalle missioni riuscite, missioni in coda dal telefono al PC hub; autofatture parcheggiate per scelta di Cristian, motore generico pronto.">
+<meta name="jarvis-build" content="2026-12-21c-studio-creativo-luce-ironia">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana. Da computer: barra flottante Windows in alto, modi Comando/Detta/Scrivi, dettatura pulita, comandi vocali sul PC nella finestra giusta, memoria e voce locali, offline-first e pacchetto Windows con barra sempre sopra le finestre. Sul telefono: Dynamic Island Jarvis con ascolto, timer, promemoria e azioni. Hub: controllo del computer da ovunque tramite coda compiti per il PC (a PC spento restano in coda finché si accende), avviso o chiamata Jarvis quando un compito è finito o per promemoria e timer (vera telefonata con numero VoIP), approvazione per i passi rischiosi, mappe con luoghi e distanze veri, contacalorie, cerca prodotti con prezzi dal vivo. Scuola Argo/DidUP in sola lettura dal PC hub (compiti, verifiche, voti, orario, bacheca, novità dal confronto snapshot; credenziali mai nella pagina), briefing mattina/sera su richiesta o opt-in a orario, centro approvazioni con registro azioni, memoria cosa sai di me modificabile, piano di studio 25/5 dai compiti veri. Agente PC controllo totale: obiettivo in linguaggio naturale, piano di passi, esecuzione dal ponte Windows con osservazione di finestre e schermo, verifica visiva, ripianificazione automatica, approvazioni per i passi rischiosi, procedure imparate dalle missioni riuscite, missioni in coda dal telefono al PC hub; autofatture parcheggiate per scelta di Cristian, motore generico pronto. Studio Creativo: immagini di ogni tipo con AI online gratuita o arte locale offline (foto realistiche, ritratti, paesaggi, anime, fumetti, acquerelli, pixel art, render 3D, loghi, icone, avatar, poster, copertine, wallpaper, meme, pattern, prodotto, cibo, moda, fantascienza, fantasy, neon, minimal, vintage), video veri registrati sul telefono (particelle, testo cinetico, logo reveal, countdown, meme, slideshow, Ken Burns, onde musicali, paesaggio, cuore, storia verticale) con musica generata e file scaricabile, prompt perfetto per video AI fotorealistico esterno, editor foto professionale tutto locale per la luce (esposizione, luci, ombre, bianchi, neri, temperatura, tinta, chiarezza, nitidezza, istogramma, preset, luce automatica, sorgente di luce spostabile, pennello schiarisci/scurisci, prima/dopo, export JPG/PNG) e un pizzico di ironia regolabile con battute.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -207,6 +207,23 @@ body.pc.pc-collapsed .pc-main{grid-template-columns:auto auto 1fr auto auto;padd
 .callbody{font-size:16.5px;line-height:1.5;color:var(--tx);margin-top:8px}
 .callnote{font-size:13px;line-height:1.45;color:var(--dim);margin-top:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.callorb{animation:none}}
+/* ----- Studio Creativo: stessa identita Jarvis, niente grafica nuova ----- */
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.st-text{font-family:Rajdhani,sans-serif;font-size:16.5px;line-height:1.4}
+.st-preview{width:100%;max-height:52dvh;object-fit:contain;background:#000;border:1px solid var(--line);border-radius:16px;margin-top:12px;display:block}
+.st-compare{position:relative;margin-top:12px}
+.st-compare .st-preview{margin-top:0}
+.st-compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:16px;pointer-events:none}
+.st-lightdot{position:absolute;width:34px;height:34px;border:2px solid #ffd166;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,240,200,.95),rgba(255,170,60,.25) 60%,transparent 72%);box-shadow:0 0 24px rgba(255,190,80,.9);cursor:grab;z-index:2}
+.st-hist{width:100%;height:64px;background:rgba(1,10,20,.9);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+.st-row{display:grid;grid-template-columns:118px 1fr 46px;align-items:center;gap:9px;margin:7px 0;font-size:14.5px;color:var(--tx)}
+.st-row input[type=range],.card input[type=range]{width:100%;accent-color:var(--cy);min-height:34px}
+.st-val{font-family:"Share Tech Mono",monospace;font-size:12.5px;color:var(--dim);text-align:right}
+.st-progress{height:8px;background:rgba(6,34,54,.8);border:1px solid var(--line);border-radius:999px;margin-top:10px;overflow:hidden}
+.st-progress div{height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--or));transition:width .2s ease}
+select.field{appearance:auto}
+@media(max-width:620px){.st-grid{grid-template-columns:1fr}.st-row{grid-template-columns:104px 1fr 42px}}
+@media(prefers-reduced-motion:reduce){.st-progress div{transition:none}}
 </style>
 </head>
 <body>
@@ -231,6 +248,7 @@ body.pc.pc-collapsed .pc-main{grid-template-columns:auto auto 1fr auto auto;padd
     <button class="chip" type="button" data-say="La mia settimana">Settimana</button>
     <button class="chip" type="button" data-say="Collegamenti">Telefono · PC · Alexa</button>
     <button class="chip" type="button" data-say="Cosa può fare l'agente PC">Agente PC · controllo totale</button>
+    <button class="chip" type="button" data-say="Studio creativo">Studio creativo · immagini, video, luce</button>
     <button class="chip" type="button" data-say="Migliorati">Migliorati</button>
   </div>
   <form id="bar">
@@ -358,7 +376,7 @@ body.pc.pc-collapsed .pc-main{grid-template-columns:auto auto 1fr auto auto;padd
   <video id="camv" playsinline muted autoplay></video>
   <canvas id="aircv" aria-label="Disegno in aria sopra la camera"></canvas>
   <div id="airdot"></div>
-  <div id="camhud"><span id="camlabel">camera</span><button class="btn" id="camdraw" type="button">DISEGNA</button><button class="btn" id="camshot" type="button">FOTO</button><button class="btn" id="camread" type="button">LEGGI TESTO</button><button class="btn" id="camflip" type="button">GIRA</button><button class="btn" id="camclose" type="button">CHIUDI</button></div>
+  <div id="camhud"><span id="camlabel">camera</span><button class="btn" id="camdraw" type="button">DISEGNA</button><button class="btn" id="camshot" type="button">FOTO</button><button class="btn hot" id="camlight" type="button">LUCE</button><button class="btn" id="camread" type="button">LEGGI TESTO</button><button class="btn" id="camflip" type="button">GIRA</button><button class="btn" id="camclose" type="button">CHIUDI</button></div>
   <div id="airbar" aria-label="Strumenti disegno in aria">
     <button class="sw on" type="button" data-c="#22d3ee" style="background:#22d3ee" aria-label="Penna ciano"></button>
     <button class="sw" type="button" data-c="#ff7a00" style="background:#ff7a00" aria-label="Penna arancione"></button>
@@ -599,14 +617,14 @@ const TRUTH=
 "• da computer sono un assistente Windows con barra flottante in alto e tre modi chiari — Comando (capisco tutta la frase e agisco nella finestra giusta, senza conferme inutili), Detta (testo pulito da ehm e ripetizioni, punteggiatura a voce) e Scrivi (compongo naturale e incollo nella finestra scelta) — locale/offline prima, memoria e voce locali quando possibile, Groq solo quando serve\n"+
 "• hub completo: controllo il computer da ovunque tramite coda compiti per il PC («sul PC apri Word» dal telefono, «coda pc» per vederla, «esegui coda pc ora»); quando un compito è finito ti avviso o ti chiamo in Jarvis, come per promemoria e timer («avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami»); per i passi rischiosi — spegnere/riavviare, cancellazioni definitive, comprare, inviare a tuo nome, pubblicare, script — ti chiedo l'approvazione prima («approvazioni», «approva 1»); mappe con luoghi e distanze veri («cerca una farmacia vicino a me», «dove si trova il Colosseo», «salva luogo: palestra a…», «quanto ci vuole per arrivare a…»); contacalorie («ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000»); cerca prodotti con prezzi dal vivo («cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo la tua approvazione, paghi tu sul sito)\n"+
 "• agente PC, controllo totale del computer («agente pc: …», «sul pc fai tutto tu: …», «piano pc: …»): mi dai un obiettivo e faccio tutto io sul computer — pianifico i passi, li eseguo dal ponte Windows (app, finestre, clic, tastiera, file, cartelle), osservo finestre e schermo, verifico il risultato a vista e se un passo fallisce ripianifico da solo fino a 2 volte. «Stato agente», «ferma agente», «missioni pc», «procedure pc»: le missioni riuscite diventano procedure imparate e le rifaccio senza ripensarle. Dal telefono la missione va in coda al PC hub e parte appena il computer è acceso. Approvazione tua per inviare, comprare, spostare, sovrascrivere e Cestino; password e codici li metti solo tu, io mi fermo e aspetto. Autofatture parcheggiate per scelta tua: non le faccio per ora, il motore è generico e le farà quando lo dirai tu\n"+
-"• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
+"• studio creativo («studio creativo», «crea un'immagine di…», «crea un video di…», «modifica la foto», «battuta»): immagini di ogni tipo — foto realistiche, ritratti, paesaggi, illustrazioni, anime, fumetti, acquerelli, olio, pixel art, render 3D, loghi, icone, avatar, poster, copertine, wallpaper, meme, pattern, astratto, prodotto, architettura, cibo, moda, fantascienza, fantasy, neon, minimal, vintage, cartoon — in formati quadrato, verticale 9:16, post 4:5, orizzontale 16:9, foto 3:2 e banner, fino a 4 varianti, con AI online gratuita vera oppure arte locale istantanea offline; video veri registrati sul telefono — orb di particelle, testo cinetico, logo reveal, countdown, meme animato, slideshow foto, Ken Burns, onde musicali, paesaggio animato, cuore di particelle, storia verticale — con musica generata dentro il file scaricabile; editor foto professionale tutto locale per la luce: esposizione, luci, ombre, bianchi, neri, temperatura, tinta, saturazione, vividezza, chiarezza, nitidezza, vignettatura, grana, istogramma dal vivo, preset professionali, luce automatica, sorgente di luce spostabile col dito, pennello schiarisci/scurisci, ritagli, prima/dopo, annulla/ripeti, export JPG/PNG; e un pizzico di ironia regolabile («più ironia», «meno ironia», «niente ironia», «battuta»), mai quando sei giù\n"+"• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
 "• PC: la barra sopra le ALTRE finestre e i comandi dentro Windows richiedono il pacchetto Windows scaricabile da Jarvis (barra nativa sempre in primo piano + ponte locale con token): una pagina del browser da sola non può stare sopra le altre app né comandarle, e non lo fingo. Senza pacchetto, in modalità PC funzionano già barra in alto dentro Jarvis, dettatura pulita, scrittura, copia e aperture web; il ponte installato sul computer e acceso sblocca finestre, volume, media, incolla nella finestra giusta e file; Alexa: una routine con webhook configurata dall'app Alexa sul telefono (il PC non serve), perché Alexa non accetta comandi diretti da una pagina; Telegram a pagina chiusa: il bot risponde solo finché Jarvis resta aperto; per rispondere H24 servirà il PC hub sempre acceso; Spotify completo (play/pausa/salta e doppioni nella playlist): serve il collegamento del tuo account; TV e dispositivi: li accendo e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero, altrimenti te lo dico chiaro\n"+
 "• automiglioramento: da questa pagina NON pubblico da solo su GitHub, non ho un token e non deve starci. Preparo la patch e la tengo in coda pronta; pubblica il ponte PC/server sempre acceso o la chat\n"+
 "• PC spento: i compiti in coda restano in coda finché il PC si accende, il ponte gira ed è raggiungibile (da fuori casa serve una rete privata tipo Tailscale); una pagina non può accendere un PC spento da sola. Vera telefonata sul tuo numero: richiede un numero VoIP con webhook da collegare in Impostazioni; senza, la chiamata è l'interfaccia Jarvis a schermo intero con suoneria, vibrazione e voce, più avviso Telegram se il bot è collegato. Prezzi dei prodotti e traffico: li mostrano dal vivo siti e Maps aperti, io non invento cifre. Calorie: valori medi indicativi, l'etichetta vince sempre, non è un parere medico\n"+
 "• Dynamic Island vera di iOS: richiede app nativa con Live Activity. Nella pagina web la pillola in alto è l'interfaccia Jarvis integrata, con dati veri finché resto aperto; a pagina chiusa non resta sopra le altre app\n"+
-"• sostituire Siri del tutto: iOS non lo permette. La strada vera è una scorciatoia iPhone che mi apre (tasto Azione, tocco posteriore o «Ehi Siri, Jarvis») più l'icona in Home: da lì in poi parli con me, non con Siri\n\n"+
+"• immagini AI: le genera il servizio gratuito Pollinations online, quindi il prompt viaggia verso quel servizio e il gratuito può far aspettare tra un'immagine e l'altra (aspetto e riprovo da solo; con una chiave Pollinations gratuita salvata solo su questo telefono niente attese). Senza rete resta l'arte locale sul telefono. Video AI fotorealistico da testo (tipo Veo/Runway): richiede un servizio esterno a pagamento o con chiave, qui creo video animati veri e ti preparo il prompt perfetto da usare là. Le foto che modifichi con la luce restano sul telefono: non le mando da nessuna parte\n"+"• sostituire Siri del tutto: iOS non lo permette. La strada vera è una scorciatoia iPhone che mi apre (tasto Azione, tocco posteriore o «Ehi Siri, Jarvis») più l'icona in Home: da lì in poi parli con me, non con Siri\n\n"+
 "NON POSSO:\n"+
 "• entrare nei tuoi account con le tue password: quelle le metti solo tu, io non le vedo, non le digito e non le salvo, mai. Sul telefono ti porto all'accesso ufficiale; sul computer l'agente PC clicca e scrive nelle finestre dal ponte Windows, ma davanti a password, PIN o codici si ferma e aspetta te\n"+
 "• rispondere alle chiamate sul tuo numero o parlare dentro una telefonata\n"+
@@ -1609,6 +1627,8 @@ function systemPrompt(){
     :"Sul telefono, in alto, c'è la Dynamic Island Jarvis: pillola espandibile con stato ascolto, timer, promemoria e azioni in corso. La vera Dynamic Island di iOS richiede app nativa con Live Activity: nella pagina web è interfaccia integrata, dillo così se Cristian lo chiede. ")+
   "Hub: la pagina controlla il PC da ovunque tramite coda compiti («sul PC…», «coda pc»: a PC spento i compiti restano in coda finché si accende e il ponte è raggiungibile), avvisa o chiama in Jarvis quando un compito è finito o per promemoria/timer (vera telefonata solo con numero VoIP collegato), chiede approvazione per i passi rischiosi, mappe con luoghi veri, contacalorie con valori indicativi, cerca prodotti con prezzi dal vivo sui siti. Scuola Argo/DidUP sola lettura dal PC hub (snapshot compiti/verifiche/voti/orario/bacheca; credenziali mai nella pagina, SPID/CIE non automatizzabili; senza PC hub solo dati segnati da Cristian, mai inventati), briefing mattina/sera, centro approvazioni e registro azioni, memoria modificabile, piano studio 25/5. Agente PC controllo totale («agente pc: obiettivo», «sul pc fai tutto tu: …», «piano pc: …», «stato agente», «ferma agente», «missioni pc», «procedure pc»): pianifica i passi, li esegue dal ponte Windows osservando finestre e schermo, verifica a vista, ripianifica da solo se un passo fallisce, chiede approvazione per i passi rischiosi, impara le procedure riuscite; dal telefono la missione va in coda al PC hub. Autofatture parcheggiate per scelta di Cristian: non farle per ora, motore generico pronto quando lo dirà. Password/PIN/codici li mette solo Cristian. Se Cristian li chiede, digli il comando esatto e il limite vero. "+
   "Obiettivi di Cristian: "+objectives.join("; ")+". "+skillsPromptContext()+
+  "Studio Creativo della pagina: immagini di ogni tipo («crea un'immagine di…») con AI online gratuita o arte locale offline, video animati veri registrati sul telefono («crea un video di…») con musica generata e file scaricabile, prompt perfetto per video AI fotorealistico esterno (quello richiede servizio esterno a pagamento o con chiave, non fingere di generarlo), editor foto locale professionale per la luce («modifica la foto»: esposizione, luci, ombre, temperatura, preset, luce spostabile, istogramma). Se Cristian li chiede, digli il comando esatto. "+
+  "IRONIA: un pizzico di ironia leggera e affettuosa nelle risposte normali e creative, una battuta breve ogni tanto, mai offensiva, mai su tristezza, salute, voti brutti o urgenze, mai quando Cristian è giù o stressato: lì solo sostegno. Livello scelto da Cristian: "+cfg.ironia+" (spenta = niente battute). "+
   "Mai fingere di aver fatto un'azione che non hai fatto. "+
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
   ((convo.hisMood&&(Date.now()-convo.moodAt)<180*60000)?
@@ -2056,7 +2076,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21b-agente-pc-controllo-totale";
+const BUILD_MARK="2026-12-21c-studio-creativo-luce-ironia";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -7236,7 +7256,7 @@ function diagnosisText(){
   (ls?" (ultimo: "+ls+")":"")+".\n"+
   schoolDiagText()+".\n"+
   "Affidabilità: ogni cambio ai dati si può annullare («annulla ultima azione», «rifai ultima azione»), comandi multipli con «e poi», ricerca in tutto Jarvis («cerca ovunque: …»), allenamento matematica con correzione, registro studio/abitudini/sonno, analisi voti e simulazioni, riepilogo settimana e domani in sintesi.\n"+
-  "Ponti veri pronti: condividi/copia (testo, note, liste, settimana, posizione), navigazione Maps, SMS ed email preparati, calendario .ics scaricabile, QR, password sicura, cronometro, concentrazione a cicli"+(cfg.focusMin?" ("+cfg.focusMin+" minuti salvati)":"")+".\n"+
+  "Studio Creativo: immagini di ogni tipo con AI online gratuita o arte locale offline, video animati veri registrati sul telefono con musica generata, editor foto locale professionale per la luce (istogramma, preset, luce spostabile, pennello schiarisci/scurisci), ironia "+cfg.ironia+" («studio creativo», «crea un'immagine di…», «crea un video di…», «modifica la foto», «battuta»).\n"+"Ponti veri pronti: condividi/copia (testo, note, liste, settimana, posizione), navigazione Maps, SMS ed email preparati, calendario .ics scaricabile, QR, password sicura, cronometro, concentrazione a cicli"+(cfg.focusMin?" ("+cfg.focusMin+" minuti salvati)":"")+".\n"+
   "Dati tuoi su questo telefono: "+notes.length+" note, "+Object.keys(lists).filter(k=>lists[k].length).length+" liste, "+
   upcomingReminders().length+" promemoria attivi, "+timers.filter(t=>t.at>Date.now()).length+" timer attivi, "+
   Object.keys(contacts).length+" numeri salvati. Rete: "+(navigator.onLine?"online":"offline")+
@@ -7419,7 +7439,7 @@ async function capturePhoto(dry,R){
   const dl=()=>{const a=document.createElement("a");a.href=url;a.download="jarvis-foto.jpg";
     document.body.appendChild(a);a.click();a.remove();};
   dl();
-  return reply("Foto scattata e scaricata, Cristian.",[["SCARICA ANCORA",dl],
+  return reply("Foto scattata e scaricata, Cristian.",[["MODIFICA LUCE",async()=>{await stLoadPhotoSource(url,"foto scattata");closeCamera();showStudio("foto");}],["SCARICA ANCORA",dl],
     ["CONDIVIDI FOTO",async()=>{try{const blob=await(await fetch(url)).blob();
       const f=new File([blob],"jarvis-foto.jpg",{type:"image/jpeg"});
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
@@ -11605,6 +11625,7 @@ async function agentHandle(text,n,dry,R,phase){
 async function newHandle(text,n,dry,R){
   const p0=await p0Handle(text,n,dry,R);if(p0!==null&&p0!==undefined)return p0;
   const ag=await agentHandle(text,n,dry,R,"explicit");if(ag!==null&&ag!==undefined)return ag;
+  const stu=await studioHandle(text,n,dry,R);if(stu!==null&&stu!==undefined)return stu;
   const hub=await hubHandle(text,n,dry,R);if(hub!==null&&hub!==undefined)return hub;
   const isl=islandHandle(text,n,dry,R);if(isl!==null&&isl!==undefined)return isl;
   const agf=await agentHandle(text,n,dry,R,"fallback");if(agf!==null&&agf!==undefined)return agf;
@@ -12629,7 +12650,7 @@ async function handleCore(raw,opts){
    I segreti (chiave Groq, token) non entrano mai nelle fotografie. */
 function dataSnapshot(){
   const cfgSafe=Object.assign({},cfg);
-  delete cfgSafe.lkey;delete cfgSafe.tgToken;delete cfgSafe.bridgeToken;
+  delete cfgSafe.lkey;delete cfgSafe.tgToken;delete cfgSafe.bridgeToken;delete cfgSafe.pollKey;
   return JSON.stringify({notes:notes,memory:memory,contacts:contacts,casa:casa,
     reminders:reminders,objectives:objectives,improveQ:improveQ,week:week,lists:lists,
     study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,boost:boost,cfg:cfgSafe,
@@ -12659,7 +12680,7 @@ function dataRestore(json){
   if(Array.isArray(j.foodLog))foodLog=j.foodLog;
   if(j.learnedFoods&&typeof j.learnedFoods==="object")learnedFoods=j.learnedFoods;
   if(j.savedPlaces&&typeof j.savedPlaces==="object")savedPlaces=j.savedPlaces;
-  const secrets={lkey:cfg.lkey,tgToken:cfg.tgToken,bridgeToken:cfg.bridgeToken};
+  const secrets={lkey:cfg.lkey,tgToken:cfg.tgToken,bridgeToken:cfg.bridgeToken,pollKey:cfg.pollKey};
   cfg=Object.assign({},j.cfg,secrets);
   saveNotes();saveMemory();saveContacts();saveCasa();saveReminders();saveObjectives();
   saveImprove();saveWeek();saveLists();ensureStudy();saveStudy();ensureScuola();saveScuola();
@@ -12723,6 +12744,1489 @@ async function handle(raw,opts){
   }
   return out;
 }
+
+
+/* ===== STUDIO CREATIVO: immagini, video, luce professionale, ironia =====
+   Direzione di Cristian: creare tutti i tipi di immagini e video,
+   modificare le foto con la luce in maniera professionale, con un po'
+   di ironia. Verita' tecnica, senza fingere:
+   - IMMAGINI AI: le genero davvero online con il servizio gratuito
+     Pollinations (nessuna chiave obbligatoria; il prompt viaggia verso
+     quel servizio). Il gratuito ha un limite di frequenza: se e'
+     occupato aspetto e riprovo da solo, oppure creo subito arte
+     grafica locale sul telefono. Con una chiave Pollinations gratuita
+     salvata solo su questo dispositivo i limiti spariscono.
+   - VIDEO: li creo e li registro davvero qui (animazioni, slideshow,
+     Ken Burns sulle immagini, testo cinetico, logo, countdown, meme,
+     visualizer, paesaggi, cuore di particelle, storie verticali) con
+     musica generata e file scaricabile WebM/MP4 secondo il browser.
+     Il video AI fotorealistico da testo richiede un servizio esterno
+     a pagamento o con chiave: preparo il prompt perfetto da usare li',
+     non fingo di averlo generato.
+   - FOTO / LUCE: editor professionale tutto locale (esposizione,
+     luci, ombre, bianchi, neri, temperatura, tinta, chiarezza,
+     nitidezza, vignettatura, grana, istogramma, preset, sorgente di
+     luce spostabile, pennello schiarisci/scurisci, prima/dopo,
+     annulla/ripeti, export JPG/PNG). La foto non lascia il telefono.
+   - IRONIA: un pizzico, regolabile (spenta/leggera/forte), mai su
+     tristezza, salute o urgenze. */
+if(!cfg.ironia)cfg.ironia="leggera";
+const IRONY_POOL={
+  image:["Ho dato il massimo: il resto lo fa la tua faccia quando la vedi.",
+    "Se non ti piace, la rigenero. Io non mi offendo, sono software con autostima stabile.",
+    "Opera d'arte o quasi: il quasi lo decidiamo insieme.",
+    "L'ho creata in pochi secondi. Michelangelo ci metteva un po' di piu', ma aveva altre scuse.",
+    "Pronta. Se la stampi, voglio la firma in piccolo. Scherzo: la firma e' tua."],
+  video:["Video pronto: Hollywood puo' aspettare, noi abbiamo gia' finito.",
+    "Montaggio completato. Nessun attore e' stato pagato, perche' non c'erano attori.",
+    "Pronto da condividere. Se diventa virale, ricordati chi ti ha dato il via.",
+    "Fatto. La parte difficile era non farlo noioso: missione riuscita, direi."],
+  photo:["Luce sistemata: ora la foto sembra scattata da uno che sa il fatto suo. Tu, ovviamente.",
+    "Ho domato le ombre. Non ringraziarmi troppo, divento timido e mi si spegne l'orb.",
+    "Foto migliorata. Il merito e' della luce, io ho solo fatto il regista.",
+    "Ecco: stessa foto, ma con l'aria di chi ha studiato fotografia. Noi due sappiamo la verita'."],
+  wait:["Sto creando: l'arte richiede secondi, non ore. Beati noi.",
+    "Un attimo: sto convincendo i pixel a mettersi in posa.",
+    "Ci sono quasi: i pixel stanno firmando il contratto."],
+  generic:["Detto da me vale doppio: sono imparziale, sono un programma.",
+    "Io non sbaglio mai: al massimo esploro alternative creative.",
+    "La modestia non e' nel mio codice, ma la sto imparando da te."]};
+function ironyLine(kind){
+  if(cfg.ironia==="spenta")return "";
+  if(cfg.ironia==="leggera"&&Math.random()<0.35)return "";
+  const pool=IRONY_POOL[kind]||IRONY_POOL.generic;
+  return varied("irony-"+kind,pool);
+}
+const JOKES=[
+  "Perche' il computer non va mai dal medico? Perche' ha paura dei virus... e dei bug alle visite.",
+  "Cosa dice un pixel all'altro? Ci vediamo in alta risoluzione.",
+  "Perche' Jarvis non si arrabbia mai? Perche' ha un ottimo sistema di raffreddamento emotivo.",
+  "Qual e' il colmo per un fotografo? Avere una vita fuori fuoco e non poterla correggere in post.",
+  "Perche' la luce arriva sempre in orario? Perche' viaggia alla velocita' giusta e non trova mai traffico.",
+  "Cosa fa un elettrone in vacanza? Si rilassa, ma resta sempre carico.",
+  "Perche' il telefono e' andato in palestra? Voleva migliorare la sua autonomia... e la batteria.",
+  "Qual e' la materia preferita dei robot? L'algebra: con le x ci vanno d'accordissimo, le risolvono sempre.",
+  "Perche' non racconto mai barzellette sul Wi-Fi? Perche' la connessione con il pubblico e' instabile.",
+  "Cosa dice la batteria scarica al caricatore? Mi hai proprio ricaricato la giornata.",
+  "Perche' il Sole non va mai in ferie? Perche' senza di lui le foto vengono tutte sottoesposte.",
+  "Qual e' il colmo per un assistente vocale? Perdere la voce proprio mentre dice «silenzio».",
+  "Perche' i fotografi sono bravi a scuola? Perche' mettono sempre tutto a fuoco prima dell'interrogazione.",
+  "Cosa fa un'ombra quando e' triste? Si nasconde dietro la luce e aspetta il tramonto.",
+  "Perche' il video e' andato a scuola di cinema? Voleva smettere di essere solo un filmato.",
+  "Qual e' la differenza tra me e Siri? Io ammetto i miei limiti con stile.",
+  "Perche' la fotocamera e' una brava amica? Perche' ti vede sempre nella luce migliore, se glielo chiedi bene.",
+  "Cosa dice un meme all'altro? Ci vediamo in bacheca, se non ci cancellano prima.",
+  "Perche' l'orb di Jarvis non dorme mai? Perche' qualcuno deve tenere la luce accesa per te.",
+  "Qual e' il colmo per un editor di foto? Avere la vita in bianco e nero e il preset sbagliato.",
+  "Perche' i compiti di matematica sono come le foto? Se li guardi con la luce giusta, si capiscono meglio.",
+  "Cosa fa un raggio di luce in discoteca? Si riflette, ma con ritmo.",
+  "Perche' non gioco mai a nascondino? Perche' l'orb brilla e mi trovano subito. Barano loro, sia chiaro.",
+  "Qual e' la frase preferita di un regista? «Buona la prima». La mia e' «fatto davvero»."];
+function jokeText(){return varied("joke",JOKES);}
+
+/* ---------- tipi, stili, formati ---------- */
+const ST_STYLES={
+  realistica:["Foto realistica","photorealistic, shot on a full-frame camera, 85mm lens, natural skin texture, sharp focus, professional photography"],
+  ritratto:["Ritratto professionale","professional portrait photography, soft window light, shallow depth of field, catchlights in the eyes, detailed skin"],
+  paesaggio:["Paesaggio","breathtaking landscape photography, golden light, atmospheric depth, ultra detailed"],
+  illustrazione:["Illustrazione","detailed digital illustration, rich colors, clean shapes, storybook quality"],
+  anime:["Anime","anime style, studio quality, vibrant colors, clean line art, detailed background"],
+  fumetto:["Fumetto","comic book style, bold ink outlines, halftone dots, dynamic composition"],
+  acquerello:["Acquerello","delicate watercolor painting, soft washes, paper texture, flowing pigments"],
+  olio:["Pittura a olio","classical oil painting, visible brushstrokes, chiaroscuro lighting, museum quality"],
+  pixel:["Pixel art","detailed pixel art, retro game style, limited color palette, crisp pixels"],
+  render3d:["Render 3D","high quality 3D render, octane render, soft studio lighting, subsurface scattering"],
+  logo:["Logo","minimal vector logo design, flat, clean geometry, single color on plain background, professional branding"],
+  icona:["Icona app","modern app icon design, rounded square, flat gradient, minimal symbol, centered"],
+  avatar:["Avatar","stylized avatar portrait, centered head and shoulders, clean background, character design"],
+  poster:["Poster / locandina","movie poster composition, dramatic lighting, space for title text at the top, cinematic"],
+  copertina:["Copertina libro/album","book cover art, striking composition, space for title, professional publishing quality"],
+  wallpaper:["Sfondo telefono/PC","stunning wallpaper, vertical composition, rich detail, no text, suitable as phone background"],
+  meme:["Meme","funny meme image, exaggerated expression, simple bold composition, space for caption text"],
+  pattern:["Pattern / texture","seamless repeating pattern, flat design, tileable texture, harmonious colors"],
+  astratto:["Astratto","abstract art, flowing shapes, gradient light, modern gallery piece"],
+  prodotto:["Foto prodotto","professional product photography, studio lighting, clean background, advertising quality, reflections"],
+  architettura:["Architettura","architectural photography, dramatic perspective, clean lines, blue hour light"],
+  cibo:["Cibo","professional food photography, appetizing, soft natural light, shallow depth of field, steam"],
+  moda:["Moda","fashion editorial photography, stylish outfit, studio light, magazine quality"],
+  fantascienza:["Fantascienza","sci-fi concept art, futuristic, cinematic lighting, ultra detailed"],
+  fantasy:["Fantasy","epic fantasy art, magical light, painterly, ultra detailed"],
+  neon:["Neon / cyberpunk","neon cyberpunk style, glowing lights, night city, reflections on wet ground"],
+  minimal:["Minimal","minimalist design, lots of negative space, few elements, calm colors"],
+  vintage:["Vintage / film","vintage film photography, grain, faded colors, nostalgic 35mm look"],
+  cartoon:["Cartoon","cute cartoon style, rounded shapes, bright colors, friendly character design"]};
+const ST_FORMATS={
+  quadrato:["Quadrato 1:1",1024,1024],
+  verticale:["Verticale 9:16 (storia/reel)",864,1536],
+  post:["Post 4:5",1024,1280],
+  orizzontale:["Orizzontale 16:9",1536,864],
+  foto:["Foto 3:2",1536,1024],
+  banner:["Banner largo",1536,640]};
+const ST_VIDEO_TYPES={
+  particelle:"Orb di particelle Jarvis",
+  testo:"Testo cinetico",
+  logo:"Logo reveal",
+  countdown:"Countdown",
+  meme:"Meme animato",
+  slideshow:"Slideshow foto",
+  kenburns:"Immagine animata (Ken Burns)",
+  onde:"Onde musicali",
+  paesaggio:"Paesaggio animato",
+  cuore:"Cuore di particelle",
+  storia:"Storia verticale"};
+const ST_VIDEO_FORMATS={
+  verticale:["Verticale 9:16",720,1280],
+  orizzontale:["Orizzontale 16:9",1280,720],
+  quadrato:["Quadrato 1:1",960,960]};
+
+let stTab="immagini";
+let stGallery=[]; /* sessione: {blob,url,label,kind,prompt} */
+let stLastImage=null,stLastVideo=null,stBusy=false,stCancel=false;
+let stImg={prompt:"",style:"realistica",format:"quadrato",count:1,seed:"",avoid:"",
+  engine:"ai",groqPrompt:true,status:""};
+let stVid={type:"particelle",title:"JARVIS",subtitle:"",format:"verticale",
+  seconds:5,music:"ambient",palette:"jarvis",status:"",images:[]};
+let stPromptHist=LS.get("jarvis_studio_prompt",[])||[];
+if(!Array.isArray(stPromptHist))stPromptHist=[];
+
+function stRememberPrompt(p){p=String(p||"").trim();if(!p)return;
+  stPromptHist=[p].concat(stPromptHist.filter(x=>x!==p)).slice(0,20);
+  LS.set("jarvis_studio_prompt",stPromptHist);}
+function stSeeded(seedStr){let h=2166136261;const s=String(seedStr||"jarvis");
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+  return function(){h=Math.imul(h^h>>>15,2246822507);h^=h>>>13;
+    h=Math.imul(h,3266489909);h^=h>>>16;return(h>>>0)/4294967296;};}
+function stDownload(blob,name){const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),6000);}
+async function stShare(blob,name){
+  try{const f=new File([blob],name,{type:blob.type||"application/octet-stream"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      await navigator.share({files:[f]});return true;}}catch(e){}
+  stDownload(blob,name);
+  reply("Condivisione diretta non disponibile qui, Cristian: file scaricato, lo mandi tu da File/Foto.");
+  return false;}
+function stAddGallery(blob,label,kind,prompt){
+  const item={blob:blob,url:URL.createObjectURL(blob),label:label,kind:kind,prompt:prompt||""};
+  stGallery.unshift(item);if(stGallery.length>24)stGallery.pop();
+  if(kind==="image")stLastImage=item;else stLastVideo=item;
+  return item;}
+/* Cervello Groq in silenzio: migliora/traduce il prompt, niente bolle. */
+async function stGroqText(instruction){
+  const key=groqKey();if(!key)throw new Error("nokey");
+  let lastErr=null;
+  for(const model of groqQueue(cfg.groqModel)){
+    try{const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),30000);
+      let res;
+      try{res=await fetch("https://api.groq.com/openai/v1/chat/completions",
+        {method:"POST",signal:ctrl.signal,
+         headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+         body:JSON.stringify(groqBody(model,{temperature:.6,max_tokens:400,
+           messages:[{role:"user",content:instruction}]}))});}
+      finally{clearTimeout(to);}
+      if(!res.ok)throw await groqErrFromRes(res);
+      const j=await res.json();
+      const out=String(j.choices&&j.choices[0]&&j.choices[0].message&&
+        j.choices[0].message.content||"").trim();
+      if(out)return out;
+    }catch(e){lastErr=e;if(e.status===401||e.status===403)break;}
+  }
+  throw lastErr||new Error("groq");
+}
+async function stBuildPrompt(prompt,style,avoid,useGroq){
+  const styleTxt=(ST_STYLES[style]||ST_STYLES.realistica)[1];
+  let subject=prompt;
+  if(useGroq&&groqKey()){
+    try{const better=await stGroqText(
+      "Trasforma questa richiesta in un prompt in inglese per un generatore di immagini AI. "+
+      "Mantieni esattamente il soggetto e i dettagli chiesti, aggiungi solo composizione, luce e qualita'. "+
+      "Rispondi SOLO con il prompt in inglese, una riga, niente virgolette.\nRichiesta: "+prompt);
+      if(better&&better.length>8)subject=better.replace(/^["']|["']$/g,"");}
+    catch(e){/* uso la richiesta originale: meglio una risposta vera che un blocco */}
+  }
+  let full=subject+", "+styleTxt+", ultra detailed, masterpiece";
+  if(avoid)full+=". Avoid: "+avoid;
+  return full.slice(0,900);
+}
+/* Arte grafica locale: istantanea, offline, onesta (non finge una foto). */
+function stLocalArt(prompt,style,w,h,seed){
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+  const ctx=cv.getContext("2d"),rnd=stSeeded(prompt+style+seed);
+  const n=norm(prompt);
+  const pals={neon:["#05001a","#ff2ea6","#22d3ee"],tramonto:["#1a0533","#ff7a00","#ffd166"],
+    mare:["#02182b","#0ea5b7","#a5f3fc"],foresta:["#04150c","#16a34a","#bbf7d0"],
+    spazio:["#01030f","#6366f1","#22d3ee"],jarvis:["#01050e","#22d3ee","#f59e0b"]};
+  let pal=pals.jarvis;
+  if(/neon|cyber|citta|city/.test(n)||style==="neon")pal=pals.neon;
+  else if(/tramonto|sunset|alba|sole/.test(n))pal=pals.tramonto;
+  else if(/mare|oceano|spiaggia|sea/.test(n))pal=pals.mare;
+  else if(/foresta|bosco|natura|alber/.test(n))pal=pals.foresta;
+  else if(/spazio|stella|galassia|pianeta|luna/.test(n))pal=pals.spazio;
+  const g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,pal[0]);g.addColorStop(1,"#000000");
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  /* stelle/particelle */
+  for(let i=0;i<260;i++){ctx.fillStyle="rgba(255,255,255,"+(0.15+rnd()*0.75)+")";
+    const r=rnd()*2.1+0.4;ctx.beginPath();
+    ctx.arc(rnd()*w,rnd()*h*0.75,r,0,7);ctx.fill();}
+  /* sole/luna con alone */
+  const sx=w*(0.3+rnd()*0.4),sy=h*(0.26+rnd()*0.16),sr=Math.min(w,h)*0.13;
+  const sg=ctx.createRadialGradient(sx,sy,0,sx,sy,sr*3.4);
+  sg.addColorStop(0,pal[2]);sg.addColorStop(0.35,pal[1]+"88");sg.addColorStop(1,"transparent");
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sx,sy,sr*3.4,0,7);ctx.fill();
+  ctx.fillStyle="#fff7e6";ctx.beginPath();ctx.arc(sx,sy,sr,0,7);ctx.fill();
+  /* montagne/colline a strati */
+  for(let layer=0;layer<4;layer++){
+    const base=h*(0.52+layer*0.12),amp=h*(0.05+layer*0.03);
+    ctx.fillStyle="rgba("+(4+layer*7)+","+(18+layer*10)+","+(34+layer*12)+","+(0.55+layer*0.13)+")";
+    ctx.beginPath();ctx.moveTo(0,h);
+    for(let x=0;x<=w;x+=w/24){
+      ctx.lineTo(x,base-Math.abs(Math.sin(x/w*3.1+layer*1.7+rnd()*0.4))*amp-rnd()*amp*0.35);}
+    ctx.lineTo(w,h);ctx.closePath();ctx.fill();
+  }
+  if(/cuore|heart|amore/.test(n)){
+    ctx.save();ctx.translate(w/2,h*0.42);const s=Math.min(w,h)/320;ctx.scale(s,s);
+    ctx.fillStyle="#fb2c5d";ctx.shadowColor="#fb2c5d";ctx.shadowBlur=42;
+    ctx.beginPath();ctx.moveTo(0,90);
+    ctx.bezierCurveTo(-150,-10,-95,-140,0,-62);
+    ctx.bezierCurveTo(95,-140,150,-10,0,90);ctx.fill();ctx.restore();
+  }
+  /* orb Jarvis al centro se richiesto */
+  if(/jarvis|orb|sfera|robot|intelligenza/.test(n)){
+    const cx=w/2,cy=h*0.42,R=Math.min(w,h)*0.24;
+    for(let i=0;i<900;i++){const th=rnd()*Math.PI*2,ph=Math.acos(2*rnd()-1);
+      const x=cx+R*Math.sin(ph)*Math.cos(th),y=cy+R*Math.cos(ph)*0.92;
+      const front=Math.sin(ph)*Math.sin(th);
+      ctx.fillStyle=rnd()>0.93?"rgba(255,170,60,.9)":"rgba(80,220,255,"+(0.25+Math.abs(front)*0.7)+")";
+      ctx.beginPath();ctx.arc(x,y,1+Math.abs(front)*2.2,0,7);ctx.fill();}
+  }
+  /* grana leggera */
+  const id=ctx.getImageData(0,0,w,h),d=id.data;
+  for(let i=0;i<d.length;i+=4){const nz=(rnd()-0.5)*14;
+    d[i]+=nz;d[i+1]+=nz;d[i+2]+=nz;}
+  ctx.putImageData(id,0,0);
+  if(style==="poster"||style==="meme"||style==="copertina"){
+    ctx.textAlign="center";ctx.fillStyle="#ffffff";
+    ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=18;
+    ctx.font="900 "+Math.round(w*0.062)+"px Rajdhani, sans-serif";
+    const words=String(prompt||"JARVIS").toUpperCase().split(/\s+/);
+    const lines=[];let line="";
+    words.forEach(word=>{if((line+" "+word).trim().length>18){lines.push(line.trim());line=word;}
+      else line+=" "+word;});
+    if(line.trim())lines.push(line.trim());
+    lines.slice(0,3).forEach((l,i)=>ctx.fillText(l,w/2,h*0.86+i*w*0.07));
+  }
+  return cv;
+}
+function stCanvasBlob(cv,type,q){return new Promise(res=>cv.toBlob(res,type||"image/png",q));}
+async function stFetchAiImage(fullPrompt,w,h,seed,onStatus){
+  const base="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+
+    "?width="+w+"&height="+h+"&seed="+seed+"&model=flux&nologo=true&enhance=false";
+  let lastErr=null;
+  for(let attempt=0;attempt<3;attempt++){
+    if(stCancel)throw new Error("annullato");
+    try{
+      const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),150000);
+      let res;
+      try{res=await fetch(base,{signal:ctrl.signal,
+        headers:cfg.pollKey?{"Authorization":"Bearer "+cfg.pollKey}:undefined});}
+      finally{clearTimeout(to);}
+      if(res.ok){
+        const blob=await res.blob();
+        if(blob&&blob.size>4000&&/^image\//.test(blob.type||"image/jpeg"))return blob;
+        throw new Error("risposta vuota dal servizio immagini");
+      }
+      let msg="";try{msg=await res.text();}catch(e){}
+      const m=msg.match(/Retry after (\d+)s/i)||msg.match(/(\d+)\s*second/i);
+      const waitS=m?Math.min(65,parseInt(m[1],10)+2):(res.status===503?12:20);
+      lastErr=new Error("servizio immagini occupato ("+res.status+")");
+      if(attempt<2){
+        for(let s=waitS;s>0;s--){
+          if(stCancel)throw new Error("annullato");
+          if(onStatus)onStatus("Servizio AI gratuito occupato: riprovo da solo tra "+s+"s. "+
+            (cfg.pollKey?"":"Con una chiave Pollinations gratuita in Impostazioni niente attese."));
+          await new Promise(r=>setTimeout(r,1000));
+        }
+      }
+    }catch(e){lastErr=e;if(stCancel||/annullato/.test(e.message))throw e;
+      if(attempt<2)await new Promise(r=>setTimeout(r,4000));}
+  }
+  throw lastErr||new Error("servizio immagini non raggiungibile");
+}
+async function stGenerateImages(opts){
+  opts=Object.assign({},stImg,opts||{});
+  const prompt=String(opts.prompt||"").trim();
+  if(!prompt)throw new Error("dimmi cosa devo creare");
+  const fmt=ST_FORMATS[opts.format]||ST_FORMATS.quadrato;
+  const count=Math.max(1,Math.min(4,opts.count||1));
+  const onStatus=opts.onStatus||function(){};
+  stRememberPrompt(prompt);
+  const results=[];
+  stBusy=true;stCancel=false;
+  try{
+    for(let i=0;i<count;i++){
+      const seed=opts.seed?parseInt(opts.seed,10)+i:Math.floor(Math.random()*999999);
+      onStatus("Creo "+(i+1)+" di "+count+": «"+prompt+"» ("+
+        (ST_STYLES[opts.style]||[])[0]+", "+fmt[0]+"). "+ironyLine("wait"));
+      let blob=null,via="";
+      if(opts.engine==="locale"){
+        blob=await stCanvasBlob(stLocalArt(prompt,opts.style,fmt[1],fmt[2],seed),"image/png");
+        via="arte locale sul telefono";
+      }else{
+        const full=await stBuildPrompt(prompt,opts.style,opts.avoid,opts.groqPrompt);
+        try{blob=await stFetchAiImage(full,fmt[1],fmt[2],seed,onStatus);
+          via="AI online gratuita";}
+        catch(e){
+          if(/annullato/.test(e.message))throw e;
+          onStatus("Il servizio AI non risponde adesso ("+e.message+"): creo subito arte locale, senza lasciarti a mani vuote.");
+          blob=await stCanvasBlob(stLocalArt(prompt,opts.style,fmt[1],fmt[2],seed),"image/png");
+          via="arte locale (servizio AI occupato)";
+        }
+      }
+      const item=stAddGallery(blob,prompt+" · "+via,"image",prompt);
+      item.style=opts.style;item.format=opts.format;item.via=via;
+      results.push(item);
+      if(opts.onItem)opts.onItem(item);
+    }
+  }finally{stBusy=false;}
+  return results;
+}
+
+/* ---------- video: registro davvero sul telefono ---------- */
+function stWrapText(ctx,text,maxW){
+  const words=String(text||"").split(/\s+/).filter(Boolean),lines=[];let line="";
+  words.forEach(word=>{const test=line?line+" "+word:word;
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=word;}
+    else line=test;});
+  if(line)lines.push(line);return lines;
+}
+const ST_PALETTES={
+  jarvis:{bg1:"#01050e",bg2:"#04263d",a:"#22d3ee",b:"#f59e0b",tx:"#eaf9ff"},
+  tramonto:{bg1:"#1a0533",bg2:"#7c2d12",a:"#ff7a00",b:"#ffd166",tx:"#fff7e6"},
+  notte:{bg1:"#020617",bg2:"#1e1b4b",a:"#818cf8",b:"#22d3ee",tx:"#e0e7ff"},
+  neon:{bg1:"#05001a",bg2:"#2b004d",a:"#ff2ea6",b:"#22d3ee",tx:"#ffffff"},
+  natura:{bg1:"#04150c",bg2:"#14532d",a:"#34d399",b:"#facc15",tx:"#ecfdf5"},
+  minimal:{bg1:"#0b1220",bg2:"#111827",a:"#e5e7eb",b:"#22d3ee",tx:"#f9fafb"}};
+function stVideoScene(ctx,w,h,t,dur,opts,assets){
+  const pal=ST_PALETTES[opts.palette]||ST_PALETTES.jarvis;
+  const p=Math.min(1,t/dur),rnd=assets.rnd;
+  const g=ctx.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,pal.bg2);g.addColorStop(1,pal.bg1);
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  const title=String(opts.title||"JARVIS"),sub=String(opts.subtitle||"");
+  const drawTitle=(alpha,scale,yOff)=>{
+    ctx.save();ctx.globalAlpha=alpha;ctx.textAlign="center";
+    ctx.translate(w/2,h*0.5+(yOff||0));ctx.scale(scale||1,scale||1);
+    ctx.fillStyle=pal.tx;ctx.shadowColor=pal.a;ctx.shadowBlur=26;
+    ctx.font="900 "+Math.round(w*0.085)+"px Orbitron, Rajdhani, sans-serif";
+    const lines=stWrapText(ctx,title.toUpperCase(),w*0.86);
+    lines.forEach((l,i)=>ctx.fillText(l,0,(i-(lines.length-1)/2)*w*0.1));
+    if(sub){ctx.shadowBlur=0;ctx.fillStyle=pal.a;
+      ctx.font="600 "+Math.round(w*0.04)+"px Rajdhani, sans-serif";
+      stWrapText(ctx,sub,w*0.84).forEach((l,i)=>
+        ctx.fillText(l,0,lines.length*w*0.062+i*w*0.05));}
+    ctx.restore();};
+  const imgCover=(img,zoom,panX,panY,alpha)=>{
+    if(!img)return;ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+    const sc=Math.max(w/img.width,h/img.height)*(zoom||1);
+    const dw=img.width*sc,dh=img.height*sc;
+    ctx.drawImage(img,(w-dw)/2+(panX||0),(h-dh)/2+(panY||0),dw,dh);
+    ctx.restore();};
+  const type=opts.type;
+  if(type==="slideshow"||type==="kenburns"||type==="meme"){
+    const imgs=assets.images.length?assets.images:(assets.fallback?[assets.fallback]:[]);
+    if(imgs.length){
+      if(type==="slideshow"&&imgs.length>1){
+        const per=dur/imgs.length,idx=Math.min(imgs.length-1,Math.floor(t/per));
+        const local=(t-idx*per)/per;
+        imgCover(imgs[idx],1.06+local*0.1,(local-0.5)*w*0.03,0,1);
+        if(local>0.82&&idx<imgs.length-1)
+          imgCover(imgs[idx+1],1.06,0,0,(local-0.82)/0.18);
+      }else{
+        imgCover(imgs[0],1.05+p*0.22,(p-0.5)*w*0.05,(p-0.5)*h*0.02,1);
+      }
+      const vg=ctx.createLinearGradient(0,h*0.55,0,h);
+      vg.addColorStop(0,"transparent");vg.addColorStop(1,"rgba(0,0,0,.72)");
+      ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+    }
+    if(type==="meme"){
+      ctx.textAlign="center";ctx.fillStyle="#fff";
+      ctx.strokeStyle="#000";ctx.lineWidth=Math.max(4,w*0.008);
+      ctx.font="900 "+Math.round(w*0.082)+"px Rajdhani, sans-serif";
+      stWrapText(ctx,title.toUpperCase(),w*0.9).slice(0,2).forEach((l,i)=>{
+        ctx.strokeText(l,w/2,h*0.12+i*w*0.095);ctx.fillText(l,w/2,h*0.12+i*w*0.095);});
+      if(sub)stWrapText(ctx,sub.toUpperCase(),w*0.9).slice(0,2).forEach((l,i)=>{
+        const y=h*0.9-(1-i)*w*0.095;
+        ctx.strokeText(l,w/2,y);ctx.fillText(l,w/2,y);});
+    }else drawTitle(Math.min(1,p*3),1,h*0.3);
+    return;
+  }
+  if(type==="paesaggio"){
+    const sx=w*(0.15+p*0.7),sy=h*0.62-Math.sin(p*Math.PI)*h*0.34;
+    const sg=ctx.createRadialGradient(sx,sy,0,sx,sy,w*0.42);
+    sg.addColorStop(0,pal.b);sg.addColorStop(0.25,pal.a+"66");sg.addColorStop(1,"transparent");
+    ctx.fillStyle=sg;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle="#fff7e6";ctx.beginPath();ctx.arc(sx,sy,w*0.055,0,7);ctx.fill();
+    for(let layer=0;layer<4;layer++){
+      ctx.fillStyle="rgba(2,12,24,"+(0.45+layer*0.16)+")";
+      ctx.beginPath();ctx.moveTo(0,h);
+      for(let x=0;x<=w;x+=16){
+        const y=h*(0.55+layer*0.11)-
+          Math.abs(Math.sin(x/w*3.4+layer*1.9+t*0.05*(layer+1)))*h*0.09;
+        ctx.lineTo(x,y);}
+      ctx.lineTo(w,h);ctx.closePath();ctx.fill();
+    }
+    ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=2.4;
+    for(let i=0;i<5;i++){const bx=((t*36+i*170)%(w+160))-80;
+      const by=h*0.2+i*h*0.045+Math.sin(t*2+i)*7,fl=Math.sin(t*9+i)*6;
+      ctx.beginPath();ctx.moveTo(bx-13,by+fl);ctx.quadraticCurveTo(bx,by-7,bx,by);
+      ctx.quadraticCurveTo(bx,by-7,bx+13,by+fl);ctx.stroke();}
+    drawTitle(Math.min(1,p*2.4),1,-h*0.24);return;
+  }
+  if(type==="onde"){
+    const bars=42,bw=w/bars;
+    for(let i=0;i<bars;i++){
+      const v=Math.abs(Math.sin(t*2.6+i*0.55)*0.55+Math.sin(t*4.3+i*0.23)*0.45);
+      const bh=h*0.12+v*h*0.42;
+      ctx.fillStyle=i%5===0?pal.b:pal.a;
+      ctx.shadowColor=pal.a;ctx.shadowBlur=16;
+      const x=i*bw+bw*0.22;
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(x,h*0.72-bh,bw*0.56,bh,9);else ctx.rect(x,h*0.72-bh,bw*0.56,bh);
+      ctx.fill();}
+    ctx.shadowBlur=0;drawTitle(Math.min(1,p*3),1,-h*0.22);return;
+  }
+  if(type==="cuore"){
+    const beat=1+Math.sin(t*5.2)*0.055,cx=w/2,cy=h*0.42,s=Math.min(w,h)/300*beat;
+    assets.heart.forEach(pt=>{
+      const x=cx+pt.x*s+Math.sin(t*1.7+pt.ph)*3;
+      const y=cy+pt.y*s+Math.cos(t*1.4+pt.ph)*3;
+      ctx.fillStyle=pt.c;ctx.shadowColor=pt.c;ctx.shadowBlur=9;
+      ctx.beginPath();ctx.arc(x,y,pt.r,0,7);ctx.fill();});
+    ctx.shadowBlur=0;drawTitle(Math.min(1,p*2.6),1,h*0.3);return;
+  }
+  if(type==="countdown"){
+    const remain=Math.max(0,dur-t),num=Math.ceil(remain);
+    ctx.textAlign="center";
+    ctx.strokeStyle=pal.a;ctx.lineWidth=Math.max(5,w*0.01);
+    ctx.shadowColor=pal.a;ctx.shadowBlur=22;
+    ctx.beginPath();ctx.arc(w/2,h*0.44,w*0.27,-Math.PI/2,
+      -Math.PI/2+Math.PI*2*(1-remain/dur));ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle=pal.tx;
+    ctx.font="900 "+Math.round(w*0.3)+"px Orbitron, sans-serif";
+    ctx.fillText(remain<=0.05?"VIA":String(num),w/2,h*0.44+w*0.105);
+    drawTitle(0.92,0.72,h*0.36);return;
+  }
+  if(type==="logo"){
+    const cx=w/2,cy=h*0.4,R=Math.min(w,h)*0.24;
+    ctx.strokeStyle=pal.a;ctx.lineWidth=Math.max(4,w*0.008);
+    ctx.shadowColor=pal.a;ctx.shadowBlur=20;
+    ctx.beginPath();ctx.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,p*1.5));ctx.stroke();
+    ctx.strokeStyle=pal.b;ctx.beginPath();
+    ctx.arc(cx,cy,R*1.14,Math.PI*0.7,Math.PI*0.7+Math.PI*1.2*Math.min(1,p*1.4));ctx.stroke();
+    ctx.shadowBlur=0;ctx.textAlign="center";ctx.fillStyle=pal.tx;
+    ctx.font="900 "+Math.round(R*0.92)+"px Orbitron, sans-serif";
+    const mono=(title.trim()[0]||"J").toUpperCase();
+    ctx.globalAlpha=Math.min(1,Math.max(0,(p-0.22)*3));
+    ctx.fillText(mono,cx,cy+R*0.34);ctx.globalAlpha=1;
+    /* riflesso che attraversa */
+    if(p>0.55){const lx=w*((p-0.55)/0.45*1.5-0.25);
+      const lg=ctx.createLinearGradient(lx-w*0.14,0,lx+w*0.14,0);
+      lg.addColorStop(0,"transparent");lg.addColorStop(0.5,"rgba(255,255,255,.16)");
+      lg.addColorStop(1,"transparent");ctx.fillStyle=lg;ctx.fillRect(0,0,w,h);}
+    drawTitle(Math.min(1,Math.max(0,(p-0.35)*2.6)),1,h*0.31);return;
+  }
+  if(type==="testo"||type==="storia"){
+    for(let i=0;i<26;i++){const bx=(assets.blobs[i].x*w+Math.sin(t*0.5+i)*26);
+      const by=(assets.blobs[i].y*h+Math.cos(t*0.42+i*1.3)*26);
+      const bg=ctx.createRadialGradient(bx,by,0,bx,by,w*0.17);
+      bg.addColorStop(0,(i%4===0?pal.b:pal.a)+"44");bg.addColorStop(1,"transparent");
+      ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx,by,w*0.17,0,7);ctx.fill();}
+    if(type==="storia"){
+      ctx.fillStyle="rgba(255,255,255,.28)";
+      ctx.fillRect(w*0.06,h*0.045,w*0.88,5);
+      ctx.fillStyle="#fff";ctx.fillRect(w*0.06,h*0.045,w*0.88*p,5);
+    }
+    const words=title.split(/\s+/).filter(Boolean);
+    const shown=type==="storia"?title:
+      words.slice(0,Math.max(1,Math.ceil(words.length*Math.min(1,p*1.25)))).join(" ");
+    const bounce=1+Math.sin(Math.min(1,p*1.25)*Math.PI)*0.05;
+    drawTitle(1,bounce,0);return;
+  }
+  /* particelle: orb Jarvis che ruota */
+  const cx=w/2,cy=h*0.42,R=Math.min(w,h)*0.3,rot=t*0.55;
+  const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*1.7);
+  cg.addColorStop(0,pal.a+"55");cg.addColorStop(1,"transparent");
+  ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy,R*1.7,0,7);ctx.fill();
+  assets.orb.forEach(pt=>{
+    const x3=pt.x*Math.cos(rot)+pt.z*Math.sin(rot);
+    const z3=-pt.x*Math.sin(rot)+pt.z*Math.cos(rot);
+    const y2=pt.y*0.92-z3*0.28;
+    const front=(z3+1)/2;
+    ctx.fillStyle=pt.o>0.93?"rgba(255,170,60,"+(0.35+front*0.65)+")":
+      "rgba(90,225,255,"+(0.16+front*0.8)+")";
+    ctx.beginPath();ctx.arc(cx+x3*R,cy+y2*R,0.8+front*2.4,0,7);ctx.fill();});
+  ctx.strokeStyle=pal.b;ctx.lineWidth=2.4;ctx.globalAlpha=0.75;
+  ctx.beginPath();ctx.arc(cx,cy,R*1.18,rot*1.4,rot*1.4+2.2);ctx.stroke();
+  ctx.globalAlpha=1;
+  drawTitle(Math.min(1,p*2.6),1,h*0.33);
+}
+function stVideoAssets(opts){
+  const rnd=stSeeded((opts.title||"")+opts.type+opts.palette);
+  const orb=[],ga=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<850;i++){const y=1-(i/849)*2,r=Math.sqrt(1-y*y),th=ga*i;
+    orb.push({x:Math.cos(th)*r,y:y,z:Math.sin(th)*r,o:rnd()});}
+  const heart=[];
+  for(let i=0;i<520;i++){const a=rnd()*Math.PI*2;
+    const hx=16*Math.pow(Math.sin(a),3);
+    const hy=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+    const fill=0.35+rnd()*0.65;
+    heart.push({x:hx*7.4*fill,y:-hy*7.4*fill,r:1.4+rnd()*2.6,ph:rnd()*6.28,
+      c:["#fb2c5d","#ff7a00","#facc15","#f472b6"][Math.floor(rnd()*4)]});}
+  const blobs=[];for(let i=0;i<26;i++)blobs.push({x:rnd(),y:rnd()});
+  return{rnd:rnd,orb:orb,heart:heart,blobs:blobs,images:[],fallback:null};
+}
+function stLoadImage(src){return new Promise((res,rej)=>{
+  const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=src;});}
+function stMusicStream(kind,seconds){
+  if(!kind||kind==="nessuna")return null;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    const ac=new AC();if(ac.resume)ac.resume().catch(()=>{});
+    const dest=ac.createMediaStreamDestination();
+    const master=ac.createGain();master.gain.value=0.5;master.connect(dest);
+    const progs={ambient:[[220,261.63,329.63],[174.61,220,261.63],
+        [196,246.94,293.66],[164.81,196,246.94]],
+      cinematica:[[146.83,220,293.66],[130.81,196,261.63],
+        [174.61,261.63,349.23],[196,293.66,392]],
+      lofi:[[261.63,329.63,392],[220,261.63,329.63],
+        [246.94,293.66,369.99],[196,246.94,293.66]],
+      energia:[[220,277.18,329.63],[246.94,311.13,369.99],
+        [261.63,329.63,392],[293.66,369.99,440]]};
+    const chords=progs[kind]||progs.ambient;
+    const step=Math.max(1.4,seconds/Math.max(2,Math.round(seconds/2)));
+    for(let bar=0;bar*step<seconds+step;bar++){
+      const chord=chords[bar%chords.length],start=ac.currentTime+bar*step;
+      chord.forEach((f,i)=>{
+        const o=ac.createOscillator(),gn=ac.createGain();
+        o.type=kind==="energia"?"triangle":"sine";o.frequency.value=f;
+        gn.gain.setValueAtTime(0,start);
+        gn.gain.linearRampToValueAtTime(0.11,start+0.35);
+        gn.gain.linearRampToValueAtTime(0.0001,start+step+0.5);
+        o.connect(gn);gn.connect(master);o.start(start+i*0.03);
+        o.stop(start+step+0.6);});
+      if(kind==="energia"||kind==="lofi"){
+        for(let beat=0;beat<4;beat++){
+          const o=ac.createOscillator(),gn=ac.createGain();
+          o.type="sine";o.frequency.setValueAtTime(120,start+beat*step/4);
+          o.frequency.exponentialRampToValueAtTime(48,start+beat*step/4+0.16);
+          gn.gain.setValueAtTime(0.22,start+beat*step/4);
+          gn.gain.exponentialRampToValueAtTime(0.001,start+beat*step/4+0.2);
+          o.connect(gn);gn.connect(master);
+          o.start(start+beat*step/4);o.stop(start+beat*step/4+0.25);}}
+    }
+    return{stream:dest.stream,close:()=>{try{ac.close();}catch(e){}}};
+  }catch(e){return null;}
+}
+async function stCreateVideo(opts){
+  opts=Object.assign({},stVid,opts||{});
+  const fmt=ST_VIDEO_FORMATS[opts.format]||ST_VIDEO_FORMATS.verticale;
+  const w=fmt[1],h=fmt[2],dur=Math.max(2,Math.min(20,opts.seconds||5));
+  const onStatus=opts.onStatus||function(){};
+  const assets=stVideoAssets(opts);
+  const srcs=(opts.images&&opts.images.length)?opts.images:
+    (stLastImage?[stLastImage.url]:[]);
+  for(const src of srcs.slice(0,10)){
+    try{assets.images.push(await stLoadImage(src));}catch(e){}}
+  if(!assets.images.length&&(opts.type==="kenburns"||opts.type==="slideshow"||opts.type==="meme"))
+    assets.fallback=stLocalArt(opts.title||"Jarvis","poster",w,h,7);
+  const cv=opts.canvas||document.createElement("canvas");
+  cv.width=w;cv.height=h;
+  const ctx=cv.getContext("2d");
+  stVideoScene(ctx,w,h,0,dur,opts,assets);
+  if(!window.MediaRecorder||!cv.captureStream){
+    onStatus("Questo browser non registra video dalla pagina: ti mostro l'anteprima animata, ma il file non posso crearlo qui. Prova da Chrome/Edge o dall'app aggiornata.");
+    const t0=performance.now();
+    const loop=now=>{const t=((now-t0)/1000)%dur;
+      stVideoScene(ctx,w,h,t,dur,opts,assets);
+      if(opts.previewLoop!==false)requestAnimationFrame(loop);};
+    requestAnimationFrame(loop);
+    return null;
+  }
+  const mimes=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4",
+    "video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  let mime="";for(const m of mimes){
+    try{if(MediaRecorder.isTypeSupported(m)){mime=m;break;}}catch(e){}}
+  stBusy=true;stCancel=false;
+  onStatus("Registro il video ("+ST_VIDEO_TYPES[opts.type]+", "+fmt[0]+", "+dur+"s"+
+    (opts.music&&opts.music!=="nessuna"?", musica generata dentro il file":"")+")\u2026 "+ironyLine("wait"));
+  const candidates=[];
+  [mime,"video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm",""]
+    .forEach(m=>{if(candidates.indexOf(m)<0){
+      try{if(!m||MediaRecorder.isTypeSupported(m))candidates.push(m);}catch(e){}}});
+  let blob=null,type="video/webm",lastRecErr=null;
+  for(const cand of candidates){
+    if(stCancel)break;
+    const stream=cv.captureStream(30);
+    const music=stMusicStream(opts.music,dur);
+    if(music)music.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+    let rec;
+    try{rec=new MediaRecorder(stream,cand?{mimeType:cand,
+      videoBitsPerSecond:8000000}:undefined);}
+    catch(e){lastRecErr=e;if(music)music.close();continue;}
+    const chunks=[];let recErr=null;
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    rec.onerror=e=>{recErr=(e&&e.error)||new Error("registratore video");};
+    const done=new Promise(res=>{rec.onstop=res;});
+    try{rec.start(250);}catch(e){lastRecErr=e;if(music)music.close();continue;}
+    const t0=performance.now();
+    await new Promise(resolve=>{
+      let finished=false;
+      const frame=now=>{
+        if(finished)return;
+        const t=(now-t0)/1000;
+        stVideoScene(ctx,w,h,Math.min(t,dur),dur,opts,assets);
+        if(opts.onProgress)opts.onProgress(Math.min(1,t/dur));
+        if(t>=dur||stCancel){finished=true;resolve();return;}
+        requestAnimationFrame(frame);};
+      requestAnimationFrame(frame);
+      setTimeout(()=>{if(!finished){finished=true;
+        stVideoScene(ctx,w,h,dur,dur,opts,assets);resolve();}},dur*1000+1200);});
+    try{if(rec.state!=="inactive")rec.requestData();}catch(e){}
+    await new Promise(r=>setTimeout(r,180));
+    try{if(rec.state!=="inactive")rec.stop();}catch(e){}
+    await done;if(music)music.close();
+    stream.getTracks().forEach(tr=>{try{tr.stop();}catch(e){}});
+    if(stCancel)break;
+    const got=new Blob(chunks,{type:(cand||"video/webm").split(";")[0]});
+    if(got.size>800){blob=got;type=got.type;break;}
+    lastRecErr=recErr||new Error("registrazione vuota in "+(cand||"formato base"));
+    onStatus("Formato "+(cand||"base")+" non ha registrato: riprovo da solo in un altro formato\u2026");
+  }
+  stBusy=false;
+  if(stCancel){onStatus("Video annullato, Cristian. Nessun file creato.");return null;}
+  if(!blob)throw lastRecErr||new Error("registrazione vuota");
+  const item=stAddGallery(blob,(opts.title||"Video")+" · "+ST_VIDEO_TYPES[opts.type],
+    "video",opts.title||"");
+  item.ext=type.indexOf("mp4")>=0?"mp4":"webm";
+  onStatus("Video pronto: "+(blob.size/1048576).toFixed(1)+" MB, formato "+item.ext.toUpperCase()+".");
+  return item;
+}
+async function stVideoAiPrompt(subject){
+  const base="Cinematic AI video: "+subject+
+    ". Smooth camera movement, consistent characters, natural motion, "+
+    "detailed lighting, 16:9 or 9:16, no text, no watermark, high quality.";
+  if(groqKey()){
+    try{const better=await stGroqText(
+      "Scrivi un prompt in inglese per un generatore di video AI (tipo Veo/Runway/Kling) da questa idea. "+
+      "Includi soggetto, azione, movimento camera, luce, stile, durata 8 secondi, niente testo a schermo. "+
+      "Rispondi SOLO col prompt.\nIdea: "+subject);
+      if(better&&better.length>20)return better;}catch(e){}
+  }
+  return base;
+}
+
+/* ---------- editor foto: luce professionale, tutto locale ---------- */
+const ST_EDIT_DEF={exp:0,bri:0,con:0,hi:0,sh:0,wh:0,bl:0,temp:0,tint:0,
+  sat:0,vib:0,clarity:0,sharp:0,blur:0,vig:0,grain:0,fade:0,mono:0};
+const ST_SLIDERS=[
+  ["exp","Esposizione",-2,2,0.05],["bri","Luminosita'",-100,100,1],
+  ["con","Contrasto",-100,100,1],["hi","Luci (alte)",-100,100,1],
+  ["sh","Ombre",-100,100,1],["wh","Bianchi",-100,100,1],
+  ["bl","Neri",-100,100,1],["temp","Temperatura",-100,100,1],
+  ["tint","Tinta",-100,100,1],["sat","Saturazione",-100,100,1],
+  ["vib","Vividezza",-100,100,1],["clarity","Chiarezza",-100,100,1],
+  ["sharp","Nitidezza",0,100,1],["blur","Sfocatura",0,20,0.5],
+  ["fade","Sbiadito film",0,100,1],["mono","Bianco e nero",0,100,1],
+  ["vig","Vignettatura",0,100,1],["grain","Grana",0,100,1]];
+const ST_PRESETS={
+  naturale:["Naturale professionale",{exp:0.15,con:14,hi:-18,sh:22,wh:10,bl:-8,sat:6,vib:16,clarity:14,sharp:22}],
+  ritratto:["Ritratto luce morbida",{exp:0.25,bri:6,con:-6,hi:-30,sh:34,temp:14,sat:-4,vib:12,clarity:-16,sharp:14,vig:18}],
+  golden:["Golden hour",{exp:0.2,con:12,hi:-24,sh:18,temp:52,tint:8,sat:14,vib:24,clarity:8,vig:26}],
+  orablu:["Ora blu",{exp:0.05,con:16,hi:-12,sh:26,temp:-48,tint:-6,sat:10,vib:20,clarity:18,vig:22}],
+  cinema:["Cinema teal & orange",{exp:-0.05,con:24,hi:-28,sh:10,wh:6,bl:-18,temp:16,tint:-12,sat:8,vib:14,clarity:20,fade:12,vig:34,grain:10}],
+  bn:["Bianco e nero drammatico",{exp:0.1,con:38,hi:-20,sh:8,wh:22,bl:-30,clarity:34,sharp:28,mono:100,vig:38,grain:14}],
+  hdr:["HDR naturale",{exp:0.1,con:8,hi:-46,sh:48,wh:4,bl:-4,sat:10,vib:26,clarity:30,sharp:26}],
+  notte:["Notte pulita",{exp:0.45,bri:8,con:18,hi:-38,sh:40,temp:-14,sat:8,vib:18,clarity:24,sharp:30,vig:20}],
+  prodotto:["Prodotto luminoso",{exp:0.35,bri:12,con:10,hi:-14,sh:30,wh:26,temp:4,sat:12,vib:18,clarity:16,sharp:36}],
+  vintage:["Vintage film",{exp:0.12,con:-12,hi:-18,sh:24,temp:30,sat:-22,vib:-6,fade:46,vig:30,grain:34}],
+  neon:["Neon notte",{exp:0.1,con:28,hi:-20,sh:16,temp:-24,tint:26,sat:34,vib:30,clarity:26,vig:36}],
+  finestra:["Luce finestra",{exp:0.3,con:6,hi:-34,sh:38,temp:10,vib:14,clarity:-8,sharp:16,vig:16}]};
+let stEdit={img:null,srcUrl:"",name:"foto",set:Object.assign({},ST_EDIT_DEF),
+  light:{on:false,x:0.5,y:0.35,radius:0.65,intensity:55,temp:35},
+  strokes:[],brush:"",crop:"originale",rotate:0,flip:false,
+  undo:[],redo:[],compare:100,preset:""};
+function stEditSnapshot(){return JSON.stringify({set:stEdit.set,light:stEdit.light,
+  strokes:stEdit.strokes,crop:stEdit.crop,rotate:stEdit.rotate,flip:stEdit.flip});}
+function stEditPushUndo(){stEdit.undo.push(stEditSnapshot());
+  if(stEdit.undo.length>40)stEdit.undo.shift();stEdit.redo=[];}
+function stEditRestore(json){const j=JSON.parse(json);
+  stEdit.set=j.set;stEdit.light=j.light;stEdit.strokes=j.strokes;
+  stEdit.crop=j.crop;stEdit.rotate=j.rotate;stEdit.flip=j.flip;}
+function stCropRect(iw,ih,crop){
+  const ratios={"1:1":1,"4:5":0.8,"3:2":1.5,"16:9":16/9,"9:16":9/16};
+  const r=ratios[crop];if(!r)return{x:0,y:0,w:iw,h:ih};
+  let w=iw,h=iw/r;if(h>ih){h=ih;w=ih*r;}
+  return{x:(iw-w)/2,y:(ih-h)/2,w:w,h:h};}
+function stRenderPhoto(maxDim){
+  const img=stEdit.img;if(!img)return null;
+  const rot=((stEdit.rotate%360)+360)%360;
+  const swap=rot===90||rot===270;
+  const rect=stCropRect(img.width,img.height,stEdit.crop);
+  let ow=swap?rect.h:rect.w,oh=swap?rect.w:rect.h;
+  const scale=Math.min(1,(maxDim||1100)/Math.max(ow,oh));
+  ow=Math.max(2,Math.round(ow*scale));oh=Math.max(2,Math.round(oh*scale));
+  const cv=document.createElement("canvas");cv.width=ow;cv.height=oh;
+  const ctx=cv.getContext("2d");
+  ctx.save();ctx.translate(ow/2,oh/2);ctx.rotate(rot*Math.PI/180);
+  if(stEdit.flip)ctx.scale(-1,1);
+  const dw=(swap?oh:ow),dh=(swap?ow:oh);
+  if(stEdit.set.blur>0)ctx.filter="blur("+(stEdit.set.blur*scale*2)+"px)";
+  ctx.drawImage(img,rect.x,rect.y,rect.w,rect.h,-dw/2,-dh/2,dw,dh);
+  ctx.restore();ctx.filter="none";
+  const s=stEdit.set;
+  const id=ctx.getImageData(0,0,ow,oh),d=id.data;
+  const ev=Math.pow(2,s.exp),conF=1+s.con/100;
+  const rnd=stSeeded("grana"+ow+"x"+oh);
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i]*ev+s.bri*1.1,g=d[i+1]*ev+s.bri*1.1,b=d[i+2]*ev+s.bri*1.1;
+    r=(r-128)*conF+128;g=(g-128)*conF+128;b=(b-128)*conF+128;
+    const L=(0.2126*r+0.7152*g+0.0722*b)/255;
+    const shW=Math.pow(Math.max(0,1-L),2),hiW=Math.pow(Math.max(0,L),2);
+    const whW=Math.max(0,(L-0.7)/0.3),blW=Math.max(0,(0.3-L)/0.3);
+    const lift=shW*s.sh*0.62+hiW*s.hi*0.62+whW*whW*s.wh*0.5+blW*blW*s.bl*0.5;
+    r+=lift;g+=lift;b+=lift;
+    r+=s.temp*0.55+s.tint*0.28;b-=s.temp*0.55-s.tint*0.28;g-=s.tint*0.4;
+    const gray=0.2126*r+0.7152*g+0.0722*b;
+    const satAmt=(Math.max(r,g,b)-Math.min(r,g,b))/255;
+    const satF=1+s.sat/100+(s.vib/100)*(1-satAmt);
+    r=gray+(r-gray)*satF;g=gray+(g-gray)*satF;b=gray+(b-gray)*satF;
+    if(s.fade>0){const f=s.fade/100;
+      r=r*(1-f*0.28)+f*34;g=g*(1-f*0.28)+f*32;b=b*(1-f*0.28)+f*30;}
+    if(s.mono>0){const m=s.mono/100,gr=0.2126*r+0.7152*g+0.0722*b;
+      r+=(gr-r)*m;g+=(gr-g)*m;b+=(gr-b)*m;}
+    if(s.grain>0){const nz=(rnd()-0.5)*s.grain*0.9;r+=nz;g+=nz;b+=nz;}
+    d[i]=r;d[i+1]=g;d[i+2]=b;
+  }
+  ctx.putImageData(id,0,0);
+  if(s.clarity!==0){
+    const tmp=document.createElement("canvas");tmp.width=ow;tmp.height=oh;
+    const tctx=tmp.getContext("2d");tctx.filter="blur("+Math.max(2,ow*0.012)+"px)";
+    tctx.drawImage(cv,0,0);
+    ctx.save();ctx.globalAlpha=Math.min(0.55,Math.abs(s.clarity)/100*0.55);
+    ctx.globalCompositeOperation=s.clarity>0?"overlay":"soft-light";
+    ctx.drawImage(tmp,0,0);ctx.restore();
+  }
+  if(s.sharp>0){
+    const a=s.sharp/100*1.4;
+    const src=ctx.getImageData(0,0,ow,oh),sd=src.data;
+    const out=ctx.createImageData(ow,oh),od=out.data;
+    for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){
+      const idx=(y*ow+x)*4;
+      const up=idx-ow*4,dn=idx+ow*4,lf=idx-4,rt=idx+4;
+      for(let c=0;c<3;c++){
+        let v=sd[idx+c]*(1+4*a);
+        v-=a*((y>0?sd[up+c]:sd[idx+c])+(y<oh-1?sd[dn+c]:sd[idx+c])+
+              (x>0?sd[lf+c]:sd[idx+c])+(x<ow-1?sd[rt+c]:sd[idx+c]));
+        od[idx+c]=v;}
+      od[idx+3]=255;}
+    ctx.putImageData(out,0,0);
+  }
+  /* pennello schiarisci/scurisci */
+  stEdit.strokes.forEach(st=>{
+    const x=st.x*ow,y=st.y*oh,r=st.r*Math.min(ow,oh);
+    const gr=ctx.createRadialGradient(x,y,0,x,y,r);
+    const col=st.mode==="dodge"?"255,240,214":"0,0,10";
+    gr.addColorStop(0,"rgba("+col+","+(st.strength*0.5)+")");
+    gr.addColorStop(1,"rgba("+col+",0)");
+    ctx.save();ctx.globalCompositeOperation=st.mode==="dodge"?"screen":"multiply";
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();});
+  /* sorgente di luce spostabile */
+  if(stEdit.light.on){
+    const L=stEdit.light,x=L.x*ow,y=L.y*oh,r=L.radius*Math.max(ow,oh);
+    const warm=L.temp>=0;
+    const col=warm?"255,"+Math.round(214-Math.abs(L.temp)*0.5)+",150":
+      "150,195,255";
+    const gr=ctx.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,"rgba("+col+","+(L.intensity/100*0.75)+")");
+    gr.addColorStop(0.55,"rgba("+col+","+(L.intensity/100*0.28)+")");
+    gr.addColorStop(1,"rgba("+col+",0)");
+    ctx.save();ctx.globalCompositeOperation="screen";ctx.fillStyle=gr;
+    ctx.fillRect(0,0,ow,oh);ctx.restore();
+    ctx.save();ctx.globalCompositeOperation="soft-light";
+    const gr2=ctx.createRadialGradient(x,y,0,x,y,r*0.7);
+    gr2.addColorStop(0,"rgba(255,255,255,"+(L.intensity/100*0.8)+")");
+    gr2.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle=gr2;ctx.fillRect(0,0,ow,oh);ctx.restore();
+  }
+  if(s.vig>0){
+    const r=Math.max(ow,oh)*0.72;
+    const gr=ctx.createRadialGradient(ow/2,oh/2,r*0.42,ow/2,oh/2,r);
+    gr.addColorStop(0,"rgba(0,0,0,0)");
+    gr.addColorStop(1,"rgba(0,0,0,"+(s.vig/100*0.78)+")");
+    ctx.fillStyle=gr;ctx.fillRect(0,0,ow,oh);
+  }
+  return cv;
+}
+function stHistogram(cv){
+  const out={r:new Array(64).fill(0),g:new Array(64).fill(0),
+    b:new Array(64).fill(0),max:1,clipHi:0,clipLo:0,mean:0};
+  if(!cv)return out;
+  const ctx=cv.getContext("2d");
+  const d=ctx.getImageData(0,0,cv.width,cv.height).data;
+  let n=0,sum=0;
+  for(let i=0;i<d.length;i+=16){
+    const r=d[i],g=d[i+1],b=d[i+2];
+    out.r[r>>2]++;out.g[g>>2]++;out.b[b>>2]++;n++;
+    const L=0.2126*r+0.7152*g+0.0722*b;sum+=L;
+    if(L>248)out.clipHi++;if(L<7)out.clipLo++;}
+  out.mean=n?sum/n:0;
+  out.clipHi=n?out.clipHi/n*100:0;out.clipLo=n?out.clipLo/n*100:0;
+  for(let i=0;i<64;i++)out.max=Math.max(out.max,out.r[i],out.g[i],out.b[i]);
+  return out;
+}
+function stAutoLight(){
+  if(!stEdit.img)return "Prima carica una foto, Cristian.";
+  const small=document.createElement("canvas");
+  const sc=220/Math.max(stEdit.img.width,stEdit.img.height);
+  small.width=Math.max(2,Math.round(stEdit.img.width*sc));
+  small.height=Math.max(2,Math.round(stEdit.img.height*sc));
+  small.getContext("2d").drawImage(stEdit.img,0,0,small.width,small.height);
+  const d=small.getContext("2d").getImageData(0,0,small.width,small.height).data;
+  let sr=0,sg=0,sb=0,n=0,hi=0,lo=0;
+  for(let i=0;i<d.length;i+=4){sr+=d[i];sg+=d[i+1];sb+=d[i+2];n++;
+    const L=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
+    if(L>245)hi++;if(L<10)lo++;}
+  const mr=sr/n,mg=sg/n,mb=sb/n,mean=0.2126*mr+0.7152*mg+0.0722*mb;
+  stEditPushUndo();
+  const s=stEdit.set;
+  s.exp=Math.max(-1.2,Math.min(1.2,Math.log2(118/Math.max(18,mean))*0.72));
+  s.sh=mean<105?34:18;s.hi=hi/n>0.04?-42:-20;
+  s.con=16;s.clarity=18;s.sharp=24;s.vib=20;s.sat=4;
+  s.temp=Math.max(-45,Math.min(45,(mb-mr)*0.9));
+  s.tint=Math.max(-30,Math.min(30,((mr+mb)/2-mg)*0.7));
+  s.bl=lo/n>0.08?14:-6;s.wh=hi/n>0.04?2:12;
+  stEdit.preset="auto";
+  return "Luce automatica professionale applicata: esposizione "+s.exp.toFixed(2)+
+    " EV, ombre aperte, luci domate, bianco bilanciato dai colori veri della foto. "+
+    ironyLine("photo");
+}
+async function stLoadPhotoSource(src,name){
+  const img=await stLoadImage(src);
+  stEdit.img=img;stEdit.srcUrl=src;stEdit.name=name||"foto";
+  stEdit.set=Object.assign({},ST_EDIT_DEF);
+  stEdit.strokes=[];stEdit.undo=[];stEdit.redo=[];stEdit.rotate=0;
+  stEdit.flip=false;stEdit.crop="originale";stEdit.compare=100;stEdit.preset="";
+  return img;
+}
+
+/* ---------- pannello Studio Creativo ---------- */
+function stOptions(map,current){
+  return Object.keys(map).map(k=>'<option value="'+k+'"'+
+    (k===current?" selected":"")+">"+esc(Array.isArray(map[k])?map[k][0]:map[k])+
+    "</option>").join("");
+}
+function showStudio(tab){
+  stTab=tab||stTab||"immagini";
+  showSheet(closeBtn+"<h2>STUDIO CREATIVO</h2>"+
+    '<p class="dim">Immagini di ogni tipo, video veri registrati qui, foto con la luce da professionista. '+
+    esc(ironyLine("generic")||"")+"</p>"+
+    '<div class="seg wrap" id="sttabs">'+
+    '<button type="button" data-sttab="immagini" class="'+(stTab==="immagini"?"on":"")+'">IMMAGINI</button>'+
+    '<button type="button" data-sttab="video" class="'+(stTab==="video"?"on":"")+'">VIDEO</button>'+
+    '<button type="button" data-sttab="foto" class="'+(stTab==="foto"?"on":"")+'">FOTO · LUCE</button>'+
+    "</div><div id=\"stbody\"></div>");
+  document.querySelectorAll("[data-sttab]").forEach(b=>
+    b.onclick=()=>showStudio(b.dataset.sttab));
+  if(stTab==="immagini")stRenderImagesTab();
+  else if(stTab==="video")stRenderVideoTab();
+  else stRenderPhotoTab();
+}
+function stGalleryHtml(kind){
+  const items=stGallery.filter(i=>!kind||i.kind===kind);
+  if(!items.length)return "";
+  return "<h3>Creazioni di questa sessione</h3>"+
+    '<p class="dim">Restano qui finche\' Jarvis e\' aperto: scaricale o condividile per tenerle.</p>'+
+    items.map((it,i)=>'<div class="note"><span style="flex:1;min-width:0">'+
+      (it.kind==="image"
+        ?'<img src="'+it.url+'" alt="" style="width:100%;border-radius:12px;border:1px solid var(--line)">'
+        :'<video src="'+it.url+'" controls playsinline style="width:100%;border-radius:12px;border:1px solid var(--line)"></video>')+
+      "<br>"+esc(it.label)+"</span></div>"+
+      '<div class="row"><button class="btn hot" type="button" data-stdl="'+i+'">SCARICA</button>'+
+      '<button class="btn" type="button" data-stshare="'+i+'">CONDIVIDI</button>'+
+      (it.kind==="image"
+        ?'<button class="btn" type="button" data-stlight="'+i+'">MODIFICA LUCE</button>'+
+         '<button class="btn" type="button" data-stanim="'+i+'">ANIMA IN VIDEO</button>'
+        :"")+"</div>").join("");
+}
+function stWireGallery(kind){
+  const items=stGallery.filter(i=>!kind||i.kind===kind);
+  const name=it=>"jarvis-"+(it.kind==="image"?"immagine":"video")+"."+
+    (it.kind==="image"?((it.blob.type||"").indexOf("png")>=0?"png":"jpg"):(it.ext||"webm"));
+  document.querySelectorAll("[data-stdl]").forEach(b=>b.onclick=()=>
+    stDownload(items[+b.dataset.stdl].blob,name(items[+b.dataset.stdl])));
+  document.querySelectorAll("[data-stshare]").forEach(b=>b.onclick=()=>
+    stShare(items[+b.dataset.stshare].blob,name(items[+b.dataset.stshare])));
+  document.querySelectorAll("[data-stlight]").forEach(b=>b.onclick=async()=>{
+    const it=items[+b.dataset.stlight];
+    await stLoadPhotoSource(it.url,"immagine creata");showStudio("foto");});
+  document.querySelectorAll("[data-stanim]").forEach(b=>b.onclick=()=>{
+    const it=items[+b.dataset.stanim];
+    stLastImage=it;stVid.type="kenburns";stVid.title=it.prompt||"Jarvis";
+    stVid.images=[it.url];showStudio("video");});
+}
+function stRenderImagesTab(){
+  const el=$("stbody");if(!el)return;
+  el.innerHTML=
+    "<h3>Crea un'immagine</h3>"+
+    '<label>Cosa devo creare?</label>'+
+    '<textarea class="field st-text" id="stprompt" rows="3" placeholder="Es. un robot gentile che tiene una lampadina accesa in una biblioteca, luce calda">'+esc(stImg.prompt)+"</textarea>"+
+    (stPromptHist.length?'<div class="row">'+stPromptHist.slice(0,4).map((p,i)=>
+      '<button class="chip" type="button" data-sthist="'+i+'">'+esc(p.slice(0,34))+"</button>").join("")+"</div>":"")+
+    '<div class="st-grid"><div><label>Tipo / stile</label>'+
+    '<select class="field" id="ststyle">'+stOptions(ST_STYLES,stImg.style)+"</select></div>"+
+    '<div><label>Formato</label><select class="field" id="stformat">'+
+    stOptions(ST_FORMATS,stImg.format)+"</select></div>"+
+    '<div><label>Quante varianti</label><select class="field" id="stcount">'+
+    [1,2,3,4].map(n=>'<option value="'+n+'"'+(stImg.count===n?" selected":"")+">"+n+"</option>").join("")+"</select></div>"+
+    '<div><label>Motore</label><select class="field" id="stengine">'+
+    '<option value="ai"'+(stImg.engine==="ai"?" selected":"")+">AI online gratuita (vera)</option>"+
+    '<option value="locale"'+(stImg.engine==="locale"?" selected":"")+">Arte locale istantanea (offline)</option></select></div></div>"+
+    '<label style="display:block;margin-top:10px">Da evitare (facoltativo)</label>'+
+    '<input class="field" id="stavoid" placeholder="Es. testo, mani deformi, watermark" value="'+esc(stImg.avoid)+'">'+
+    '<label style="display:block;margin-top:10px">Seme (facoltativo, stesso seme = stessa base)</label>'+
+    '<input class="field" id="stseed" inputmode="numeric" placeholder="Casuale" value="'+esc(stImg.seed)+'">'+
+    '<div class="row"><button class="btn hot" type="button" id="stgo">CREA IMMAGINE</button>'+
+    '<button class="btn" type="button" id="stsurprise">SORPRENDIMI</button>'+
+    '<button class="btn" type="button" id="stcancel" style="display:none">ANNULLA</button></div>'+
+    '<p class="dim" id="ststatus" style="margin-top:10px">'+esc(stImg.status||"")+"</p>"+
+    '<p class="dim">AI online gratuita: il prompt va al servizio Pollinations, che puo\' far aspettare tra un\'immagine e l\'altra; aspetto e riprovo da solo. Arte locale: grafica creata sul telefono, istantanea e offline. '+
+    (groqKey()?"Con la chiave Groq miglioro e traduco il prompt prima di generare.":"")+"</p>"+
+    "<h3>Chiave immagini (facoltativa)</h3>"+
+    '<p class="dim">Una chiave Pollinations gratuita toglie le attese. Resta solo su questo dispositivo, come la chiave Groq: mai nel file.</p>'+
+    '<input class="field" id="stpollkey" type="password" autocomplete="off" placeholder="'+
+    (cfg.pollKey?"chiave gia' salvata su questo telefono":"incolla la chiave Pollinations (facoltativa)")+'">'+
+    '<div class="row"><button class="btn" type="button" id="stsavepoll">SALVA SUL TELEFONO</button>'+
+    (cfg.pollKey?'<button class="btn" type="button" id="stdelpoll">RIMUOVI</button>':"")+"</div>"+
+    '<div id="stgallery">'+stGalleryHtml("image")+"</div>";
+  stWireGallery("image");
+  const read=()=>{stImg.prompt=$("stprompt").value;stImg.style=$("ststyle").value;
+    stImg.format=$("stformat").value;stImg.count=+$("stcount").value;
+    stImg.engine=$("stengine").value;stImg.avoid=$("stavoid").value;
+    stImg.seed=$("stseed").value;};
+  document.querySelectorAll("[data-sthist]").forEach(b=>b.onclick=()=>{
+    $("stprompt").value=stPromptHist[+b.dataset.sthist];});
+  $("stsurprise").onclick=()=>{
+    const ideas=["una citta' fluttuante sopra le nuvole al tramonto, cascate di luce",
+      "un gatto astronauta che beve un caffe' sulla Luna, Terra sullo sfondo",
+      "una foresta magica con alberi luminosi e una volpe bianca",
+      "un faro in mezzo a un mare di stelle, onde di luce",
+      "un robot che suona il pianoforte in una stazione spaziale",
+      "Napoli vista dal mare all'ora blu, Vesuvio e luci della citta'",
+      "un castello di cristallo in una valle innevata, aurora boreale",
+      "una biblioteca infinita con scale che si intrecciano, luce dorata"];
+    $("stprompt").value=varied("stidea",ideas);
+    $("ststatus").textContent="Idea pronta. Tocca CREA: io faccio l'artista, tu il critico severo.";};
+  $("stcancel").onclick=()=>{stCancel=true;
+    $("ststatus").textContent="Annullo appena possibile, Cristian.";};
+  $("stsavepoll").onclick=()=>{const v=$("stpollkey").value.trim();
+    if(!v){$("ststatus").textContent="Incolla prima la chiave, Cristian.";return;}
+    cfg.pollKey=v;saveCfg();stRenderImagesTab();
+    reply("Chiave immagini salvata su questo telefono, Cristian: niente piu' attese tra un'immagine e l'altra.");};
+  const dp=$("stdelpoll");if(dp)dp.onclick=()=>{cfg.pollKey="";saveCfg();stRenderImagesTab();};
+  $("stgo").onclick=async()=>{
+    read();
+    if(!stImg.prompt.trim()){$("ststatus").textContent=
+      "Dimmi cosa creare, Cristian: anche «un drago che fa i compiti» va benissimo.";return;}
+    const btn=$("stgo");btn.disabled=true;btn.textContent="STO CREANDO…";
+    $("stcancel").style.display="";
+    try{
+      const out=await stGenerateImages(Object.assign({},stImg,{
+        onStatus:t=>{stImg.status=t;const s=$("ststatus");if(s)s.textContent=t;},
+        onItem:()=>{const g=$("stgallery");
+          if(g){g.innerHTML=stGalleryHtml("image");stWireGallery("image");}}}));
+      stImg.status="Fatto: "+out.length+" immagine/i pronta/e. "+ironyLine("image");
+      reply("Immagine pronta, Cristian: la vedi nello Studio, con SCARICA, CONDIVIDI, MODIFICA LUCE e ANIMA IN VIDEO. "+ironyLine("image"));
+    }catch(e){
+      stImg.status=/annullato/.test(e.message)?"Creazione annullata.":
+        "Non ci sono riuscito stavolta ("+e.message+"). Riprova: non fingo un'immagine che non c'e'.";
+    }
+    if($("stbody"))stRenderImagesTab();
+  };
+}
+function stRenderVideoTab(){
+  const el=$("stbody");if(!el)return;
+  el.innerHTML=
+    "<h3>Crea un video</h3>"+
+    '<div class="st-grid"><div><label>Tipo di video</label>'+
+    '<select class="field" id="stvtype">'+stOptions(ST_VIDEO_TYPES,stVid.type)+"</select></div>"+
+    '<div><label>Formato</label><select class="field" id="stvformat">'+
+    stOptions(ST_VIDEO_FORMATS,stVid.format)+"</select></div>"+
+    '<div><label>Durata (secondi)</label><select class="field" id="stvsec">'+
+    [3,5,8,10,15].map(n=>'<option value="'+n+'"'+(stVid.seconds===n?" selected":"")+">"+n+"s</option>").join("")+"</select></div>"+
+    '<div><label>Musica generata</label><select class="field" id="stvmusic">'+
+    [["ambient","Ambient morbida"],["cinematica","Cinematica"],["lofi","Lo-fi"],
+     ["energia","Energia"],["nessuna","Nessuna"]].map(o=>
+      '<option value="'+o[0]+'"'+(stVid.music===o[0]?" selected":"")+">"+o[1]+"</option>").join("")+
+    "</select></div>"+
+    '<div><label>Palette</label><select class="field" id="stvpal">'+
+    [["jarvis","Jarvis ciano/arancio"],["tramonto","Tramonto"],["notte","Notte"],
+     ["neon","Neon"],["natura","Natura"],["minimal","Minimal"]].map(o=>
+      '<option value="'+o[0]+'"'+(stVid.palette===o[0]?" selected":"")+">"+o[1]+"</option>").join("")+
+    "</select></div></div>"+
+    '<label style="display:block;margin-top:10px">Titolo / testo principale</label>'+
+    '<input class="field st-text" id="stvtitle" value="'+esc(stVid.title)+'" placeholder="Es. BUON COMPLEANNO">'+
+    '<label style="display:block;margin-top:10px">Sottotitolo (facoltativo)</label>'+
+    '<input class="field st-text" id="stvsub" value="'+esc(stVid.subtitle)+'" placeholder="Es. fatto con Jarvis">'+
+    '<label style="display:block;margin-top:10px">Foto per slideshow / meme / Ken Burns (facoltative)</label>'+
+    '<input class="field" id="stvfiles" type="file" accept="image/*" multiple>'+
+    '<p class="dim">Senza foto uso l\'ultima immagine creata, se c\'e\'. Le foto restano sul telefono.</p>'+
+    '<canvas id="stvcanvas" class="st-preview" width="720" height="1280"></canvas>'+
+    '<div class="st-progress"><div id="stvbar"></div></div>'+
+    '<div class="row"><button class="btn hot" type="button" id="stvgo">CREA VIDEO</button>'+
+    '<button class="btn" type="button" id="stvpreview">ANTEPRIMA</button>'+
+    '<button class="btn" type="button" id="stvcancel" style="display:none">ANNULLA</button></div>'+
+    '<p class="dim" id="stvstatus" style="margin-top:10px">'+esc(stVid.status||"")+"</p>"+
+    "<h3>Video AI fotorealistico</h3>"+
+    '<p class="dim">Quello da testo (tipo Veo/Runway) richiede un servizio esterno a pagamento o con chiave: non lo fingo. Ti preparo il prompt perfetto da incollare li\', e intanto qui creo video animati veri, scaricabili subito.</p>'+
+    '<div class="row"><button class="btn" type="button" id="stvaiprompt">PREPARA PROMPT VIDEO AI</button></div>'+
+    '<div id="stvgallery">'+stGalleryHtml("video")+"</div>";
+  stWireGallery("video");
+  const read=()=>{stVid.type=$("stvtype").value;stVid.format=$("stvformat").value;
+    stVid.seconds=+$("stvsec").value;stVid.music=$("stvmusic").value;
+    stVid.palette=$("stvpal").value;stVid.title=$("stvtitle").value;
+    stVid.subtitle=$("stvsub").value;};
+  const drawPreview=async(t)=>{
+    read();const fmt=ST_VIDEO_FORMATS[stVid.format];
+    const cv=$("stvcanvas");if(!cv)return;
+    cv.width=fmt[1];cv.height=fmt[2];
+    const assets=stVideoAssets(stVid);
+    const srcs=stVid.images.length?stVid.images:(stLastImage?[stLastImage.url]:[]);
+    for(const src of srcs.slice(0,10)){
+      try{assets.images.push(await stLoadImage(src));}catch(e){}}
+    if(!assets.images.length)assets.fallback=stLocalArt(stVid.title||"Jarvis","poster",fmt[1],fmt[2],7);
+    stVideoScene(cv.getContext("2d"),fmt[1],fmt[2],t==null?stVid.seconds*0.45:t,
+      stVid.seconds,stVid,assets);
+    return{cv:cv,assets:assets,fmt:fmt};};
+  drawPreview();
+  ["stvtype","stvformat","stvpal"].forEach(id=>$(id).onchange=()=>drawPreview());
+  $("stvfiles").onchange=e=>{
+    stVid.images=Array.from(e.target.files||[]).map(f=>URL.createObjectURL(f));
+    if(stVid.images.length&&stVid.type!=="slideshow"&&stVid.type!=="meme")
+      stVid.type=stVid.images.length>1?"slideshow":"kenburns";
+    stRenderVideoTab();
+    reply(stVid.images.length+" foto caricate per il video, Cristian. Restano sul telefono, promesso da software onesto.");};
+  $("stvpreview").onclick=async()=>{
+    const got=await drawPreview(0);if(!got)return;
+    const t0=performance.now();
+    const loop=now=>{const t=(now-t0)/1000;
+      if(t>stVid.seconds||!document.body.contains(got.cv))return;
+      stVideoScene(got.cv.getContext("2d"),got.fmt[1],got.fmt[2],t,
+        stVid.seconds,stVid,got.assets);
+      requestAnimationFrame(loop);};
+    requestAnimationFrame(loop);};
+  $("stvcancel").onclick=()=>{stCancel=true;};
+  $("stvaiprompt").onclick=async()=>{
+    read();
+    const subject=(stVid.title+" "+stVid.subtitle).trim()||"una scena a sorpresa";
+    $("stvstatus").textContent="Preparo il prompt video AI…";
+    const p=await stVideoAiPrompt(subject);
+    await copyText(p).catch(()=>{});
+    reply("Prompt video AI pronto e copiato, Cristian:\n«"+p+"»\nIncollalo nel servizio video AI che preferisci. Qui intanto ti creo video animati veri senza aspettare nessuno.",
+      [["COPIA ANCORA",()=>copyText(p).then(()=>reply("Copiato, Cristian."))]]);};
+  $("stvgo").onclick=async()=>{
+    read();
+    const btn=$("stvgo");btn.disabled=true;btn.textContent="STO REGISTRANDO…";
+    $("stvcancel").style.display="";
+    try{
+      const item=await stCreateVideo(Object.assign({},stVid,{
+        canvas:$("stvcanvas"),
+        onStatus:t=>{stVid.status=t;const s=$("stvstatus");if(s)s.textContent=t;},
+        onProgress:p=>{const b=$("stvbar");if(b)b.style.width=Math.round(p*100)+"%";}}));
+      if(item)reply("Video pronto, Cristian: lo vedi nello Studio, con SCARICA e CONDIVIDI. "+ironyLine("video"));
+    }catch(e){
+      stVid.status="Video non creato ("+e.message+"). Non fingo un file che non esiste: riprova o cambia formato.";
+    }
+    if($("stbody"))stRenderVideoTab();
+  };
+}
+function stRenderPhotoTab(){
+  const el=$("stbody");if(!el)return;
+  if(!stEdit.img){
+    el.innerHTML="<h3>Modifica foto con la luce</h3>"+
+      '<p class="dim">Carica una foto, scattala con la camera, o usa l\'ultima immagine creata. '+
+      "Editor professionale tutto sul telefono: esposizione, luci, ombre, temperatura, chiarezza, istogramma, preset, sorgente di luce spostabile e pennello schiarisci/scurisci. La foto non lascia il dispositivo.</p>"+
+      '<label>Carica una foto</label>'+
+      '<input class="field" id="stphotofile" type="file" accept="image/*">'+
+      '<div class="row"><button class="btn hot" type="button" id="stphotocam">SCATTA CON LA CAMERA</button>'+
+      (stLastImage?'<button class="btn" type="button" id="stphotolast">ULTIMA IMMAGINE CREATA</button>':"")+
+      "</div>"+
+      (stGallery.some(i=>i.kind==="image")
+        ?'<div id="stgallery">'+stGalleryHtml("image")+"</div>":"");
+    stWireGallery("image");
+    $("stphotofile").onchange=async e=>{
+      const f=e.target.files&&e.target.files[0];if(!f)return;
+      await stLoadPhotoSource(URL.createObjectURL(f),f.name.replace(/\.[^.]+$/,""));
+      showStudio("foto");
+      reply("Foto caricata, Cristian. Ora giochiamo con la luce: prova «Luce automatica» o un preset. "+ironyLine("photo"));};
+    $("stphotocam").onclick=async()=>{
+      hideSheet();const ok=await openCamera();if(!ok)return;
+      reply("Camera aperta: tocca LUCE in alto per scattare e modificare subito, oppure FOTO per scaricarla.");};
+    const last=$("stphotolast");if(last)last.onclick=async()=>{
+      await stLoadPhotoSource(stLastImage.url,"immagine creata");showStudio("foto");};
+    return;
+  }
+  el.innerHTML=
+    "<h3>Foto · luce professionale</h3>"+
+    '<div class="st-compare" id="stcomparewrap">'+
+    '<canvas id="stphotocv" class="st-preview"></canvas>'+
+    '<img id="stphotobefore" alt="" style="display:none">'+
+    '<span class="st-lightdot" id="stlightdot" style="display:none" aria-label="Sorgente di luce: trascinala"></span>'+
+    "</div>"+
+    '<canvas id="sthist" class="st-hist" width="640" height="110"></canvas>'+
+    '<p class="dim" id="sthistinfo"></p>'+
+    '<label>Prima / dopo</label>'+
+    '<input type="range" aria-label="Prima e dopo" id="stcompare" min="0" max="100" value="'+stEdit.compare+'">'+
+    '<div class="row"><button class="btn hot" type="button" id="stauto">LUCE AUTOMATICA PRO</button>'+
+    '<button class="btn" type="button" id="stundo">ANNULLA</button>'+
+    '<button class="btn" type="button" id="stredo">RIPETI</button>'+
+    '<button class="btn" type="button" id="streset">AZZERA</button></div>'+
+    "<h3>Preset professionali</h3>"+
+    '<div class="row">'+Object.keys(ST_PRESETS).map(k=>
+      '<button class="chip" type="button" data-stpreset="'+k+'">'+esc(ST_PRESETS[k][0])+"</button>").join("")+"</div>"+
+    "<h3>Luce e colore</h3><div id=\"stsliders\">"+
+    ST_SLIDERS.map(sl=>'<div class="st-row"><span>'+esc(sl[1])+"</span>"+
+      '<input type="range" aria-label="'+esc(sl[1])+'" data-stslider="'+sl[0]+'" min="'+sl[2]+'" max="'+sl[3]+
+      '" step="'+sl[4]+'" value="'+stEdit.set[sl[0]]+'">'+
+      '<span class="st-val" data-stval="'+sl[0]+'">'+stEdit.set[sl[0]]+"</span></div>").join("")+
+    "</div>"+
+    "<h3>Sorgente di luce</h3>"+
+    '<p class="dim">Accendila e trascina il punto luminoso sulla foto: luce calda o fredda, come un softbox tascabile.</p>'+
+    '<div class="row"><button class="btn '+(stEdit.light.on?"hot":"")+'" type="button" id="stlighttoggle">'+
+    (stEdit.light.on?"LUCE ACCESA":"ACCENDI LA LUCE")+"</button>"+
+    '<button class="btn" type="button" id="stbrushdodge">PENNELLO SCHIARISCI</button>'+
+    '<button class="btn" type="button" id="stbrushburn">PENNELLO SCURISCI</button></div>'+
+    '<div class="st-row"><span>Intensita\' luce</span><input type="range" aria-label="Intensita luce" id="stlightint" min="0" max="100" value="'+stEdit.light.intensity+'"><span class="st-val">'+stEdit.light.intensity+"</span></div>"+
+    '<div class="st-row"><span>Raggio luce</span><input type="range" aria-label="Raggio luce" id="stlightrad" min="15" max="120" value="'+Math.round(stEdit.light.radius*100)+'"><span class="st-val">'+Math.round(stEdit.light.radius*100)+"</span></div>"+
+    '<div class="st-row"><span>Colore luce</span><input type="range" aria-label="Colore luce" id="stlighttemp" min="-100" max="100" value="'+stEdit.light.temp+'"><span class="st-val">'+stEdit.light.temp+"</span></div>"+
+    "<h3>Formato e orientamento</h3>"+
+    '<div class="st-grid"><div><label>Ritaglio</label><select class="field" id="stcrop">'+
+    ["originale","1:1","4:5","3:2","16:9","9:16"].map(c=>
+      '<option value="'+c+'"'+(stEdit.crop===c?" selected":"")+">"+c+"</option>").join("")+
+    "</select></div>"+
+    '<div><label>Qualita\' export JPG</label><select class="field" id="stquality">'+
+    [80,90,95,100].map(q=>'<option value="'+q+'"'+(q===95?" selected":"")+">"+q+"%</option>").join("")+
+    "</select></div></div>"+
+    '<div class="row"><button class="btn" type="button" id="strotate">RUOTA 90°</button>'+
+    '<button class="btn" type="button" id="stflip">SPECCHIA</button>'+
+    '<button class="btn" type="button" id="stnewphoto">ALTRA FOTO</button></div>'+
+    '<div class="row"><button class="btn hot" type="button" id="stexportjpg">SCARICA JPG</button>'+
+    '<button class="btn" type="button" id="stexportpng">SCARICA PNG</button>'+
+    '<button class="btn" type="button" id="stsharephoto">CONDIVIDI</button>'+
+    '<button class="btn" type="button" id="stanimatephoto">ANIMA IN VIDEO</button></div>'+
+    '<p class="dim" id="stphotostatus"></p>';
+  let renderTimer=null;
+  const render=()=>{
+    const cv=stRenderPhoto(1100);if(!cv)return;
+    const out=$("stphotocv");if(!out)return;
+    out.width=cv.width;out.height=cv.height;
+    out.getContext("2d").drawImage(cv,0,0);
+    const before=$("stphotobefore");
+    before.src=stEdit.srcUrl;
+    const showBefore=stEdit.compare<100;
+    before.style.display=showBefore?"block":"none";
+    before.style.clipPath="inset(0 "+stEdit.compare+"% 0 0)";
+    const dot=$("stlightdot");
+    dot.style.display=stEdit.light.on?"block":"none";
+    dot.style.left=(stEdit.light.x*100)+"%";
+    dot.style.top=(stEdit.light.y*100)+"%";
+    const hist=stHistogram(cv),hc=$("sthist");
+    if(hc){const hctx=hc.getContext("2d");
+      hctx.clearRect(0,0,hc.width,hc.height);
+      const draw=(arr,col)=>{hctx.fillStyle=col;
+        arr.forEach((v,i)=>{const bh=Math.sqrt(v/hist.max)*(hc.height-8);
+          hctx.fillRect(i*(hc.width/64),hc.height-bh,hc.width/64-1,bh);});};
+      hctx.globalCompositeOperation="lighter";
+      draw(hist.r,"rgba(251,113,133,.55)");draw(hist.g,"rgba(52,211,153,.55)");
+      draw(hist.b,"rgba(56,189,248,.55)");hctx.globalCompositeOperation="source-over";}
+    const info=$("sthistinfo");
+    if(info)info.textContent="Istogramma · luminosita' media "+Math.round(hist.mean)+
+      "/255 · luci bruciate "+hist.clipHi.toFixed(1)+"% · neri chiusi "+
+      hist.clipLo.toFixed(1)+"%"+(hist.clipHi>4?" · abbassa Luci/Bianchi":
+      hist.clipLo>6?" · apri Ombre/Neri":" · equilibrio buono");
+  };
+  const schedule=()=>{clearTimeout(renderTimer);renderTimer=setTimeout(render,50);};
+  render();
+  document.querySelectorAll("[data-stslider]").forEach(inp=>{
+    inp.addEventListener("input",()=>{
+      stEdit.set[inp.dataset.stslider]=parseFloat(inp.value);
+      const v=document.querySelector('[data-stval="'+inp.dataset.stslider+'"]');
+      if(v)v.textContent=inp.value;schedule();});
+    inp.addEventListener("change",()=>stEditPushUndoSoft());});
+  let undoArmed=false;
+  function stEditPushUndoSoft(){
+    /* lo snapshot per annullare si prende all'inizio del gesto */
+    if(!undoArmed)return;undoArmed=false;}
+  document.querySelectorAll("[data-stslider]").forEach(inp=>{
+    inp.addEventListener("pointerdown",()=>{stEditPushUndo();undoArmed=true;});});
+  document.querySelectorAll("[data-stpreset]").forEach(b=>b.onclick=()=>{
+    stEditPushUndo();
+    stEdit.set=Object.assign({},ST_EDIT_DEF,ST_PRESETS[b.dataset.stpreset][1]);
+    stEdit.preset=b.dataset.stpreset;
+    if(b.dataset.stpreset==="finestra")
+      stEdit.light={on:true,x:0.16,y:0.34,radius:0.8,intensity:52,temp:22};
+    if(b.dataset.stpreset==="golden")
+      stEdit.light={on:true,x:0.78,y:0.3,radius:0.75,intensity:46,temp:70};
+    stRenderPhotoTab();
+    reply("Preset «"+ST_PRESETS[b.dataset.stpreset][0]+"» applicato, Cristian. "+ironyLine("photo"));});
+  $("stauto").onclick=()=>{const msg=stAutoLight();stRenderPhotoTab();reply(msg);};
+  $("stundo").onclick=()=>{if(!stEdit.undo.length){
+      $("stphotostatus").textContent="Niente da annullare, Cristian.";return;}
+    stEdit.redo.push(stEditSnapshot());
+    stEditRestore(stEdit.undo.pop());stRenderPhotoTab();};
+  $("stredo").onclick=()=>{if(!stEdit.redo.length){
+      $("stphotostatus").textContent="Niente da ripetere, Cristian.";return;}
+    stEdit.undo.push(stEditSnapshot());
+    stEditRestore(stEdit.redo.pop());stRenderPhotoTab();};
+  $("streset").onclick=()=>{stEditPushUndo();
+    stEdit.set=Object.assign({},ST_EDIT_DEF);stEdit.strokes=[];
+    stEdit.light.on=false;stRenderPhotoTab();
+    reply("Foto tornata originale, Cristian. La luce la rifacciamo quando vuoi.");};
+  $("stcompare").addEventListener("input",e=>{
+    stEdit.compare=parseFloat(e.target.value);schedule();});
+  $("stlighttoggle").onclick=()=>{stEditPushUndo();
+    stEdit.light.on=!stEdit.light.on;stRenderPhotoTab();
+    if(stEdit.light.on)reply("Luce accesa, Cristian: trascina il punto luminoso sulla foto e regola intensita', raggio e colore. Softbox tascabile, niente cavi.");};
+  const brushBtn=(id,mode)=>{$(id).onclick=()=>{
+    stEdit.brush=stEdit.brush===mode?"":mode;
+    $(id).classList.toggle("hot",stEdit.brush===mode);
+    $("stphotostatus").textContent=stEdit.brush?
+      "Pennello attivo: passa il dito sulla foto dove vuoi "+
+      (mode==="dodge"?"schiarire":"scurire")+". Tocca di nuovo il pulsante per spegnerlo.":
+      "Pennello spento.";};};
+  brushBtn("stbrushdodge","dodge");brushBtn("stbrushburn","burn");
+  [["stlightint","intensity",1],["stlightrad","radius",0.01],
+   ["stlighttemp","temp",1]].forEach(cfgL=>{
+    const inp=$(cfgL[0]);if(!inp)return;
+    inp.addEventListener("pointerdown",()=>stEditPushUndo());
+    inp.addEventListener("input",()=>{
+      stEdit.light[cfgL[1]]=parseFloat(inp.value)*cfgL[2];
+      if(cfgL[1]!=="radius")stEdit.light.on=true;
+      schedule();});});
+  $("stcrop").onchange=e=>{stEditPushUndo();stEdit.crop=e.target.value;render();};
+  $("strotate").onclick=()=>{stEditPushUndo();
+    stEdit.rotate=(stEdit.rotate+90)%360;render();};
+  $("stflip").onclick=()=>{stEditPushUndo();stEdit.flip=!stEdit.flip;render();};
+  $("stnewphoto").onclick=()=>{stEdit.img=null;stRenderPhotoTab();};
+  const exportBlob=async(type)=>{
+    const cv=stRenderPhoto(2600);
+    const q=parseInt(($("stquality")||{}).value||"95",10)/100;
+    return stCanvasBlob(cv,type,q);};
+  $("stexportjpg").onclick=async()=>{
+    stDownload(await exportBlob("image/jpeg"),"jarvis-foto-luce.jpg");
+    reply("Foto scaricata in JPG, Cristian, alla massima qualita' scelta. "+ironyLine("photo"));};
+  $("stexportpng").onclick=async()=>{
+    stDownload(await exportBlob("image/png"),"jarvis-foto-luce.png");
+    reply("Foto scaricata in PNG, Cristian: qualita' piena, file piu' pesante. Come le cose fatte bene.");};
+  $("stsharephoto").onclick=async()=>{
+    stShare(await exportBlob("image/jpeg"),"jarvis-foto-luce.jpg");};
+  $("stanimatephoto").onclick=async()=>{
+    const blob=await exportBlob("image/jpeg");
+    const item=stAddGallery(blob,"Foto con luce modificata","image","");
+    stVid.type="kenburns";stVid.title=stEdit.name||"Jarvis";
+    stVid.images=[item.url];showStudio("video");
+    reply("Foto pronta da animare, Cristian: Ken Burns con zoom lento e musica se vuoi. Tocca CREA VIDEO.");};
+  /* trascina la luce / pennello sulla foto */
+  const wrap=$("stcomparewrap");let dragging=false,brushing=false;
+  const posOf=e=>{const r=wrap.getBoundingClientRect();
+    return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),
+           y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};};
+  wrap.addEventListener("pointerdown",e=>{
+    const p=posOf(e);
+    if(stEdit.brush){stEditPushUndo();brushing=true;
+      stEdit.strokes.push({x:p.x,y:p.y,r:0.16,mode:stEdit.brush,strength:0.55});
+      schedule();e.preventDefault();return;}
+    if(stEdit.light.on){stEditPushUndo();dragging=true;
+      stEdit.light.x=p.x;stEdit.light.y=p.y;schedule();e.preventDefault();}});
+  wrap.addEventListener("pointermove",e=>{
+    const p=posOf(e);
+    if(brushing){const last=stEdit.strokes[stEdit.strokes.length-1];
+      if(!last||Math.hypot(p.x-last.x,p.y-last.y)>0.03){
+        stEdit.strokes.push({x:p.x,y:p.y,r:0.16,mode:stEdit.brush,strength:0.55});
+        schedule();}return;}
+    if(dragging){stEdit.light.x=p.x;stEdit.light.y=p.y;schedule();}});
+  const endDrag=()=>{dragging=false;brushing=false;};
+  wrap.addEventListener("pointerup",endDrag);
+  wrap.addEventListener("pointercancel",endDrag);
+  wrap.style.touchAction=(stEdit.light.on||stEdit.brush)?"none":"pan-y";
+}
+function studioHelpText(){
+  return "Studio Creativo, Cristian: creo davvero, non recito.\n"+
+  "IMMAGINI di ogni tipo («crea un'immagine di…», «disegna un poster di…», «fammi un logo per…», «sfondo verticale di…»): foto realistiche, ritratti, paesaggi, illustrazioni, anime, fumetti, acquerelli, olio, pixel art, render 3D, loghi, icone, avatar, poster, copertine, wallpaper, meme, pattern, astratto, prodotto, architettura, cibo, moda, fantascienza, fantasy, neon, minimal, vintage, cartoon. Formati quadrato, verticale 9:16, post 4:5, orizzontale 16:9, foto 3:2 e banner, fino a 4 varianti. AI online gratuita vera (puo' far aspettare tra un'immagine e l'altra: riprovo da solo) oppure arte locale istantanea offline.\n"+
+  "VIDEO veri registrati qui («crea un video di…», «video countdown», «slideshow con le foto», «anima questa immagine»): orb di particelle, testo cinetico, logo reveal, countdown, meme animato, slideshow, Ken Burns, onde musicali, paesaggio animato, cuore di particelle, storia verticale. Formati 9:16, 16:9, 1:1, musica generata dentro il file, scaricabile e condivisibile. Il video AI fotorealistico da testo richiede un servizio esterno a pagamento o con chiave: ti preparo il prompt perfetto, senza fingere.\n"+
+  "FOTO CON LA LUCE da professionista («modifica la foto», «studio creativo»): carica o scatta, poi esposizione, luci, ombre, bianchi, neri, temperatura, tinta, saturazione, vividezza, chiarezza, nitidezza, vignettatura, grana, istogramma dal vivo, preset (ritratto, golden hour, ora blu, cinema, bianco e nero, HDR, notte, prodotto, vintage, neon, luce finestra), luce automatica, sorgente di luce spostabile col dito, pennello schiarisci/scurisci, ritagli, prima/dopo, annulla/ripeti, export JPG/PNG. Tutto sul telefono: la foto non esce da qui.\n"+
+  "IRONIA: "+cfg.ironia+" («piu' ironia», «meno ironia», «niente ironia», «battuta»). Un pizzico, mai quando sei giu'. "+
+  (ironyLine("generic")||"");
+}
+async function studioHandle(text,n,dry,R){
+  const t=String(text||"").trim();let m;
+  /* ironia */
+  if(/^(battuta|barzelletta|fammi ridere|dimmi una battuta|raccontami una battuta)$/.test(n))
+    return R(jokeText());
+  if(/^(piu ironia|sii piu ironico|aumenta l ironia|ironia forte|massima ironia)$/.test(n)){
+    if(!dry){cfg.ironia="forte";saveCfg();}
+    return R("Ironia forte attivata, Cristian. Preparati: sarò brillante, ma con garbo. Quasi sempre.");
+  }
+  if(/^(meno ironia|sii meno ironico|ironia leggera|un po di ironia|un pizzico di ironia)$/.test(n)){
+    if(!dry){cfg.ironia="leggera";saveCfg();}
+    return R("Ironia leggera, Cristian: un pizzico, come il sale. Troppo rovina il piatto, zero lo rende triste.");
+  }
+  if(/^(niente ironia|stop ironia|smetti di scherzare|niente battute|serio|modalita seria)$/.test(n)){
+    if(!dry){cfg.ironia="spenta";saveCfg();}
+    return R("Ironia spenta, Cristian. Serio e diretto, come un comunicato stampa.");
+  }
+  if(/^(sii ironico|dammi un po di ironia|fai l ironico)$/.test(n)){
+    if(!dry&&cfg.ironia==="spenta"){cfg.ironia="leggera";saveCfg();}
+    return R("Ironia "+cfg.ironia+" attiva, Cristian. "+jokeText());
+  }
+  if(/^(livello ironia|quanta ironia|ironia)$/.test(n))
+    return R("Ironia "+cfg.ironia+", Cristian. Dì «più ironia», «meno ironia» o «niente ironia» e regolo subito.");
+  /* studio / aiuto */
+  if(/^(studio creativo|apri studio|apri lo studio|studio|crea immagini e video|editor|editor foto|modifica foto|modifica la foto|luce foto|foto luce)$/.test(n)){
+    if(dry)return R(studioHelpText());
+    showStudio(/foto|luce/.test(n)?"foto":"immagini");
+    return R("Studio Creativo aperto, Cristian: immagini, video e foto con la luce. "+(ironyLine("generic")||""));
+  }
+  if(/^(cosa puoi creare|che tipi di immagini|tipi di immagini|tipi di video|cosa sai creare|crea cosa)$/.test(n))
+    return R(studioHelpText(),[["APRI STUDIO",()=>showStudio("immagini")]]);
+  if(/^(migliora la luce|correggi la luce|luce automatica|auto luce)$/.test(n)){
+    if(dry)return R("Applico la luce automatica professionale alla foto caricata nello Studio: esposizione, ombre, luci e bianco bilanciato dai colori veri.");
+    if(!stEdit.img){showStudio("foto");
+      return R("Prima carica o scatta la foto, Cristian: poi la luce la sistemo io, da professionista con un pizzico di vanità.");}
+    const msg=stAutoLight();showStudio("foto");return R(msg);
+  }
+  if(m=n.match(/^preset (.+)$/)||n.match(/^applica (?:il preset )?(.+)$/)){
+    const key=Object.keys(ST_PRESETS).find(k=>
+      norm(ST_PRESETS[k][0]).indexOf(m[1].trim())>=0||k===m[1].trim().replace(/\s/g,""));
+    if(key){
+      if(dry)return R("Applico il preset «"+ST_PRESETS[key][0]+"» alla foto nello Studio.");
+      if(!stEdit.img){showStudio("foto");
+        return R("Preset pronto, Cristian: carica prima la foto e lo applico subito.");}
+      stEditPushUndo();
+      stEdit.set=Object.assign({},ST_EDIT_DEF,ST_PRESETS[key][1]);
+      showStudio("foto");
+      return R("Preset «"+ST_PRESETS[key][0]+"» applicato, Cristian. "+ironyLine("photo"));
+    }
+  }
+  if(/^(anima (questa |l )?immagine|trasforma (questa |l )?immagine in video|immagine in video|anima la foto)$/.test(n)){
+    if(dry)return R("Trasformo l'ultima immagine creata in un video Ken Burns con zoom lento, musica generata e file scaricabile.");
+    if(!stLastImage&&!stEdit.img){showStudio("immagini");
+      return R("Prima creiamo o carichiamo un'immagine, Cristian: poi la animo io. Niente immagini, niente magia: onesto anche qui.");}
+    stVid.type="kenburns";
+    if(stLastImage){stVid.images=[stLastImage.url];stVid.title=stLastImage.prompt||"Jarvis";}
+    showStudio("video");
+    return R("Pronto ad animare, Cristian: tocca CREA VIDEO e registro zoom lento, luce e musica in un file vero.");
+  }
+  /* video */
+  if(m=t.match(/^(?:crea|genera|fammi|fai|registra)\s+(?:un\s+)?(?:video|reel|short|clip|filmato)\b[:\s]*(?:di|con|su)?\s*(.*)$/i)||
+     t.match(/^video\s+(?:di|con|:)\s*(.+)$/i)){
+    const subject=(m[1]||"").trim();
+    const sn=norm(subject);
+    let type="particelle";
+    if(/countdown|conto alla rovescia/.test(sn))type="countdown";
+    else if(/logo/.test(sn))type="logo";
+    else if(/meme/.test(sn))type="meme";
+    else if(/slideshow|foto/.test(sn))type="slideshow";
+    else if(/cuore/.test(sn))type="cuore";
+    else if(/paesaggio|tramonto|mare|montagna/.test(sn))type="paesaggio";
+    else if(/onde|musica|visualizer/.test(sn))type="onde";
+    else if(/storia|story/.test(sn))type="storia";
+    else if(/testo|titolo|scritta/.test(sn))type="testo";
+    else if(subject)type="testo";
+    const format=/orizzontale|youtube|16 9|16:9/.test(sn)?"orizzontale":
+      /quadrato|1 1|1:1/.test(sn)?"quadrato":"verticale";
+    if(dry)return R("Creo un video vero ("+ST_VIDEO_TYPES[type]+", "+format+
+      ") registrato sul telefono con musica generata e file scaricabile. Per il video AI fotorealistico preparo il prompt perfetto da usare in un servizio esterno.");
+    stVid.type=type;stVid.format=format;
+    stVid.title=subject?subject.replace(/^(di|con)\s+/i,"").slice(0,60):"JARVIS";
+    stVid.subtitle="fatto con Jarvis";
+    showStudio("video");
+    reply("Creo il video, Cristian: "+ST_VIDEO_TYPES[type]+", formato "+format+
+      ". Registro davvero, qualche secondo. "+ironyLine("wait"),null,{speak:false});
+    try{
+      const item=await stCreateVideo(Object.assign({},stVid,{
+        canvas:$("stvcanvas"),
+        onStatus:tx=>{stVid.status=tx;const s=$("stvstatus");if(s)s.textContent=tx;},
+        onProgress:p=>{const b=$("stvbar");if(b)b.style.width=Math.round(p*100)+"%";}}));
+      if(item){showStudio("video");
+        return R("Video pronto, Cristian: «"+stVid.title+"», scaricabile e condivisibile dallo Studio. "+ironyLine("video"));}
+      return R(stVid.status||"Video non creato, Cristian.");
+    }catch(e){
+      return R("Video non creato ("+e.message+"), Cristian. Non fingo un file che non esiste: riprova dallo Studio.");
+    }
+  }
+  /* immagini */
+  const imgRe=/^(?:crea|genera|disegna|fammi|fai|produci)\s+(?:un'|una|un|il|la|lo)?\s*(immagine|disegno|poster|locandina|wallpaper|sfondo|logo|avatar|meme|copertina|illustrazione|ritratto|pattern|icona|foto realistica|foto)\b[:\s]*(?:di|con|che|per|su)?\s*(.*)$/i;
+  if(m=t.match(imgRe)){
+    const kind=norm(m[1]),subject=(m[2]||"").trim();
+    if(/in aria/.test(norm(subject)))return null; /* air writing resta suo */
+    if(kind==="foto"&&!subject)return null; /* «fai una foto» resta la camera */
+    let style="realistica",format="quadrato";
+    if(kind==="poster"||kind==="locandina"){style="poster";format="post";}
+    else if(kind==="wallpaper"||kind==="sfondo"){style="wallpaper";format="verticale";}
+    else if(kind==="logo"){style="logo";}
+    else if(kind==="avatar"){style="avatar";}
+    else if(kind==="meme"){style="meme";}
+    else if(kind==="copertina"){style="copertina";format="post";}
+    else if(kind==="illustrazione"||kind==="disegno")style="illustrazione";
+    else if(kind==="ritratto")style="ritratto";
+    else if(kind==="pattern")style="pattern";
+    else if(kind==="icona")style="icona";
+    const sn=norm(subject);
+    if(/anime/.test(sn))style="anime";
+    else if(/acquerello/.test(sn))style="acquerello";
+    else if(/pixel/.test(sn))style="pixel";
+    else if(/fumetto/.test(sn))style="fumetto";
+    else if(/neon|cyberpunk/.test(sn))style="neon";
+    else if(/fantasy|drago|magia/.test(sn)&&style==="realistica")style="fantasy";
+    else if(/spazio|astronave|galassia|futuro/.test(sn)&&style==="realistica")style="fantascienza";
+    if(/verticale|storia|telefono/.test(sn))format="verticale";
+    else if(/orizzontale|pc|desktop|youtube/.test(sn))format="orizzontale";
+    if(dry)return R("Creo un'immagine vera di «"+(subject||"quello che mi dici")+
+      "» ("+(ST_STYLES[style]||[])[0]+", "+(ST_FORMATS[format]||[])[0]+
+      ") con AI online gratuita, oppure arte locale istantanea offline. Poi la scarichi, la condividi, le correggo la luce o la animo in video.");
+    if(!subject){showStudio("immagini");
+      return R("Studio aperto, Cristian: scrivimi cosa creare, tipo «un drago che fa i compiti di matematica». Io ci metto l'arte, tu l'idea.");}
+    stImg.prompt=subject;stImg.style=style;stImg.format=format;stImg.count=1;
+    showStudio("immagini");
+    reply("Creo l'immagine, Cristian: «"+subject+"». "+ironyLine("wait"),null,{speak:false});
+    try{
+      const out=await stGenerateImages(Object.assign({},stImg,{
+        onStatus:tx=>{stImg.status=tx;const s=$("ststatus");if(s)s.textContent=tx;},
+        onItem:()=>{const g=$("stgallery");
+          if(g){g.innerHTML=stGalleryHtml("image");stWireGallery("image");}}}));
+      showStudio("immagini");
+      return R("Immagine pronta, Cristian: «"+subject+"» ("+out[0].via+
+        "). Nello Studio la scarichi, la condividi, le correggo la luce o la animo in video. "+
+        ironyLine("image"),
+        [["MODIFICA LUCE",async()=>{await stLoadPhotoSource(out[0].url,subject);showStudio("foto");}],
+         ["ANIMA IN VIDEO",()=>{stVid.type="kenburns";stVid.images=[out[0].url];
+           stVid.title=subject;showStudio("video");}],
+         ["SCARICA",()=>stDownload(out[0].blob,"jarvis-immagine.jpg")]]);
+    }catch(e){
+      if(/annullato/.test(e.message))return R("Creazione annullata, Cristian.");
+      return R("Immagine non creata stavolta ("+e.message+"), Cristian. Riprova tra poco o dì «arte locale» nello Studio: non fingo un'immagine che non c'è.");
+    }
+  }
+  if(/^(arte locale|immagine offline|crea offline)$/.test(n)){
+    if(dry)return R("Creo arte grafica locale sul telefono, istantanea e offline, senza servizio esterno.");
+    stImg.engine="locale";showStudio("immagini");
+    return R("Motore locale attivo, Cristian: arte grafica istantanea sul telefono, anche offline. Scrivi il soggetto e tocca CREA.");
+  }
+  return null;
+}
+
 
 /* ---------- pannelli: note, casa, impostazioni ---------- */
 function showSheet(html){$("card").innerHTML=html;$("sheet").classList.add("on");}
@@ -12808,6 +14312,18 @@ function showSettings(){
     '<button class="btn" type="button" id="tgopen">APRI IL BOT</button>'+
     (tgToken()?'<button class="btn" type="button" id="tgdel">SCOLLEGA</button>':"")+"</div>"+
     '<p class="dim" style="margin-top:10px">1) Incolla il codice di BotFather e tocca COLLEGA E PROVA. 2) Tocca APRI IL BOT: su Telegram premi Avvia (il codice di collegamento è già dentro il link, niente da scrivere). 3) Torna qui in Jarvis: rilevo la tua chat da solo e ti mando la prova sul bot. Da lì ti rispondo in italiano con Groq finché Jarvis resta aperto. Il codice resta solo su questo telefono: mai nel file pubblico, mai in chat. A pagina chiusa il bot non risponde: per quello servirà il futuro PC hub sempre acceso.</p>'+
+    "<h3>Studio Creativo e ironia</h3>"+
+    '<p class="dim">Immagini di ogni tipo, video veri registrati sul telefono, foto con la luce da professionista. Ironia attuale: '+esc(cfg.ironia||"leggera")+'.</p>'+
+    '<div class="seg wrap"><button type="button" id="irspenta" class="'+(cfg.ironia==="spenta"?"on":"")+'">IRONIA SPENTA</button>'+
+    "<button type=\"button\" id=\"irleggera\" class=\""+(cfg.ironia!=="spenta"&&cfg.ironia!=="forte"?"on":"")+"\">LEGGERA</button>"+
+    "<button type=\"button\" id=\"irforte\" class=\""+(cfg.ironia==="forte"?"on":"")+"\">FORTE</button></div>"+
+    '<div class="row"><button class="btn hot" type="button" id="gostudio">APRI STUDIO CREATIVO</button>'+
+    '<button class="btn" type="button" id="gojoke">BATTUTA</button></div>'+
+    "<label>Chiave Pollinations per immagini senza attese (facoltativa)</label>"+
+    '<input class="field" id="pollin" type="password" autocomplete="off" placeholder="'+(cfg.pollKey?"chiave già salvata su questo telefono":"incolla la chiave gratuita (facoltativa)")+'">'+
+    '<div class="row"><button class="btn" type="button" id="savepoll2">SALVA SUL TELEFONO</button>'+
+    (cfg.pollKey?'<button class="btn" type="button" id="delpoll2">RIMUOVI</button>':"")+"</div>"+
+    '<p class="dim" style="margin-top:8px">Senza chiave le immagini AI sono gratuite ma possono far aspettare tra una e l\'altra: aspetto e riprovo da solo. La chiave resta solo su questo dispositivo, mai nel file.</p>'+
     "<h3>Voce</h3><div class=\"seg\"><button type=\"button\" id=\"von\" class=\""+(cfg.voice?"on":"")+"\">PARLA</button>"+
     "<button type=\"button\" id=\"voff\" class=\""+(cfg.voice?"":"on")+"\">SILENZIOSO</button></div>"+
     "<h3>Interrompimi parlando</h3><div class=\"seg\"><button type=\"button\" id=\"bon\" class=\""+(cfg.bargeIn!==false?"on":"")+"\">ASCOLTA «SILENZIO»</button>"+
@@ -12886,6 +14402,18 @@ function showSettings(){
   if(tgToken()){tgWake(false);setTimeout(()=>tgRefreshUI(),1600);}
   const tgd=$("tgdel");if(tgd)tgd.onclick=()=>{tgDisconnect();showSettings();
     reply("Telegram scollegato, Cristian: codice e chat cancellati da questo telefono.");};
+  const setIronia=v=>{cfg.ironia=v;saveCfg();showSettings();
+    reply(v==="spenta"?"Ironia spenta, Cristian. Serio e diretto.":v==="forte"?"Ironia forte, Cristian. Brillante ma con garbo.":"Ironia leggera, Cristian: un pizzico, come il sale.");};
+  $("irspenta").onclick=()=>setIronia("spenta");
+  $("irleggera").onclick=()=>setIronia("leggera");
+  $("irforte").onclick=()=>setIronia("forte");
+  $("gostudio").onclick=()=>showStudio("immagini");
+  $("gojoke").onclick=()=>{hideSheet();submitText("Battuta");};
+  $("savepoll2").onclick=()=>{const v=$("pollin").value.trim();
+    if(!v){reply("Incolla prima la chiave Pollinations, Cristian.");return;}
+    cfg.pollKey=v;saveCfg();showSettings();
+    reply("Chiave immagini salvata su questo telefono, Cristian: niente più attese.");};
+  const dp2=$("delpoll2");if(dp2)dp2.onclick=()=>{cfg.pollKey="";saveCfg();showSettings();};
   $("bon").onclick=()=>{cfg.bargeIn=true;saveCfg();showSettings();};
   $("boff").onclick=()=>{cfg.bargeIn=false;saveCfg();stopBarge();showSettings();};
   $("von").onclick=()=>{cfg.voice=true;saveCfg();showSettings();speak("Voce attiva, Cristian.");};
@@ -12960,6 +14488,14 @@ $("casabtn").onclick=showCasa;
 $("setbtn").onclick=showSettings;
 $("camclose").onclick=closeCamera;
 $("camshot").onclick=()=>capturePhoto(false,(t,a)=>reply(t,a));
+$("camlight").onclick=async()=>{const v=$("camv");
+  if(!v.videoWidth){reply("Camera non ancora pronta, Cristian: aspetta un secondo e tocca LUCE.");return;}
+  const cv=document.createElement("canvas");
+  cv.width=v.videoWidth;cv.height=v.videoHeight;
+  cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+  await stLoadPhotoSource(cv.toDataURL("image/jpeg",.92),"foto scattata");
+  closeCamera();showStudio("foto");
+  reply("Foto scattata e aperta nell'editor luce, Cristian: prova LUCE AUTOMATICA PRO o un preset. "+ironyLine("photo"));};
 $("camread").onclick=()=>describeView("Leggi tutto il testo visibile in questa immagine, parola per parola. Se non c'è testo, dillo.");
 $("camflip").onclick=()=>submitText("Gira camera");
 $("camdraw").onclick=async()=>{if(airOn)setAir(false);else await openAir();};
@@ -12997,6 +14533,7 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
     food:function(){return foodLog;},places:function(){return savedPlaces;},
     notify:function(){return{mode:cfg.notifyMode,voip:voipState.msg,log:notifyLog};},
     risk:riskOf,flush:flushPcQueue,calories:caloriesText},
+  studio:{styles:Object.keys(ST_STYLES),formats:Object.keys(ST_FORMATS),videoTypes:Object.keys(ST_VIDEO_TYPES),presets:Object.keys(ST_PRESETS),gallery:function(){return stGallery.map(i=>({kind:i.kind,label:i.label}));},ironia:function(){return cfg.ironia;},help:studioHelpText,joke:jokeText,localArt:function(p){const cv=stLocalArt(p||"jarvis","poster",320,400,1);return{w:cv.width,h:cv.height};},editState:function(){return{hasPhoto:!!stEdit.img,preset:stEdit.preset,light:stEdit.light};}},
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -13098,7 +14635,7 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
       "Blocco fatto","Salta blocco","Cosa può fare l'agente PC","Stato agente","Missioni pc","Procedure pc",
       "Agente pc: organizza Download","Sul pc fai tutto tu: crea cartella Scuola in Documenti",
       "Piano pc: organizza la cartella Download per tipo","Agente pc: fai le autofatture",
-      "Ferma agente","Agente senza screenshot","Agente con screenshot","Riprova missione"];
+      "Studio creativo","Crea un'immagine di un robot gentile con una lampadina","Disegna un poster di Napoli al tramonto","Fammi un logo per la mia squadra","Sfondo verticale di una galassia","Crea un video countdown","Crea un video di buon compleanno","Anima questa immagine","Modifica la foto","Migliora la luce","Applica golden hour","Battuta","Più ironia","Meno ironia","Niente ironia","Cosa puoi creare","Ferma agente","Agente senza screenshot","Agente con screenshot","Riprova missione"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
