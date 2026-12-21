@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- App Group condiviso app/widget. NON è attivo di default nel progetto:
+     con la firma gratuita (Personal Team) gli App Groups possono dare errore.
+     Se la firma fallisce, lascia questi file fuori: la Live Activity funziona
+     anche senza App Group. Vedi README, sezione Problemi. -->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.cristian.jarvis</string>
+	</array>
+</dict>
+</plist>
