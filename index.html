@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-21-pc-windows-island">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana. Da computer: barra flottante Windows in alto, modi Comando/Detta/Scrivi, dettatura pulita, comandi vocali sul PC nella finestra giusta, memoria e voce locali, offline-first e pacchetto Windows con barra sempre sopra le finestre. Sul telefono: Dynamic Island Jarvis con ascolto, timer, promemoria e azioni.">
+<meta name="jarvis-build" content="2026-12-21-hub-coda-avvisi">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana. Da computer: barra flottante Windows in alto, modi Comando/Detta/Scrivi, dettatura pulita, comandi vocali sul PC nella finestra giusta, memoria e voce locali, offline-first e pacchetto Windows con barra sempre sopra le finestre. Sul telefono: Dynamic Island Jarvis con ascolto, timer, promemoria e azioni. Hub: controllo del computer da ovunque tramite coda compiti per il PC (a PC spento restano in coda finché si accende), avviso o chiamata Jarvis quando un compito è finito o per promemoria e timer (vera telefonata con numero VoIP), approvazione per i passi rischiosi, mappe con luoghi e distanze veri, contacalorie, cerca prodotti con prezzi dal vivo.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,6 +75,7 @@ label{font-size:14px;letter-spacing:.1em;color:var(--dim);text-transform:upperca
 .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{appearance:none;border:none;background:none;color:var(--dim);font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.1em;padding:10px 18px;cursor:pointer;min-height:42px}
 .seg button.on{background:rgba(34,211,238,.2);color:var(--tx)}
+.seg.wrap{flex-wrap:wrap;border-radius:18px}.seg.wrap button{flex:1 1 40%}
 #cam{position:fixed;inset:0;background:#000;z-index:40;display:none}
 #cam.on{display:block}
 #cam video{width:100%;height:100%;object-fit:cover;transform-origin:center}
@@ -197,7 +198,15 @@ body.pc.pc-collapsed .pc-main{grid-template-columns:auto auto 1fr auto auto;padd
 @media(max-width:620px){body.pc #pcbar{top:6px;width:calc(100vw - 12px);border-radius:18px}.pc-main{grid-template-columns:auto 1fr auto auto;padding:8px}.pc-modes{grid-column:1/-1;order:3}.pc-modes button{flex:1;padding:9px 6px}#pcform{order:4;grid-column:1/-1}.pc-brand canvas{width:38px;height:38px}body.pc #app{padding-top:218px}body.pc.pc-collapsed #app{padding-top:150px}#pcstatus{flex-basis:100%}.pc-sub .btn span{display:inline}}
 @media print{#pcbar{display:none!important}}
 @media(max-width:620px){.btn span{display:none}.btn{padding:8px 11px}.msg{font-size:16.5px}#log{max-height:30dvh}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#callui{position:fixed;inset:0;z-index:60;background:rgba(1,5,14,.88);display:flex;align-items:center;justify-content:center;padding:18px}
+.callcard{background:var(--panel2);border:1px solid var(--line2);border-radius:26px;width:min(430px,100%);padding:28px 22px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 34px rgba(245,158,11,.22)}
+.callorb{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff7e6 0 12%,rgba(245,158,11,.9) 30%,rgba(245,158,11,.16) 62%,transparent 72%);box-shadow:0 0 30px rgba(245,158,11,.7);animation:callpulse 1.2s ease-in-out infinite}
+@keyframes callpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.callname{font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:.34em;font-size:20px;color:#eaf9ff}
+.calltitle{font-size:19px;font-weight:700;margin-top:8px}
+.callbody{font-size:16.5px;line-height:1.5;color:var(--tx);margin-top:8px}
+.callnote{font-size:13px;line-height:1.45;color:var(--dim);margin-top:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.callorb{animation:none}}
 </style>
 </head>
 <body>
@@ -585,11 +594,13 @@ const TRUTH=
 "• sul telefono, in alto, Dynamic Island Jarvis: pillola espandibile al tocco con stato ascolto, timer, promemoria e azioni in corso, dati veri aggiornati ogni secondo finché Jarvis resta aperto\n"+
 "• ponti veri del telefono: «condividi: …» e «copia: …» (anche note, liste, settimana, posizione), «portami a…» con navigazione vera, «messaggio a mamma: …» ed email preparate pronte da inviare, «scarica calendario» per il file .ics con promemoria e impegni (avviso anche a Jarvis chiuso), QR, password sicura, cronometro, concentrazione a cicli con statistiche\n"+
 "• da computer sono un assistente Windows con barra flottante in alto e tre modi chiari — Comando (capisco tutta la frase e agisco nella finestra giusta, senza conferme inutili), Detta (testo pulito da ehm e ripetizioni, punteggiatura a voce) e Scrivi (compongo naturale e incollo nella finestra scelta) — locale/offline prima, memoria e voce locali quando possibile, Groq solo quando serve\n"+
+"• hub completo: controllo il computer da ovunque tramite coda compiti per il PC («sul PC apri Word» dal telefono, «coda pc» per vederla, «esegui coda pc ora»); quando un compito è finito ti avviso o ti chiamo in Jarvis, come per promemoria e timer («avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami»); per i passi rischiosi — spegnere/riavviare, cancellazioni definitive, comprare, inviare a tuo nome, pubblicare, script — ti chiedo l'approvazione prima («approvazioni», «approva 1»); mappe con luoghi e distanze veri («cerca una farmacia vicino a me», «dove si trova il Colosseo», «salva luogo: palestra a…», «quanto ci vuole per arrivare a…»); contacalorie («ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000»); cerca prodotti con prezzi dal vivo («cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo la tua approvazione, paghi tu sul sito)\n"+
 "• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
 "• PC: la barra sopra le ALTRE finestre e i comandi dentro Windows richiedono il pacchetto Windows scaricabile da Jarvis (barra nativa sempre in primo piano + ponte locale con token): una pagina del browser da sola non può stare sopra le altre app né comandarle, e non lo fingo. Senza pacchetto, in modalità PC funzionano già barra in alto dentro Jarvis, dettatura pulita, scrittura, copia e aperture web; il ponte installato sul computer e acceso sblocca finestre, volume, media, incolla nella finestra giusta e file; Alexa: una routine con webhook configurata dall'app Alexa sul telefono (il PC non serve), perché Alexa non accetta comandi diretti da una pagina; Telegram a pagina chiusa: il bot risponde solo finché Jarvis resta aperto; per rispondere H24 servirà il PC hub sempre acceso; Spotify completo (play/pausa/salta e doppioni nella playlist): serve il collegamento del tuo account; TV e dispositivi: li accendo e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero, altrimenti te lo dico chiaro\n"+
 "• automiglioramento: da questa pagina NON pubblico da solo su GitHub, non ho un token e non deve starci. Preparo la patch e la tengo in coda pronta; pubblica il ponte PC/server sempre acceso o la chat\n"+
+"• PC spento: i compiti in coda restano in coda finché il PC si accende, il ponte gira ed è raggiungibile (da fuori casa serve una rete privata tipo Tailscale); una pagina non può accendere un PC spento da sola. Vera telefonata sul tuo numero: richiede un numero VoIP con webhook da collegare in Impostazioni; senza, la chiamata è l'interfaccia Jarvis a schermo intero con suoneria, vibrazione e voce, più avviso Telegram se il bot è collegato. Prezzi dei prodotti e traffico: li mostrano dal vivo siti e Maps aperti, io non invento cifre. Calorie: valori medi indicativi, l'etichetta vince sempre, non è un parere medico\n"+
 "• Dynamic Island vera di iOS: richiede app nativa con Live Activity. Nella pagina web la pillola in alto è l'interfaccia Jarvis integrata, con dati veri finché resto aperto; a pagina chiusa non resta sopra le altre app\n"+
 "• sostituire Siri del tutto: iOS non lo permette. La strada vera è una scorciatoia iPhone che mi apre (tasto Azione, tocco posteriore o «Ehi Siri, Jarvis») più l'icona in Home: da lì in poi parli con me, non con Siri\n\n"+
 "NON POSSO:\n"+
@@ -1507,10 +1518,12 @@ function beep(){try{const AC=window.AudioContext||window.webkitAudioContext;cons
   [0,0.35,0.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;
     g.gain.setValueAtTime(.25,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3);
     o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.32);});}catch(e){}}
-function setTimer(sec,label,dry){
+function setTimer(sec,label,dry,opts){
   if(dry)return "Timer di "+Math.round(sec/60*10)/10+" minuti impostato"+(label?" per "+label:"")+".";
-  const id=setTimeout(()=>{timers=timers.filter(t=>t.id!==id);beep();
-    if(typeof islandAlert==="function")islandAlert("Timer finito"+(label?": "+label:""));
+  const id=setTimeout(()=>{timers=timers.filter(t=>t.id!==id);
+    if(typeof notifyAlert==="function")notifyAlert("timer","Timer finito"+(label?": "+label:""),
+      "Cristian, timer finito"+(label?": "+label:"")+".",{call:!!(opts&&opts.call)});
+    else beep();
     if(/pomodoro|studio/.test(label||""))
       reply("Cristian, sessione di studio finita. Pausa meritata: 5 minuti, poi se vuoi un altro pomodoro.",
         [["PAUSA 5 MINUTI",()=>reply(setTimer(5*60,"pausa",false))],
@@ -1586,6 +1599,7 @@ function systemPrompt(){
   (typeof pcIsMode==="function"&&pcIsMode()
     ?"Adesso Cristian ti usa da computer Windows, barra flottante in alto, modo "+PC_MODE_LABEL[pcMode()]+" e finestra scelta "+pcTargetLabel(cfg.pcTarget)+". Tre modi: Comando (intenzione da tutta la frase, azione nella finestra giusta, niente conferme inutili), Detta (testo pulito dai riempitivi), Scrivi (testo naturale pronto da incollare). Locale/offline prima: comandi quotidiani, dettatura pulita, memoria PC e voce locale girano sul computer; tu entri solo quando serve ragionare o scrivere meglio. La barra sopra le altre finestre e i comandi dentro Windows li fa il pacchetto Windows con ponte locale: senza ponte acceso non fingere di aver comandato Windows. "
     :"Sul telefono, in alto, c'è la Dynamic Island Jarvis: pillola espandibile con stato ascolto, timer, promemoria e azioni in corso. La vera Dynamic Island di iOS richiede app nativa con Live Activity: nella pagina web è interfaccia integrata, dillo così se Cristian lo chiede. ")+
+  "Hub: la pagina controlla il PC da ovunque tramite coda compiti («sul PC…», «coda pc»: a PC spento i compiti restano in coda finché si accende e il ponte è raggiungibile), avvisa o chiama in Jarvis quando un compito è finito o per promemoria/timer (vera telefonata solo con numero VoIP collegato), chiede approvazione per i passi rischiosi, mappe con luoghi veri, contacalorie con valori indicativi, cerca prodotti con prezzi dal vivo sui siti. Se Cristian li chiede, digli il comando esatto e il limite vero. "+
   "Obiettivi di Cristian: "+objectives.join("; ")+". "+skillsPromptContext()+
   "Mai fingere di aver fatto un'azione che non hai fatto. "+
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
@@ -2034,7 +2048,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21-pc-windows-island";
+const BUILD_MARK="2026-12-21-hub-coda-avvisi";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -2082,10 +2096,10 @@ let lastActivity=Date.now();
 const fmtWhen=ts=>new Date(ts).toLocaleString("it-IT",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 const fmtTime=ts=>new Date(ts).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
 
-function addReminder(text,at,dry){
+function addReminder(text,at,dry,opts){
   const when=fmtWhen(at);
   if(dry)return "Promemoria impostato per "+when+": «"+text+"». Ti avviso finché Jarvis è aperto; a pagina chiusa serve la scorciatoia iPhone o il ponte PC sempre acceso.";
-  reminders.push({id:Date.now(),t:text,at:at,done:false});saveReminders();
+  reminders.push({id:Date.now(),t:text,at:at,done:false,call:!!(opts&&opts.call)});saveReminders();
   if(typeof islandSync==="function")islandSync();
   if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
   return "Promemoria impostato per "+when+": «"+text+"». Ti avviso io finché Jarvis resta aperto su questo dispositivo; per l'avviso anche a pagina chiusa serve la scorciatoia iPhone o il ponte PC sempre acceso — non fingo che il telefono mi tenga sveglio da solo.";
@@ -2097,12 +2111,13 @@ function checkReminders(){
   due.forEach(r=>{if(r.recur==="daily"||r.recur==="weekly"){
       const step=(r.recur==="daily"?1:7)*86400000;
       do{r.at+=step;}while(r.at<=Date.now());r.done=false;
-    }else r.done=true;});saveReminders();beep();
-  if(typeof islandAlert==="function")islandAlert(due.length===1?("Promemoria: "+due[0].t):(due.length+" promemoria adesso"));
+    }else r.done=true;});saveReminders();
   const txt=due.length===1?("Cristian, promemoria: "+due[0].t+"."):("Cristian, "+due.length+" promemoria: "+due.map(r=>r.t).join("; ")+".");
   reply(txt);
-  if("Notification" in window&&Notification.permission==="granted"){
-    try{new Notification("Jarvis",{body:txt});}catch(e){}}
+  if(typeof notifyAlert==="function")notifyAlert("promemoria",
+    due.length===1?("Promemoria: "+due[0].t):(due.length+" promemoria adesso"),txt,
+    {call:due.some(r=>r.call)});
+  else beep();
 }
 async function briefing(kind,dry){
   const d=new Date(),t=nowParts(),up=upcomingReminders();
@@ -2143,6 +2158,7 @@ async function briefing(kind,dry){
   if(kind==="buonanotte"&&dueCards)
     lines.push("Domani hai "+dueCards+" flashcard da ripassare: ci pensiamo domani, ora riposa.");
   if(kind==="buonanotte")lines.push(dayPlan(1).split("\n").slice(0,3).join(" "));
+  if(typeof hubBriefLines==="function")hubBriefLines(kind).forEach(l=>lines.push(l));
   if(kind==="buonanotte")lines.push("Niente sveglia automatica da me: se vuoi, dì «sveglia alle 7:30» e ti avviso finché resto aperto, oppure usa la sveglia iPhone e al risveglio chiamami con la scorciatoia.");
   return lines.join("\n");
 }
@@ -2150,8 +2166,8 @@ async function briefing(kind,dry){
 /* ----- ponte PC e Alexa: stato vero, mai dichiarato senza prova ----- */
 const bridgeBase=()=>String(cfg.bridgeUrl||"").trim().replace(/\/+$/,"")||
   (cfg.device==="pc"?"http://127.0.0.1:8765":"");
-async function bridgeFetch(path,opts){
-  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),7000);
+async function bridgeFetch(path,opts,timeoutMs){
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),timeoutMs||7000);
   try{return await fetch(bridgeBase()+path,Object.assign({signal:ctrl.signal,
     headers:{"Content-Type":"application/json","X-Jarvis-Token":String(cfg.bridgeToken||"")}},opts||{}));}
   finally{clearTimeout(to);}
@@ -2210,6 +2226,7 @@ function linksStatusText(){
     "Telegram: "+(tgToken()&&tgChatId()&&tgState.ok===true?"bot "+tgBotName()+" collegato, risponde in italiano finché Jarvis resta aperto":tgToken()?"codice salvato su questo telefono, chat da rilevare o collegamento da verificare":"bot non collegato, codice da mettere in Impostazioni")+".\n"+
     "HomeKit: presente ma non usato, come hai deciso tu: nessun dispositivo comandato da lì.\n"+
     "Settimana malleabile: "+fixedCount+" orari fissi (solo quelli che hai detto fissi), "+dayCount+" impegni segnati giorno per giorno, "+week.tasks.filter(t=>!t.done).length+" attività da fare.\n"+
+    (typeof hubStatusLine==="function"?hubStatusLine()+"\n":"")+
     "Stesso Jarvis ovunque: apri lo stesso link su telefono e PC; controllo io gli aggiornamenti su GitHub e ricarico la nuova versione. Note e promemoria restano su ogni dispositivo finché non c'è il ponte/server a sincronizzarli: in Collegamenti puoi esportarli e importarli.";
 }
 function copyText(t){
@@ -3262,6 +3279,9 @@ return String.raw`# Jarvis - Ponte locale Windows
 # Ascolta solo su 127.0.0.1. Token obbligatorio. Nessun comando libero:
 # solo azioni in elenco (apri app/siti/cartelle, finestre, volume, media,
 # incolla testo, screenshot, blocco, info sistema, ricerca file).
+# Coda compiti hub: POST /queue e /queue-status, file coda-compiti.json.
+# I compiti arrivati dal telefono restano salvati sul PC e vengono eseguiti
+# appena Jarvis sul computer e aperto; all'avvio del ponte riprovo da solo.
 param([int]$Port = 8765)
 $ErrorActionPreference = "SilentlyContinue"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -3273,6 +3293,7 @@ if (-not (Test-Path $TokenFile)) {
   Set-Content -Path $TokenFile -Value $token -Encoding ASCII
 }
 $Token = (Get-Content $TokenFile -Raw).Trim()
+$QueueFile = Join-Path $Root "coda-compiti.json"
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
@@ -3382,14 +3403,99 @@ function System-Info {
   if (-not $parts) { $parts += "Ponte attivo, ma Windows non mi ha dato i dati di sistema." }
   return ($parts -join " ")
 }
+function Send-ToJarvisWindow($text) {
+  foreach ($name in @("msedge","chrome","firefox")) {
+    $p = Get-Process -Name $name -ErrorAction SilentlyContinue |
+      Where-Object { $_.MainWindowTitle -like "*JARVIS*" } | Select-Object -First 1
+    if ($p) {
+      [JarvisWin]::ShowWindow($p.MainWindowHandle, 9) | Out-Null
+      [JarvisWin]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+      Start-Sleep -Milliseconds 350
+      Paste-Text ([string]$text) "attiva" $true
+      return $true
+    }
+  }
+  return $false
+}
+function Load-Queue {
+  if (Test-Path $QueueFile) {
+    try {
+      $raw = Get-Content $QueueFile -Raw
+      if ($raw) { return @($raw | ConvertFrom-Json) }
+    } catch {}
+  }
+  return @()
+}
+function Save-Queue($q) {
+  $json = ConvertTo-Json -InputObject @($q) -Depth 6
+  Set-Content -Path $QueueFile -Value $json -Encoding UTF8
+}
+function Invoke-QueuedTasks($openIfNeeded) {
+  $q = @(Load-Queue)
+  $results = @()
+  $changed = $false
+  $triedOpen = $false
+  $nowMs = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+  $due = @($q | Where-Object { $_.status -eq "in coda" -and (-not $_.notBefore -or [long]$_.notBefore -le $nowMs) } |
+    Sort-Object @{ Expression = { if ($_.priority -eq "alta") { 0 } else { 1 } } }, at)
+  foreach ($task in $due) {
+    $done = $false
+    $msg = ""
+    try {
+      $txt = [string]$task.text
+      if ($task.approved -and $txt -match "^(spegni|riavvia|sospendi)") {
+        if ($txt -match "^spegni") { Start-Process shutdown.exe "/s /t 5"; $msg = "Spegnimento approvato da Cristian, tra 5 secondi." }
+        elseif ($txt -match "^riavvia") { Start-Process shutdown.exe "/r /t 5"; $msg = "Riavvio approvato da Cristian, tra 5 secondi." }
+        else { Start-Process rundll32.exe "powrprof.dll,SetSuspendState 0,1,0"; $msg = "Sospensione approvata da Cristian." }
+        $done = $true
+      } elseif (Send-ToJarvisWindow $txt) {
+        $done = $true
+        $msg = "Comando mandato a Jarvis sul PC."
+      } elseif ($openIfNeeded -and -not $triedOpen) {
+        $triedOpen = $true
+        $local = Join-Path $Root "Jarvis-locale.html"
+        if (Test-Path $local) {
+          Start-Process $local
+          Start-Sleep -Seconds 5
+          if (Send-ToJarvisWindow $txt) { $done = $true; $msg = "Jarvis aperto sul PC e comando mandato." }
+        }
+      }
+    } catch {
+      $task | Add-Member -NotePropertyName status -NotePropertyValue "errore" -Force
+      $task | Add-Member -NotePropertyName result -NotePropertyValue $_.Exception.Message -Force
+      $changed = $true
+      $results += @{ id = $task.id; status = "errore"; message = $_.Exception.Message }
+      continue
+    }
+    if ($done) {
+      $task | Add-Member -NotePropertyName status -NotePropertyValue "fatto" -Force
+      $task | Add-Member -NotePropertyName result -NotePropertyValue $msg -Force
+      $task | Add-Member -NotePropertyName doneAt -NotePropertyValue $nowMs -Force
+      $changed = $true
+      $results += @{ id = $task.id; status = "fatto"; message = $msg }
+    } else {
+      $results += @{ id = $task.id; status = "in coda"; message = "Jarvis sul PC non aperto: compito in coda sul computer." }
+    }
+  }
+  if ($changed) { Save-Queue $q }
+  return $results
+}
 $listener = New-Object Net.HttpListener
 $listener.Prefixes.Add("http://127.0.0.1:$Port/")
 $listener.Start()
 Write-Host "Jarvis Ponte attivo su http://127.0.0.1:$Port"
 Write-Host "Token da incollare in Jarvis > Collegamenti: $Token"
 Write-Host "Chiudi questa finestra per fermare il ponte."
+Invoke-QueuedTasks $true | Out-Null
+$asyncCtx = $null
 while ($listener.IsListening) {
-  $ctx = $listener.GetContext()
+  if (-not $asyncCtx) { $asyncCtx = $listener.BeginGetContext($null, $null) }
+  if (-not $asyncCtx.AsyncWaitHandle.WaitOne(30000)) {
+    Invoke-QueuedTasks $false | Out-Null
+    continue
+  }
+  $ctx = $listener.EndGetContext($asyncCtx)
+  $asyncCtx = $null
   try {
     if ($ctx.Request.HttpMethod -eq "OPTIONS") {
       Send-Json $ctx @{ ok = $true } 200
@@ -3408,6 +3514,26 @@ while ($listener.IsListening) {
     }
     if ($path -eq "/status") {
       Send-Json $ctx @{ ok = $true; message = "ponte PC raggiungibile"; info = @{ system = System-Info } } 200
+      continue
+    }
+    if ($path -eq "/queue-status") {
+      Send-Json $ctx @{ ok = $true; tasks = @(Load-Queue) } 200
+      continue
+    }
+    if ($path -eq "/queue") {
+      $q = @(Load-Queue)
+      foreach ($t in @($body.tasks)) {
+        if (-not ($q | Where-Object { $_.id -eq $t.id })) {
+          $q += [pscustomobject]@{
+            id = [string]$t.id; at = [long]$t.at; text = [string]$t.text
+            status = "in coda"; notBefore = [long]$t.notBefore
+            priority = [string]$t.priority; approved = [bool]$t.approved; result = ""
+          }
+        }
+      }
+      Save-Queue $q
+      $results = @(Invoke-QueuedTasks $true)
+      Send-Json $ctx @{ ok = $true; message = "Coda compiti aggiornata sul PC."; results = $results; tasks = @(Load-Queue) } 200
       continue
     }
     if ($path -eq "/publish") {
@@ -3518,19 +3644,7 @@ while ($listener.IsListening) {
       }
       "windows-dictation" { Send-WinKey 0x48; $msg = "Dettatura Windows avviata (Win+H)." }
       "jarvis-command" {
-        $done = $false
-        foreach ($name in @("msedge","chrome","firefox")) {
-          $p = Get-Process -Name $name -ErrorAction SilentlyContinue |
-            Where-Object { $_.MainWindowTitle -like "*JARVIS*" } | Select-Object -First 1
-          if ($p) {
-            [JarvisWin]::ShowWindow($p.MainWindowHandle, 9) | Out-Null
-            [JarvisWin]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
-            Start-Sleep -Milliseconds 350
-            Paste-Text ([string]$body.text) "attiva" $true
-            $done = $true
-            break
-          }
-        }
+        $done = Send-ToJarvisWindow ([string]$body.text)
         if (-not $done) {
           $local = Join-Path $Root "Jarvis-locale.html"
           if (Test-Path $local) { Start-Process $local }
@@ -3834,6 +3948,12 @@ function pcPackageFiles(){
 "Sicurezza: il ponte ascolta solo su 127.0.0.1, chiede il token e accetta solo",
 "azioni in elenco. Niente comandi liberi, niente password, niente token GitHub.",
 "Spegnimento/riavvio: Jarvis chiede conferma prima.",
+"",
+"Coda compiti dal telefono: i compiti arrivano al ponte (POST /queue),",
+"restano salvati in coda-compiti.json sul PC e vengono eseguiti appena",
+"Jarvis sul computer e aperto. A PC spento restano in coda sul telefono",
+"finche il PC si accende e il ponte e raggiungibile (da fuori casa serve",
+"una rete privata tipo Tailscale verso questo PC).",
 "",
 "Per fermare tutto: chiudi la barra (X o icona vicino all'orologio) e la",
 "finestra del ponte."].join("\r\n");
@@ -4739,7 +4859,12 @@ function islandData(){
   const isListening=!!(typeof listening!=="undefined"&&listening);
   const isContinuous=!!(typeof continuousListen!=="undefined"&&continuousListen);
   const isPaused=!!(typeof continuousPaused!=="undefined"&&continuousPaused);
-  return{timer:timer,reminder:reminder,listening:isListening,
+  let queueCount=0,approvalCount=0,approvalText="";
+  try{if(typeof pcQueue!=="undefined")queueCount=pcQueue.filter(t=>t.status==="in coda").length;}catch(e){}
+  try{if(typeof approvals!=="undefined"){const pa=approvals.filter(a=>a.status==="in attesa");
+    approvalCount=pa.length;approvalText=pa.length?pa[0].text:"";}}catch(e){}
+  return{timer:timer,reminder:reminder,queueCount:queueCount,
+    approvalCount:approvalCount,approvalText:approvalText,listening:isListening,
     continuous:isContinuous,paused:isPaused,
     speaking:mood==="speaking",thinking:mood==="thinking",
     voiceNote:!!voiceNoteMode};
@@ -4769,6 +4894,9 @@ function islandSync(){
   }else if(d.thinking||(islandAction&&islandAction.running)){
     title=(islandAction&&islandAction.label)||"Ci penso io";
     sub=islandStatus.text||"Azione in corso";
+  }else if(d.approvalCount){
+    title="Approvazione in attesa";sub=d.approvalText||"Tocca e dimmi approvo o rifiuta";
+    count=String(d.approvalCount);
   }else if(d.timer){
     title=(d.timer.label||"Timer")+" in corso";
     sub=d.reminder?("Poi: "+d.reminder.t+" · "+islandRelTime(d.reminder.at)):"Tocca per i dettagli";
@@ -4777,6 +4905,9 @@ function islandSync(){
     title=d.reminder.t;
     sub="Promemoria · "+fmtWhen(d.reminder.at);
     count=islandRelTime(d.reminder.at);
+  }else if(d.queueCount){
+    title="Compiti PC in coda: "+d.queueCount;
+    sub=d.reminder?("Poi: "+d.reminder.t+" · "+islandRelTime(d.reminder.at)):"Partono appena il PC è acceso e raggiungibile";
   }else if(d.reminder){
     title="Jarvis pronto";
     sub="Prossimo promemoria: "+d.reminder.t+" · "+fmtWhen(d.reminder.at);
@@ -4800,9 +4931,13 @@ function islandSync(){
   $("islandremindersub").textContent=d.reminder?fmtWhen(d.reminder.at):"Dì «ricordami tra 20 minuti di…»";
   $("islandreminderval").textContent=d.reminder?islandRelTime(d.reminder.at):"";
   const running=islandAction&&islandAction.running;
-  $("islandaction").textContent=running?islandAction.label:
+  $("islandaction").textContent=d.approvalCount?("Approvazione: "+d.approvalText):
+    d.queueCount?("Coda PC: "+d.queueCount+" compiti in attesa"):
+    running?islandAction.label:
     islandAction?("Ultima: "+islandAction.label):"Nessuna azione in corso";
-  $("islandactionsub").textContent=running?(islandStatus.text||"Ci sto lavorando adesso"):
+  $("islandactionsub").textContent=d.approvalCount?"Dì «approvo» o «rifiuta»: non faccio niente prima":
+    d.queueCount?"A PC spento restano in coda finché si accende":
+    running?(islandStatus.text||"Ci sto lavorando adesso"):
     islandAction?("Fatta alle "+fmtTime(islandAction.at)):
     "Qui vedi cosa sto facendo davvero";
   $("islandactionval").textContent=running?"IN CORSO":"";
@@ -5034,13 +5169,19 @@ function showLinks(){
   '<p class="dim">Da computer: barra flottante in alto, tre modi Comando / Detta / Scrivi, dettatura pulita, scrittura naturale, memoria e voce locali, offline-first. Per comandare davvero Windows e stare sopra le altre finestre scarica il pacchetto Windows: barra nativa sempre in primo piano + ponte locale con token (GET /status, POST /open, POST /command). Il token GitHub per pubblicare sta sul PC, mai in questa pagina. Dal telefono fuori casa raggiungi il ponte con una rete privata tipo Tailscale. Stato: '+esc(bridgeState.msg)+'.</p>'+
   '<label>Indirizzo del ponte PC</label><input class="field" id="bridgein" placeholder="http://127.0.0.1:8765" value="'+esc(cfg.bridgeUrl||"")+'">'+
   '<label style="display:block;margin-top:10px">Token del ponte (solo su questo dispositivo)</label><input class="field" id="bridgetok" type="password" placeholder="'+(cfg.bridgeToken?"token già salvato":"token scelto da te per il ponte")+'">'+
-  '<div class="row"><button class="btn hot" type="button" id="dlpackage">SCARICA BARRA WINDOWS</button><button class="btn" type="button" id="gopc">MODALITÀ PC</button><button class="btn" type="button" id="savebridge">SALVA</button><button class="btn" type="button" id="testbridge">PROVA COLLEGAMENTO</button></div>'+
+  '<p class="dim" style="margin-top:8px">Coda compiti PC hub: '+(typeof pcQueue!=="undefined"?pcQueue.filter(t=>t.status==="in coda").length:0)+' in attesa. Da ovunque dì «sul PC apri Word»: se il PC è acceso e raggiungibile lo esegue e ti avviso quando finisce; a PC spento i compiti restano in coda finché il PC si accende, il ponte gira ed è raggiungibile (da fuori casa: rete privata tipo Tailscale). Per i passi rischiosi ti chiedo l\'approvazione prima.</p>'+
+  '<div class="row"><button class="btn hot" type="button" id="dlpackage">SCARICA BARRA WINDOWS</button><button class="btn" type="button" id="gopc">MODALITÀ PC</button><button class="btn" type="button" id="savebridge">SALVA</button><button class="btn" type="button" id="testbridge">PROVA COLLEGAMENTO</button><button class="btn" type="button" id="queuebtn">CODA PC</button><button class="btn" type="button" id="flushbtn">ESEGUI CODA</button></div>'+
   '<p class="dim" style="margin-top:8px">Poi dì: «sul PC apri Word», «alza il volume», «in Word scrivi…», «inizia dettatura». Col PC sempre acceso, il ponte fa anche da hub H24: scheduler e promemoria a pagina chiusa; la pubblicazione GitHub richiede token e repo sul PC, mai in questa pagina.</p></div>'+
   '<div class="dev"><h3>ALEXA '+pill(alexaState,axOk)+'</h3>'+
   '<p class="dim">Si configura dal telefono con l\'app Alexa, il PC non serve: 1) app Alexa → collega Echo e dispositivi smart; 2) attiva una skill webhook (Voice Monkey o IFTTT) e crea la routine che reagisce; 3) incolla qui l\'indirizzo webhook; 4) PROVA ALEXA e confermami se ha reagito. Alexa non accetta comandi diretti da una pagina: la routine è il ponte vero. Stato: '+esc(alexaState.msg)+(cfg.alexaVerifiedAt?' · confermata da te il '+fmtWhen(cfg.alexaVerifiedAt):'')+'.</p>'+
   '<label>Indirizzo webhook Alexa</label><input class="field" id="alexain" placeholder="https://…" value="'+esc(cfg.alexaHook||"")+'">'+
   '<div class="row"><button class="btn hot" type="button" id="savealexa">SALVA</button><button class="btn" type="button" id="testalexa">PROVA</button></div>'+
   '<p class="dim" style="margin-top:8px">Poi dì: «Alexa, accendi la luce» o «accendi la TV del salone» e io mando il comando alla routine. Per farmi parlare da Alexa serve la skill collegata al ponte/server: quello è il passo H24.</p></div>'+
+  '<div class="dev"><h3>AVVISI, APPROVAZIONI, MAPPE, CALORIE, PRODOTTI</h3>'+
+  '<p class="dim">Quando un compito PC è finito, per promemoria e timer: '+(typeof notifyModeLabel==="function"?esc(notifyModeLabel()):"avviso")+'. La vera telefonata sul tuo numero richiede un numero VoIP con webhook (in Impostazioni); senza, chiamata Jarvis a schermo intero con suoneria e voce, più avviso Telegram se il bot è collegato. Approvazione per i passi rischiosi: '+esc(cfg.approvalMode||"rischiose")+'. Mappe con luoghi e distanze veri, contacalorie con valori indicativi, cerca prodotti con prezzi dal vivo sui siti.</p>'+
+  '<div class="row"><button class="btn hot" type="button" id="goavvisi">IMPOSTAZIONI AVVISI</button>'+
+  '<button class="btn" type="button" id="testcall">PROVA CHIAMATA</button>'+
+  '<button class="btn" type="button" id="gocalorie">CALORIE DI OGGI</button></div></div>'+
   '<div class="dev"><h3>SPOTIFY <span class="pill warn">APP DIRETTA · PLAYBACK DA COLLEGARE</span></h3>'+
   '<p class="dim">«Metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l\'app Spotify sul telefono, ripiego sul sito, e «La nostra playlist». Play, pausa, salta brano e controllo dei doppioni da qui richiedono il collegamento del tuo account Spotify: finché non c\'è, non fingo il controllo.</p>'+
   '<div class="row"><button class="btn hot" type="button" id="goplaylist">LA NOSTRA PLAYLIST</button>'+
@@ -5074,6 +5215,11 @@ function showLinks(){
   const saveAlexa=()=>{cfg.alexaHook=$("alexain").value.trim();saveCfg();};
   $("savealexa").onclick=()=>{saveAlexa();alexaState={ok:null,msg:"salvato, da provare",at:0};showLinks();};
   $("testalexa").onclick=async()=>{saveAlexa();hideSheet();await alexaTest(false);};
+  const qb=$("queuebtn");if(qb)qb.onclick=()=>{hideSheet();submitText("Coda pc");};
+  const fb=$("flushbtn");if(fb)fb.onclick=()=>{hideSheet();submitText("Esegui coda pc ora");};
+  const ga=$("goavvisi");if(ga)ga.onclick=showSettings;
+  const tc=$("testcall");if(tc)tc.onclick=()=>{hideSheet();submitText("Prova chiamata");};
+  const gc=$("gocalorie");if(gc)gc.onclick=()=>{hideSheet();submitText("Calorie di oggi");};
   $("goplaylist").onclick=()=>openSpotifyPlaylist();
   $("gospotify").onclick=()=>openSpotifyApp();
   $("gotelegramset").onclick=showSettings;
@@ -5102,6 +5248,9 @@ function showLinks(){
       if(typeof j.pcDictation==="string"){pcDictation=j.pcDictation;savePcDictation();}
       if(Array.isArray(j.pcMacros)){pcMacros=j.pcMacros;savePcMacros();}
       if(Array.isArray(j.pcMemory)){pcMemory=j.pcMemory;savePcMemory();}
+      if(Array.isArray(j.pcQueue)){pcQueue=j.pcQueue;savePcQueue();}
+      if(Array.isArray(j.foodLog)){foodLog=j.foodLog;saveFoodLog();}
+      if(j.savedPlaces&&typeof j.savedPlaces==="object"){savedPlaces=j.savedPlaces;saveSavedPlaces();}
       if(j.boost&&typeof j.boost==="object"){boost=j.boost;ensureBoost();saveBoost();}
       if(j.city){cfg.city=j.city;saveCfg();}
       if(j.prefs&&typeof j.prefs==="object"){
@@ -5119,6 +5268,10 @@ function showLinks(){
         if(typeof j.prefs.island==="boolean")cfg.island=j.prefs.island;
         if(typeof j.prefs.pcLocalVoice==="boolean")cfg.pcLocalVoice=j.prefs.pcLocalVoice;
         if(typeof j.prefs.pcCleanDictation==="boolean")cfg.pcCleanDictation=j.prefs.pcCleanDictation;
+        if(j.prefs.notifyMode)cfg.notifyMode=String(j.prefs.notifyMode);
+        if(j.prefs.approvalMode)cfg.approvalMode=String(j.prefs.approvalMode);
+        if(j.prefs.kcalGoal)cfg.kcalGoal=+j.prefs.kcalGoal;
+        if(j.prefs.school)cfg.school=String(j.prefs.school);
         saveCfg();}
       applyDeviceMode();
       hideSheet();reply("Dati importati su questo dispositivo, Cristian: note, memoria, promemoria, settimana, liste, studio e casa aggiornati.");
@@ -5738,6 +5891,7 @@ async function checkWeek(){
       }
     }
     reply(msg);
+    if(typeof notifyAlert==="function")notifyAlert("promemoria","Impegno tra poco",msg);
   }
 }
 function showWeek(){
@@ -6068,7 +6222,7 @@ function listsHandle(text,n,dry,R){
     return R(names.length?("Le tue liste:\n"+names.map(k=>"• "+k+": "+lists[k].filter(x=>!x.done).length+" da fare su "+lists[k].length).join("\n"))
       :"Nessuna lista ancora, Cristian. Dì «aggiungi latte alla lista della spesa» e la creo io.");
   }
-  if(m=n.match(/^(?:la )?(?:lista|elenco)(?: (?:della|del|di|dei|delle))? (.+)$/)&&
+  if((m=n.match(/^(?:la )?(?:lista|elenco)(?: (?:della|del|di|dei|delle))? (.+)$/))&&
      !/^(della settimana|dei comandi)/.test(n)){
     const lname=listName(m[1]);
     return R(listText(lname),[["COPIA LISTA",()=>copyReply(listText(lname),"la lista "+lname,false,R)],
@@ -6596,9 +6750,9 @@ function memoryHandle(text,n,dry,R){
     if(subj.split(/\s+/).length>4||m[3].trim().length>60)return null;
     return R(memorySave(cap1(m[1].toLowerCase())+" "+subj+" è "+m[3].trim(),norm(m[1]+" "+subj),dry));
   }
-  if(m=t.match(/^preferisco\s+(.+)$/i)&&m[1].trim().length<=90)
+  if((m=t.match(/^preferisco\s+(.+)$/i))&&m[1].trim().length<=90)
     return R(memorySave("Preferisce "+m[1].trim(),null,dry));
-  if(m=t.match(/^(non mi piace|mi piace|adoro|odio)\s+(.+)$/i)&&m[2].trim().length<=70)
+  if((m=t.match(/^(non mi piace|mi piace|adoro|odio)\s+(.+)$/i))&&m[2].trim().length<=70)
     return R(memorySave(cap1(m[1].toLowerCase())+" "+m[2].trim(),null,dry));
   if(m=t.match(/^sono allergico\s+(?:a|al|alla|ai|alle)\s+(.+)$/i))
     return R(memorySave("È allergico a "+m[1].trim(),"allergie",dry));
@@ -6806,6 +6960,7 @@ function diagnosisText(){
      ", "+(navigator.onLine?"locale prima":"offline locale")+", "+pcMacros.length+" comandi imparati e "+pcMemory.length+
      " memorie PC locali, dettatura pulita e scrittura naturale. Barra sopra le altre finestre e comandi dentro Windows: pacchetto Windows con ponte locale.\n"
     :"")+
+  (typeof hubDiagLine==="function"?hubDiagLine():"")+
   "Da collegare: Alexa "+ax+"; PC "+pc+"; Telegram: "+(tgToken()&&tgChatId()&&tgState.ok===true?"bot collegato, risponde in italiano finché Jarvis è aperto":tgToken()?"codice salvato, chat da rilevare":"bot da collegare in Impostazioni")+"; Spotify completo da collegare.\n"+
   "Non posso: entrare nei tuoi account, rispondere alle chiamate sul tuo numero, lavorare H24 a pagina chiusa o pubblicare da solo su GitHub senza un PC/server sempre acceso. Il resto è vero, e te lo dico sempre così.";
 }
@@ -6917,12 +7072,19 @@ function exportDataObj(){
     notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,
     casa:casa,week:week,lists:lists,study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,boost:(typeof boost!=="undefined"?boost:null),
     pcDictation:pcDictation,pcMacros:pcMacros,pcMemory:pcMemory,
+    pcQueue:(typeof pcQueue!=="undefined"?pcQueue:[]),
+    approvals:(typeof approvals!=="undefined"?approvals:[]),
+    foodLog:(typeof foodLog!=="undefined"?foodLog:[]),
+    learnedFoods:(typeof learnedFoods!=="undefined"?learnedFoods:{}),
+    savedPlaces:(typeof savedPlaces!=="undefined"?savedPlaces:{}),
     prefs:{city:cfg.city||"",home:cfg.home||"",rate:cfg.rate||1.02,vol:cfg.vol==null?1:cfg.vol,
       voice:cfg.voice!==false,device:cfg.device||"",bargeIn:cfg.bargeIn!==false,
       focusMin:cfg.focusMin||0,focusSessions:cfg.focusSessions||0,
       pcMode:cfg.pcMode||"comando",pcTarget:cfg.pcTarget||"attiva",
       pcOfflineFirst:cfg.pcOfflineFirst!==false,pcLocalVoice:cfg.pcLocalVoice!==false,island:cfg.island!==false,
-      pcCleanDictation:cfg.pcCleanDictation!==false}};
+      pcCleanDictation:cfg.pcCleanDictation!==false,
+      notifyMode:cfg.notifyMode||"avviso",approvalMode:cfg.approvalMode||"rischiose",
+      kcalGoal:cfg.kcalGoal||0,school:cfg.school||""}};
 }
 function startFocus(min,cycles,dry,R){
   min=Math.max(5,Math.min(120,min||25));cycles=Math.max(1,Math.min(8,cycles||1));
@@ -6931,7 +7093,7 @@ function startFocus(min,cycles,dry,R){
   let left=cycles;
   const run=()=>{setTimer(min*60,"concentrazione",false);
     const id=setTimeout(()=>{cfg.focusMin=(cfg.focusMin||0)+min;cfg.focusSessions=(cfg.focusSessions||0)+1;saveCfg();if(typeof boost!=="undefined"){ensureBoost();boost.studyLog.push({min:min,subj:"concentrazione",at:Date.now()});saveBoost();}left--;
-      if(left>0){beep();reply("Sessione finita, Cristian. Pausa di 5 minuti, poi la prossima: restano "+left+
+      if(left>0){if(typeof notifyAlert==="function")notifyAlert("timer","Sessione di concentrazione finita","Cristian, sessione di concentrazione finita. Pausa di 5 minuti, poi la prossima.");else beep();reply("Sessione finita, Cristian. Pausa di 5 minuti, poi la prossima: restano "+left+
         ". Concentrazione totale salvata: "+cfg.focusMin+" minuti.",
         [["PAUSA E RIPARTI",()=>{setTimer(5*60,"pausa",false);setTimeout(run,5*60000);}],
          ["RIPARTI SUBITO",()=>run()],["BASTA COSÌ",()=>reply("Va bene, Cristian: concentrazione chiusa. Totale salvato: "+cfg.focusMin+" minuti in "+cfg.focusSessions+" sessioni.")]]);}
@@ -7003,7 +7165,7 @@ async function powerHandle(text,n,dry,R){
   }
   /* --- mappe e navigazione --- */
   if(m=t.match(/^(?:portami|navigazione per|naviga verso|vai a|come arrivo a|come si arriva a|indicazioni per|strada per)\s+(.+?)(?:\s+(a piedi|in bici|in auto|con i mezzi|in bus|in treno))?\s*$/i)){
-    let dest=m[1].trim();
+    let dest=m[1].trim().replace(/^(?:a|ad|in|alla|al|allo|alle|agli)\s+/i,"");
     if(/^vai a\b/i.test(t)&&resolveOpen(dest))return null;
     if(/^casa$/i.test(dest)){if(!cfg.home)return R("Non so ancora l'indirizzo di casa, Cristian, e non lo indovino. Dì «imposta casa a» e l'indirizzo una volta: poi «portami a casa» apre la navigazione vera.");
       dest=cfg.home;}
@@ -8248,7 +8410,7 @@ async function boostHandle(text,n,dry,R){
       m[1].trim()+"», Cristian. Non me lo invento.");
   }
   /* liste: più cose in una frase sola */
-  if(m=t.match(/^(?:aggiungi|metti|segna)\s+(.+?)\s+(?:alla|nella|in)\s+lista(?:\s+(?:della|del|di|dei|delle))?\s*(.*?)\s*$/i)&&
+  if((m=t.match(/^(?:aggiungi|metti|segna)\s+(.+?)\s+(?:alla|nella|in)\s+lista(?:\s+(?:della|del|di|dei|delle))?\s*(.*?)\s*$/i))&&
      /,|\be\b/.test(m[1])){
     const name=listName(m[2]||"spesa");
     const items=m[1].split(/\s*,\s*|\s+e\s+/).map(s=>s.trim()).filter(Boolean);
@@ -8659,7 +8821,953 @@ async function boostHandle(text,n,dry,R){
   return null;
 }
 
+
+/* ===== HUB: coda compiti PC, avvisi/chiamata, approvazioni, mappe,
+   contacalorie, cerca prodotti =====
+   Direzione di Cristian: controllare il computer da ovunque tramite coda
+   compiti per il PC hub, avviso o chiamata quando un compito è finito o
+   per promemoria e timer, mappe, contacalorie, cerca prodotti,
+   approvazione per i passi rischiosi. Grafica e funzionamenti esistenti
+   invariati: tutto passa dai comandi e dai pannelli che ci sono già.
+   Limiti veri, detti sempre: a PC spento i compiti restano in coda su
+   questo telefono (e sul PC, nel file del ponte, quando gli arrivano)
+   finché il PC si accende, il ponte gira ed è raggiungibile (rete di
+   casa o rete privata tipo Tailscale da fuori); la vera telefonata
+   richiede un numero VoIP con webhook: senza, la chiamata è l'interfaccia
+   Jarvis a schermo intero con suoneria, vibrazione e voce, più avviso
+   Telegram se il bot è collegato. Prezzi e traffico li mostrano dal vivo
+   i siti/mappe aperti: qui non invento numeri. Calorie: valori medi
+   indicativi, non un parere medico. */
+let pcQueue=LS.get("jarvis_coda_pc",[])||[];
+if(!Array.isArray(pcQueue))pcQueue=[];
+const savePcQueue=()=>LS.set("jarvis_coda_pc",pcQueue.slice(-80));
+let approvals=LS.get("jarvis_approvazioni",[])||[];
+if(!Array.isArray(approvals))approvals=[];
+const saveApprovals=()=>LS.set("jarvis_approvazioni",approvals.slice(-40));
+let foodLog=LS.get("jarvis_calorie",[])||[];
+if(!Array.isArray(foodLog))foodLog=[];
+const saveFoodLog=()=>LS.set("jarvis_calorie",foodLog.slice(-400));
+let learnedFoods=LS.get("jarvis_cibi_imparati",{})||{};
+if(!learnedFoods||typeof learnedFoods!=="object"||Array.isArray(learnedFoods))learnedFoods={};
+const saveLearnedFoods=()=>LS.set("jarvis_cibi_imparati",learnedFoods);
+let savedPlaces=LS.get("jarvis_luoghi",{})||{};
+if(!savedPlaces||typeof savedPlaces!=="object"||Array.isArray(savedPlaces))savedPlaces={};
+const saveSavedPlaces=()=>LS.set("jarvis_luoghi",savedPlaces);
+let notifyLog=LS.get("jarvis_avvisi",[])||[];
+if(!Array.isArray(notifyLog))notifyLog=[];
+const saveNotifyLog=()=>LS.set("jarvis_avvisi",notifyLog.slice(-60));
+if(!cfg.notifyMode)cfg.notifyMode="avviso";
+if(!cfg.approvalMode)cfg.approvalMode="rischiose";
+let voipState={ok:null,msg:"mai provato",at:0};
+let pcQueueBusy=false,hubTimer=null,callUi=null,callRingTimer=null;
+const approvedOnce=new Map();
+const hubId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* ---------- approvazione per i passi rischiosi ---------- */
+function riskOf(text){
+  const n=norm(text);
+  if(/\b(spegni|riavvia|sospendi|ibernazione|formatta)\b/.test(n)&&/\b(pc|computer|windows|disco)\b/.test(n))
+    return{level:"alta",why:"spegne o riavvia il computer: lavoro non salvato a rischio"};
+  if(/\b(cancella|elimina|svuota|butta)\b.*\b(file|cartella|documenti|download|tutt[oaie]|definitiv)/.test(n))
+    return{level:"alta",why:"cancellazione definitiva, senza recupero sicuro"};
+  if(/\b(compra|ordina|paga|pagamento|acquista)\b/.test(n))
+    return{level:"alta",why:"spesa di soldi veri: prima approvi tu, poi paghi tu sul sito"};
+  if(/\b(invia|manda|spedisci)\b.*\b(email|messaggio|sms)\b.*\b(dal pc|sul pc|computer)\b/.test(n))
+    return{level:"alta",why:"invia qualcosa a tuo nome dal computer"};
+  if(/\b(pubblica|carica su github|push)\b/.test(n))
+    return{level:"alta",why:"pubblica fuori dal tuo dispositivo"};
+  if(/\b(esegui|avvia)\b.*\b(script|comando|terminale|powershell)\b/.test(n))
+    return{level:"alta",why:"esegue codice sul computer"};
+  if(/\b(cambia|reimposta)\b.*\b(password|pin)\b/.test(n))
+    return{level:"alta",why:"tocca le tue credenziali"};
+  if(/\b(installa|disinstalla)\b/.test(n))
+    return{level:"media",why:"installa o rimuove programmi sul computer"};
+  if(/\bchiudi (la |questa )?finestra\b/.test(n)||/\bchiudi (word|excel|chrome|edge|firefox)\b/.test(n))
+    return{level:"media",why:"chiude una finestra: modifiche non salvate a rischio"};
+  if(/\b(incolla|scrivi)\b.*\b(e invia|e premi invio|poi invia)\b/.test(n))
+    return{level:"media",why:"scrive e invia in una finestra a tuo nome"};
+  if(/\baccedi\b.*\b(sul pc|dal pc|computer)\b/.test(n))
+    return{level:"media",why:"accesso a un account dal computer: le password le metti tu"};
+  return null;
+}
+function pendingApprovals(){return approvals.filter(a=>a.status==="in attesa");}
+function askApproval(text,risk,action,dry,R){
+  if(dry)return R("Passo rischioso, Cristian: prima ti chiedo l'approvazione e non faccio niente finché non dici sì. «"+text+"» — rischio "+risk.level+": "+risk.why+".");
+  const a={id:hubId(),at:Date.now(),text:text,why:risk.why,level:risk.level,
+    status:"in attesa",action:action};
+  approvals.push(a);saveApprovals();
+  pending={type:"approval",id:a.id};
+  if(typeof islandSync==="function")islandSync();
+  return R("Fermo un attimo, Cristian: questo è un passo rischioso e voglio la tua approvazione prima.\n«"+text+"»\nRischio "+risk.level+": "+risk.why+".\nDì «approvo» e lo faccio, «rifiuta» e non tocco niente.",
+    [["APPROVA",()=>resolveApproval(a.id,true)],
+     ["RIFIUTA",()=>resolveApproval(a.id,false)]]);
+}
+async function resolveApproval(id,ok){
+  const a=approvals.find(x=>x.id===id);
+  if(!a||a.status!=="in attesa")return reply("Quella approvazione non è più in attesa, Cristian.");
+  a.status=ok?"approvata":"rifiutata";a.decidedAt=Date.now();saveApprovals();
+  if(pending&&pending.type==="approval"&&pending.id===id)pending=null;
+  if(typeof islandSync==="function")islandSync();
+  if(!ok)return reply("Rifiutato, Cristian: «"+a.text+"» non lo faccio. Niente è stato toccato.");
+  const act=a.action||{};
+  if(act.type==="pcTask"){
+    const t=enqueuePcTask(act.text,{notBefore:act.notBefore,priority:act.priority,approved:true});
+    const res=await flushPcQueue();
+    return reply(pcTaskReplyText(t,res,true));
+  }
+  if(act.type==="clearQueue"){
+    const c=pcQueue.filter(t=>t.status==="in coda").length;
+    pcQueue=pcQueue.filter(t=>t.status!=="in coda");savePcQueue();
+    return reply("Coda PC svuotata, Cristian: "+c+" compiti in attesa cancellati. Quelli già fatti restano nello storico.");
+  }
+  if(act.type==="clearFood"){
+    const today=isoDay(new Date()),c=foodLog.filter(x=>x.date===today).length;
+    foodLog=foodLog.filter(x=>x.date!==today);saveFoodLog();
+    return reply("Calorie di oggi azzerate, Cristian: "+c+" alimenti tolti dal registro.");
+  }
+  if(act.type==="buy"){
+    openAppDirect(shoppingURL(act.query),false);
+    return reply("Approvato, Cristian: ti apro la ricerca prodotti per «"+act.query+"» con prezzi dal vivo. Il pagamento lo fai tu sul sito: io non compro e non pago al posto tuo.",
+      productActions(act.query));
+  }
+  approvedOnce.set(norm(act.text||a.text),Date.now()+5*60000);
+  try{return await handle(act.text||a.text);}
+  catch(e){return reply("Approvato, ma qualcosa si è inceppato eseguendo «"+a.text+"», Cristian. Riprova o dimmelo in un altro modo.");}
+}
+function approvalGate(text,action,dry,R,force){
+  if(cfg.approvalMode==="mai")return null;
+  const key=norm(text),exp=approvedOnce.get(key);
+  if(exp&&exp>Date.now()){approvedOnce.delete(key);return null;}
+  const risk=riskOf(text)||(cfg.approvalMode==="sempre"||force
+    ?{level:"media",why:"hai chiesto l'approvazione per ogni azione"}:null);
+  if(!risk)return null;
+  return askApproval(text,risk,action,dry,R);
+}
+
+/* ---------- avvisi e chiamata ---------- */
+function notifyModeLabel(){
+  return cfg.notifyMode==="chiamata"?"chiamata Jarvis a schermo intero":
+    cfg.notifyMode==="entrambi"?"avviso + chiamata Jarvis":
+    cfg.notifyMode==="spento"?"avvisi spenti":"avviso (suono, Dynamic Island, notifica)";
+}
+async function voipCall(kind,title,body){
+  const hook=String(cfg.voipHook||"").trim();
+  if(!hook)return false;
+  try{
+    const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),9000);
+    let r;
+    try{r=await fetch(hook,{method:"POST",signal:ctrl.signal,
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({source:"jarvis",kind:kind,title:title,body:body,at:Date.now()})});}
+    finally{clearTimeout(to);}
+    if(!r.ok)throw new Error("http"+r.status);
+    voipState={ok:true,msg:cfg.voipVerifiedAt?"numero VoIP collegato, confermato da te":"webhook VoIP ha risposto, telefonata da confermare",at:Date.now()};
+    return true;
+  }catch(e){
+    voipState={ok:false,msg:"webhook VoIP non raggiunto ("+e.message+")",at:Date.now()};
+    return false;
+  }
+}
+function ringOnce(){
+  try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+    [0,0.22].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();
+      o.frequency.value=1046;g.gain.setValueAtTime(.22,ac.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.2);
+      o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.22);});}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([220,120,220]);}catch(e){}
+}
+function closeCallUi(){
+  if(callRingTimer){clearInterval(callRingTimer);callRingTimer=null;}
+  try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}
+  if(callUi){callUi.remove();callUi=null;}
+}
+function simulatedCall(title,body){
+  if(callUi){notifyLog.push({at:Date.now(),kind:"chiamata",title:title,body:body,note:"altra chiamata già a schermo"});saveNotifyLog();return;}
+  const el=document.createElement("div");el.id="callui";el.setAttribute("role","alertdialog");
+  el.setAttribute("aria-label","Chiamata Jarvis: "+title);
+  el.innerHTML='<div class="callcard"><div class="callorb"></div>'+
+    '<div class="callname">JARVIS</div><div class="calltitle"></div>'+
+    '<p class="callbody"></p>'+
+    '<p class="callnote">Chiamata Jarvis in questa pagina. La vera telefonata sul tuo numero richiede un numero VoIP collegato: lo configuri in Impostazioni.</p>'+
+    '<div class="row" style="justify-content:center">'+
+    '<button class="btn hot" type="button" id="callanswer">RISPONDI</button>'+
+    '<button class="btn" type="button" id="callreject">RIFIUTA</button></div></div>';
+  el.querySelector(".calltitle").textContent=title;
+  el.querySelector(".callbody").textContent=body;
+  document.body.appendChild(el);callUi=el;
+  if(typeof islandAlert==="function")islandAlert("Chiamata Jarvis: "+title);
+  ringOnce();callRingTimer=setInterval(ringOnce,2400);
+  const timeout=setTimeout(()=>{if(callUi===el){closeCallUi();
+    notifyLog.push({at:Date.now(),kind:"chiamata persa",title:title,body:body});saveNotifyLog();
+    reply("Chiamata Jarvis persa, Cristian: "+title+". "+body);}},35000);
+  el.querySelector("#callanswer").onclick=()=>{clearTimeout(timeout);closeCallUi();
+    addMsg("jv",body);history.push({role:"assistant",content:body});
+    if(history.length>24)history=history.slice(-24);
+    speak(body);};
+  el.querySelector("#callreject").onclick=()=>{clearTimeout(timeout);closeCallUi();
+    notifyLog.push({at:Date.now(),kind:"chiamata rifiutata",title:title,body:body});saveNotifyLog();
+    if(typeof islandAlert==="function")islandAlert("Chiamata rifiutata: "+title);};
+}
+function notifyAlert(kind,title,body,opts){
+  opts=opts||{};
+  const mode=cfg.notifyMode||"avviso";
+  notifyLog.push({at:Date.now(),kind:kind,title:title,body:body});saveNotifyLog();
+  if(mode==="spento"&&!opts.force&&!opts.call)return;
+  const wantCall=!!opts.call||mode==="chiamata"||mode==="entrambi";
+  if(typeof islandAlert==="function")islandAlert(title);
+  if("Notification" in window&&Notification.permission==="granted"){
+    try{new Notification("Jarvis · "+title,{body:body});}catch(e){}}
+  if(typeof tgToken==="function"&&tgToken()&&tgChatId()&&typeof tgSend==="function")
+    tgSend(tgChatId(),"Jarvis: "+title+"\n"+body).catch(()=>{});
+  if(wantCall){
+    if(String(cfg.voipHook||"").trim()){
+      voipCall(kind,title,body).then(ok=>{
+        if(!ok){simulatedCall(title,body);
+          reply("Il webhook VoIP non ha risposto, Cristian: la vera telefonata non è partita, quindi ti chiamo qui in Jarvis. Controlla il numero VoIP in Impostazioni.");}
+      });
+    }else simulatedCall(title,body);
+  }else{
+    beep();
+    try{if(navigator.vibrate)navigator.vibrate(160);}catch(e){}
+  }
+}
+
+/* ---------- coda compiti per il PC hub ---------- */
+function queuePending(){return pcQueue.filter(t=>t.status==="in coda");}
+function queueDue(){
+  const now=Date.now();
+  return queuePending().filter(t=>!t.notBefore||t.notBefore<=now)
+    .sort((a,b)=>((b.priority==="alta")-(a.priority==="alta"))||a.at-b.at);
+}
+function enqueuePcTask(text,opts){
+  opts=opts||{};
+  const t={id:hubId(),at:Date.now(),text:String(text||"").trim(),status:"in coda",
+    notBefore:opts.notBefore||0,priority:opts.priority||"normale",
+    approved:!!opts.approved,result:""};
+  pcQueue.push(t);savePcQueue();
+  if(typeof islandSync==="function")islandSync();
+  return t;
+}
+function pcTaskReplyText(t,res,approved){
+  const head=approved?"Approvato e messo in coda per il PC hub, Cristian: ":"In coda per il PC hub, Cristian: ";
+  if(t.status==="fatto")
+    return "Fatto sul PC, Cristian: «"+t.text+"» eseguito dal computer"+(t.result?" ("+t.result+")":"")+". Ti avviso così ogni volta che un compito finisce.";
+  if(t.status==="consegnato")
+    return head+"«"+t.text+"». Il ponte ha aperto Jarvis sul PC e copiato il comando: incollalo nella barra con Ctrl+V e parte. Appena Jarvis sul PC è aperto, i compiti si eseguono da soli.";
+  if(t.status==="errore")
+    return "Compito PC non riuscito, Cristian: «"+t.text+"» ("+(t.result||"errore del ponte")+"). Resta nello storico della coda: dì «coda pc» per vederlo.";
+  const when=t.notBefore&&t.notBefore>Date.now()?" Parte alle "+fmtWhen(t.notBefore)+", se il PC è acceso e raggiungibile.":"";
+  const why=!bridgeBase()?" Il ponte PC non è ancora configurato: in Collegamenti metti indirizzo e token del ponte (da fuori casa serve una rete privata tipo Tailscale). Finché non c'è, il compito resta in coda su questo telefono e non si perde."
+    :" Il PC non ha risposto adesso: se è spento o il ponte non gira, il compito resta in coda e parte da solo appena il PC si accende e torna raggiungibile. Ti avviso quando è finito.";
+  return head+"«"+t.text+"»."+when+why;
+}
+async function flushPcQueue(){
+  if(pcQueueBusy)return{busy:true};
+  const due=queueDue();
+  if(!due.length)return{idle:true};
+  if(!bridgeBase())return{offline:true,reason:"ponte non configurato"};
+  pcQueueBusy=true;
+  try{
+    let data=null;
+    try{
+      const r=await bridgeFetch("/queue",{method:"POST",body:JSON.stringify({
+        source:"jarvis",tasks:due.map(t=>({id:t.id,at:t.at,text:t.text,
+          notBefore:t.notBefore||0,priority:t.priority,approved:!!t.approved}))})},45000);
+      try{data=await r.json();}catch(e){}
+      if(r.status===404||r.status===501)data=null;
+      else if(!r.ok)throw new Error((data&&data.message)||("il ponte risponde "+r.status));
+    }catch(e){
+      if(e&&/404|endpoint sconosciuto/.test(e.message||""))data=null;
+      else throw e;
+    }
+    if(data&&Array.isArray(data.results)){
+      bridgeState={ok:true,msg:"ponte PC raggiungibile",at:Date.now()};
+      data.results.forEach(res=>{
+        const t=pcQueue.find(x=>x.id===res.id);if(!t)return;
+        const before=t.status;
+        if(res.status==="fatto"){t.status="fatto";t.doneAt=Date.now();t.result=res.message||"";}
+        else if(res.status==="errore"){t.status="errore";t.doneAt=Date.now();t.result=res.message||"";}
+        if(before==="in coda"&&t.status!=="in coda"&&!t.notified){
+          t.notified=true;
+          notifyAlert("compito",t.status==="fatto"?"Compito PC finito":"Compito PC non riuscito",
+            t.status==="fatto"?("Cristian, compito finito sul PC: «"+t.text+"».")
+              :("Cristian, compito sul PC non riuscito: «"+t.text+"» ("+(t.result||"errore")+")."));
+          reply(t.status==="fatto"?("Compito finito sul PC, Cristian: «"+t.text+"».")
+            :("Compito sul PC non riuscito, Cristian: «"+t.text+"» ("+(t.result||"errore")+")."));
+        }
+      });
+      savePcQueue();
+      if(typeof islandSync==="function")islandSync();
+      return{ok:true,results:data.results};
+    }
+    /* ponte vecchio senza coda: consegna diretta a Jarvis sul PC */
+    for(const t of due){
+      try{
+        const d=await pcBridgeCommand("jarvis-command",{text:t.text});
+        const msg=(d&&d.message)||"";
+        if(/copiato/i.test(msg)){t.status="consegnato";t.result=msg;}
+        else{t.status="fatto";t.doneAt=Date.now();t.result=msg;}
+        if(!t.notified){t.notified=true;
+          notifyAlert("compito",t.status==="fatto"?"Compito PC finito":"Compito consegnato al PC",
+            "Cristian, «"+t.text+"» "+(t.status==="fatto"?"eseguito sul PC.":"consegnato: incollalo in Jarvis sul PC con Ctrl+V."));}
+      }catch(e){
+        bridgeState={ok:false,msg:"ponte non raggiungibile ("+e.message+")",at:Date.now()};
+        break;
+      }
+      savePcQueue();
+    }
+    if(typeof islandSync==="function")islandSync();
+    return{ok:true,fallback:true};
+  }catch(e){
+    bridgeState={ok:false,msg:"ponte non raggiungibile ("+e.message+")",at:Date.now()};
+    return{offline:true,reason:e.message};
+  }finally{pcQueueBusy=false;}
+}
+function queueText(){
+  const pend=queuePending(),done=pcQueue.filter(t=>t.status!=="in coda").slice(-5).reverse();
+  const lines=["Coda compiti PC hub, Cristian:"];
+  if(!pend.length)lines.push("• Nessun compito in attesa. Dì «sul PC apri Word» da ovunque: se il PC è spento resta in coda e parte quando si accende.");
+  pend.forEach((t,i)=>{
+    lines.push((i+1)+". «"+t.text+"» — in coda dal "+fmtWhen(t.at)+
+      (t.priority==="alta"?" · urgente":"")+
+      (t.notBefore&&t.notBefore>Date.now()?" · parte alle "+fmtWhen(t.notBefore):"")+
+      (t.approved?" · approvato da te":""));
+  });
+  if(done.length){
+    lines.push("Ultimi chiusi:");
+    done.forEach(t=>lines.push("• «"+t.text+"» — "+t.status+(t.doneAt?" "+fmtWhen(t.doneAt):"")+(t.result?" ("+t.result+")":"")));
+  }
+  lines.push(bridgeBase()?("Ponte PC: "+bridgeState.msg+". A PC spento i compiti restano in coda finché il PC si accende, il ponte gira ed è raggiungibile; quando finiscono ti avviso ("+notifyModeLabel()+").")
+    :"Ponte PC non configurato: i compiti restano in coda su questo telefono. In Collegamenti metti indirizzo e token del ponte; da fuori casa serve una rete privata tipo Tailscale.");
+  return lines.join("\n");
+}
+function parsePcDelay(core){
+  let m=core.match(/\b(?:tra|fra)\s+(\d+)\s*(minuti|minuto|ore|ora)\b/i);
+  if(m)return{notBefore:Date.now()+ (+m[1])*(/ora|ore/.test(m[2].toLowerCase())?3600000:60000),
+    clean:core.replace(m[0]," ").replace(/\s+/g," ").trim()};
+  m=core.match(/\balle\s+(\d{1,2})(?:[:.](\d{2}))?\b/i);
+  if(m){const at=new Date();at.setHours(+m[1],+(m[2]||0),0,0);
+    if(at.getTime()<=Date.now())at.setDate(at.getDate()+1);
+    return{notBefore:at.getTime(),clean:core.replace(m[0]," ").replace(/\s+/g," ").trim()};}
+  return{notBefore:0,clean:core};
+}
+
+/* ---------- mappe: luoghi veri, distanze vere ---------- */
+function haversineKm(a,b,c,d){
+  const R=6371,rad=x=>x*Math.PI/180;
+  const h=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+const fmtDist=km=>km<1?Math.round(km*1000)+" m":(Math.round(km*10)/10).toString().replace(".",",")+" km";
+async function nominatim(q,extra){
+  const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&q="+
+    encodeURIComponent(q)+(extra||"");
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),12000);
+  try{
+    const r=await fetch(url,{signal:ctrl.signal,headers:{"Accept-Language":"it"}});
+    if(!r.ok)throw new Error("http"+r.status);
+    return await r.json();
+  }finally{clearTimeout(to);}
+}
+function getPosition(){
+  return new Promise((res,rej)=>{
+    if(!navigator.geolocation){rej(new Error("no-geo"));return;}
+    navigator.geolocation.getCurrentPosition(res,rej,{timeout:12000,enableHighAccuracy:true});
+  });
+}
+async function nearbyPlaces(q,dry,R){
+  if(dry)return R("Cerco «"+q+"» vicino a te con la tua posizione (col permesso): luoghi veri da OpenStreetMap con distanza calcolata, poi navigazione su Maps. Senza permesso apro la ricerca su Maps.");
+  let pos;
+  try{pos=await getPosition();}
+  catch(e){
+    const url=mapsSearchURL(q+" vicino a me");openAppDirect(url,false);
+    return R("Posizione non concessa, Cristian: non la indovino. Ti apro «"+q+"» vicino a te su Maps, dove la posizione la gestisce il telefono.",
+      [["APRI MAPPE",()=>openAppDirect(url,false)]]);
+  }
+  const la=pos.coords.latitude,lo=pos.coords.longitude;
+  const box=d=>[lo-d,la+d,lo+d,la-d].join(",");
+  try{
+    let res=await nominatim(q,"&viewbox="+box(0.03)+"&bounded=1");
+    if(!res.length)res=await nominatim(q,"&viewbox="+box(0.12)+"&bounded=1");
+    const places=res.filter(p=>p.lat&&p.lon).map(p=>({
+      name:p.name||String(p.display_name||"").split(",")[0],
+      addr:String(p.display_name||"").split(",").slice(1,4).join(",").trim(),
+      lat:+p.lat,lon:+p.lon,km:haversineKm(la,lo,+p.lat,+p.lon)}))
+      .sort((a,b)=>a.km-b.km).slice(0,5);
+    if(!places.length){
+      const url=mapsSearchURL(q+" vicino a me");openAppDirect(url,false);
+      return R("Vicino a te non ho trovato «"+q+"» nei dati OpenStreetMap, Cristian, e non invento posti. Ti apro la ricerca su Maps.",
+        [["APRI MAPPE",()=>openAppDirect(url,false)]]);
+    }
+    const first=places[0];
+    const dirUrl="https://www.google.com/maps/dir/?api=1&origin="+la+","+lo+
+      "&destination="+first.lat+","+first.lon+"&travelmode=walking";
+    return R("«"+q+"» vicino a te, Cristian (dati OpenStreetMap, distanze in linea d'aria):\n"+
+      places.map((p,i)=>(i+1)+". "+p.name+" — "+fmtDist(p.km)+(p.addr?" · "+p.addr:"")).join("\n")+
+      "\nIl più vicino è "+first.name+" a "+fmtDist(first.km)+". Tempi e traffico veri li calcola Maps nella navigazione.",
+      [["NAVIGAZIONE AL PIÙ VICINO",()=>openAppDirect(dirUrl,false)],
+       ["VEDI SU MAPS",()=>openAppDirect(mapsSearchURL(q+" vicino a me"),false)]]);
+  }catch(e){
+    const url=mapsSearchURL(q+" vicino a me");openAppDirect(url,false);
+    return R("La ricerca luoghi non ha risposto, Cristian: ti apro «"+q+"» vicino a te su Maps, senza inventare distanze.",
+      [["APRI MAPPE",()=>openAppDirect(url,false)]]);
+  }
+}
+async function whereIsPlace(q,dry,R){
+  if(dry)return R("Cerco dove si trova «"+q+"» nei dati veri OpenStreetMap e ti do indirizzo e mappa, senza indovinare.");
+  try{
+    const res=await nominatim(q);
+    if(!res.length)return R("Non ho trovato «"+q+"» sulle mappe, Cristian. Prova con città o indirizzo più preciso: non indovino posti.");
+    const p=res[0],name=p.name||q;
+    const mapUrl="https://www.google.com/maps?q="+p.lat+","+p.lon;
+    return R(name+" si trova qui, Cristian: "+p.display_name+".\nCoordinate: "+(+p.lat).toFixed(5)+", "+(+p.lon).toFixed(5)+" (dati OpenStreetMap).",
+      [["APRI MAPPA",()=>openAppDirect(mapUrl,false)],
+       ["PORTAMI LÌ",()=>openAppDirect(mapsDirURL(p.display_name,"driving"),false)]]);
+  }catch(e){
+    const url=mapsSearchURL(q);openAppDirect(url,false);
+    return R("La ricerca luoghi non ha risposto, Cristian: ti apro «"+q+"» su Maps.",
+      [["APRI MAPPE",()=>openAppDirect(url,false)]]);
+  }
+}
+
+/* ---------- contacalorie ---------- */
+/* valori medi indicativi per 100 g: kcal, proteine, carboidrati, grassi,
+   porzione tipica in grammi */
+const FOODS=[
+["mela",52,.3,14,.2,150,["mele"]],["banana",89,1.1,23,.3,120,["banane"]],
+["arancia",47,.9,12,.1,150,["arance"]],["pera",57,.4,15,.1,150,["pere"]],
+["fragole",32,.7,8,.3,150,["fragola"]],["uva",69,.7,18,.2,150,[]],
+["pane",265,9,49,3.2,60,["panino vuoto","fetta di pane"]],
+["pasta cotta",131,5,25,1.1,200,["pasta","spaghetti","penne","fusilli"]],
+["riso cotto",130,2.7,28,.3,180,["riso"]],
+["pizza margherita",266,11,33,10,300,["pizza"]],
+["focaccia",280,8,45,7,120,[]],["patate",77,2,17,.1,200,["patata"]],
+["patatine fritte",312,3.4,41,15,120,["patatine"]],
+["petto di pollo",165,31,0,3.6,150,["pollo"]],
+["manzo",250,26,0,15,150,["bistecca","carne di manzo"]],
+["maiale",242,27,0,14,150,["carne di maiale"]],
+["salmone",208,20,0,13,150,[]],["tonno",132,28,0,1,80,["tonno in scatola"]],
+["uovo",155,13,1.1,11,50,["uova","uovo sodo","uovo strapazzato"]],
+["latte",50,3.3,5,1.6,200,["bicchiere di latte"]],
+["yogurt",59,3.5,4.7,3.3,125,["yogurt bianco"]],
+["mozzarella",280,18,2.2,22,100,[]],["formaggio",350,25,1.3,27,50,[]],
+["parmigiano",431,38,4,29,20,["grana"]],["ricotta",174,11,3,13,100,[]],
+["prosciutto cotto",145,21,1,6,50,[]],["prosciutto crudo",241,26,0,15,50,[]],
+["salame",336,22,1,27,40,[]],["mortadella",311,16,1,27,50,[]],
+["bresaola",151,33,0,2,50,[]],["salsiccia",301,14,1,27,100,[]],
+["wurstel",290,12,2,26,50,[]],["pancetta",541,37,1.4,42,30,["bacon"]],
+["burro",717,.9,.1,81,10,[]],["olio",884,0,0,100,10,["olio di oliva","cucchiaio di olio"]],
+["zucchero",387,0,100,0,10,[]],["miele",304,.3,82,0,20,[]],
+["cioccolato",546,4.9,61,31,30,["cioccolata"]],
+["biscotti",480,6,65,21,40,["biscotto"]],["torta",350,5,50,15,100,["fetta di torta"]],
+["gelato",207,3.5,24,11,100,["cono gelato"]],
+["coca cola",42,0,10.6,0,330,["coca","cola"]],
+["succo di frutta",45,.5,10,.2,200,["succo"]],
+["caffè",2,.1,0,0,30,["caffe","espresso"]],["tè",1,0,.3,0,200,["the"]],
+["insalata",15,1.4,2.9,.2,100,[]],["pomodoro",18,.9,3.9,.2,120,["pomodori"]],
+["carota",41,.9,10,.2,80,["carote"]],["zucchine",17,1.2,3.1,.3,150,["zucchina"]],
+["broccoli",34,2.8,6.6,.4,150,[]],["spinaci",23,2.9,3.6,.4,150,[]],
+["fagioli cotti",127,8.7,22,.5,150,["fagioli"]],
+["lenticchie cotte",116,9,20,.4,150,["lenticchie"]],
+["ceci cotti",164,8.9,27,2.6,150,["ceci"]],
+["avocado",160,2,9,15,100,[]],["noci",654,15,14,65,30,["noce"]],
+["mandorle",579,21,22,50,30,["mandorla"]],
+["cereali",380,7,84,2,40,["cereali per la colazione","corn flakes"]],
+["avena",389,17,66,7,40,["fiocchi di avena"]],
+["marmellata",250,.4,65,.1,20,[]],
+["crema spalmabile",539,6,57,31,30,["nutella"]],
+["hamburger",254,17,20,11,220,["burger"]],
+["lasagne",160,8,15,7,250,["lasagna"]],["risotto",150,4,22,5,250,[]],
+["zuppa",60,3,8,2,300,["minestra","minestrone"]],
+["frittata",180,12,2,14,150,[]],["cotoletta",260,20,12,14,150,[]],
+["piadina",300,9,45,9,180,[]],["kebab",220,14,18,10,300,[]],
+["sushi",150,6,25,2,200,[]],["hummus",166,8,14,10,60,[]],
+["maionese",680,1,1,75,15,[]],["ketchup",112,1.3,26,.1,15,[]],
+["acqua",0,0,0,0,250,["bicchiere d acqua","bicchiere di acqua"]]
+];
+function findFood(text){
+  const n=" "+norm(text)+" ";
+  let best=null;
+  const consider=(name,data)=>{
+    const names=[name].concat(data[5]||[]);
+    names.forEach(alias=>{
+      const a=norm(alias);
+      if(a&&(n.indexOf(" "+a+" ")>=0||n.indexOf(" "+a+",")>=0)){
+        if(!best||a.length>best.alias.length)
+          best={name:name,kcal100:data[0],protein:data[1],carbs:data[2],fat:data[3],
+            portion:data[4],alias:a};
+      }
+    });
+  };
+  FOODS.forEach(f=>consider(f[0],[f[1],f[2],f[3],f[4],f[5],f[6]]));
+  Object.keys(learnedFoods).forEach(name=>{
+    const d=learnedFoods[name];
+    consider(name,[d.kcal100,d.protein||0,d.carbs||0,d.fat||0,d.portion||100,[]]);
+  });
+  return best;
+}
+const FOOD_NUM={un:1,una:1,uno:1,due:2,tre:3,quattro:4,cinque:5,sei:6,mezzo:.5,mezza:.5};
+function parseFoodAmount(text,food){
+  const n=norm(text);let grams=null,count=1;
+  let m=n.match(/(\d+(?:[.,]\d+)?)\s*(grammi|grammo|g|etti|etto|chili|chilo|kg|ml|litri|litro|l)\b/);
+  if(m){
+    const v=parseFloat(m[1].replace(",",".")),u=m[2];
+    grams=(u==="etti"||u==="etto")?v*100:(u==="chili"||u==="chilo"||u==="kg"||u==="litri"||u==="litro"||u==="l")?v*1000:v;
+  }else{
+    m=n.match(/\b(un|una|uno|due|tre|quattro|cinque|sei|mezzo|mezza)\b/);
+    if(m)count=FOOD_NUM[m[1]]||1;
+    if(/\b(piatto|porzione)\b/.test(n))count=Math.max(count,1);
+    grams=food.portion*count;
+  }
+  return{grams:Math.round(grams),count:count};
+}
+function foodCalc(food,grams){
+  const f=grams/100;
+  return{kcal:Math.round(food.kcal100*f),protein:Math.round(food.protein*f*10)/10,
+    carbs:Math.round(food.carbs*f*10)/10,fat:Math.round(food.fat*f*10)/10};
+}
+async function groqFoodEstimate(name){
+  if(!groqKey())return null;
+  try{
+    const out=await groqOnce([{role:"user",content:
+      "Stima i valori nutrizionali medi di questo alimento: "+name+
+      ". Rispondi SOLO con JSON valido, niente altro: "+
+      "{\"kcal100\":numero,\"protein\":numero,\"carbs\":numero,\"fat\":numero,\"portion\":grammi tipici di una porzione}"}],300);
+    const j=JSON.parse(out.slice(out.indexOf("{"),out.lastIndexOf("}")+1));
+    if(!(j.kcal100>=0&&j.kcal100<1000))return null;
+    const food={name:name,kcal100:+j.kcal100,protein:+j.protein||0,carbs:+j.carbs||0,
+      fat:+j.fat||0,portion:Math.min(600,Math.max(10,+j.portion||100)),alias:norm(name)};
+    learnedFoods[norm(name)]={kcal100:food.kcal100,protein:food.protein,carbs:food.carbs,
+      fat:food.fat,portion:food.portion};
+    saveLearnedFoods();
+    return food;
+  }catch(e){return null;}
+}
+function foodToday(){const t=isoDay(new Date());return foodLog.filter(x=>x.date===t);}
+function foodTotals(list){
+  return list.reduce((a,x)=>({kcal:a.kcal+x.kcal,protein:a.protein+(x.protein||0),
+    carbs:a.carbs+(x.carbs||0),fat:a.fat+(x.fat||0)}),{kcal:0,protein:0,carbs:0,fat:0});
+}
+function foodGoalText(tot){
+  if(!cfg.kcalGoal)return " Nessun obiettivo calorie impostato: dì «obiettivo calorie 2000» e ti dico quanto ti resta.";
+  const left=cfg.kcalGoal-tot.kcal;
+  return left>=0?(" Obiettivo "+cfg.kcalGoal+" kcal: ti restano circa "+left+" kcal oggi.")
+    :(" Obiettivo "+cfg.kcalGoal+" kcal: sei circa "+(-left)+" kcal sopra. Valori indicativi, Cristian, niente drammi.");
+}
+function caloriesText(){
+  const list=foodToday(),tot=foodTotals(list);
+  if(!list.length)return "Contacalorie di oggi, Cristian: ancora niente segnato. Dì «ho mangiato una mela» o «ho mangiato 200 grammi di pasta» e conto io. Valori medi indicativi."+foodGoalText(tot);
+  return "Calorie di oggi, Cristian: circa "+tot.kcal+" kcal (proteine "+Math.round(tot.protein)+
+    " g, carboidrati "+Math.round(tot.carbs)+" g, grassi "+Math.round(tot.fat)+" g).\n"+
+    list.map((x,i)=>(i+1)+". "+x.name+" "+x.grams+" g — "+x.kcal+" kcal").join("\n")+
+    "\n"+foodGoalText(tot).trim()+" Valori medi indicativi, non un parere medico.";
+}
+async function logFoodPhrase(phrase,dry,R,quiet){
+  let food=findFood(phrase);
+  const cleanName=phrase.replace(/^(ho mangiato|ho bevuto|segna|aggiungi)\s+/i,"")
+    .replace(/\b\d+(?:[.,]\d+)?\s*(grammi|g|etti|kg|ml|litri)\b/i,"")
+    .replace(/^(un|una|uno|due|tre|quattro|cinque|sei|mezzo|mezza|un piatto di|una porzione di|piatto di|porzione di)\s+/i,"")
+    .trim();
+  if(!food&&!dry)food=await groqFoodEstimate(cleanName||phrase);
+  if(!food){
+    if(dry)return R("Conto le calorie di «"+phrase+"» con i valori medi che conosco; se non lo conosco, con la chiave Groq stimo e imparo, altrimenti me le dici tu con «segna 300 calorie per…». Valori indicativi.");
+    return R("«"+(cleanName||phrase)+"» non lo conosco ancora, Cristian, e non invento calorie. "+
+      (groqKey()?"La stima non è arrivata: ":"Senza chiave Groq non stimo alimenti nuovi: ")+
+      "dì «segna 300 calorie per "+(cleanName||"questo")+"» con le calorie dell'etichetta e lo registro vero.");
+  }
+  const amt=parseFoodAmount(phrase,food),calc=foodCalc(food,amt.grams);
+  if(dry)return R("Segno "+food.name+" "+amt.grams+" g: circa "+calc.kcal+" kcal (proteine "+
+    calc.protein+" g, carboidrati "+calc.carbs+" g, grassi "+calc.fat+
+    " g), valori medi indicativi, e aggiorno il totale di oggi.");
+  const entry={id:hubId(),at:Date.now(),date:isoDay(new Date()),name:food.name,
+    grams:amt.grams,kcal:calc.kcal,protein:calc.protein,carbs:calc.carbs,fat:calc.fat};
+  foodLog.push(entry);saveFoodLog();
+  const tot=foodTotals(foodToday());
+  const txt="Segnato, Cristian: "+food.name+" "+amt.grams+" g, circa "+calc.kcal+
+    " kcal. Oggi sei a circa "+tot.kcal+" kcal."+foodGoalText(tot);
+  return quiet?txt:R(txt,[["CALORIE DI OGGI",()=>submitText("Calorie di oggi")]]);
+}
+
+/* ---------- cerca prodotti ---------- */
+function shoppingURL(q){return "https://www.google.com/search?tbm=shop&q="+encodeURIComponent(q);}
+function productActions(q){
+  return[["GOOGLE SHOPPING",()=>openAppDirect(shoppingURL(q),false)],
+    ["AMAZON",()=>openAppDirect("https://www.amazon.it/s?k="+encodeURIComponent(q),false)],
+    ["EBAY",()=>openAppDirect("https://www.ebay.it/sch/i.html?_nkw="+encodeURIComponent(q),false)],
+    ["LISTA DESIDERI",()=>submitText("Aggiungi "+q+" alla lista desideri")]];
+}
+function productSearch(q,dry,R){
+  q=String(q||"").trim();
+  if(!q)return R("Che prodotto cerco, Cristian? Dì «cerca prodotto cuffie bluetooth» e ti apro prezzi e offerte dal vivo.");
+  if(dry)return R("Cerco il prodotto «"+q+"» su Google Shopping, Amazon ed eBay: prezzi e offerte dal vivo li vedi lì, io non invento cifre. ["+shoppingURL(q)+"]");
+  openAppDirect(shoppingURL(q),false);
+  return R("Cerco «"+q+"», Cristian: ti apro Google Shopping con prezzi e offerte dal vivo. Confronta anche Amazon ed eBay qui sotto; se vuoi comprarlo, dì «compra "+q+"» e prima ti chiedo l'approvazione.",
+    productActions(q));
+}
+
+/* ---------- riepiloghi per briefing, collegamenti, diagnosi ---------- */
+function hubBriefLines(kind){
+  const out=[],pend=queuePending(),appr=pendingApprovals();
+  if(appr.length)out.push("Approvazioni in attesa: "+appr.length+" («"+appr[0].text+"»). Dì «approvo» o «rifiuta».");
+  if(pend.length)out.push("Compiti in coda per il PC hub: "+pend.length+", primo «"+pend[0].text+"». A PC spento restano in coda finché si accende.");
+  const tot=foodTotals(foodToday());
+  if(tot.kcal&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="buonanotte"))
+    out.push("Calorie di oggi: circa "+tot.kcal+" kcal."+foodGoalText(tot));
+  return out;
+}
+function hubStatusLine(){
+  return "Coda PC hub: "+queuePending().length+" compiti in attesa, approvazioni in attesa: "+
+    pendingApprovals().length+". Avvisi: "+notifyModeLabel()+
+    (String(cfg.voipHook||"").trim()?"; VoIP: "+voipState.msg:"; vera telefonata: serve numero VoIP con webhook (Impostazioni)")+
+    ". Mappe con luoghi veri, contacalorie e cerca prodotti attivi dai comandi.";
+}
+function hubDiagLine(){
+  const tot=foodTotals(foodToday());
+  return "Hub: coda compiti PC ("+queuePending().length+" in attesa; a PC spento restano in coda finché si accende e il ponte è raggiungibile), "+
+    "avvisi "+notifyModeLabel()+" per compiti finiti, promemoria e timer"+
+    (String(cfg.voipHook||"").trim()?" (VoIP: "+voipState.msg+")":" (vera telefonata: serve numero VoIP)")+
+    ", approvazione per i passi rischiosi ("+cfg.approvalMode+"), mappe con luoghi e distanze veri, "+
+    "contacalorie (oggi circa "+tot.kcal+" kcal, valori indicativi), cerca prodotti con prezzi dal vivo sui siti.\n";
+}
+function hubInit(){
+  if(hubTimer)clearInterval(hubTimer);
+  hubTimer=setInterval(()=>{
+    if(queueDue().length&&bridgeBase()&&!document.hidden)flushPcQueue();
+  },45000);
+  window.addEventListener("online",()=>{if(queueDue().length)flushPcQueue();});
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden&&queueDue().length)flushPcQueue();});
+  setTimeout(()=>{if(queueDue().length)flushPcQueue();},4000);
+}
+
+/* ---------- instradamento hub: frase intera, prima degli altri ---------- */
+async function hubHandle(text,n,dry,R){
+  const core=coreText(text),cn=norm(core);
+  let m;
+  /* risposte alle approvazioni e alla prova VoIP */
+  if(pending&&pending.type==="approval"){
+    if(/^(si|approvo|approva|confermo|conferma|vai|fallo|ok|procedi)\b/.test(cn)){
+      const id=pending.id;pending=null;
+      if(dry)return R("Approvato da te, Cristian: eseguo il passo rischioso che ti ho mostrato.");
+      return resolveApproval(id,true);
+    }
+    if(/^(no|rifiuta|rifiuto|annulla|lascia|ferma|stop|non farlo)\b/.test(cn)){
+      const id=pending.id;pending=null;
+      if(dry)return R("Rifiutato da te, Cristian: non faccio il passo rischioso.");
+      return resolveApproval(id,false);
+    }
+    /* altro comando: l'approvazione resta in lista, non la perdo */
+    pending=null;
+  }
+  if(pending&&pending.type==="voipConfirm"&&cn.split(" ").length<=5){
+    if(/^(si|arrivata|ha squillato|funziona|ok|certo)\b/.test(cn)){
+      pending=null;cfg.voipVerifiedAt=Date.now();saveCfg();
+      voipState={ok:true,msg:"numero VoIP collegato, confermato da te",at:Date.now()};
+      return R("Perfetto, Cristian: vera telefonata VoIP segnata collegata, con la tua conferma. Ora compiti finiti, promemoria e timer possono chiamarti sul numero vero.");
+    }
+    if(/^(no|non arrivata|non ha squillato|niente)\b/.test(cn)){
+      pending=null;cfg.voipVerifiedAt=0;saveCfg();
+      voipState={ok:false,msg:"webhook risponde ma la telefonata non è arrivata",at:Date.now()};
+      return R("Segnato onestamente: il webhook VoIP risponde ma la telefonata non è arrivata, quindi NON la segno collegata. Controlla numero e webhook in Impostazioni, poi dì «prova chiamata».");
+    }
+    pending=null;
+  }
+  /* gestione approvazioni */
+  if(/^(approvazioni|approvazioni in attesa|cosa devo approvare|passi rischiosi)$/.test(cn)){
+    const list=pendingApprovals();
+    if(!list.length)return R("Nessuna approvazione in attesa, Cristian. Per i passi rischiosi — spegnere il PC, cancellare, comprare, inviare a tuo nome — ti chiedo sempre prima ("+cfg.approvalMode+").");
+    return R("Approvazioni in attesa, Cristian:\n"+list.map((a,i)=>(i+1)+". «"+a.text+"» — rischio "+a.level+": "+a.why).join("\n")+
+      "\nDì «approva 1» o «rifiuta 1».",
+      [["APPROVA 1",()=>resolveApproval(list[0].id,true)],
+       ["RIFIUTA 1",()=>resolveApproval(list[0].id,false)]]);
+  }
+  if(m=cn.match(/^(approva|rifiuta)(?: il)?(?: passo)? (\d+)$/)){
+    const a=pendingApprovals()[+m[2]-1];
+    if(!a)return R("Non c'è un'approvazione numero "+m[2]+", Cristian. Dì «approvazioni» e te le elenco.");
+    if(dry)return R((m[1]==="approva"?"Approvi":"Rifiuti")+" «"+a.text+"», Cristian, e io agisco di conseguenza.");
+    return resolveApproval(a.id,m[1]==="approva");
+  }
+  if(/^(chiedimi sempre approvazione|approvazione per tutto|approva sempre prima)$/.test(cn)){
+    if(!dry){cfg.approvalMode="sempre";saveCfg();}
+    return R("Va bene, Cristian: da ora ti chiedo l'approvazione per ogni azione sul PC e per i passi rischiosi. Le aperture e le ricerche restano istantanee, come hai detto tu.");
+  }
+  if(/^(approvazione solo per i rischi|approvazione solo rischi|chiedimi approvazione solo per i passi rischiosi)$/.test(cn)){
+    if(!dry){cfg.approvalMode="rischiose";saveCfg();}
+    return R("Va bene, Cristian: approvazione solo per i passi rischiosi — spegnere/riavviare, cancellazioni definitive, comprare, inviare a tuo nome, pubblicare, script. Il resto lo faccio e basta.");
+  }
+  if(/^(niente approvazioni|non chiedermi approvazione|approvazioni off)$/.test(cn)){
+    if(!dry){cfg.approvalMode="mai";saveCfg();}
+    return R("Approvazioni spente, Cristian. Te lo dico chiaro: così anche spegnimento, cancellazioni e acquisti partono senza il tuo sì. Dì «approvazione solo per i rischi» per rimetterle.");
+  }
+  /* avvisi e chiamata */
+  if(/^(avvisami con una chiamata|chiamami quando finisce|chiamami per i promemoria|avvisi con chiamata|chiamata per gli avvisi)$/.test(cn)){
+    if(!dry){cfg.notifyMode="chiamata";saveCfg();}
+    return R("Va bene, Cristian: quando un compito PC finisce, per promemoria e timer ti chiamo con la chiamata Jarvis a schermo intero, suoneria e voce."+
+      (String(cfg.voipHook||"").trim()?" Col numero VoIP collegato la telefonata è vera.":" La vera telefonata sul tuo numero richiede un numero VoIP: lo colleghi in Impostazioni, senza quello ti chiamo qui in Jarvis."));
+  }
+  if(/^(avviso e chiamata|avvisami con avviso e chiamata)$/.test(cn)){
+    if(!dry){cfg.notifyMode="entrambi";saveCfg();}
+    return R("Va bene, Cristian: avviso più chiamata Jarvis per compiti finiti, promemoria e timer.");
+  }
+  if(/^(avvisi normali|solo avvisi|avvisami normale|niente chiamate)$/.test(cn)){
+    if(!dry){cfg.notifyMode="avviso";saveCfg();}
+    return R("Va bene, Cristian: avvisi normali — suono, Dynamic Island e notifica — per compiti finiti, promemoria e timer. Niente chiamata a schermo intero.");
+  }
+  if(/^(niente avvisi|avvisi spenti|spegni gli avvisi)$/.test(cn)){
+    if(!dry){cfg.notifyMode="spento";saveCfg();}
+    return R("Avvisi spenti, Cristian: compiti, promemoria e timer restano scritti in Jarvis, senza suono né chiamata. Dì «avvisi normali» per riaccenderli.");
+  }
+  if(/^(come mi avvisi|stato avvisi|avvisi)$/.test(cn)){
+    return R("Ti avviso così, Cristian: "+notifyModeLabel()+", per compiti PC finiti, promemoria e timer."+
+      (String(cfg.voipHook||"").trim()?" Numero VoIP: "+voipState.msg+".":" Vera telefonata: serve un numero VoIP con webhook, da mettere in Impostazioni; senza, la chiamata è in Jarvis a schermo intero.")+
+      (tgToken()&&tgChatId()?" Ti mando anche l'avviso sul bot Telegram.":"")+
+      " Dì «avvisami con una chiamata», «avvisi normali» o «prova chiamata».",
+      [["PROVA CHIAMATA",()=>submitText("Prova chiamata")],
+       ["IMPOSTAZIONI",()=>showSettings()]]);
+  }
+  if(/^(prova avviso|prova gli avvisi)$/.test(cn)){
+    if(dry)return R("Ti mando un avviso di prova vero: suono, Dynamic Island, notifica e Telegram se collegato.");
+    notifyAlert("prova","Avviso di prova","Cristian, questo è l'avviso di prova di Jarvis: così ti avviso quando un compito finisce, per promemoria e timer.",{force:true});
+    return R("Avviso di prova mandato, Cristian: "+notifyModeLabel()+".");
+  }
+  if(/^(prova chiamata|chiamami adesso|fammi una chiamata di prova)$/.test(cn)){
+    if(dry)return R("Prova chiamata vera: col numero VoIP collegato faccio partire la telefonata e ti chiedo se è arrivata; senza VoIP ti mostro la chiamata Jarvis a schermo intero e ti dico il limite.");
+    if(String(cfg.voipHook||"").trim()){
+      const ok=await voipCall("prova","Chiamata di prova Jarvis","Cristian, sono Jarvis: questa è la chiamata di prova.");
+      if(!ok){simulatedCall("Chiamata di prova","Cristian, sono Jarvis: il webhook VoIP non ha risposto, quindi la vera telefonata non è partita e ti chiamo qui in Jarvis.");
+        return R("Webhook VoIP non raggiunto, Cristian: vera telefonata non partita. Ti ho mostrato la chiamata Jarvis qui in pagina. Controlla numero e webhook in Impostazioni.");}
+      pending={type:"voipConfirm"};
+      return R("Chiamata VoIP partita dal webhook, Cristian. Ti è arrivata la telefonata vera? Dimmi «sì» o «no»: segno collegata solo con la tua conferma.");
+    }
+    simulatedCall("Chiamata di prova","Cristian, sono Jarvis: questa è la chiamata di prova. Rispondi e ti parlo io.");
+    return R("Chiamata di prova in Jarvis, Cristian: rispondi pure. Verità in una riga: la vera telefonata sul tuo numero richiede un numero VoIP con webhook, da collegare in Impostazioni; una pagina da sola non può telefonarti.");
+  }
+  if(m=core.match(/^(?:chiamami|avvisami con una chiamata|fai una chiamata)\s+(?:tra|fra)\s+(\d+)\s*(minuti|minuto|ore|ora)(?:\s+(?:di|per)\s+(.+))?$/i)){
+    const mins=+m[1]*(/ora|ore/.test(m[2].toLowerCase())?60:1);
+    const what=(m[3]||"chiamata di Jarvis").trim();
+    if(dry)return R("Ti chiamo tra "+mins+" minuti per «"+what+"»: chiamata Jarvis a schermo intero"+(String(cfg.voipHook||"").trim()?" e vera telefonata VoIP":" (vera telefonata solo col numero VoIP)")+", finché Jarvis resta aperto.");
+    reminders.push({id:Date.now(),t:what,at:Date.now()+mins*60000,done:false,call:true});
+    saveReminders();
+    if(typeof islandSync==="function")islandSync();
+    return R("Va bene, Cristian: tra "+mins+" minuti ti chiamo per «"+what+"» ("+fmtWhen(Date.now()+mins*60000)+"). Finché Jarvis resta aperto; la vera telefonata richiede il numero VoIP.");
+  }
+  if(m=cn.match(/^timer (\d+) (minuti|minuto|secondi|secondo|ore|ora)(?: per (.+?))? (?:e )?(chiamami|avvisami con una chiamata|con chiamata)$/)){
+    const sec=+m[1]*(/ora|ore/.test(m[2])?3600:/second/.test(m[2])?1:60);
+    if(dry)return R("Timer di "+m[1]+" "+m[2]+" e alla fine ti chiamo con la chiamata Jarvis.");
+    return R(setTimer(sec,(m[3]||"").trim(),false,{call:true})+" Alla fine ti chiamo io.");
+  }
+  /* coda PC: gestione */
+  if(/^(coda pc|coda compiti|compiti in coda|stato coda|la mia coda pc|compiti pc)$/.test(cn)){
+    return R(queueText(),[["ESEGUI CODA ORA",()=>submitText("Esegui coda pc ora")],
+      ["COLLEGAMENTI",()=>showLinks()]]);
+  }
+  if(/^(esegui coda pc ora|esegui la coda|prova coda pc|svuota la coda eseguendo|manda i compiti al pc)$/.test(cn)){
+    if(dry)return R("Provo subito a mandare i compiti in coda al PC hub: se il PC è acceso e il ponte risponde li esegue, altrimenti restano in coda senza perdersi.");
+    const res=await flushPcQueue();
+    if(res.idle)return R("Nessun compito in coda da eseguire, Cristian. Dì «sul PC apri Word» e lo metto in coda io.");
+    if(res.offline)return R("PC non raggiungibile adesso, Cristian ("+(res.reason||"ponte spento")+"): i compiti restano in coda e partono da soli appena il PC si accende e il ponte risponde. Non si perde niente.");
+    return R(queueText());
+  }
+  if(m=cn.match(/^cancella (?:il )?compito(?: pc)? (\d+)$/)){
+    const t=queuePending()[+m[1]-1];
+    if(!t)return R("Non c'è un compito in coda numero "+m[1]+", Cristian. Dì «coda pc» e te li elenco.");
+    if(!dry){pcQueue=pcQueue.filter(x=>x!==t);savePcQueue();
+      if(typeof islandSync==="function")islandSync();}
+    return R("Compito tolto dalla coda, Cristian: «"+t.text+"». Non verrà eseguito sul PC.");
+  }
+  if(/^(svuota coda pc|svuota la coda|cancella tutti i compiti in coda)$/.test(cn)){
+    const c=queuePending().length;
+    if(!c)return R("La coda PC è già vuota, Cristian.");
+    const gate=approvalGate(core,{type:"clearQueue"},dry,R,true);
+    if(gate)return gate;
+    pcQueue=pcQueue.filter(t=>t.status!=="in coda");savePcQueue();
+    return R("Coda PC svuotata, Cristian: "+c+" compiti cancellati.");
+  }
+  if(m=core.match(/^(?:metti in coda(?: sul pc)?|in coda(?: sul pc)?|quando il pc si accende|appena il pc (?:è|e) acceso|quando accendo il pc|al prossimo avvio del pc)[:\s]+(.+)$/i)){
+    let task=m[1].trim().replace(/^(sul pc|nel pc)\s+/i,"");
+    const delay=parsePcDelay(task);task=delay.clean;
+    const priority=/\burgente\b/i.test(task)?"alta":"normale";
+    task=task.replace(/\burgente\b/i,"").replace(/\s+/g," ").trim();
+    const gate=approvalGate(task,{type:"pcTask",text:task,notBefore:delay.notBefore,priority:priority},dry,R);
+    if(gate)return gate;
+    if(dry)return R("Metto in coda per il PC hub: «"+task+"». A PC spento resta in coda finché si accende e il ponte è raggiungibile; quando finisce ti avviso.");
+    const t=enqueuePcTask(task,{notBefore:delay.notBefore,priority:priority});
+    const res=await flushPcQueue();
+    return R(pcTaskReplyText(t,res,false),[["CODA PC",()=>submitText("Coda pc")]]);
+  }
+  /* controllo PC da ovunque: comando esplicito dal telefono va in coda hub */
+  if((m=core.match(/^(?:sul pc|nel pc|sul computer|al computer|da remoto sul pc)[:\s]+(.+)$/i))&&!pcIsMode()){
+    let task=m[1].trim();
+    if(task.split(/\s+/).length>=1&&!/^(collegato|va|funziona)$/i.test(task)){
+      const delay=parsePcDelay(task);task=delay.clean;
+      const priority=/\burgente\b/i.test(task)?"alta":"normale";
+      task=task.replace(/\burgente\b/i,"").replace(/\s+/g," ").trim();
+      const gate=approvalGate(task,{type:"pcTask",text:task,notBefore:delay.notBefore,priority:priority},dry,R);
+      if(gate)return gate;
+      if(dry)return R("Controllo il PC da qui: metto «"+task+"» nella coda del PC hub e provo subito a mandarlo. Se il PC è acceso e raggiungibile lo esegue e ti avviso quando finisce; a PC spento resta in coda finché si accende.");
+      const t=enqueuePcTask(task,{notBefore:delay.notBefore,priority:priority});
+      const res=await flushPcQueue();
+      return R(pcTaskReplyText(t,res,false),[["CODA PC",()=>submitText("Coda pc")],
+        ["COLLEGAMENTI",()=>showLinks()]]);
+    }
+  }
+  /* modalità PC: approvazione per i passi rischiosi prima di eseguire */
+  if(pcIsMode()&&pcMode()==="comando"){
+    const exactPower=/^(spegni|riavvia|sospendi|ibernazione|metti in sospensione)( il pc| il computer| windows)?$/.test(cn);
+    if(!exactPower){
+      const gate=approvalGate(core,{type:"runText",text:core},dry,R);
+      if(gate)return gate;
+    }
+  }
+  /* comprare e cancellazioni totali: approvazione prima */
+  if(m=core.match(/^(?:compra|ordina|acquista)(?:mi)?\s+(.+)$/i)){
+    const q=m[1].trim().replace(/^(un|una|uno|il|la|lo|gli|le)\s+/i,"");
+    const gate=approvalGate(core,{type:"buy",query:q},dry,R,true);
+    if(gate)return gate;
+    return productSearch(q,dry,R);
+  }
+  if(/^(cancella|elimina|svuota) tutte le note$/.test(cn)){
+    const gate=approvalGate(core,{type:"runText",text:core},dry,R,true);
+    if(gate)return gate;
+    if(!dry){notes=[];saveNotes();}
+    return R("Tutte le note cancellate, Cristian, con la tua approvazione.");
+  }
+  if(/^(cancella|elimina|svuota) tutti i promemoria$/.test(cn)){
+    const gate=approvalGate(core,{type:"runText",text:core},dry,R,true);
+    if(gate)return gate;
+    if(!dry){reminders.forEach(r=>r.done=true);saveReminders();}
+    return R("Tutti i promemoria cancellati, Cristian, con la tua approvazione.");
+  }
+  /* mappe potenziate */
+  if(m=core.match(/^(?:cerca|trova|mostrami)\s+(.+?)\s+(?:vicino a me|qui vicino|nelle vicinanze)\s*$/i))
+    return nearbyPlaces(m[1].trim().replace(/^(un|una|uno|il|la|lo|gli|le)\s+/i,""),dry,R);
+  if(m=core.match(/^(?:dove si trova|dove sta|posizione di)\s+(.+)$/i))
+    return whereIsPlace(m[1].trim(),dry,R);
+  if(m=core.match(/^(?:mappa di|mostrami la mappa di|apri la mappa di)\s+(.+)$/i)){
+    const url=mapsSearchURL(m[1].trim());openAppDirect(url,dry);
+    return R("Apro la mappa di «"+m[1].trim()+"», Cristian."+(dry?" ["+url+"]":""),
+      [["APRI MAPPA",()=>openAppDirect(url,false)],
+       ["PORTAMI LÌ",()=>openAppDirect(mapsDirURL(m[1].trim(),"driving"),false)]]);
+  }
+  if(m=core.match(/^(?:quanto ci vuole|quanto ci metto|in quanto tempo arrivo)\s+(?:per arrivare\s+)?(?:a|ad|in)\s+(.+?)(?:\s+(a piedi|in bici|in auto|con i mezzi|in bus|in treno))?\s*$/i)){
+    let dest=m[1].trim();
+    if(/^casa$/i.test(dest)&&cfg.home)dest=cfg.home;
+    if(savedPlaces[norm(dest)])dest=savedPlaces[norm(dest)];
+    const mode=travelMode(norm(m[2]||""));
+    const url=mapsDirURL(dest,mode);openAppDirect(url,dry);
+    return R("Ti apro la navigazione per «"+dest+"» "+travelLabel(mode)+", Cristian: tempo e traffico veri li calcola Maps dal vivo con la tua posizione, io non invento minuti."+(dry?" ["+url+"]":""),
+      [["APRI NAVIGAZIONE",()=>openAppDirect(url,false)]]);
+  }
+  if(m=core.match(/^(?:traffico per|com e il traffico per|come è il traffico per)\s+(.+)$/i)){
+    const url=mapsDirURL(m[1].trim(),"driving");openAppDirect(url,dry);
+    return R("Traffico dal vivo per «"+m[1].trim()+"» su Maps, Cristian: lì vedi ritardi veri, io non li invento."+(dry?" ["+url+"]":""),
+      [["APRI NAVIGAZIONE",()=>openAppDirect(url,false)]]);
+  }
+  if(m=core.match(/^(?:salva luogo|segna luogo|ricorda luogo)[:\s]+(.+?)\s+(?:a|in|è|e|:)\s+(.+)$/i)){
+    if(!dry){savedPlaces[norm(m[1])]=m[2].trim();saveSavedPlaces();}
+    return R("Luogo salvato, Cristian: «"+m[1].trim()+"» è "+m[2].trim()+", solo su questo telefono. Ora «portami a "+m[1].trim()+"» apre la navigazione vera.");
+  }
+  if(m=core.match(/^imposta scuola a\s+(.+)$/i)){
+    if(!dry){cfg.school=m[1].trim();savedPlaces["scuola"]=m[1].trim();saveCfg();saveSavedPlaces();}
+    return R("Scuola segnata: «"+m[1].trim()+"», solo su questo telefono. Ora «portami a scuola» apre la navigazione vera.");
+  }
+  if(/^(i miei luoghi|luoghi salvati|che luoghi hai)$/.test(cn)){
+    const keys=Object.keys(savedPlaces);
+    const lines=[];
+    if(cfg.home)lines.push("• casa: "+cfg.home);
+    keys.forEach(k=>{if(!(k==="casa"&&cfg.home))lines.push("• "+k+": "+savedPlaces[k]);});
+    return R(lines.length?("I tuoi luoghi salvati, Cristian:\n"+lines.join("\n")+"\nDì «portami a» e il nome, e apro la navigazione.")
+      :"Nessun luogo salvato, Cristian. Dì «salva luogo: palestra a Via Roma 1» o «imposta casa a…» e lo tengo solo su questo telefono.");
+  }
+  if(m=core.match(/^(?:portami|navigazione per|vai a)\s+(.+?)(?:\s+(a piedi|in bici|in auto|con i mezzi|in bus|in treno))?\s*$/i)){
+    const destKey=norm(m[1]);
+    const dest=savedPlaces[destKey]||(destKey==="scuola"?cfg.school:null);
+    if(dest){
+      const mode=travelMode(norm(m[2]||""));
+      const url=mapsDirURL(dest,mode);openAppDirect(url,dry);
+      return R("Navigazione aperta, Cristian: destinazione «"+m[1].trim()+"» ("+dest+"), "+travelLabel(mode)+". Tempi e traffico li calcola Maps dal vivo."+(dry?" ["+url+"]":""),
+        [["APRI NAVIGAZIONE",()=>openAppDirect(url,false)]]);
+    }
+  }
+  /* contacalorie */
+  if(/^(contacalorie|calorie di oggi|quante calorie ho mangiato oggi|calorie oggi|registro calorie)$/.test(cn))
+    return R(caloriesText(),[["CALORIE SETTIMANA",()=>submitText("Calorie della settimana")]]);
+  if(/^(calorie della settimana|calorie settimana|quante calorie questa settimana)$/.test(cn)){
+    const lines=[];
+    for(let i=6;i>=0;i--){
+      const d=addDays(new Date(),-i),iso=isoDay(d);
+      const tot=foodTotals(foodLog.filter(x=>x.date===iso));
+      lines.push("• "+cap1(relDayLabel(d))+" ("+iso+"): circa "+tot.kcal+" kcal");
+    }
+    return R("Calorie della settimana, Cristian (valori indicativi):\n"+lines.join("\n")+foodGoalText(foodTotals(foodToday())));
+  }
+  if(m=cn.match(/^(?:obiettivo calorie|imposta obiettivo calorie|tetto calorie) (\d+)(?: kcal| calorie)?$/)){
+    if(!dry){cfg.kcalGoal=+m[1];saveCfg();}
+    return R("Obiettivo calorie impostato: "+m[1]+" kcal al giorno, Cristian. Te lo ricordo nel contacalorie; è un riferimento tuo, non un parere medico.");
+  }
+  if(/^(cancella ultimo alimento|togli ultimo alimento|annulla ultimo alimento)$/.test(cn)){
+    const list=foodToday(),last=list[list.length-1];
+    if(!last)return R("Nessun alimento segnato oggi, Cristian: niente da togliere.");
+    if(!dry){foodLog=foodLog.filter(x=>x!==last);saveFoodLog();}
+    return R("Tolto dal registro, Cristian: "+last.name+" "+last.grams+" g, "+last.kcal+" kcal. Oggi sei a circa "+foodTotals(foodToday()).kcal+" kcal.");
+  }
+  if(/^(azzera calorie di oggi|azzera contacalorie|cancella calorie di oggi)$/.test(cn)){
+    const gate=approvalGate(core,{type:"clearFood"},dry,R,true);
+    if(gate)return gate;
+    const today=isoDay(new Date());
+    if(!dry){foodLog=foodLog.filter(x=>x.date!==today);saveFoodLog();}
+    return R("Calorie di oggi azzerate, Cristian.");
+  }
+  if(m=core.match(/^segna\s+(\d+)\s*(?:kcal|calorie)\s+(?:per\s+)?(.+)$/i)){
+    if(dry)return R("Registro «"+m[2].trim()+"» con "+m[1]+" kcal dette da te, nel contacalorie di oggi.");
+    foodLog.push({id:hubId(),at:Date.now(),date:isoDay(new Date()),name:m[2].trim(),
+      grams:0,kcal:+m[1],protein:0,carbs:0,fat:0});
+    saveFoodLog();
+    return R("Registrato, Cristian: "+m[2].trim()+", "+m[1]+" kcal. Oggi sei a circa "+foodTotals(foodToday()).kcal+" kcal."+foodGoalText(foodTotals(foodToday())));
+  }
+  if(m=core.match(/^(?:quante calorie (?:ha|hanno|sono in)|calorie di|calorie in)\s+(.+)$/i)){
+    const phrase=m[1].trim();
+    let food=findFood(phrase);
+    if(!food&&!dry)food=await groqFoodEstimate(phrase.replace(/^(un|una|uno|il|la|lo)\s+/i,""));
+    if(!food){
+      if(dry)return R("Conto le calorie di «"+phrase+"» coi valori medi che conosco; se è un alimento nuovo, con Groq stimo e imparo. Valori indicativi.");
+      return R("«"+phrase+"» non lo conosco ancora, Cristian, e non invento calorie. Se hai l'etichetta dì «segna 300 calorie per "+phrase+"» e lo registro vero.");
+    }
+    const amt=parseFoodAmount(phrase,food),calc=foodCalc(food,amt.grams);
+    return R(food.name+" "+amt.grams+" g: circa "+calc.kcal+" kcal, Cristian (proteine "+
+      calc.protein+" g, carboidrati "+calc.carbs+" g, grassi "+calc.fat+
+      " g). Valori medi indicativi: l'etichetta vince sempre. Dì «ho mangiato "+phrase+"» e lo segno nel contacalorie.",
+      [["SEGNALO OGGI",()=>submitText("Ho mangiato "+phrase)]]);
+  }
+  if(m=core.match(/^(?:ho mangiato|ho bevuto|mangio|bevo)\s+(.+)$/i)){
+    const phrase=m[1].trim();
+    if(/\bacqua\b/i.test(phrase)&&!/calorie/.test(cn))return null;
+    const parts=phrase.split(/\s+e\s+(?=(?:un|una|uno|due|tre|\d))/i).filter(Boolean);
+    if(parts.length>1&&parts.every(p=>findFood(p))){
+      if(dry)return R("Segno nel contacalorie: "+parts.join(", ")+", con calorie e macro indicativi, e aggiorno il totale di oggi.");
+      const outs=[];
+      for(const p of parts)outs.push(await logFoodPhrase(p,false,R,true));
+      return R(outs.join("\n"));
+    }
+    return logFoodPhrase(phrase,dry,R,false);
+  }
+  /* cerca prodotti */
+  if(m=core.match(/^(?:cerca prodotto|cerca prodotti|cercami il prodotto|trova prodotto)[:\s]+(.+)$/i))
+    return productSearch(m[1],dry,R);
+  if(m=core.match(/^(?:cerca|cercami|trova)\s+(.+?)\s+(?:da comprare|in offerta|al miglior prezzo)\s*$/i))
+    return productSearch(m[1],dry,R);
+  if(m=core.match(/^(?:prezzo di|prezzi di|quanto costa|quanto costano|offerte per|offerte di|confronta prezzi di|confronta il prezzo di)\s+(.+)$/i))
+    return productSearch(m[1].replace(/\?+$/,"").replace(/^(un|una|uno|il|la|lo|gli|le)\s+/i,""),dry,R);
+  if(m=core.match(/^aggiungi\s+(.+?)\s+alla lista desideri$/i)){
+    if(!dry){if(!lists.desideri)lists.desideri=[];
+      lists.desideri.push({t:m[1].trim(),done:false});saveLists();}
+    return R("Aggiunto alla lista desideri, Cristian: «"+m[1].trim()+"». Dì «lista desideri» per vederla, «cerca prodotto "+m[1].trim()+"» per i prezzi dal vivo.");
+  }
+  return null;
+}
+
 async function newHandle(text,n,dry,R){
+  const hub=await hubHandle(text,n,dry,R);if(hub!==null&&hub!==undefined)return hub;
   const isl=islandHandle(text,n,dry,R);if(isl!==null&&isl!==undefined)return isl;
   const pc=await pcHandle(text,n,dry,R);if(pc!==null&&pc!==undefined)return pc;
   const bo=await boostHandle(text,n,dry,R);if(bo!==null&&bo!==undefined)return bo;
@@ -8781,7 +9889,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• da computer Windows: barra flottante in alto, «modalità PC», modi «Comando / Detta / Scrivi», «inizia dettatura» e «fine dettatura», «in Word scrivi…», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «apri Download», «quando dico studio, apri Word», «comandi PC», «stato offline», «scarica barra Windows» per barra sempre sopra le finestre e ponte locale\n• telefono: tocca la Dynamic Island in alto per ascolto, timer, promemoria e azioni · «dynamic island» · «apri/chiudi dynamic island» · «nascondi/mostra dynamic island»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• da computer Windows: barra flottante in alto, «modalità PC», modi «Comando / Detta / Scrivi», «inizia dettatura» e «fine dettatura», «in Word scrivi…», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «apri Download», «quando dico studio, apri Word», «comandi PC», «stato offline», «scarica barra Windows» per barra sempre sopra le finestre e ponte locale\n• telefono: tocca la Dynamic Island in alto per ascolto, timer, promemoria e azioni · «dynamic island» · «apri/chiudi dynamic island» · «nascondi/mostra dynamic island»\n• hub: «sul PC apri Word» da ovunque (coda compiti PC: a PC spento restano in coda finché si accende), «coda pc», «esegui coda pc ora», «cancella compito 1», «quando il pc si accende apri Word», «avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami», «prova chiamata» (vera telefonata solo col numero VoIP), «approvazioni» e «approva 1» per i passi rischiosi, «cerca una farmacia vicino a me» con distanze vere, «dove si trova…», «salva luogo: palestra a…», «i miei luoghi», «ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000», «cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo approvazione\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
@@ -9681,7 +10789,12 @@ function dataSnapshot(){
   return JSON.stringify({notes:notes,memory:memory,contacts:contacts,casa:casa,
     reminders:reminders,objectives:objectives,improveQ:improveQ,week:week,lists:lists,
     study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,boost:boost,cfg:cfgSafe,
-    pcDictation:pcDictation,pcMacros:pcMacros,pcMemory:pcMemory});
+    pcDictation:pcDictation,pcMacros:pcMacros,pcMemory:pcMemory,
+    pcQueue:(typeof pcQueue!=="undefined"?pcQueue:[]),
+    approvals:(typeof approvals!=="undefined"?approvals:[]),
+    foodLog:(typeof foodLog!=="undefined"?foodLog:[]),
+    learnedFoods:(typeof learnedFoods!=="undefined"?learnedFoods:{}),
+    savedPlaces:(typeof savedPlaces!=="undefined"?savedPlaces:{})});
 }
 function dataRestore(json){
   const j=JSON.parse(json);
@@ -9691,16 +10804,22 @@ function dataRestore(json){
   if(typeof j.pcDictation==="string")pcDictation=j.pcDictation;
   if(Array.isArray(j.pcMacros))pcMacros=j.pcMacros;
   if(Array.isArray(j.pcMemory))pcMemory=j.pcMemory;
+  if(Array.isArray(j.pcQueue))pcQueue=j.pcQueue;
+  if(Array.isArray(j.approvals))approvals=j.approvals;
+  if(Array.isArray(j.foodLog))foodLog=j.foodLog;
+  if(j.learnedFoods&&typeof j.learnedFoods==="object")learnedFoods=j.learnedFoods;
+  if(j.savedPlaces&&typeof j.savedPlaces==="object")savedPlaces=j.savedPlaces;
   const secrets={lkey:cfg.lkey,tgToken:cfg.tgToken,bridgeToken:cfg.bridgeToken};
   cfg=Object.assign({},j.cfg,secrets);
   saveNotes();saveMemory();saveContacts();saveCasa();saveReminders();saveObjectives();
   saveImprove();saveWeek();saveLists();ensureStudy();saveStudy();ensureScuola();saveScuola();
   saveSoldi();saveAcqua();saveSkills();ensureBoost();saveBoost();saveCfg();
   savePcDictation();savePcMacros();savePcMemory();
+  if(typeof savePcQueue==="function"){savePcQueue();saveApprovals();saveFoodLog();saveLearnedFoods();saveSavedPlaces();}
   if(typeof applyDeviceMode==="function")applyDeviceMode();
   pending=null;
 }
-const MULTI_START=/^(nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|detta|scrivi|volume|minimizza|massimizza|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
+const MULTI_START=/^(sul pc|nel pc|metti in coda|coda pc|avvisami|chiamami|ho mangiato|ho bevuto|quante calorie|calorie di oggi|cerca prodotto|quanto costa|portami|cerca .* vicino a me|approvazioni|nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|detta|scrivi|volume|minimizza|massimizza|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
 async function handle(raw,opts){
   opts=opts||{};const dry=!!opts.dry;
   const text=String(raw||"").trim();if(!text)return "";
@@ -9848,6 +10967,27 @@ function showSettings(){
     '<label style="display:block;margin-top:10px">Indirizzo di casa (per «portami a casa»)</label><input class="field" id="homein" placeholder="Via e città" value="'+esc(cfg.home||"")+'">'+
     '<div class="row"><button class="btn hot" type="button" id="saveplace">SALVA</button></div>'+
     '<p class="dim" style="margin-top:8px">Restano solo su questo telefono, mai nel file.</p>'+
+    "<h3>Avvisi e chiamata</h3><div class=\"seg wrap\">"+
+    "<button type=\"button\" id=\"nmavviso\" class=\""+((cfg.notifyMode||"avviso")==="avviso"?"on":"")+"\">AVVISO</button>"+
+    "<button type=\"button\" id=\"nmchiamata\" class=\""+(cfg.notifyMode==="chiamata"?"on":"")+"\">CHIAMATA</button>"+
+    "<button type=\"button\" id=\"nmentrambi\" class=\""+(cfg.notifyMode==="entrambi"?"on":"")+"\">ENTRAMBI</button>"+
+    "<button type=\"button\" id=\"nmspento\" class=\""+(cfg.notifyMode==="spento"?"on":"")+"\">SPENTI</button></div>"+
+    '<p class="dim" style="margin-top:8px">Quando un compito PC è finito, per promemoria e timer. Chiamata = interfaccia Jarvis a schermo intero con suoneria, vibrazione e voce, più avviso Telegram se il bot è collegato.</p>'+
+    "<label>Webhook numero VoIP (vera telefonata)</label>"+
+    '<input class="field" id="voipin" placeholder="https://… (webhook del tuo numero VoIP)" value="'+esc(cfg.voipHook||"")+'">'+
+    '<div class="row"><button class="btn hot" type="button" id="savevoip">SALVA VOIP</button>'+
+    '<button class="btn" type="button" id="testvoip">PROVA CHIAMATA</button></div>'+
+    '<p class="dim" style="margin-top:8px">La vera telefonata sul tuo numero richiede un numero VoIP con webhook (per esempio un provider VoIP che chiama quando riceve il webhook): incolla qui il suo indirizzo e tocca PROVA CHIAMATA; segno collegata solo se mi confermi che è arrivata. Stato: '+esc(typeof voipState!=="undefined"?voipState.msg:"mai provato")+(cfg.voipVerifiedAt?" · confermata da te il "+fmtWhen(cfg.voipVerifiedAt):"")+'. Senza VoIP non fingo telefonate: ti chiamo qui in Jarvis.</p>'+
+    "<h3>Approvazione passi rischiosi</h3><div class=\"seg wrap\">"+
+    "<button type=\"button\" id=\"amrischiose\" class=\""+((cfg.approvalMode||"rischiose")==="rischiose"?"on":"")+"\">SOLO RISCHI</button>"+
+    "<button type=\"button\" id=\"amsempre\" class=\""+(cfg.approvalMode==="sempre"?"on":"")+"\">SEMPRE</button>"+
+    "<button type=\"button\" id=\"ammai\" class=\""+(cfg.approvalMode==="mai"?"on":"")+"\">MAI</button></div>"+
+    '<p class="dim" style="margin-top:8px">Rischiosi: spegnere/riavviare il PC, cancellazioni definitive, comprare, inviare a tuo nome dal PC, pubblicare, eseguire script, installare. Aperture e ricerche restano istantanee senza consenso, come hai detto tu.</p>'+
+    "<h3>Contacalorie</h3>"+
+    '<label>Obiettivo calorie al giorno (kcal, facoltativo)</label><input class="field" id="kcalin" inputmode="numeric" placeholder="Es. 2000" value="'+esc(cfg.kcalGoal||"")+'">'+
+    '<div class="row"><button class="btn hot" type="button" id="savekcal">SALVA OBIETTIVO</button>'+
+    '<button class="btn" type="button" id="gocalorie2">CALORIE DI OGGI</button></div>'+
+    '<p class="dim" style="margin-top:8px">«Ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi». Valori medi indicativi: l\'etichetta vince sempre, non è un parere medico.</p>'+
     "<h3>Telefono, PC, Alexa</h3>"+
     '<div class="row"><button class="btn" type="button" id="golinks2">COLLEGAMENTI</button>'+
     '<button class="btn" type="button" id="goimprove2">AUTOMIGLIORAMENTO</button></div>'+
@@ -9889,6 +11029,23 @@ function showSettings(){
     reply("Segnato, Cristian: città e casa restano solo su questo telefono. «Meteo» e «portami a casa» ora vanno da soli.");};
   $("golinks2").onclick=showLinks;
   $("goimprove2").onclick=showImprove;
+  const setNotify=m=>{cfg.notifyMode=m;saveCfg();showSettings();
+    reply("Avvisi impostati, Cristian: "+notifyModeLabel()+" per compiti finiti, promemoria e timer.");};
+  $("nmavviso").onclick=()=>setNotify("avviso");
+  $("nmchiamata").onclick=()=>setNotify("chiamata");
+  $("nmentrambi").onclick=()=>setNotify("entrambi");
+  $("nmspento").onclick=()=>setNotify("spento");
+  $("savevoip").onclick=()=>{cfg.voipHook=$("voipin").value.trim();saveCfg();
+    voipState={ok:null,msg:cfg.voipHook?"salvato, da provare":"non configurato",at:0};showSettings();};
+  $("testvoip").onclick=()=>{cfg.voipHook=$("voipin").value.trim();saveCfg();hideSheet();submitText("Prova chiamata");};
+  const setApproval=m=>{cfg.approvalMode=m;saveCfg();showSettings();};
+  $("amrischiose").onclick=()=>setApproval("rischiose");
+  $("amsempre").onclick=()=>setApproval("sempre");
+  $("ammai").onclick=()=>setApproval("mai");
+  $("savekcal").onclick=()=>{const v=parseInt($("kcalin").value,10);
+    cfg.kcalGoal=v>0?v:0;saveCfg();showSettings();
+    reply(v>0?("Obiettivo calorie impostato, Cristian: "+v+" kcal al giorno."):"Obiettivo calorie tolto, Cristian.");};
+  $("gocalorie2").onclick=()=>{hideSheet();submitText("Calorie di oggi");};
   $("auon").onclick=()=>{cfg.autoUpdate=true;saveCfg();showSettings();};
   $("auoff").onclick=()=>{cfg.autoUpdate=false;saveCfg();showSettings();};
 }
@@ -9936,7 +11093,7 @@ $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))hideSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideSheet();if(camStream)closeCamera();}});
 orbC.addEventListener("click",()=>{if(mood==="speaking")stopSpeak();else toggleListen();});
 window.addEventListener("resize",orbInit);
-pcInit();islandInit();applyDeviceMode();requestAnimationFrame(orbDraw);readyStatus();initDaily();tgInit();
+pcInit();islandInit();hubInit();applyDeviceMode();requestAnimationFrame(orbDraw);readyStatus();initDaily();tgInit();
 console.log("[JARVIS] assistente giornaliero · dispositivo="+(cfg.device||"telefono")+" · modoPC="+pcMode()+" · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
@@ -9944,12 +11101,17 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
   island:{state:function(){const d=islandData();return{open:islandOpen,enabled:cfg.island!==false,
       listening:d.listening,continuous:d.continuous,speaking:d.speaking,
       timer:d.timer?{label:d.timer.label,at:d.timer.at}:null,
+      queueCount:d.queueCount,approvalCount:d.approvalCount,
       reminder:d.reminder?{t:d.reminder.t,at:d.reminder.at}:null,
       action:islandAction};},sync:islandSync},
   pc:{classify:pcClassify,cleanDictation:pcCleanDictation,cleanWriting:pcCleanWriting,composeLocal:pcComposeLocal,
     zipBytes:pcZipStore,packageFiles:function(){return pcPackageFiles().map(f=>({name:f.name,size:f.data.length}));},
     state:function(){return{device:cfg.device,mode:pcMode(),target:cfg.pcTarget,dictation:pcDictation,
       macros:pcMacros,memory:pcMemory,offlineFirst:cfg.pcOfflineFirst,localVoice:cfg.pcLocalVoice};}},
+  hub:{queue:function(){return pcQueue;},approvals:function(){return approvals;},
+    food:function(){return foodLog;},places:function(){return savedPlaces;},
+    notify:function(){return{mode:cfg.notifyMode,voip:voipState.msg,log:notifyLog};},
+    risk:riskOf,flush:flushPcQueue,calories:caloriesText},
   reset:function(){convo=freshConvo();for(const k in lastPick)delete lastPick[k];pending=null;},
   test:async function(){
     const phrases=["Tutto bene?","Tutto bene?","Sto male","Tutto bene?","Sto bene","Sono stanco","Tutto bene?",
@@ -10032,7 +11194,17 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
       "Comandi PC","Stato offline","Scarica barra Windows","Sul PC apri Word","Sul PC alza il volume",
       "Detta: ehm domani virgola punto interrogativo","In Word scrivi: ciao mamma arrivo tardi",
       "Scrivi a mamma che arrivo tardi","Quando dico studio, apri Word","Comandi imparati","Memoria PC",
-      "Ordina alfabeticamente: banana, mela, arancia","Elimina duplicati: latte, pane, latte","Scegli a caso tra pizza, sushi, panino","Estrai dalla lista della spesa","Quanti giorni tra il 1 gennaio e il 15 marzo","Quanti anni ha chi è nato il 15 marzo 2010","Salute dei dati","Ultimo backup","Routine buongiorno"];
+      "Ordina alfabeticamente: banana, mela, arancia","Elimina duplicati: latte, pane, latte","Scegli a caso tra pizza, sushi, panino","Estrai dalla lista della spesa","Quanti giorni tra il 1 gennaio e il 15 marzo","Quanti anni ha chi è nato il 15 marzo 2010","Salute dei dati","Ultimo backup","Coda pc","Sul PC apri Word","Sul PC spegni il pc","Quando il pc si accende apri Word",
+      "Metti in coda sul pc: apri Excel","Esegui coda pc ora","Cancella compito 1","Svuota coda pc",
+      "Approvazioni","Approva 1","Avvisami con una chiamata","Avvisi normali","Come mi avvisi",
+      "Prova chiamata","Prova avviso","Chiamami tra 10 minuti di uscire","Timer 5 minuti e chiamami",
+      "Cerca una farmacia vicino a me","Dove si trova il Colosseo","Mappa di Roma",
+      "Quanto ci vuole per arrivare a Napoli centrale","Salva luogo: palestra a Via Roma 1",
+      "I miei luoghi","Portami a palestra","Ho mangiato una mela","Ho mangiato 200 grammi di pasta",
+      "Quante calorie ha una pizza margherita","Calorie di oggi","Calorie della settimana",
+      "Obiettivo calorie 2000","Segna 300 calorie per la merenda","Cancella ultimo alimento",
+      "Cerca prodotto cuffie bluetooth","Quanto costa un iPhone","Compra le cuffie",
+      "Aggiungi cuffie alla lista desideri","Cancella tutte le note","Routine buongiorno"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
