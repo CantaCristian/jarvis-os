@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-21-scuola-briefing-approvazioni">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana. Da computer: barra flottante Windows in alto, modi Comando/Detta/Scrivi, dettatura pulita, comandi vocali sul PC nella finestra giusta, memoria e voce locali, offline-first e pacchetto Windows con barra sempre sopra le finestre. Sul telefono: Dynamic Island Jarvis con ascolto, timer, promemoria e azioni. Hub: controllo del computer da ovunque tramite coda compiti per il PC (a PC spento restano in coda finché si accende), avviso o chiamata Jarvis quando un compito è finito o per promemoria e timer (vera telefonata con numero VoIP), approvazione per i passi rischiosi, mappe con luoghi e distanze veri, contacalorie, cerca prodotti con prezzi dal vivo. Scuola Argo/DidUP in sola lettura dal PC hub (compiti, verifiche, voti, orario, bacheca, novità dal confronto snapshot; credenziali mai nella pagina), briefing mattina/sera su richiesta o opt-in a orario, centro approvazioni con registro azioni, memoria cosa sai di me modificabile, piano di studio 25/5 dai compiti veri.">
+<meta name="jarvis-build" content="2026-12-21b-agente-pc-controllo-totale">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana. Da computer: barra flottante Windows in alto, modi Comando/Detta/Scrivi, dettatura pulita, comandi vocali sul PC nella finestra giusta, memoria e voce locali, offline-first e pacchetto Windows con barra sempre sopra le finestre. Sul telefono: Dynamic Island Jarvis con ascolto, timer, promemoria e azioni. Hub: controllo del computer da ovunque tramite coda compiti per il PC (a PC spento restano in coda finché si accende), avviso o chiamata Jarvis quando un compito è finito o per promemoria e timer (vera telefonata con numero VoIP), approvazione per i passi rischiosi, mappe con luoghi e distanze veri, contacalorie, cerca prodotti con prezzi dal vivo. Scuola Argo/DidUP in sola lettura dal PC hub (compiti, verifiche, voti, orario, bacheca, novità dal confronto snapshot; credenziali mai nella pagina), briefing mattina/sera su richiesta o opt-in a orario, centro approvazioni con registro azioni, memoria cosa sai di me modificabile, piano di studio 25/5 dai compiti veri. Agente PC controllo totale: obiettivo in linguaggio naturale, piano di passi, esecuzione dal ponte Windows con osservazione di finestre e schermo, verifica visiva, ripianificazione automatica, approvazioni per i passi rischiosi, procedure imparate dalle missioni riuscite, missioni in coda dal telefono al PC hub; autofatture parcheggiate per scelta di Cristian, motore generico pronto.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -230,6 +230,7 @@ body.pc.pc-collapsed .pc-main{grid-template-columns:auto auto 1fr auto auto;padd
     <button class="chip" type="button" data-say="Briefing">Briefing</button>
     <button class="chip" type="button" data-say="La mia settimana">Settimana</button>
     <button class="chip" type="button" data-say="Collegamenti">Telefono · PC · Alexa</button>
+    <button class="chip" type="button" data-say="Cosa può fare l'agente PC">Agente PC · controllo totale</button>
     <button class="chip" type="button" data-say="Migliorati">Migliorati</button>
   </div>
   <form id="bar">
@@ -597,6 +598,7 @@ const TRUTH=
 "• ponti veri del telefono: «condividi: …» e «copia: …» (anche note, liste, settimana, posizione), «portami a…» con navigazione vera, «messaggio a mamma: …» ed email preparate pronte da inviare, «scarica calendario» per il file .ics con promemoria e impegni (avviso anche a Jarvis chiuso), QR, password sicura, cronometro, concentrazione a cicli con statistiche\n"+
 "• da computer sono un assistente Windows con barra flottante in alto e tre modi chiari — Comando (capisco tutta la frase e agisco nella finestra giusta, senza conferme inutili), Detta (testo pulito da ehm e ripetizioni, punteggiatura a voce) e Scrivi (compongo naturale e incollo nella finestra scelta) — locale/offline prima, memoria e voce locali quando possibile, Groq solo quando serve\n"+
 "• hub completo: controllo il computer da ovunque tramite coda compiti per il PC («sul PC apri Word» dal telefono, «coda pc» per vederla, «esegui coda pc ora»); quando un compito è finito ti avviso o ti chiamo in Jarvis, come per promemoria e timer («avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami»); per i passi rischiosi — spegnere/riavviare, cancellazioni definitive, comprare, inviare a tuo nome, pubblicare, script — ti chiedo l'approvazione prima («approvazioni», «approva 1»); mappe con luoghi e distanze veri («cerca una farmacia vicino a me», «dove si trova il Colosseo», «salva luogo: palestra a…», «quanto ci vuole per arrivare a…»); contacalorie («ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000»); cerca prodotti con prezzi dal vivo («cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo la tua approvazione, paghi tu sul sito)\n"+
+"• agente PC, controllo totale del computer («agente pc: …», «sul pc fai tutto tu: …», «piano pc: …»): mi dai un obiettivo e faccio tutto io sul computer — pianifico i passi, li eseguo dal ponte Windows (app, finestre, clic, tastiera, file, cartelle), osservo finestre e schermo, verifico il risultato a vista e se un passo fallisce ripianifico da solo fino a 2 volte. «Stato agente», «ferma agente», «missioni pc», «procedure pc»: le missioni riuscite diventano procedure imparate e le rifaccio senza ripensarle. Dal telefono la missione va in coda al PC hub e parte appena il computer è acceso. Approvazione tua per inviare, comprare, spostare, sovrascrivere e Cestino; password e codici li metti solo tu, io mi fermo e aspetto. Autofatture parcheggiate per scelta tua: non le faccio per ora, il motore è generico e le farà quando lo dirai tu\n"+
 "• parlo col PC e con Alexa quando il collegamento è configurato davvero: ponte sul PC, routine/webhook Alexa configurabile dal telefono con l'app Alexa, senza PC. HomeKit resta presente ma non usato, come hai detto tu. Lo stato vero lo vedi in Collegamenti\n\n"+
 "SERVE DAVVERO, e non lo fingo:\n"+
 "• H24 autonomo e pubblicazione automatica su GitHub: un PC o server sempre acceso che tenga scheduler e token GitHub. Il token non va mai in questa pagina pubblica, e il telefono da solo si addormenta: promemoria e lavoro in background girano finché Jarvis è aperto\n"+
@@ -606,7 +608,7 @@ const TRUTH=
 "• Dynamic Island vera di iOS: richiede app nativa con Live Activity. Nella pagina web la pillola in alto è l'interfaccia Jarvis integrata, con dati veri finché resto aperto; a pagina chiusa non resta sopra le altre app\n"+
 "• sostituire Siri del tutto: iOS non lo permette. La strada vera è una scorciatoia iPhone che mi apre (tasto Azione, tocco posteriore o «Ehi Siri, Jarvis») più l'icona in Home: da lì in poi parli con me, non con Siri\n\n"+
 "NON POSSO:\n"+
-"• entrare nei tuoi account o cliccare dentro i siti al posto tuo: io ti porto all'accesso ufficiale e apro l'app o il sito, poi accedi e tocchi tu. Le tue password non le vedo e non le salvo, mai\n"+
+"• entrare nei tuoi account con le tue password: quelle le metti solo tu, io non le vedo, non le digito e non le salvo, mai. Sul telefono ti porto all'accesso ufficiale; sul computer l'agente PC clicca e scrive nelle finestre dal ponte Windows, ma davanti a password, PIN o codici si ferma e aspetta te\n"+
 "• rispondere alle chiamate sul tuo numero o parlare dentro una telefonata\n"+
 "• Bidoo e friggitrice restano fuori da Jarvis.\n\n"+
 "Sono Jarvis, con questi poteri veri e questi limiti veri.";
@@ -1605,7 +1607,7 @@ function systemPrompt(){
   (typeof pcIsMode==="function"&&pcIsMode()
     ?"Adesso Cristian ti usa da computer Windows, barra flottante in alto, modo "+PC_MODE_LABEL[pcMode()]+" e finestra scelta "+pcTargetLabel(cfg.pcTarget)+". Tre modi: Comando (intenzione da tutta la frase, azione nella finestra giusta, niente conferme inutili), Detta (testo pulito dai riempitivi), Scrivi (testo naturale pronto da incollare). Locale/offline prima: comandi quotidiani, dettatura pulita, memoria PC e voce locale girano sul computer; tu entri solo quando serve ragionare o scrivere meglio. La barra sopra le altre finestre e i comandi dentro Windows li fa il pacchetto Windows con ponte locale: senza ponte acceso non fingere di aver comandato Windows. "
     :"Sul telefono, in alto, c'è la Dynamic Island Jarvis: pillola espandibile con stato ascolto, timer, promemoria e azioni in corso. La vera Dynamic Island di iOS richiede app nativa con Live Activity: nella pagina web è interfaccia integrata, dillo così se Cristian lo chiede. ")+
-  "Hub: la pagina controlla il PC da ovunque tramite coda compiti («sul PC…», «coda pc»: a PC spento i compiti restano in coda finché si accende e il ponte è raggiungibile), avvisa o chiama in Jarvis quando un compito è finito o per promemoria/timer (vera telefonata solo con numero VoIP collegato), chiede approvazione per i passi rischiosi, mappe con luoghi veri, contacalorie con valori indicativi, cerca prodotti con prezzi dal vivo sui siti. Scuola Argo/DidUP sola lettura dal PC hub (snapshot compiti/verifiche/voti/orario/bacheca; credenziali mai nella pagina, SPID/CIE non automatizzabili; senza PC hub solo dati segnati da Cristian, mai inventati), briefing mattina/sera, centro approvazioni e registro azioni, memoria modificabile, piano studio 25/5. Se Cristian li chiede, digli il comando esatto e il limite vero. "+
+  "Hub: la pagina controlla il PC da ovunque tramite coda compiti («sul PC…», «coda pc»: a PC spento i compiti restano in coda finché si accende e il ponte è raggiungibile), avvisa o chiama in Jarvis quando un compito è finito o per promemoria/timer (vera telefonata solo con numero VoIP collegato), chiede approvazione per i passi rischiosi, mappe con luoghi veri, contacalorie con valori indicativi, cerca prodotti con prezzi dal vivo sui siti. Scuola Argo/DidUP sola lettura dal PC hub (snapshot compiti/verifiche/voti/orario/bacheca; credenziali mai nella pagina, SPID/CIE non automatizzabili; senza PC hub solo dati segnati da Cristian, mai inventati), briefing mattina/sera, centro approvazioni e registro azioni, memoria modificabile, piano studio 25/5. Agente PC controllo totale («agente pc: obiettivo», «sul pc fai tutto tu: …», «piano pc: …», «stato agente», «ferma agente», «missioni pc», «procedure pc»): pianifica i passi, li esegue dal ponte Windows osservando finestre e schermo, verifica a vista, ripianifica da solo se un passo fallisce, chiede approvazione per i passi rischiosi, impara le procedure riuscite; dal telefono la missione va in coda al PC hub. Autofatture parcheggiate per scelta di Cristian: non farle per ora, motore generico pronto quando lo dirà. Password/PIN/codici li mette solo Cristian. Se Cristian li chiede, digli il comando esatto e il limite vero. "+
   "Obiettivi di Cristian: "+objectives.join("; ")+". "+skillsPromptContext()+
   "Mai fingere di aver fatto un'azione che non hai fatto. "+
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
@@ -2054,7 +2056,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21-scuola-briefing-approvazioni";
+const BUILD_MARK="2026-12-21b-agente-pc-controllo-totale";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -2636,10 +2638,10 @@ function pcTargetLabel(target){
 }
 
 /* ----- ponte locale: comandi veri, risposta vera, niente finzioni ----- */
-async function pcBridgeCommand(action,payload){
+async function pcBridgeCommand(action,payload,timeoutMs){
   const body=Object.assign({action:action,source:"jarvis-pc",
     mode:pcMode(),target:cfg.pcTarget||"attiva"},payload||{});
-  const r=await bridgeFetch("/command",{method:"POST",body:JSON.stringify(body)});
+  const r=await bridgeFetch("/command",{method:"POST",body:JSON.stringify(body)},timeoutMs||7000);
   let data=null;
   try{data=await r.json();}catch(e){}
   if(!r.ok||(data&&data.ok===false)){
@@ -2750,6 +2752,7 @@ function pcCommandsText(){
   "• Memoria locale: «quando dico studio, apri Word e poi metti la nostra playlist», «comandi imparati», «memoria PC». Resta su questo computer.\n"+
   "• Locale/offline: «stato offline», «usa solo locale», «voce locale». Groq solo quando serve ragionare o scrivere meglio.\n"+
   "• Barra sopra le finestre: «scarica barra Windows» e hai barra nativa sempre in primo piano, ponte locale e copia offline di Jarvis.\n"+
+  "• Agente PC, controllo totale: «agente pc: organizza Download», «sul pc fai tutto tu: prepara il documento e salvalo in Documenti», «piano pc: …» per vedere il piano, «stato agente», «ferma agente», «missioni pc», «procedure pc». Pianifico, eseguo, osservo lo schermo, verifico e ripianifico da solo; approvazione solo per inviare, comprare, spostare, sovrascrivere e Cestino; password e codici li metti tu. Autofatture parcheggiate per scelta tua.\n"+
   "Conferma solo per spegnere/riavviare e cancellazioni definitive: il resto lo faccio e basta.";
 }
 
@@ -3286,7 +3289,11 @@ function pcBridgeScript(){
 return String.raw`# Jarvis - Ponte locale Windows
 # Ascolta solo su 127.0.0.1. Token obbligatorio. Nessun comando libero:
 # solo azioni in elenco (apri app/siti/cartelle, finestre, volume, media,
-# incolla testo, screenshot, blocco, info sistema, ricerca file).
+# incolla testo, screenshot, blocco, info sistema, ricerca file) e azioni
+# agente PC: osserva finestre/schermo, clic, scroll, tasti sicuri, leggi/
+# scrivi file di testo, crea cartelle, copia/sposta, Cestino, apri file,
+# appunti. File solo nella cartella utente, niente eseguibili, niente
+# comandi liberi, niente password.
 # Coda compiti hub: POST /queue e /queue-status, file coda-compiti.json.
 # I compiti arrivati dal telefono restano salvati sul PC e vengono eseguiti
 # appena Jarvis sul computer e aperto; all'avvio del ponte riprovo da solo.
@@ -3314,6 +3321,9 @@ public class JarvisWin {
   [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder text, int count);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
   public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
 }
 "@
@@ -3488,6 +3498,193 @@ function Invoke-QueuedTasks($openIfNeeded) {
   if ($changed) { Save-Queue $q }
   return $results
 }
+function Safe-UserPath($p) {
+  $s = [string]$p
+  if (-not $s) { throw "Percorso mancante" }
+  $known = @{
+    "Downloads" = (Join-Path $env:USERPROFILE "Downloads"); "Download" = (Join-Path $env:USERPROFILE "Downloads")
+    "Scaricati" = (Join-Path $env:USERPROFILE "Downloads")
+    "Documents" = [Environment]::GetFolderPath("MyDocuments"); "Documenti" = [Environment]::GetFolderPath("MyDocuments")
+    "Desktop" = [Environment]::GetFolderPath("Desktop"); "Scrivania" = [Environment]::GetFolderPath("Desktop")
+    "Pictures" = [Environment]::GetFolderPath("MyPictures"); "Immagini" = [Environment]::GetFolderPath("MyPictures")
+    "Music" = [Environment]::GetFolderPath("MyMusic"); "Musica" = [Environment]::GetFolderPath("MyMusic")
+    "Videos" = [Environment]::GetFolderPath("MyVideos"); "Video" = [Environment]::GetFolderPath("MyVideos")
+    "Home" = $env:USERPROFILE; "Utente" = $env:USERPROFILE
+  }
+  foreach ($k in $known.Keys) {
+    if ($s -eq $k) { $s = $known[$k]; break }
+    if ($s.StartsWith($k + "\") -or $s.StartsWith($k + "/")) {
+      $s = Join-Path $known[$k] $s.Substring($k.Length + 1); break
+    }
+  }
+  if (-not [IO.Path]::IsPathRooted($s)) { $s = Join-Path $env:USERPROFILE $s }
+  $full = [IO.Path]::GetFullPath($s)
+  $root = [IO.Path]::GetFullPath($env:USERPROFILE)
+  if (-not ($full -eq $root -or $full.StartsWith($root + "\"))) {
+    throw "Percorso fuori dalla cartella utente: $full"
+  }
+  return $full
+}
+function Test-BlockedExt($path) {
+  $ext = [IO.Path]::GetExtension([string]$path).ToLower()
+  return @(".exe",".bat",".cmd",".ps1",".msi",".dll",".scr",".com",".vbs",".js",".jse",".wsf",".jar",".reg",".lnk",".hta") -contains $ext
+}
+function Get-ForegroundTitle {
+  $h = [JarvisWin]::GetForegroundWindow()
+  if ($h -eq [IntPtr]::Zero) { return "" }
+  $sb = New-Object Text.StringBuilder 512
+  [JarvisWin]::GetWindowText($h, $sb, 512) | Out-Null
+  return $sb.ToString()
+}
+function Get-WindowList {
+  $wins = @()
+  Get-Process -ErrorAction SilentlyContinue |
+    Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle } |
+    Select-Object -First 25 | ForEach-Object {
+      $wins += @{ proc = $_.ProcessName; title = [string]$_.MainWindowTitle }
+    }
+  return $wins
+}
+function Observe-Info {
+  $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+  return @{
+    foreground = Get-ForegroundTitle
+    windows = @(Get-WindowList)
+    screenWidth = $b.Width; screenHeight = $b.Height
+    system = System-Info
+  }
+}
+function Screenshot-Data {
+  $bounds = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $bmp = New-Object Drawing.Bitmap $bounds.Width, $bounds.Height
+  $g = [Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($bounds.Location, [Drawing.Point]::Empty, $bounds.Size)
+  $g.Dispose()
+  $scale = 1.0
+  if ($bounds.Width -gt 1280) { $scale = 1280 / $bounds.Width }
+  $w = [int]($bounds.Width * $scale); $h = [int]($bounds.Height * $scale)
+  $small = New-Object Drawing.Bitmap $w, $h
+  $g2 = [Drawing.Graphics]::FromImage($small)
+  $g2.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+  $g2.DrawImage($bmp, 0, 0, $w, $h)
+  $g2.Dispose(); $bmp.Dispose()
+  $codec = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() |
+    Where-Object { $_.MimeType -eq "image/jpeg" } | Select-Object -First 1
+  $params = New-Object Drawing.Imaging.EncoderParameters 1
+  $params.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), 72L
+  $ms = New-Object IO.MemoryStream
+  $small.Save($ms, $codec, $params)
+  $small.Dispose()
+  $b64 = [Convert]::ToBase64String($ms.ToArray())
+  $ms.Dispose()
+  return @{
+    image = "data:image/jpeg;base64," + $b64
+    width = $w; height = $h
+    screenWidth = $bounds.Width; screenHeight = $bounds.Height
+    foreground = Get-ForegroundTitle
+  }
+}
+function Click-At($x1000, $y1000, $button, $double) {
+  $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $x = [int]($b.Left + ([double]$x1000 / 1000) * $b.Width)
+  $y = [int]($b.Top + ([double]$y1000 / 1000) * $b.Height)
+  [JarvisWin]::SetCursorPos($x, $y) | Out-Null
+  Start-Sleep -Milliseconds 160
+  $down = 0x0002; $up = 0x0004
+  if ($button -eq "right") { $down = 0x0008; $up = 0x0010 }
+  $times = 1; if ($double) { $times = 2 }
+  for ($i = 0; $i -lt $times; $i++) {
+    [JarvisWin]::mouse_event($down, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 60
+    [JarvisWin]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 140
+  }
+  return "Cliccato a $x,$y sullo schermo."
+}
+function Scroll-Mouse($amount) {
+  $notches = [int]$amount
+  if ($notches -eq 0) { $notches = 3 }
+  if ($notches -gt 20) { $notches = 20 }
+  if ($notches -lt -20) { $notches = -20 }
+  [JarvisWin]::mouse_event(0x0800, 0, 0, (-$notches * 120), [UIntPtr]::Zero)
+  return "Scorso di $notches tacche."
+}
+function Send-KeySafe($keys) {
+  $k = [string]$keys
+  $allowed = '^(\^[a-zA-Z0-9]|\+\{TAB\}|\%\{F4\}|\{ENTER\}|\{TAB\}|\{ESC\}|\{BACKSPACE\}|\{DELETE\}|\{HOME\}|\{END\}|\{PGUP\}|\{PGDN\}|\{UP\}|\{DOWN\}|\{LEFT\}|\{RIGHT\}|\{F([1-9]|1[0-2])\}|[a-zA-Z0-9 ])$'
+  if ($k -notmatch $allowed) { throw "Tasto non in elenco sicuro: $k" }
+  $Shell.SendKeys($k)
+  return "Premuto $k."
+}
+function List-FolderInfo($p) {
+  $dir = Safe-UserPath $p
+  if (-not (Test-Path $dir)) { throw "Cartella non trovata: $dir" }
+  $items = @()
+  Get-ChildItem -Path $dir -ErrorAction SilentlyContinue |
+    Sort-Object @{ Expression = { -not $_.PSIsContainer } }, Name |
+    Select-Object -First 200 | ForEach-Object {
+      $items += @{
+        name = $_.Name; path = $_.FullName; dir = [bool]$_.PSIsContainer
+        size = $(if ($_.PSIsContainer) { 0 } else { [long]$_.Length })
+        ext = $(if ($_.PSIsContainer) { "" } else { $_.Extension.ToLower() })
+      }
+    }
+  return @{ folder = $dir; items = $items }
+}
+function Read-TextFileSafe($p) {
+  $file = Safe-UserPath $p
+  if (-not (Test-Path $file)) { throw "File non trovato: $file" }
+  $ext = [IO.Path]::GetExtension($file).ToLower()
+  if (@(".txt",".md",".csv",".json",".xml",".html",".htm",".log",".ini",".rtf") -notcontains $ext) {
+    throw "Leggo solo file di testo (.txt .md .csv .json .xml .html .log): $file"
+  }
+  $info = Get-Item $file
+  if ($info.Length -gt 204800) { throw "File troppo grande da leggere intero: $($info.Length) byte" }
+  return @{ path = $file; content = [IO.File]::ReadAllText($file) }
+}
+function Write-TextFileSafe($p, $content, $append, $overwrite) {
+  $file = Safe-UserPath $p
+  if (Test-BlockedExt $file) { throw "Estensione non permessa per la scrittura: $file" }
+  $exists = Test-Path $file
+  if ($exists -and -not $append -and -not $overwrite) {
+    throw "Il file esiste gia e non lo sovrascrivo senza approvazione: $file"
+  }
+  $parent = Split-Path -Parent $file
+  if ($parent -and -not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+  if ($append -and $exists) { [IO.File]::AppendAllText($file, [string]$content) }
+  else { [IO.File]::WriteAllText($file, [string]$content, (New-Object Text.UTF8Encoding $false)) }
+  return @{ path = $file; existed = [bool]$exists }
+}
+function Move-FileSafe($from, $to, $copy) {
+  $src = Safe-UserPath $from
+  $dst = Safe-UserPath $to
+  if (-not (Test-Path $src)) { throw "File non trovato: $src" }
+  if (Test-BlockedExt $dst) { throw "Estensione non permessa: $dst" }
+  if (Test-Path $dst) { throw "La destinazione esiste gia, non sovrascrivo: $dst" }
+  $parent = Split-Path -Parent $dst
+  if ($parent -and -not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+  if ($copy) { Copy-Item -Path $src -Destination $dst }
+  else { Move-Item -Path $src -Destination $dst }
+  return @{ from = $src; to = $dst }
+}
+function Recycle-FileSafe($p) {
+  $file = Safe-UserPath $p
+  if (-not (Test-Path $file)) { throw "File non trovato: $file" }
+  Add-Type -AssemblyName Microsoft.VisualBasic
+  if ((Get-Item $file).PSIsContainer) {
+    [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($file, "OnlyErrorDialogs", "SendToRecycleBin")
+  } else {
+    [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($file, "OnlyErrorDialogs", "SendToRecycleBin")
+  }
+  return @{ path = $file }
+}
+function Open-FileSafe($p) {
+  $file = Safe-UserPath $p
+  if (-not (Test-Path $file)) { throw "File non trovato: $file" }
+  if (Test-BlockedExt $file) { throw "Non apro file eseguibili: $file" }
+  Start-Process $file
+  return @{ path = $file }
+}
 $listener = New-Object Net.HttpListener
 $listener.Prefixes.Add("http://127.0.0.1:$Port/")
 $listener.Start()
@@ -3566,6 +3763,7 @@ while ($listener.IsListening) {
     $action = [string]$body.action
     $target = [string]$body.target
     $msg = "Fatto sul PC."
+    $info = @{ action = $action }
     switch ($action) {
       "open-app" { Open-App ([string]$body.app); $msg = "App aperta sul PC." }
       "open-url" {
@@ -3660,9 +3858,64 @@ while ($listener.IsListening) {
           $msg = "Jarvis locale aperto e comando copiato: incollalo nella barra con Ctrl+V."
         } else { $msg = "Comando mandato a Jarvis." }
       }
+      "observe" {
+        $info = Observe-Info
+        $msg = "Finestra attiva: " + $info.foreground + ". Finestre aperte: " +
+          (($info.windows | ForEach-Object { $_.title }) -join " | ")
+      }
+      "screenshot-data" {
+        $info = Screenshot-Data
+        $msg = "Schermata catturata (" + $info.screenWidth + "x" + $info.screenHeight + ")."
+      }
+      "click" {
+        $msg = Click-At $body.x $body.y ([string]$body.button) ([bool]$body.double)
+      }
+      "scroll" { $msg = Scroll-Mouse $body.amount }
+      "key" { $msg = Send-KeySafe ([string]$body.keys) }
+      "list-folder" {
+        $info = List-FolderInfo ([string]$body.path)
+        $msg = "Cartella " + $info.folder + ": " + $info.items.Count + " elementi."
+      }
+      "read-file" {
+        $info = Read-TextFileSafe ([string]$body.path)
+        $msg = "Letto " + $info.path + " (" + $info.content.Length + " caratteri)."
+      }
+      "write-file" {
+        $info = Write-TextFileSafe ([string]$body.path) ([string]$body.content) ([bool]$body.append) ([bool]$body.overwrite)
+        $msg = "Scritto " + $info.path + "."
+      }
+      "create-folder" {
+        $dir = Safe-UserPath ([string]$body.path)
+        if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        $info = @{ path = $dir }
+        $msg = "Cartella pronta: $dir"
+      }
+      "copy-file" {
+        $info = Move-FileSafe ([string]$body.from) ([string]$body.to) $true
+        $msg = "Copiato in " + $info.to + "."
+      }
+      "move-file" {
+        $info = Move-FileSafe ([string]$body.from) ([string]$body.to) $false
+        $msg = "Spostato in " + $info.to + "."
+      }
+      "recycle-file" {
+        $info = Recycle-FileSafe ([string]$body.path)
+        $msg = "Mandato nel Cestino (recuperabile): " + $info.path
+      }
+      "open-file" {
+        $info = Open-FileSafe ([string]$body.path)
+        $msg = "Aperto " + $info.path + "."
+      }
+      "clipboard-get" {
+        $clip = ""
+        try { $clip = [string](Get-Clipboard -Raw) } catch {}
+        if ($clip.Length -gt 8000) { $clip = $clip.Substring(0, 8000) }
+        $info = @{ text = $clip }
+        $msg = "Appunti letti (" + $clip.Length + " caratteri)."
+      }
       default { throw "Azione non in elenco: $action" }
     }
-    Send-Json $ctx @{ ok = $true; message = $msg; info = @{ action = $action } } 200
+    Send-Json $ctx @{ ok = $true; message = $msg; info = $info } 200
   } catch {
     try { Send-Json $ctx @{ ok = $false; message = $_.Exception.Message } 500 } catch {}
   }
@@ -3962,6 +4215,13 @@ function pcPackageFiles(){
 "Jarvis sul computer e aperto. A PC spento restano in coda sul telefono",
 "finche il PC si accende e il ponte e raggiungibile (da fuori casa serve",
 "una rete privata tipo Tailscale verso questo PC).",
+"",
+"Agente PC (controllo totale): da Jarvis di «agente pc: organizza Download»",
+"oppure «sul pc fai tutto tu: ...». Jarvis pianifica i passi, li esegue",
+"dal ponte (app, finestre, clic, tastiera, file), osserva lo schermo,",
+"verifica e ripianifica da solo. Approvazione per inviare, comprare,",
+"spostare, sovrascrivere e Cestino; password e codici li metti solo tu.",
+"File solo nella cartella utente, niente eseguibili, niente script liberi.",
 "",
 "Per fermare tutto: chiudi la barra (X o icona vicino all'orologio) e la",
 "finestra del ponte."].join("\r\n");
@@ -5177,7 +5437,7 @@ function showLinks(){
   '<p class="dim">Da computer: barra flottante in alto, tre modi Comando / Detta / Scrivi, dettatura pulita, scrittura naturale, memoria e voce locali, offline-first. Per comandare davvero Windows e stare sopra le altre finestre scarica il pacchetto Windows: barra nativa sempre in primo piano + ponte locale con token (GET /status, POST /open, POST /command). Il token GitHub per pubblicare sta sul PC, mai in questa pagina. Dal telefono fuori casa raggiungi il ponte con una rete privata tipo Tailscale. Stato: '+esc(bridgeState.msg)+'.</p>'+
   '<label>Indirizzo del ponte PC</label><input class="field" id="bridgein" placeholder="http://127.0.0.1:8765" value="'+esc(cfg.bridgeUrl||"")+'">'+
   '<label style="display:block;margin-top:10px">Token del ponte (solo su questo dispositivo)</label><input class="field" id="bridgetok" type="password" placeholder="'+(cfg.bridgeToken?"token già salvato":"token scelto da te per il ponte")+'">'+
-  '<p class="dim" style="margin-top:8px">Coda compiti PC hub: '+(typeof pcQueue!=="undefined"?pcQueue.filter(t=>t.status==="in coda").length:0)+' in attesa. Da ovunque dì «sul PC apri Word»: se il PC è acceso e raggiungibile lo esegue e ti avviso quando finisce; a PC spento i compiti restano in coda finché il PC si accende, il ponte gira ed è raggiungibile (da fuori casa: rete privata tipo Tailscale). Per i passi rischiosi ti chiedo l\'approvazione prima.</p>'+
+  '<p class="dim" style="margin-top:8px">Coda compiti PC hub: '+(typeof pcQueue!=="undefined"?pcQueue.filter(t=>t.status==="in coda").length:0)+' in attesa. Da ovunque dì «sul PC apri Word»: se il PC è acceso e raggiungibile lo esegue e ti avviso quando finisce; a PC spento i compiti restano in coda finché il PC si accende, il ponte gira ed è raggiungibile (da fuori casa: rete privata tipo Tailscale). Per i passi rischiosi ti chiedo l\'approvazione prima. Agente PC: «agente pc: obiettivo» dal telefono manda la missione al computer, che la esegue da solo verificando a schermo; serve il pacchetto Windows aggiornato («scarica barra Windows»).</p>'+
   '<div class="row"><button class="btn hot" type="button" id="dlpackage">SCARICA BARRA WINDOWS</button><button class="btn" type="button" id="gopc">MODALITÀ PC</button><button class="btn" type="button" id="savebridge">SALVA</button><button class="btn" type="button" id="testbridge">PROVA COLLEGAMENTO</button><button class="btn" type="button" id="queuebtn">CODA PC</button><button class="btn" type="button" id="flushbtn">ESEGUI CODA</button></div>'+
   '<p class="dim" style="margin-top:8px">Poi dì: «sul PC apri Word», «alza il volume», «in Word scrivi…», «inizia dettatura». Col PC sempre acceso, il ponte fa anche da hub H24: scheduler e promemoria a pagina chiusa; la pubblicazione GitHub richiede token e repo sul PC, mai in questa pagina.</p></div>'+
   '<div class="dev"><h3>ALEXA '+pill(alexaState,axOk)+'</h3>'+
@@ -5269,6 +5529,8 @@ function showLinks(){
       if(Array.isArray(j.pcMacros)){pcMacros=j.pcMacros;savePcMacros();}
       if(Array.isArray(j.pcMemory)){pcMemory=j.pcMemory;savePcMemory();}
       if(Array.isArray(j.pcQueue)){pcQueue=j.pcQueue;savePcQueue();}
+      if(Array.isArray(j.agentMissions)){agentMissions=j.agentMissions;saveAgentMissions();}
+      if(Array.isArray(j.agentProcedures)){agentProcedures=j.agentProcedures;saveAgentProcedures();}
       if(Array.isArray(j.actionLog)){actionLog=j.actionLog;saveActionLog();}
       if(Array.isArray(j.foodLog)){foodLog=j.foodLog;saveFoodLog();}
       if(j.savedPlaces&&typeof j.savedPlaces==="object"){savedPlaces=j.savedPlaces;saveSavedPlaces();}
@@ -6968,7 +7230,7 @@ function diagnosisText(){
   "Ricerche su Google e accessi diretti ad app/login ufficiali in silenzio, decisi dalla frase intera: nessuna schermata browser, nessun tasto, nessuna password vista o salvata. Accessi autonomi veri dal PC hub quando sarà collegato.\n"+
   "Spotify: apro direttamente l'app, «La nostra playlist» e le ricerche («metti la nostra playlist», «cerca su Spotify…»); play, pausa e salta da qui richiedono il collegamento del tuo account Spotify.\n"+
   "Memoria personale: "+memory.length+" cose salvate su questo telefono, usate nelle risposte e con Groq, modificabili riga per riga («cosa sai di me», «modifica memoria 2: …», «dimentica…»).\n"+
-  "Scuola Argo/DidUP: "+(typeof argoStatusLine==="function"?argoStatusLine():"non collegato")+" Riquadro con compiti, verifiche, voti, orario e bacheca («scuola», «aggiorna Argo», «bacheca»); credenziali solo sul PC hub, sola lettura. Briefing mattina/sera su richiesta"+((cfg.briefMorning||cfg.briefEvening)?" e automatici accesi da te (mattina "+(cfg.briefMorning||"spento")+", sera "+(cfg.briefEvening||"spento")+", finché resto aperto)":"; automatici spenti di default, come hai voluto")+". Centro approvazioni e registro azioni: "+(typeof pendingApprovals==="function"?pendingApprovals().length:0)+" in attesa, "+(typeof actionLog!=="undefined"?actionLog.length:0)+" azioni registrate. Piano studio 25/5 dai compiti veri («piano di studio 25/5», «inizia il primo blocco», «blocco fatto»).\n"+
+  "Scuola Argo/DidUP: "+(typeof argoStatusLine==="function"?argoStatusLine():"non collegato")+" Riquadro con compiti, verifiche, voti, orario e bacheca («scuola», «aggiorna Argo», «bacheca»); credenziali solo sul PC hub, sola lettura. Briefing mattina/sera su richiesta"+((cfg.briefMorning||cfg.briefEvening)?" e automatici accesi da te (mattina "+(cfg.briefMorning||"spento")+", sera "+(cfg.briefEvening||"spento")+", finché resto aperto)":"; automatici spenti di default, come hai voluto")+". Centro approvazioni e registro azioni: "+(typeof pendingApprovals==="function"?pendingApprovals().length:0)+" in attesa, "+(typeof actionLog!=="undefined"?actionLog.length:0)+" azioni registrate. Piano studio 25/5 dai compiti veri («piano di studio 25/5», «inizia il primo blocco», «blocco fatto»). Agente PC controllo totale: «agente pc: obiettivo» pianifica, esegue dal ponte Windows, verifica a schermo e ripianifica; procedure imparate: "+(typeof agentProcedures!=="undefined"?agentProcedures.length:0)+", missioni registrate: "+(typeof agentMissions!=="undefined"?agentMissions.length:0)+", vista schermo "+(cfg.agentVision===false?"spenta da te":cfg.agentVisionConsent?"attiva col suo consenso":"da consentire alla prima missione")+". Autofatture parcheggiate per scelta di Cristian.\n"+
   "Auto-adattamento: "+skills.length+" abilità imparate da solo (codice chiesto a Groq, provato 25 volte ciascuna prima di assimilarla), eseguite su questo telefono anche senza Groq («le mie abilità»). Una cosa nuova che non so fare la imparo così, fino a un minuto la prima volta.\n"+
   "Studio: piano di studio, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
   (ls?" (ultimo: "+ls+")":"")+".\n"+
@@ -7102,6 +7364,8 @@ function exportDataObj(){
     pcQueue:(typeof pcQueue!=="undefined"?pcQueue:[]),
     approvals:(typeof approvals!=="undefined"?approvals:[]),
     actionLog:(typeof actionLog!=="undefined"?actionLog:[]),
+    agentMissions:(typeof agentMissions!=="undefined"?agentMissions:[]),
+    agentProcedures:(typeof agentProcedures!=="undefined"?agentProcedures:[]),
     foodLog:(typeof foodLog!=="undefined"?foodLog:[]),
     learnedFoods:(typeof learnedFoods!=="undefined"?learnedFoods:{}),
     savedPlaces:(typeof savedPlaces!=="undefined"?savedPlaces:{}),
@@ -9627,7 +9891,10 @@ async function resolveApproval(id,ok){
   if(typeof logAction==="function")logAction("approvazione",(ok?"Approvato: ":"Rifiutato: ")+"«"+a.text+"»");
   if(pending&&pending.type==="approval"&&pending.id===id)pending=null;
   if(typeof islandSync==="function")islandSync();
-  if(!ok)return reply("Rifiutato, Cristian: «"+a.text+"» non lo faccio. Niente è stato toccato.");
+  if(!ok){const act0=a.action||{};
+    if(act0.type==="agentStep"&&typeof agentResumeMission==="function")
+      return agentResumeMission(act0.missionId,false);
+    return reply("Rifiutato, Cristian: «"+a.text+"» non lo faccio. Niente è stato toccato.");}
   const act=a.action||{};
   if(act.type==="pcTask"){
     const t=enqueuePcTask(act.text,{notBefore:act.notBefore,priority:act.priority,approved:true});
@@ -9654,6 +9921,8 @@ async function resolveApproval(id,ok){
     return reply("Approvato, Cristian: ti apro la ricerca prodotti per «"+act.query+"» con prezzi dal vivo. Il pagamento lo fai tu sul sito: io non compro e non pago al posto tuo.",
       productActions(act.query));
   }
+  if(act.type==="agentStep"&&typeof agentResumeMission==="function")
+    return agentResumeMission(act.missionId,true);
   approvedOnce.set(norm(act.text||a.text),Date.now()+5*60000);
   try{return await handle(act.text||a.text);}
   catch(e){return reply("Approvato, ma qualcosa si è inceppato eseguendo «"+a.text+"», Cristian. Riprova o dimmelo in un altro modo.");}
@@ -10138,6 +10407,13 @@ function hubBriefLines(kind){
   const out=[],pend=queuePending(),appr=pendingApprovals();
   if(appr.length)out.push("Approvazioni in attesa: "+appr.length+" («"+appr[0].text+"»). Dì «approvo», «rifiuta» o apri il «centro approvazioni».");
   if(pend.length)out.push("Compiti in coda per il PC hub: "+pend.length+", primo «"+pend[0].text+"». A PC spento restano in coda finché si accende.");
+  if(typeof agentRunning!=="undefined"&&agentRunning)
+    out.push("Agente PC al lavoro: missione «"+agentRunning.goal+"». Dì «stato agente» o «ferma agente».");
+  else if(typeof agentMissions!=="undefined"&&agentMissions.length){
+    const lm=agentMissions[agentMissions.length-1];
+    if(lm.status==="in attesa di approvazione"||lm.status==="in attesa di te")
+      out.push("Missione PC in attesa di te: «"+lm.goal+"» ("+lm.status+"). Dì «stato agente».");
+  }
   const tot=foodTotals(foodToday());
   if(tot.kcal&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="buonanotte"||kind==="mattina"||kind==="sera"))
     out.push("Calorie di oggi: circa "+tot.kcal+" kcal."+foodGoalText(tot));
@@ -10147,7 +10423,7 @@ function hubStatusLine(){
   return "Coda PC hub: "+queuePending().length+" compiti in attesa, approvazioni in attesa: "+
     pendingApprovals().length+". Avvisi: "+notifyModeLabel()+
     (String(cfg.voipHook||"").trim()?"; VoIP: "+voipState.msg:"; vera telefonata: serve numero VoIP con webhook (Impostazioni)")+
-    ". Mappe con luoghi veri, contacalorie e cerca prodotti attivi dai comandi.";
+    ". Agente PC: "+(typeof agentProcedures!=="undefined"?agentProcedures.length:0)+" procedure imparate, "+(typeof agentRunning!=="undefined"&&agentRunning?"missione in corso «"+agentRunning.goal+"»":"nessuna missione in corso")+". Mappe con luoghi veri, contacalorie e cerca prodotti attivi dai comandi.";
 }
 function hubDiagLine(){
   const tot=foodTotals(foodToday());
@@ -10494,10 +10770,844 @@ async function hubHandle(text,n,dry,R){
   return null;
 }
 
+
+/* ===== AGENTE PC: controllo totale del computer, con intelligenza vera =====
+   Direzione di Cristian (esempio del reel, autofatture escluse per ora):
+   Jarvis deve avere l'intelligenza di chi usa tutto il computer da solo.
+   Qui c'è il motore: obiettivo in linguaggio naturale -> piano di passi
+   (Groq, o procedure imparate, o piani locali per i casi noti) -> ogni
+   passo eseguito dal ponte Windows con azioni in elenco -> osservazione
+   vera (finestre aperte, screenshot letto dalla vista Groq) -> verifica
+   del risultato -> se un passo fallisce riprovo e ripianifico da solo,
+   fino a 2 ripianificazioni -> i passi rischiosi aspettano l'approvazione
+   di Cristian nel centro approvazioni -> le missioni riuscite diventano
+   procedure imparate, riusate la volta dopo senza ripensarle.
+   Regole dure, non negoziabili dal piano: niente password/PIN/codici
+   digitati da Jarvis (si ferma e li mette Cristian), niente comandi
+   liberi o script, file solo dentro la cartella utente, cancellazioni
+   solo nel Cestino, niente sovrascritture senza approvazione, niente
+   autofatture (parcheggiate per scelta di Cristian: il motore è generico
+   e le farà quando lui lo dirà). Dal telefono la missione va in coda al
+   PC hub e la esegue Jarvis sul computer; a PC spento resta in coda. */
+let agentMissions=LS.get("jarvis_missioni_pc",[])||[];
+if(!Array.isArray(agentMissions))agentMissions=[];
+const saveAgentMissions=()=>LS.set("jarvis_missioni_pc",agentMissions.slice(-20));
+let agentProcedures=LS.get("jarvis_procedure_pc",[])||[];
+if(!Array.isArray(agentProcedures))agentProcedures=[];
+const saveAgentProcedures=()=>LS.set("jarvis_procedure_pc",agentProcedures.slice(0,40));
+let agentRunning=null,agentStopFlag=false,agentBubble=null;
+const AGENT_ACTIONS=["open-app","open-url","open-folder","focus","type","key","click",
+  "click-text","scroll","wait","observe","verify","search-files","search-and-open",
+  "list-folder","read-file","write-file","create-folder","copy-file","move-file",
+  "recycle-file","open-file","clipboard","screenshot","organize-folder","ask","done"];
+const AGENT_KEYS=/^(\^[a-zA-Z0-9]|\+\{TAB\}|\%\{F4\}|\{ENTER\}|\{TAB\}|\{ESC\}|\{BACKSPACE\}|\{DELETE\}|\{HOME\}|\{END\}|\{PGUP\}|\{PGDN\}|\{UP\}|\{DOWN\}|\{LEFT\}|\{RIGHT\}|\{F([1-9]|1[0-2])\}|[a-zA-Z0-9 ])$/;
+function agentVisionOn(){return cfg.agentVision!==false&&cfg.agentVisionConsent===true;}
+function agentCleanStep(raw){
+  if(!raw||typeof raw!=="object")return null;
+  const action=String(raw.action||"").trim().toLowerCase();
+  if(AGENT_ACTIONS.indexOf(action)<0)return null;
+  const s={action:action,label:String(raw.label||"").slice(0,140),
+    expect:String(raw.expect||"").slice(0,200),status:"da fare",result:""};
+  const str=(k,max)=>{const v=String(raw[k]==null?"":raw[k]).trim().slice(0,max||400);
+    if(v)s[k]=v;return v;};
+  if(action==="open-app"){if(!str("app",60))return null;}
+  else if(action==="open-url"){const u=str("url",500);
+    if(!/^https?:\/\//i.test(u))return null;}
+  else if(action==="open-folder"||action==="list-folder"||action==="organize-folder"){
+    if(!str("path",300)&&!str("folder",60))return null;
+    if(s.folder&&!s.path)s.path=s.folder;}
+  else if(action==="focus"){if(!str("target",60))return null;}
+  else if(action==="type"){if(!str("text",4000))return null;str("target",60);
+    s.enter=!!raw.enter;}
+  else if(action==="key"){if(!str("keys",20)||!AGENT_KEYS.test(s.keys))return null;}
+  else if(action==="click"){
+    s.x=Math.max(0,Math.min(1000,+raw.x||0));s.y=Math.max(0,Math.min(1000,+raw.y||0));
+    s.button=raw.button==="right"?"right":"left";s.double=!!raw.double;}
+  else if(action==="click-text"){if(!str("text",120))return null;s.double=!!raw.double;}
+  else if(action==="scroll"){s.amount=Math.max(-20,Math.min(20,+raw.amount||3));}
+  else if(action==="wait"){s.seconds=Math.max(1,Math.min(30,+raw.seconds||2));}
+  else if(action==="verify"){if(!str("expect",300)&&!s.expect)return null;}
+  else if(action==="search-files"||action==="search-and-open"){
+    if(!str("query",120))return null;}
+  else if(action==="read-file"||action==="recycle-file"||action==="open-file"||
+          action==="create-folder"){if(!str("path",300))return null;}
+  else if(action==="write-file"){if(!str("path",300))return null;
+    s.content=String(raw.content==null?"":raw.content).slice(0,20000);
+    s.append=!!raw.append;s.overwrite=!!raw.overwrite;}
+  else if(action==="copy-file"||action==="move-file"){
+    if(!str("from",300)||!str("to",300))return null;}
+  else if(action==="ask"){if(!str("question",300))return null;}
+  else if(action==="done"){str("summary",300);}
+  return s;
+}
+function agentValidatePlan(obj){
+  const list=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.steps)?obj.steps:null);
+  if(!list||!list.length)throw new Error("piano vuoto");
+  const steps=list.slice(0,25).map(agentCleanStep).filter(Boolean);
+  if(!steps.length)throw new Error("piano senza passi validi");
+  return steps;
+}
+function agentStepLabel(s){
+  if(s.label)return s.label;
+  const L={"open-app":"Apro "+(s.app||"l'app"),"open-url":"Apro "+(s.url||"il sito"),
+    "open-folder":"Apro la cartella "+(s.path||""),"focus":"Porto in primo piano "+(s.target||"la finestra"),
+    "type":"Scrivo «"+String(s.text||"").slice(0,60)+"»"+(s.enter?" e invio":""),
+    "key":"Premo "+(s.keys||""),"click":"Clicco sullo schermo",
+    "click-text":"Clicco «"+(s.text||"")+"»","scroll":"Scorro la pagina",
+    "wait":"Aspetto "+(s.seconds||2)+" secondi","observe":"Guardo cosa c'è sullo schermo",
+    "verify":"Verifico: "+(s.expect||"il risultato"),
+    "search-files":"Cerco il file «"+(s.query||"")+"»",
+    "search-and-open":"Cerco e apro «"+(s.query||"")+"»",
+    "list-folder":"Elenco la cartella "+(s.path||""),
+    "read-file":"Leggo "+(s.path||"il file"),"write-file":"Scrivo il file "+(s.path||""),
+    "create-folder":"Creo la cartella "+(s.path||""),
+    "copy-file":"Copio "+(s.from||"")+" in "+(s.to||""),
+    "move-file":"Sposto "+(s.from||"")+" in "+(s.to||""),
+    "recycle-file":"Mando nel Cestino "+(s.path||""),
+    "open-file":"Apro "+(s.path||"il file"),"clipboard":"Leggo gli appunti",
+    "screenshot":"Faccio uno screenshot",
+    "organize-folder":"Organizzo "+(s.path||"la cartella")+" per tipo di file",
+    "ask":"Ti chiedo: "+(s.question||""),"done":"Finito"};
+  return L[s.action]||s.action;
+}
+function agentStepRisk(s){
+  const n=norm(agentStepLabel(s)+" "+(s.text||"")+" "+(s.path||""));
+  if(s.action==="recycle-file")
+    return{level:"media",why:"manda un file nel Cestino: recuperabile, ma voglio il tuo sì"};
+  if(s.action==="move-file")
+    return{level:"media",why:"sposta un file sul computer"};
+  if(s.action==="organize-folder")
+    return{level:"media",why:"sposta i file della cartella in sottocartelle per tipo"};
+  if(s.action==="write-file"&&s.overwrite)
+    return{level:"alta",why:"sovrascrive un file esistente: il contenuto di prima si perde"};
+  if(s.action==="key"&&s.keys==="%{F4}")
+    return{level:"media",why:"chiude la finestra attiva: modifiche non salvate a rischio"};
+  if(s.action==="type"&&s.enter)
+    return{level:"media",why:"scrive e invia a tuo nome nella finestra attiva"};
+  if(s.action==="click-text"&&/\b(invia|send|compra|acquista|paga|pagamento|elimina|cancella|conferma ordine|pubblica|ordina)\b/.test(norm(s.text)))
+    return{level:"alta",why:"clicca «"+s.text+"»: azione che invia, compra o cancella"};
+  if(/\b(spegni|riavvia|formatta)\b/.test(n))
+    return{level:"alta",why:"tocca accensione o disco del computer"};
+  return null;
+}
+function agentStepSecret(s){
+  const n=norm(agentStepLabel(s)+" "+(s.text||"")+" "+(s.question||""));
+  return /\b(password|pin|codice di verifica|codice otp|otp|credenziali)\b/.test(n)&&
+    (s.action==="type"||s.action==="click-text"||s.action==="ask");
+}
+function agentPlanText(goal,steps){
+  return "Missione PC: «"+goal+"»\nPiano ("+steps.length+" passi):\n"+
+    steps.map((s,i)=>(i+1)+". "+agentStepLabel(s)+
+      (agentStepRisk(s)?" — con la tua approvazione":"")).join("\n");
+}
+function agentTokens(t){
+  return norm(t).split(" ").filter(w=>w.length>2&&
+    ["sul","nel","per","con","che","una","uno","del","della","dei","gli","delle"].indexOf(w)<0);
+}
+function agentFindProcedure(goal){
+  const gt=agentTokens(goal);if(gt.length<2)return null;
+  let best=null,bestScore=0;
+  agentProcedures.forEach(p=>{
+    const pt=agentTokens(p.goal);if(!pt.length)return;
+    const hit=gt.filter(w=>pt.indexOf(w)>=0).length;
+    const score=hit/Math.max(gt.length,pt.length);
+    if(score>bestScore){bestScore=score;best=p;}
+  });
+  return bestScore>=0.6?best:null;
+}
+/* piani locali: i casi noti li faccio anche senza Groq e senza rete */
+function agentLocalPlan(goal){
+  const core=String(goal||"").trim(),cn=norm(core);let m;
+  if(m=cn.match(/^(organizza|ordina|sistema|riordina)\s+(?:la cartella\s+)?(download|scaricati|documenti|desktop|scrivania|immagini)(?:\s+per tipo)?$/)){
+    const folder={"download":"Downloads","scaricati":"Downloads","documenti":"Documents",
+      "desktop":"Desktop","scrivania":"Desktop","immagini":"Pictures"}[m[2]];
+    return agentValidatePlan([{action:"organize-folder",path:folder,
+      label:"Organizzo "+m[2]+" in sottocartelle per tipo (immagini, documenti, video, audio, archivi, altro)"},
+      {action:"list-folder",path:folder,label:"Controllo il risultato"},
+      {action:"done",summary:"Cartella organizzata per tipo di file."}]);
+  }
+  if(m=core.match(/^crea\s+(?:una\s+)?cartella\s+(.+?)(?:\s+(?:in|su|nella cartella|dentro)\s+(download|documenti|desktop|scrivania|immagini))?$/i)){
+    const base={"download":"Downloads","documenti":"Documents","desktop":"Desktop",
+      "scrivania":"Desktop","immagini":"Pictures"}[norm(m[2]||"documenti")]||"Documents";
+    return agentValidatePlan([
+      {action:"create-folder",path:base+"\\"+m[1].trim(),label:"Creo la cartella «"+m[1].trim()+"» in "+base},
+      {action:"open-folder",path:base+"\\"+m[1].trim(),label:"La apro per fartela vedere"},
+      {action:"done",summary:"Cartella creata e aperta."}]);
+  }
+  if(m=core.match(/^crea\s+(?:un\s+)?file\s+(?:di testo\s+)?(.+?)\s+con\s+scritto\s+([\s\S]+)$/i)){
+    let name=m[1].trim();if(!/\.[a-z0-9]+$/i.test(name))name+=".txt";
+    return agentValidatePlan([
+      {action:"write-file",path:"Documents\\"+name,content:m[2].trim(),
+        label:"Creo Documenti\\"+name+" col testo che mi hai dato"},
+      {action:"open-file",path:"Documents\\"+name,label:"Lo apro per controllo"},
+      {action:"done",summary:"File creato in Documenti e aperto."}]);
+  }
+  if(m=core.match(/^(?:cerca|trova)\s+(?:il\s+|la\s+)?(?:file\s+)?(.+?)\s+e\s+aprilo$/i)){
+    return agentValidatePlan([
+      {action:"search-and-open",query:m[1].trim(),label:"Cerco «"+m[1].trim()+"» nei tuoi file e apro il primo risultato vero"},
+      {action:"done",summary:"File trovato e aperto."}]);
+  }
+  if(m=core.match(/^apri\s+(.+?)\s+e\s+scrivi\s*[:\-]?\s*([\s\S]+)$/i)){
+    const app=pcResolveApp(m[1]);
+    if(app)return agentValidatePlan([
+      {action:"open-app",app:app.key,label:"Apro "+app.name},
+      {action:"wait",seconds:2,label:"Aspetto che "+app.name+" sia pronto"},
+      {action:"type",text:m[2].trim(),target:app.key,label:"Scrivo il testo in "+app.name},
+      {action:"verify",expect:"In "+app.name+" si legge il testo appena scritto",label:"Verifico a schermo che il testo ci sia"},
+      {action:"done",summary:"Testo scritto in "+app.name+" e verificato a schermo."}]);
+  }
+  if(/^(guarda|osserva|dimmi cosa vedi|cosa c e sullo schermo|cosa vedi sullo schermo)/.test(cn)){
+    return agentValidatePlan([
+      {action:"observe",label:"Guardo finestre aperte e finestra attiva"},
+      {action:"verify",expect:"Descrivi cosa si vede sullo schermo: finestra attiva, contenuto principale, eventuali avvisi",label:"Leggo lo schermo"},
+      {action:"done",summary:"Schermo osservato."}]);
+  }
+  return null;
+}
+async function agentObserveInfo(){
+  const data=await pcBridgeCommand("observe",{},25000);
+  return (data&&data.info)||{};
+}
+function agentObserveText(info){
+  if(!info)return "Osservazione non disponibile.";
+  const wins=Array.isArray(info.windows)?info.windows:(info.windows?[info.windows]:[]);
+  return "Finestra attiva: "+(info.foreground||"nessuna")+". Finestre aperte: "+
+    (wins.map(w=>w.title+" ("+w.proc+")").join(" | ")||"nessuna")+
+    ". Schermo "+(info.screenWidth||"?")+"x"+(info.screenHeight||"?")+".";
+}
+async function agentScreenshot(){
+  const data=await pcBridgeCommand("screenshot-data",{},25000);
+  const info=(data&&data.info)||{};
+  if(!info.image)throw new Error("screenshot non arrivato dal ponte (pacchetto Windows da aggiornare: «scarica barra Windows»)");
+  return info;
+}
+async function agentVisionAsk(question){
+  const shot=await agentScreenshot();
+  if(/password|login|accedi|banca|bank|pin|codice di verifica|otp/i.test(shot.foreground||""))
+    throw new Error("finestra sensibile in primo piano («"+shot.foreground+"»): screenshot NON mandato a Groq");
+  const out=await groqVision(shot.image,question);
+  return {shot:shot,text:out};
+}
+async function agentVisionLocate(desc){
+  const r=await agentVisionAsk("In questa schermata di Windows trova l'elemento: «"+desc+
+    "». Rispondi SOLO con JSON {\"x\":numero 0-1000,\"y\":numero 0-1000} con le coordinate del centro dell'elemento (0,0 in alto a sinistra, 1000,1000 in basso a destra). Se non lo vedi rispondi {\"x\":-1,\"y\":-1}.");
+  const m=r.text.match(/\{[^}]*\}/);
+  if(!m)throw new Error("vista: risposta non leggibile per «"+desc+"»");
+  const j=JSON.parse(m[0]);
+  if(!(j.x>=0&&j.y>=0))throw new Error("non vedo «"+desc+"» sullo schermo");
+  return {x:Math.min(1000,j.x),y:Math.min(1000,j.y)};
+}
+async function agentGroqPlan(goal,context){
+  const sys="Sei il pianificatore agente di Jarvis sul computer Windows di Cristian. "+
+    "Trasformi un obiettivo in un piano di passi eseguibili dal ponte locale. "+
+    "Rispondi SOLO con JSON valido: {\"steps\":[{\"action\":\"...\",\"label\":\"passo in italiano breve\",...campi}]}. "+
+    "Azioni permesse: open-app{app: chiave tra blocco note,word,excel,powerpoint,chrome,edge,firefox,esplora file,terminale,vs code,spotify,telegram,outlook,teams,discord,calcolatrice,paint,impostazioni}, "+
+    "open-url{url https}, open-folder{path}, focus{target}, type{text,target,enter}, key{keys: solo ^a ^c ^v ^x ^z ^s ^f ^p {ENTER} {TAB} {ESC} {BACKSPACE} {DELETE} {HOME} {END} {PGUP} {PGDN} frecce F1-F12}, "+
+    "click-text{text: testo o pulsante visibile da cliccare}, click{x,y 0-1000}, scroll{amount}, wait{seconds}, "+
+    "observe{}, verify{expect: cosa deve vedersi a schermo}, search-files{query}, search-and-open{query}, "+
+    "list-folder{path}, read-file{path}, write-file{path,content,append,overwrite}, create-folder{path}, "+
+    "copy-file{from,to}, move-file{from,to}, recycle-file{path}, open-file{path}, clipboard{}, screenshot{}, "+
+    "organize-folder{path}, ask{question}, done{summary}. "+
+    "Percorsi file: relativi alla cartella utente, es. Documents\\\\tema.txt, Downloads, Desktop\\\\foto.jpg. "+
+    "Regole dure: MAI digitare password, PIN o codici di verifica (usa ask per farli mettere a Cristian); "+
+    "MAI script o comandi liberi; cancellazioni solo recycle-file; overwrite solo se l'obiettivo lo chiede; "+
+    "niente autofatture (parcheggiate per scelta di Cristian); preferisci tastiera e operazioni su file ai clic; "+
+    "usa click-text solo per elementi davvero visibili; dopo aperture e invii metti wait e verify; "+
+    "se manca un dato essenziale usa ask come primo passo; massimo 18 passi; chiudi con done. "+
+    (agentVisionOn()?"La vista dello schermo è attiva: verify e click-text funzionano."
+      :"La vista dello schermo è SPENTA: niente verify e niente click-text, usa tastiera e file.");
+  const user="Obiettivo di Cristian: "+goal+
+    (context?"\n\nContesto vero adesso:\n"+context:"")+
+    (agentProcedures.length?"\n\nProcedure già imparate (riusa lo schema se calza): "+
+      agentProcedures.slice(0,8).map(p=>p.goal).join("; "):"");
+  const out=await groqOnce([{role:"system",content:sys},{role:"user",content:user}],2200);
+  const m=out.match(/\{[\s\S]*\}/);
+  if(!m)throw new Error("piano non leggibile");
+  return agentValidatePlan(JSON.parse(m[0]));
+}
+const AGENT_EXT_GROUPS=[
+  ["Immagini",[".jpg",".jpeg",".png",".gif",".webp",".bmp",".svg",".heic"]],
+  ["Documenti",[".pdf",".doc",".docx",".txt",".md",".odt",".rtf",".xls",".xlsx",".csv",".ppt",".pptx"]],
+  ["Video",[".mp4",".mov",".mkv",".avi",".webm"]],
+  ["Audio",[".mp3",".wav",".ogg",".m4a",".flac"]],
+  ["Archivi",[".zip",".rar",".7z",".tar",".gz"]],
+  ["Programmi",[".exe",".msi"]]];
+async function agentOrganizeFolder(path){
+  const data=await pcBridgeCommand("list-folder",{path:path});
+  const info=(data&&data.info)||{items:[]};
+  const files=(info.items||[]).filter(i=>!i.dir);
+  if(!files.length)return "Nessun file da organizzare in "+(info.folder||path)+": già in ordine.";
+  const groups={};
+  files.forEach(f=>{
+    let g="Altro";
+    for(const pair of AGENT_EXT_GROUPS)if(pair[1].indexOf(f.ext)>=0){g=pair[0];break;}
+    (groups[g]=groups[g]||[]).push(f);
+  });
+  let moved=0;const notes=[];
+  for(const g of Object.keys(groups)){
+    await pcBridgeCommand("create-folder",{path:path+"\\"+g});
+    for(const f of groups[g]){
+      if(agentStopFlag)throw new Error("fermato da Cristian");
+      try{
+        await pcBridgeCommand("move-file",{from:f.path,to:path+"\\"+g+"\\"+f.name});
+        moved++;
+      }catch(e){notes.push(f.name+" ("+e.message+")");}
+    }
+  }
+  return "Spostati "+moved+" file in "+Object.keys(groups).join(", ")+
+    (notes.length?". Non spostati: "+notes.slice(0,5).join("; "):".");
+}
+async function agentExecStep(mission,s){
+  const B=(action,payload)=>pcBridgeCommand(action,payload||{},25000);
+  switch(s.action){
+    case "open-app":{const app=pcResolveApp(s.app);
+      const d=await B("open-app",{app:app?app.key:s.app,exe:app?app.exe:"",target:app?app.key:s.app});
+      return (d&&d.message)||"App aperta.";}
+    case "open-url":{const d=await B("open-url",{url:s.url});return (d&&d.message)||"Sito aperto.";}
+    case "open-folder":{const d=await B("open-folder",{folder:s.path});return (d&&d.message)||"Cartella aperta.";}
+    case "focus":{const d=await B("focus-window",{target:s.target});return (d&&d.message)||"Finestra in primo piano.";}
+    case "type":{const d=await B("paste-text",{text:s.text,target:s.target||"attiva",enter:!!s.enter});
+      return (d&&d.message)||"Scritto.";}
+    case "key":{const d=await B("key",{keys:s.keys});return (d&&d.message)||"Tasto premuto.";}
+    case "click":{const d=await B("click",{x:s.x,y:s.y,button:s.button,double:!!s.double});
+      return (d&&d.message)||"Cliccato.";}
+    case "click-text":{
+      if(!agentVisionOn())throw new Error("vista schermo spenta: non posso cliccare «"+s.text+"» a vista");
+      const at=await agentVisionLocate(s.text);
+      const d=await B("click",{x:at.x,y:at.y,button:"left",double:!!s.double});
+      return "Cliccato «"+s.text+"» ("+at.x+","+at.y+"). "+((d&&d.message)||"");}
+    case "scroll":{const d=await B("scroll",{amount:s.amount});return (d&&d.message)||"Scorso.";}
+    case "wait":{let left=(s.seconds||2)*1000;
+      while(left>0){if(agentStopFlag)throw new Error("fermato da Cristian");
+        const chunk=Math.min(400,left);await new Promise(r=>setTimeout(r,chunk));left-=chunk;}
+      return "Aspettato "+(s.seconds||2)+" secondi.";}
+    case "observe":{const info=await agentObserveInfo();mission.lastObserve=agentObserveText(info);
+      return mission.lastObserve;}
+    case "verify":{
+      if(!agentVisionOn())return "Verifica a vista saltata: vista schermo spenta da te.";
+      const r=await agentVisionAsk("Guarda questa schermata di Windows. Domanda: è vero che «"+
+        s.expect+"»? Rispondi iniziando con SI oppure NO, poi una frase breve su cosa si vede davvero.");
+      mission.lastObserve=r.text;
+      if(/^\s*no\b/i.test(r.text))throw new Error("verifica fallita: "+r.text.slice(0,220));
+      return r.text.slice(0,300);}
+    case "search-files":{const d=await B("search-files",{query:s.query});
+      return (d&&d.message)||"Ricerca fatta.";}
+    case "search-and-open":{
+      const d=await B("search-files",{query:s.query});
+      const msg=(d&&d.message)||"";
+      const hit=msg.match(/[A-Za-z]:\\[^\s|]+/);
+      if(!hit)throw new Error("nessun file trovato per «"+s.query+"»");
+      const d2=await B("open-file",{path:hit[0].trim()});
+      return "Trovato e aperto: "+hit[0].trim()+". "+((d2&&d2.message)||"");}
+    case "list-folder":{const d=await B("list-folder",{path:s.path});
+      const info=(d&&d.info)||{items:[]};
+      return ((d&&d.message)||"")+" "+(info.items||[]).slice(0,15)
+        .map(i=>(i.dir?"["+i.name+"]":i.name)).join(", ");}
+    case "read-file":{const d=await B("read-file",{path:s.path});
+      const info=(d&&d.info)||{};
+      mission.context=(mission.context||"")+"\nContenuto di "+s.path+":\n"+
+        String(info.content||"").slice(0,3000);
+      return ((d&&d.message)||"Letto.")+" Prime righe: "+
+        String(info.content||"").slice(0,200).replace(/\s+/g," ");}
+    case "write-file":{const d=await B("write-file",{path:s.path,content:s.content||"",
+        append:!!s.append,overwrite:!!s.overwrite});
+      return (d&&d.message)||"File scritto.";}
+    case "create-folder":{const d=await B("create-folder",{path:s.path});
+      return (d&&d.message)||"Cartella pronta.";}
+    case "copy-file":{const d=await B("copy-file",{from:s.from,to:s.to});
+      return (d&&d.message)||"Copiato.";}
+    case "move-file":{const d=await B("move-file",{from:s.from,to:s.to});
+      return (d&&d.message)||"Spostato.";}
+    case "recycle-file":{const d=await B("recycle-file",{path:s.path});
+      return (d&&d.message)||"Nel Cestino.";}
+    case "open-file":{const d=await B("open-file",{path:s.path});
+      return (d&&d.message)||"Aperto.";}
+    case "clipboard":{const d=await B("clipboard-get",{});
+      const info=(d&&d.info)||{};
+      mission.context=(mission.context||"")+"\nAppunti: "+String(info.text||"").slice(0,1500);
+      return "Appunti: "+String(info.text||"").slice(0,200);}
+    case "screenshot":{const d=await B("screenshot",{});
+      return (d&&d.message)||"Screenshot salvato in Immagini.";}
+    case "organize-folder":return agentOrganizeFolder(s.path);
+    case "done":return s.summary||"Missione completata.";
+    default:throw new Error("azione non in elenco: "+s.action);
+  }
+}
+function agentSaveMission(mission){
+  agentMissions=agentMissions.filter(x=>x.id!==mission.id);
+  const copy=Object.assign({},mission);delete copy.context;delete copy.lastObserve;
+  agentMissions.push(copy);saveAgentMissions();
+}
+function agentProgress(mission,line){
+  setStatus("agente PC · "+line,"busy");
+  if(typeof islandAlert==="function")islandAlert("Agente PC: "+line);
+  if(agentBubble){
+    const done=mission.steps.filter(s=>s.status==="fatto").length;
+    agentBubble.textContent="🤖 Missione PC: «"+mission.goal+"»\n"+
+      mission.steps.map((s,i)=>(s.status==="fatto"?"✓ ":s.status==="in corso"?"▶ ":
+        s.status==="errore"?"✗ ":"· ")+(i+1)+". "+agentStepLabel(s)).join("\n")+
+      "\n"+line+" ("+done+"/"+mission.steps.length+")";
+    const log=$("log");if(log)log.scrollTop=log.scrollHeight;
+  }
+}
+async function agentFinish(mission,ok,detail){
+  mission.status=ok?"fatta":"non riuscita";mission.doneAt=Date.now();
+  mission.result=detail;agentSaveMission(mission);
+  agentRunning=null;agentBubble=null;readyStatus();
+  if(typeof logAction==="function")
+    logAction("agente","Missione PC "+mission.status+": «"+mission.goal+"» — "+detail.slice(0,160));
+  if(ok&&mission.steps.filter(s=>s.status==="fatto").length>=2){
+    const cleanSteps=mission.steps.filter(s=>s.status==="fatto")
+      .map(s=>{const c=Object.assign({},s);c.status="da fare";c.result="";c.approved=false;return c;});
+    agentProcedures=agentProcedures.filter(p=>norm(p.goal)!==norm(mission.goal));
+    agentProcedures.unshift({goal:mission.goal,steps:cleanSteps,at:Date.now(),
+      uses:(mission.fromProcedure?1:0)+1});
+    saveAgentProcedures();
+  }
+  notifyAlert("missione",ok?"Missione PC finita":"Missione PC non riuscita",
+    "Cristian, missione «"+mission.goal+"» "+(ok?"completata":"non riuscita")+": "+detail);
+  return reply((ok?"Missione completata, Cristian: «":"Missione non riuscita, Cristian: «")+
+    mission.goal+"».\n"+detail+
+    (ok?"\nProcedura imparata: la prossima volta la rifaccio da solo, verificando ogni passo."
+       :"\nDimmi «riprova missione» e ripianifico da capo, o «stato agente» per il dettaglio."),
+    [["MISSIONI PC",()=>submitText("Missioni pc")],
+     ["PROCEDURE",()=>submitText("Procedure pc")]],{speak:true});
+}
+async function agentRunMission(mission){
+  agentRunning=mission;agentStopFlag=false;
+  mission.status="in corso";agentSaveMission(mission);
+  if(!agentBubble)agentBubble=addMsg("jv","🤖 Missione PC: «"+mission.goal+"»");
+  agentProgress(mission,"parto");
+  while(true){
+    const idx=mission.steps.findIndex(s=>s.status==="da fare");
+    if(idx<0){
+      const last=mission.steps[mission.steps.length-1];
+      return agentFinish(mission,true,
+        (last&&last.action==="done"&&last.summary)||
+        mission.steps.filter(s=>s.result).slice(-2).map(s=>s.result).join(" ")||
+        "Tutti i passi eseguiti e verificati.");
+    }
+    const step=mission.steps[idx];
+    if(agentStopFlag){
+      step.status="da fare";mission.status="fermata";agentSaveMission(mission);
+      agentRunning=null;agentBubble=null;readyStatus();
+      return reply("Agente fermato, Cristian: missione «"+mission.goal+"» in pausa al passo "+
+        (idx+1)+". Dì «riprova missione» per ripartire, niente è stato toccato oltre i passi già fatti.");
+    }
+    if(agentStepSecret(step)&&!step.manualDone){
+      mission.status="in attesa di te";agentSaveMission(mission);agentRunning=null;
+      pending={type:"agentManual",missionId:mission.id,stepIndex:idx};
+      agentProgress(mission,"tocca a te: password o codice");
+      return reply("Mi fermo un attimo, Cristian: il passo «"+agentStepLabel(step)+
+        "» tocca una password o un codice, e quelli li metti solo tu, io non li digito e non li salvo.\n"+
+        "Mettilo tu nella finestra giusta, poi dimmi «fatto» e continuo la missione da solo. «Ferma agente» per annullare.",
+        [["FATTO, CONTINUA",()=>submitText("Fatto")],
+         ["FERMA AGENTE",()=>submitText("Ferma agente")]]);
+    }
+    if(step.action==="ask"&&!step.answered){
+      mission.status="in attesa di te";agentSaveMission(mission);agentRunning=null;
+      pending={type:"agentAsk",missionId:mission.id,stepIndex:idx};
+      agentProgress(mission,"mi serve un dato da te");
+      return reply("Per la missione «"+mission.goal+"» mi serve sapere, Cristian: "+
+        step.question+"\nRispondimi e continuo da solo.");
+    }
+    const risk=cfg.approvalMode==="mai"?null:agentStepRisk(step);
+    if(risk&&!step.approved){
+      mission.status="in attesa di approvazione";agentSaveMission(mission);agentRunning=null;
+      agentProgress(mission,"aspetto la tua approvazione");
+      const a={id:hubId(),at:Date.now(),
+        text:"Missione PC «"+mission.goal+"», passo "+(idx+1)+": "+agentStepLabel(step),
+        why:risk.why,level:risk.level,status:"in attesa",
+        action:{type:"agentStep",missionId:mission.id,stepIndex:idx}};
+      approvals.push(a);saveApprovals();
+      if(typeof logAction==="function")
+        logAction("approvazione","Agente PC chiede approvazione (rischio "+risk.level+"): «"+a.text+"»");
+      pending={type:"approval",id:a.id};
+      if(typeof islandSync==="function")islandSync();
+      return reply("Passo rischioso nella missione, Cristian, voglio il tuo sì prima:\n«"+
+        agentStepLabel(step)+"»\nRischio "+risk.level+": "+risk.why+
+        ".\nDì «approvo» e continuo da solo, «rifiuta» e salto il passo fermando la missione.",
+        [["APPROVA",()=>resolveApproval(a.id,true)],
+         ["RIFIUTA",()=>resolveApproval(a.id,false)]]);
+    }
+    step.status="in corso";agentSaveMission(mission);
+    agentProgress(mission,"passo "+(idx+1)+": "+agentStepLabel(step));
+    let result=null,err=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{result=await agentExecStep(mission,step);err=null;break;}
+      catch(e){err=e;
+        if(agentStopFlag)break;
+        if(attempt===0)await new Promise(r=>setTimeout(r,700));}
+    }
+    if(err){
+      step.status="errore";step.result=err.message;agentSaveMission(mission);
+      const canReplan=mission.replans<2&&groqKey()&&navigator.onLine&&!agentStopFlag;
+      if(canReplan){
+        mission.replans++;
+        agentProgress(mission,"passo fallito: ripianifico da solo ("+mission.replans+"/2)");
+        try{
+          let obs="";
+          try{obs=agentObserveText(await agentObserveInfo());}catch(e2){}
+          const context="Missione già in corso. Passi fatti: "+
+            mission.steps.filter(s=>s.status==="fatto").map(s=>agentStepLabel(s)).join("; ")+
+            ".\nPasso fallito: "+agentStepLabel(step)+" — errore: "+err.message+
+            ".\n"+obs+(mission.context||"")+
+            "\nRipianifica SOLO i passi restanti per finire l'obiettivo, evitando l'errore.";
+          const newSteps=await agentGroqPlan(mission.goal,context);
+          mission.steps=mission.steps.slice(0,idx).concat(newSteps);
+          agentSaveMission(mission);
+          agentProgress(mission,"nuovo piano pronto, continuo");
+          continue;
+        }catch(e2){/* ripianificazione fallita: chiudo onesto sotto */}
+      }
+      return agentFinish(mission,false,"Mi sono fermato al passo "+(idx+1)+" «"+
+        agentStepLabel(step)+"»: "+err.message+
+        (/non in elenco|endpoint sconosciuto/.test(err.message)?
+          " Il ponte sul PC è una versione vecchia: dì «scarica barra Windows» e reinstalla il pacchetto aggiornato.":""));
+    }
+    step.status="fatto";step.result=String(result||"").slice(0,400);
+    agentSaveMission(mission);
+    agentProgress(mission,"fatto: "+agentStepLabel(step));
+    if(step.action==="done")
+      return agentFinish(mission,true,step.summary||step.result||"Completata.");
+  }
+}
+async function agentResumeMission(missionId,ok){
+  const mission=agentMissions.find(x=>x.id===missionId)||agentRunning;
+  if(!mission)return reply("Quella missione non è più in attesa, Cristian.");
+  if(!ok){
+    mission.status="fermata";agentSaveMission(mission);
+    return reply("Va bene, Cristian: passo rifiutato, missione «"+mission.goal+
+      "» fermata senza toccare altro. «Riprova missione» se ci ripensi.");
+  }
+  const step=mission.steps.find(s=>s.status==="da fare");
+  if(step)step.approved=true;
+  agentBubble=null;
+  return agentRunMission(mission);
+}
+async function agentStartMission(goal,opts){
+  opts=opts||{};
+  if(agentRunning)
+    return reply("Sto già lavorando alla missione «"+agentRunning.goal+
+      "», Cristian. Dì «stato agente» per vederla o «ferma agente» per fermarla, poi partiamo con questa.");
+  let steps=null,source="";
+  const proc=opts.fresh?null:agentFindProcedure(goal);
+  if(proc){steps=agentValidatePlan(JSON.parse(JSON.stringify(proc.steps)));
+    source="procedura imparata";proc.uses=(proc.uses||0)+1;saveAgentProcedures();}
+  if(!steps)steps=agentLocalPlan(goal);
+  if(steps&&!source)source="piano locale";
+  let observeNote="";
+  try{observeNote=agentObserveText(await agentObserveInfo());}
+  catch(e){
+    const t=enqueuePcTask("Agente PC: "+goal,{});
+    const res=await flushPcQueue();
+    return reply("Missione presa, Cristian: «"+goal+"».\n"+
+      "Il ponte del PC non risponde adesso ("+e.message+"), quindi la metto in coda per il PC hub: "+
+      "appena il computer è acceso, il ponte gira e Jarvis sul PC è aperto, la esegue da solo passo passo e ti avvisa quando finisce. "+
+      "Se il pacchetto Windows è vecchio o manca, dì «scarica barra Windows».\n"+pcTaskReplyText(t,res,false),
+      [["CODA PC",()=>submitText("Coda pc")],
+       ["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t2,a)=>reply(t2,a))]],{speak:false});
+  }
+  if(!steps){
+    if(!groqKey())
+      return reply("Per pianificare da solo una missione nuova come «"+goal+
+        "» mi serve il cervello Groq, Cristian: metti la chiave in Impostazioni (resta solo su questo dispositivo). "+
+        "Intanto so già fare da solo, anche senza Groq: «agente pc: organizza Download», «crea cartella Scuola in Documenti», "+
+        "«cerca il file tema e aprilo», «apri Word e scrivi…».",[["IMPOSTAZIONI",()=>showSettings()]],{speak:false});
+    setStatus("agente PC · pianifico la missione…","busy");
+    try{steps=await agentGroqPlan(goal,observeNote);source="piano Groq";}
+    catch(e){
+      return reply("Non sono riuscito a pianificare «"+goal+"», Cristian ("+groqFriendly(e)+
+        "). Non improvviso passi a caso sul tuo computer: riprova tra poco o dimmelo in modo più semplice.",null,{speak:false});
+    }
+  }
+  const mission={id:hubId(),goal:goal,at:Date.now(),status:"pronta",steps:steps,
+    replans:0,source:source,fromProcedure:!!proc,context:"",result:""};
+  agentSaveMission(mission);
+  const needsVision=steps.some(x=>x.action==="verify"||x.action==="click-text");
+  if(needsVision&&cfg.agentVision!==false&&cfg.agentVisionConsent!==true){
+    mission.status="in attesa di te";agentSaveMission(mission);
+    pending={type:"agentVisionConsent",missionId:mission.id};
+    return reply(agentPlanText(goal,steps)+
+      "\nPrima di partire, una cosa sola, Cristian: per verificare i passi e cliccare gli elementi giusti leggo uno screenshot dello schermo e lo mando a Groq con la tua chiave, solo durante le missioni. "+
+      "Se in primo piano c'è una finestra di password, login o banca, non lo mando.\n"+
+      "Dì «consento» e parto (te lo chiedo una volta sola, «agente senza screenshot» per spegnerlo quando vuoi), oppure «senza screenshot» e lavoro solo con finestre, tastiera e file.",
+      [["CONSENTO, PARTI",()=>submitText("Consento")],
+       ["SENZA SCREENSHOT",()=>submitText("Senza screenshot")]],{speak:false});
+  }
+  reply(agentPlanText(goal,steps)+"\nParto da solo ("+source+"): osservo, agisco, verifico a schermo"+
+    (agentVisionOn()?"":" (vista schermo spenta)")+
+    ". «Ferma agente» per fermarmi, approvazione solo per i passi rischiosi.",null,{speak:false});
+  if(typeof logAction==="function")
+    logAction("agente","Missione PC avviata ("+source+"): «"+goal+"» ("+steps.length+" passi)");
+  return agentRunMission(mission);
+}
+function agentStatusText(){
+  const lines=[];
+  if(agentRunning){
+    const m=agentRunning;
+    lines.push("Agente PC al lavoro, Cristian: missione «"+m.goal+"» ("+m.source+").");
+    m.steps.forEach((s,i)=>lines.push((s.status==="fatto"?"✓ ":s.status==="in corso"?"▶ ":
+      s.status==="errore"?"✗ ":"· ")+(i+1)+". "+agentStepLabel(s)+
+      (s.result?" — "+s.result.slice(0,120):"")));
+    lines.push("«Ferma agente» per fermarmi.");
+  }else{
+    const last=agentMissions[agentMissions.length-1];
+    lines.push("Agente PC fermo, Cristian: nessuna missione in corso.");
+    if(last)lines.push("Ultima missione: «"+last.goal+"» — "+last.status+
+      (last.doneAt?" ("+fmtWhen(last.doneAt)+")":"")+
+      (last.result?". "+last.result.slice(0,160):""));
+    lines.push("Procedure imparate: "+agentProcedures.length+
+      ". Vista schermo per verifiche e clic: "+(agentVisionOn()?"attiva col tuo consenso":cfg.agentVision===false?"spenta da te":"da consentire alla prima missione")+
+      ". Ponte PC: "+bridgeState.msg+".");
+    lines.push("Dimmi un obiettivo: «agente pc: organizza Download», «sul pc fai tutto tu: prepara il documento…», «piano pc: …» per vedere solo il piano.");
+  }
+  return lines.join("\n");
+}
+function agentHelpText(){
+  return "Controllo totale del computer, Cristian: è il mio motore agente, generico per qualsiasi lavoro sul PC.\n"+
+  "• «Agente pc: <obiettivo>» oppure «sul pc fai tutto tu: <obiettivo>»: pianifico i passi, li eseguo dal ponte Windows, osservo finestre e schermo, verifico il risultato e se qualcosa va storto ripianifico da solo (fino a 2 volte).\n"+
+  "• Esempi veri: «agente pc: organizza Download per tipo», «agente pc: cerca il file del tema e aprilo», «agente pc: apri Word e scrivi la lettera…», «agente pc: crea cartella Scuola in Documenti», «agente pc: apri Chrome, cerca le date della rivoluzione francese e salva un riassunto in Documenti».\n"+
+  "• «Piano pc: <obiettivo>» mostra solo il piano, poi «esegui piano». «Stato agente», «ferma agente», «missioni pc», «procedure pc», «riprova missione».\n"+
+  "• Dal telefono la missione va in coda al PC hub: a PC spento resta in coda, appena il computer si accende la eseguo e ti avviso quando finisce.\n"+
+  "• Le missioni riuscite diventano procedure imparate: la volta dopo le rifaccio da solo senza ripensarle, verificando ogni passo.\n"+
+  "• Regole dure: approvazione tua per inviare, comprare, spostare, sovrascrivere e Cestino; password e codici li metti solo tu, io mi fermo e aspetto; file solo nella tua cartella utente; niente script liberi.\n"+
+  "• Autofatture: parcheggiate per scelta tua, non le faccio per ora. Il motore è generico: quando ti serviranno, dimmelo e le imposto come procedura.\n"+
+  "• Serve il pacchetto Windows aggiornato sul PC («scarica barra Windows»): ponte con token, azioni in elenco. Vista schermo solo col tuo consenso, chiesto una volta prima della prima missione che la usa: screenshot a Groq con la tua chiave solo durante le missioni, mai con password/login/banca in primo piano. «Agente senza screenshot» / «agente con screenshot» quando vuoi.";
+}
+
+async function agentHandle(text,n,dry,R,phase){
+  const core=coreText(text),cn=norm(core);let m;
+  /* risposte alle pause dell'agente: consenso vista, dato chiesto, password */
+  if(pending&&pending.type==="agentVisionConsent"){
+    const p=pending;
+    const mission=agentMissions.find(x=>x.id===p.missionId);
+    if(/^(consento|si|vai|ok|parti|con screenshot)$/.test(cn)){
+      pending=null;
+      if(dry)return R("Consenso registrato una volta sola: screenshot solo durante le missioni, mai con finestre di password/login/banca in primo piano, e parto con la missione.");
+      cfg.agentVisionConsent=true;cfg.agentVision=true;saveCfg();
+      if(!mission)return R("Consenso registrato, Cristian: vista schermo attiva per le missioni. Ridimmi l'obiettivo con «agente pc: …».");
+      reply("Consenso registrato, Cristian: parto con la missione «"+mission.goal+"». «Agente senza screenshot» per spegnere la vista quando vuoi.",null,{speak:false});
+      agentBubble=null;
+      return agentRunMission(mission);
+    }
+    if(/^(senza screenshot|no|niente screenshot)$/.test(cn)){
+      pending=null;
+      if(dry)return R("Niente screenshot: lavoro solo con finestre, tastiera e file, senza verifica visiva né clic a vista.");
+      cfg.agentVision=false;saveCfg();
+      if(!mission)return R("Va bene, Cristian: niente screenshot. L'agente lavora con finestre, tastiera e file.");
+      reply("Va bene, Cristian: niente screenshot. Parto con «"+mission.goal+"» usando finestre, tastiera e file; i passi di verifica visiva li salto.",null,{speak:false});
+      agentBubble=null;
+      return agentRunMission(mission);
+    }
+    if(/^(ferma agente|annulla|lascia perdere)$/.test(cn)){
+      pending=null;
+      if(mission){mission.status="fermata";agentSaveMission(mission);}
+      return R("Missione annullata, Cristian: niente toccato sul PC.");
+    }
+    return null;
+  }
+  if(pending&&pending.type==="agentAsk"){
+    if(/^(ferma agente|annulla|lascia perdere|stop)$/.test(cn)){
+      const mission=agentMissions.find(x=>x.id===pending.missionId);
+      pending=null;
+      if(mission){mission.status="fermata";agentSaveMission(mission);}
+      return R("Missione fermata, Cristian. Niente toccato oltre i passi già fatti.");
+    }
+    const p=pending;pending=null;
+    const mission=agentMissions.find(x=>x.id===p.missionId);
+    if(!mission)return R("Quella missione non la trovo più, Cristian: dimmela di nuovo con «agente pc: …».");
+    if(dry)return R("Ricevo il dato e continuo la missione «"+mission.goal+"» da solo, ripianificando i passi restanti.");
+    const step=mission.steps[p.stepIndex];
+    if(step){step.answered=true;step.status="fatto";step.result="Risposta di Cristian: "+core.slice(0,200);}
+    mission.context=(mission.context||"")+"\nRisposta di Cristian alla domanda «"+
+      (step?step.question:"")+"»: "+core;
+    if(groqKey()&&navigator.onLine){
+      try{
+        const rest=await agentGroqPlan(mission.goal,
+          "Passi già fatti: "+mission.steps.filter(s=>s.status==="fatto")
+            .map(s=>agentStepLabel(s)).join("; ")+"."+(mission.context||"")+
+          "\nPianifica SOLO i passi restanti.");
+        mission.steps=mission.steps.slice(0,p.stepIndex+1).concat(rest);
+      }catch(e){/* tengo i passi restanti già pianificati */}
+    }
+    agentSaveMission(mission);agentBubble=null;
+    return agentRunMission(mission);
+  }
+  if(pending&&pending.type==="agentManual"){
+    if(/^(fatto|fatto continua|continua|vai|ok|si|ho fatto)$/.test(cn)){
+      const p=pending;pending=null;
+      const mission=agentMissions.find(x=>x.id===p.missionId);
+      if(!mission)return R("Quella missione non la trovo più, Cristian.");
+      if(dry)return R("Continui tu con password o codice, poi riprendo la missione «"+mission.goal+"» da solo.");
+      const step=mission.steps[p.stepIndex];
+      if(step){step.manualDone=true;step.status="fatto";
+        step.result="Password/codice messo da Cristian, Jarvis non l'ha visto.";}
+      agentSaveMission(mission);agentBubble=null;
+      return agentRunMission(mission);
+    }
+    if(/^(ferma agente|annulla|lascia perdere|stop)$/.test(cn)){
+      const mission=agentMissions.find(x=>x.id===pending.missionId);
+      pending=null;
+      if(mission){mission.status="fermata";agentSaveMission(mission);}
+      return R("Missione fermata, Cristian.");
+    }
+    return null;
+  }
+  if(pending&&pending.type==="agentPlan"){
+    if(/^(esegui piano|fai il piano|esegui|vai|parti|fallo)$/.test(cn)){
+      const goal=pending.goal;pending=null;
+      if(dry)return R("Eseguo il piano per «"+goal+"» passo passo sul PC, con verifica a schermo e approvazioni per i passi rischiosi.");
+      if(!pcIsMode()){
+        const t=enqueuePcTask("Agente PC: "+goal,{});
+        const res=await flushPcQueue();
+        return R(pcTaskReplyText(t,res,false),[["CODA PC",()=>submitText("Coda pc")]]);
+      }
+      return agentStartMission(goal,{});
+    }
+    if(/^(annulla|lascia|no|ferma)$/.test(cn)){pending=null;
+      return R("Piano annullato, Cristian: non ho toccato niente sul PC.");}
+    pending=null;
+  }
+  /* autofatture: parcheggiate per scelta di Cristian, motore generico pronto */
+  if(/\bautofattur/.test(cn)&&
+     /(agente|fai|emetti|genera|crea|gestisci|occupati|computer|pc)/.test(cn)){
+    return R("Le autofatture le teniamo parcheggiate, Cristian, come hai detto tu: per ora non ti servono e non le faccio.\n"+
+      "Il motore però è quello giusto e generico: obiettivo, piano, azioni sul computer, verifica a schermo e correzione da solo. "+
+      "Quando ti serviranno davvero, dimmi «imposta le autofatture» e le costruiamo come procedura sul tuo caso vero, con la tua approvazione prima di ogni invio.\n"+
+      "Intanto dammi un altro obiettivo: «agente pc: organizza Download» o «sul pc fai tutto tu: …».",
+      [["COSA PUÒ FARE L'AGENTE",()=>submitText("Cosa può fare l'agente PC")]]);
+  }
+  if(/^(cosa puo fare l agente pc|agente pc aiuto|aiuto agente|controllo totale|controllo totale del computer|cosa sai fare sul computer|intelligenza sul pc)$/.test(cn))
+    return R(agentHelpText(),[["STATO AGENTE",()=>submitText("Stato agente")],
+      ["MISSIONI PC",()=>submitText("Missioni pc")]]);
+  if(/^(stato agente|agente stato|missione in corso|come va la missione|a che punto sei sul pc)$/.test(cn))
+    return R(agentStatusText(),[["MISSIONI PC",()=>submitText("Missioni pc")],
+      ["PROCEDURE PC",()=>submitText("Procedure pc")]]);
+  if(/^(ferma agente|stop agente|ferma la missione|annulla la missione)$/.test(cn)){
+    if(dry)return R("Fermo l'agente PC subito, tra un passo e l'altro: la missione resta in pausa e la riprendi con «riprova missione».");
+    if(agentRunning){agentStopFlag=true;
+      return R("Fermo l'agente, Cristian: si ferma appena finisce il passo in corso, senza toccare altro.");}
+    return R("Agente già fermo, Cristian: nessuna missione in corso. «Stato agente» per il dettaglio.");
+  }
+  if(/^(missioni pc|ultime missioni|le mie missioni|missioni agente)$/.test(cn)){
+    if(!agentMissions.length)
+      return R("Nessuna missione PC ancora, Cristian. La prima: «agente pc: organizza Download» oppure «sul pc fai tutto tu: …».");
+    return R("Missioni PC, Cristian:\n"+agentMissions.slice(-8).reverse().map(x=>
+      "• «"+x.goal+"» — "+x.status+(x.doneAt?" ("+fmtWhen(x.doneAt)+")":"")+
+      " · "+x.steps.filter(s=>s.status==="fatto").length+"/"+x.steps.length+" passi"+
+      (x.result?"\n  "+x.result.slice(0,140):"")).join("\n")+
+      "\n«Riprova missione» ripete l'ultima, «procedure pc» mostra quelle imparate.");
+  }
+  if(/^(procedure pc|procedure imparate|le mie procedure|procedure agente)$/.test(cn)){
+    if(!agentProcedures.length)
+      return R("Nessuna procedura imparata ancora, Cristian: quando una missione PC riesce, la salvo come procedura e la volta dopo la rifaccio da solo. Parti con «agente pc: organizza Download».");
+    return R("Procedure imparate sul PC, Cristian ("+agentProcedures.length+"):\n"+
+      agentProcedures.map((p,i)=>(i+1)+". «"+p.goal+"» — "+p.steps.length+
+        " passi, usata "+(p.uses||1)+" volte").join("\n")+
+      "\nRidimmela con parole simili e la eseguo da solo, verificando ogni passo. «Dimentica procedura 1» per cancellarla.");
+  }
+  if(m=cn.match(/^dimentica procedura (\d+)$/)){
+    const p=agentProcedures[+m[1]-1];
+    if(!p)return R("Non c'è una procedura numero "+m[1]+", Cristian. «Procedure pc» per l'elenco.");
+    if(!dry){agentProcedures.splice(+m[1]-1,1);saveAgentProcedures();}
+    return R("Procedura dimenticata, Cristian: «"+p.goal+"». La prossima volta la ripianifico da capo.");
+  }
+  if(/^(agente senza screenshot|agente senza vista|niente screenshot agente)$/.test(cn)){
+    if(!dry){cfg.agentVision=false;saveCfg();}
+    return R("Vista schermo dell'agente spenta, Cristian: niente screenshot mandati a Groq, lavoro solo con finestre, tastiera e file. Niente clic a vista e niente verifica visiva finché non dici «agente con screenshot».");
+  }
+  if(/^(agente con screenshot|agente con vista|screenshot agente si)$/.test(cn)){
+    if(!dry){cfg.agentVision=true;cfg.agentVisionConsent=true;saveCfg();}
+    return R("Vista schermo dell'agente attiva col tuo consenso, Cristian: leggo lo screenshot per verificare i passi e cliccare gli elementi giusti. Gli screenshot vanno a Groq con la tua chiave, solo durante le missioni, e mai con finestre di password, login o banca in primo piano.");
+  }
+  if(/^(riprova missione|ripeti ultima missione|rifai la missione)$/.test(cn)){
+    const last=agentMissions[agentMissions.length-1];
+    if(!last)return R("Nessuna missione da riprovare, Cristian. Dimmi un obiettivo: «agente pc: …».");
+    if(dry)return R("Riparto con la missione «"+last.goal+"» ripianificandola da capo sul PC.");
+    if(!pcIsMode()){
+      const t=enqueuePcTask("Agente PC: "+last.goal,{});
+      const res=await flushPcQueue();
+      return R(pcTaskReplyText(t,res,false),[["CODA PC",()=>submitText("Coda pc")]]);
+    }
+    return agentStartMission(last.goal,{fresh:true});
+  }
+  /* piano senza eseguire */
+  if(m=core.match(/^(?:piano pc|piano agente|mostrami il piano(?: pc)?)[:\s]+(.+)$/i)){
+    const goal=m[1].trim();
+    if(dry)return R("Pianifico «"+goal+"» in passi veri sul PC e te li mostro senza eseguire niente: poi «esegui piano» e parto da solo.");
+    let steps=agentLocalPlan(goal);
+    if(!steps){
+      const proc=agentFindProcedure(goal);
+      if(proc)steps=agentValidatePlan(JSON.parse(JSON.stringify(proc.steps)));
+    }
+    if(!steps){
+      if(!groqKey())return R("Per pianificare «"+goal+"» mi serve Groq, Cristian: chiave in Impostazioni. I piani locali (organizza cartella, crea cartella/file, cerca e apri file, apri app e scrivi) li faccio anche senza.",
+        [["IMPOSTAZIONI",()=>showSettings()]]);
+      setStatus("agente PC · pianifico…","busy");
+      try{
+        let obs="";try{obs=agentObserveText(await agentObserveInfo());}catch(e){}
+        steps=await agentGroqPlan(goal,obs);
+      }catch(e){return R("Piano non riuscito, Cristian ("+groqFriendly(e)+"): non improvviso sul tuo computer.");}
+      finally{readyStatus();}
+    }
+    pending={type:"agentPlan",goal:goal};
+    return R(agentPlanText(goal,steps)+"\nNon ho eseguito niente. Dì «esegui piano» e parto da solo, «annulla» e resta tutto com'è.",
+      [["ESEGUI PIANO",()=>submitText("Esegui piano")],
+       ["ANNULLA",()=>submitText("Annulla")]]);
+  }
+  /* obiettivo esplicito all'agente */
+  let goal=null;
+  if(m=core.match(/^(?:agente pc|missione pc|controllo totale|agente)[:\s]+(.+)$/i))goal=m[1].trim();
+  else if(m=core.match(/^(?:sul pc|nel pc|sul computer|al computer)[:\s]+(?:fai tutto tu|occupati tu|arrangiati tu|pensaci tu)[:\s]*(.+)$/i))goal=m[1].trim();
+  else if(m=core.match(/^(?:fai tutto tu|occupati tu|pensaci tu|arrangiati tu)\s+(?:sul pc|nel pc|sul computer)[:\s]*(.+)$/i))goal=m[1].trim();
+  if(goal){
+    goal=goal.replace(/^(di|a)\s+/i,"").trim();
+    if(!goal)return R(agentHelpText());
+    if(dry)return R("Missione agente PC: «"+goal+"». Pianifico i passi (procedura imparata, piano locale o Groq), li eseguo dal ponte Windows osservando finestre e schermo, verifico ogni risultato e se un passo fallisce ripianifico da solo fino a 2 volte. Approvazione tua solo per inviare, comprare, spostare, sovrascrivere e Cestino; password e codici li metti tu. Dal telefono la missione va in coda al PC hub e parte appena il computer è acceso e raggiungibile.");
+    if(!pcIsMode()){
+      const gate=riskOf(goal);
+      if(gate&&cfg.approvalMode!=="mai"){
+        const a={id:hubId(),at:Date.now(),text:"Missione PC da telefono: «"+goal+"»",
+          why:gate.why,level:gate.level,status:"in attesa",
+          action:{type:"pcTask",text:"Agente PC: "+goal}};
+        approvals.push(a);saveApprovals();pending={type:"approval",id:a.id};
+        return R("Missione con un passo rischioso, Cristian: «"+goal+"»\nRischio "+gate.level+": "+gate.why+
+          ".\nDì «approvo» e la mando in coda al PC hub, «rifiuta» e non parte niente.",
+          [["APPROVA",()=>resolveApproval(a.id,true)],
+           ["RIFIUTA",()=>resolveApproval(a.id,false)]]);
+      }
+      const t=enqueuePcTask("Agente PC: "+goal,{});
+      const res=await flushPcQueue();
+      return R("Missione presa, Cristian: «"+goal+"». La esegue Jarvis sul computer, passo passo con verifica a schermo, e ti avviso quando finisce.\n"+
+        pcTaskReplyText(t,res,false),
+        [["CODA PC",()=>submitText("Coda pc")],
+         ["STATO AGENTE",()=>submitText("Stato agente")]]);
+    }
+    return agentStartMission(goal,{});
+  }
+  /* fase implicita: sul PC, obiettivo complesso non gestito dai comandi singoli */
+  if(phase==="fallback"&&pcIsMode()&&pcMode()==="comando"){
+    let g=core.replace(/^(?:sul pc|nel pc|sul computer)[:\s]+/i,"").trim();
+    const gn=norm(g);
+    const complexGoal=g.length>=18&&
+      !/(piano di studio|verifica|interrogazione|flashcard|compiti|briefing|routine|poesia|racconto|serata di studio)/.test(gn)&&
+      /^(organizza|ordina|sistema|riordina|prepara|compila|crea|scarica|trasforma|converti|rinomina|sposta|cerca|apri|fai|metti a posto)\b/.test(gn)&&
+      /( e poi | poi | e salvalo| e salva| e invialo| e invia| tutti | tutte | ogni | per tipo| in documenti| in download| sul desktop| e aprilo| e scrivi| con scritto)/.test(" "+gn+" ");
+    if(complexGoal){
+      if(dry)return R("Questo è un obiettivo da agente PC, Cristian: «"+g+"». Lo pianifico in passi, li eseguo dal ponte Windows verificando a schermo e ripianificando se serve, con approvazione solo per i passi rischiosi.");
+      return agentStartMission(g,{});
+    }
+  }
+  return null;
+}
+
 async function newHandle(text,n,dry,R){
   const p0=await p0Handle(text,n,dry,R);if(p0!==null&&p0!==undefined)return p0;
+  const ag=await agentHandle(text,n,dry,R,"explicit");if(ag!==null&&ag!==undefined)return ag;
   const hub=await hubHandle(text,n,dry,R);if(hub!==null&&hub!==undefined)return hub;
   const isl=islandHandle(text,n,dry,R);if(isl!==null&&isl!==undefined)return isl;
+  const agf=await agentHandle(text,n,dry,R,"fallback");if(agf!==null&&agf!==undefined)return agf;
   const pc=await pcHandle(text,n,dry,R);if(pc!==null&&pc!==undefined)return pc;
   const bo=await boostHandle(text,n,dry,R);if(bo!==null&&bo!==undefined)return bo;
   const skc=await skillCommandHandle(text,n,dry,R);if(skc!==null&&skc!==undefined)return skc;
@@ -10618,7 +11728,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• da computer Windows: barra flottante in alto, «modalità PC», modi «Comando / Detta / Scrivi», «inizia dettatura» e «fine dettatura», «in Word scrivi…», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «apri Download», «quando dico studio, apri Word», «comandi PC», «stato offline», «scarica barra Windows» per barra sempre sopra le finestre e ponte locale\n• telefono: tocca la Dynamic Island in alto per ascolto, timer, promemoria e azioni · «dynamic island» · «apri/chiudi dynamic island» · «nascondi/mostra dynamic island»\n• hub: «sul PC apri Word» da ovunque (coda compiti PC: a PC spento restano in coda finché si accende), «coda pc», «esegui coda pc ora», «cancella compito 1», «quando il pc si accende apri Word», «avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami», «prova chiamata» (vera telefonata solo col numero VoIP), «approvazioni» e «approva 1» per i passi rischiosi, «cerca una farmacia vicino a me» con distanze vere, «dove si trova…», «salva luogo: palestra a…», «i miei luoghi», «ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000», «cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo approvazione\n• scuola Argo/DidUP sola lettura: «scuola» (riquadro compiti/verifiche/voti/orario/bacheca), «aggiorna Argo» (snapshot dal PC hub, solo novità), «bacheca», «collega Argo» (credenziali solo sul PC, mai qui)\n• briefing e controllo: «briefing mattina», «briefing sera», «briefing mattina alle 7» / «briefing sera alle 21» (opt-in, finché resto aperto), «niente briefing automatici», «centro approvazioni», «registro azioni», «cosa hai fatto»\n• memoria modificabile: «cosa sai di me», «apri memoria», «modifica memoria 2: …»\n• piano studio 25/5: «piano di studio 25/5», «inizia il primo blocco», «blocco fatto», «salta blocco»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• da computer Windows: barra flottante in alto, «modalità PC», modi «Comando / Detta / Scrivi», «inizia dettatura» e «fine dettatura», «in Word scrivi…», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «apri Download», «quando dico studio, apri Word», «comandi PC», «stato offline», «scarica barra Windows» per barra sempre sopra le finestre e ponte locale\n• telefono: tocca la Dynamic Island in alto per ascolto, timer, promemoria e azioni · «dynamic island» · «apri/chiudi dynamic island» · «nascondi/mostra dynamic island»\n• hub: «sul PC apri Word» da ovunque (coda compiti PC: a PC spento restano in coda finché si accende), «coda pc», «esegui coda pc ora», «cancella compito 1», «quando il pc si accende apri Word», «avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami», «prova chiamata» (vera telefonata solo col numero VoIP), «approvazioni» e «approva 1» per i passi rischiosi, «cerca una farmacia vicino a me» con distanze vere, «dove si trova…», «salva luogo: palestra a…», «i miei luoghi», «ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000», «cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo approvazione\n• scuola Argo/DidUP sola lettura: «scuola» (riquadro compiti/verifiche/voti/orario/bacheca), «aggiorna Argo» (snapshot dal PC hub, solo novità), «bacheca», «collega Argo» (credenziali solo sul PC, mai qui)\n• briefing e controllo: «briefing mattina», «briefing sera», «briefing mattina alle 7» / «briefing sera alle 21» (opt-in, finché resto aperto), «niente briefing automatici», «centro approvazioni», «registro azioni», «cosa hai fatto»\n• memoria modificabile: «cosa sai di me», «apri memoria», «modifica memoria 2: …»\n• piano studio 25/5: «piano di studio 25/5», «inizia il primo blocco», «blocco fatto», «salta blocco»\n• agente PC controllo totale: «agente pc: organizza Download», «sul pc fai tutto tu: …», «piano pc: …» ed «esegui piano», «stato agente», «ferma agente», «missioni pc», «procedure pc», «riprova missione», «cosa può fare l'agente PC» — pianifico, eseguo sul computer dal ponte Windows, verifico a schermo e ripianifico da solo; dal telefono la missione va in coda al PC hub; autofatture parcheggiate per scelta tua\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
@@ -11527,6 +12637,8 @@ function dataSnapshot(){
     pcQueue:(typeof pcQueue!=="undefined"?pcQueue:[]),
     approvals:(typeof approvals!=="undefined"?approvals:[]),
     actionLog:(typeof actionLog!=="undefined"?actionLog:[]),
+    agentMissions:(typeof agentMissions!=="undefined"?agentMissions:[]),
+    agentProcedures:(typeof agentProcedures!=="undefined"?agentProcedures:[]),
     foodLog:(typeof foodLog!=="undefined"?foodLog:[]),
     learnedFoods:(typeof learnedFoods!=="undefined"?learnedFoods:{}),
     savedPlaces:(typeof savedPlaces!=="undefined"?savedPlaces:{})});
@@ -11541,6 +12653,8 @@ function dataRestore(json){
   if(Array.isArray(j.pcMemory))pcMemory=j.pcMemory;
   if(Array.isArray(j.pcQueue))pcQueue=j.pcQueue;
   if(Array.isArray(j.approvals))approvals=j.approvals;
+  if(Array.isArray(j.agentMissions))agentMissions=j.agentMissions;
+  if(Array.isArray(j.agentProcedures))agentProcedures=j.agentProcedures;
   if(Array.isArray(j.actionLog))actionLog=j.actionLog;
   if(Array.isArray(j.foodLog))foodLog=j.foodLog;
   if(j.learnedFoods&&typeof j.learnedFoods==="object")learnedFoods=j.learnedFoods;
@@ -11581,7 +12695,7 @@ async function handle(raw,opts){
   }
   /* comandi multipli: «nota: latte e poi ricordami tra 10 minuti di uscire» */
   const parts=text.split(/\s+e poi\s+|\s*;\s+/i).map(s=>s.trim()).filter(Boolean);
-  if(parts.length>1&&parts.slice(1).every(p=>MULTI_START.test(norm(p)))){
+  if(parts.length>1&&!/^(agente pc|missione pc|piano pc|controllo totale|sul pc fai tutto tu|fai tutto tu sul pc)\b/i.test(text)&&parts.slice(1).every(p=>MULTI_START.test(norm(p)))){
     const before=dry?null:dataSnapshot();
     const wasVoice=cfg.voice;
     if(!dry)cfg.voice=false;
@@ -11875,6 +12989,10 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
   p0:{argo:function(){return argoState();},actionLog:function(){return actionLog;},
     schoolText:schoolPanelText,applyArgo:applyArgoSnapshot,
     briefingSchedule:briefingScheduleText},
+  agent:{missions:function(){return agentMissions;},procedures:function(){return agentProcedures;},
+    running:function(){return agentRunning?agentRunning.goal:null;},
+    localPlan:agentLocalPlan,validatePlan:agentValidatePlan,stepRisk:agentStepRisk,
+    status:agentStatusText,help:agentHelpText},
   hub:{queue:function(){return pcQueue;},approvals:function(){return approvals;},
     food:function(){return foodLog;},places:function(){return savedPlaces;},
     notify:function(){return{mode:cfg.notifyMode,voip:voipState.msg,log:notifyLog};},
@@ -11977,7 +13095,10 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
       "Centro approvazioni","Registro azioni","Cosa hai fatto","Cancella registro azioni",
       "Apri memoria","Modifica memoria 1: preferisce studiare la sera",
       "Piano di studio 25/5","Piano di studio di storia","Inizia il primo blocco",
-      "Blocco fatto","Salta blocco"];
+      "Blocco fatto","Salta blocco","Cosa può fare l'agente PC","Stato agente","Missioni pc","Procedure pc",
+      "Agente pc: organizza Download","Sul pc fai tutto tu: crea cartella Scuola in Documenti",
+      "Piano pc: organizza la cartella Download per tipo","Agente pc: fai le autofatture",
+      "Ferma agente","Agente senza screenshot","Agente con screenshot","Riprova missione"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
