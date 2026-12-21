@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-21-disegno-in-aria">
-<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta.">
+<meta name="jarvis-build" content="2026-12-21-tutto-piu-potente">
+<meta name="description" content="Jarvis: assistente giornaliero di Cristian, ogni funzione al massimo vero sul link. Voce, Groq con memoria personale, studio, settimana malleabile, promemoria anche ricorrenti, liste, note, traduttore, calcoli, meteo, ricerche su Google e accessi diretti ad app e login ufficiali in silenzio, Spotify, bot Telegram, camera con air writing (disegno in aria col dito), posizione, condividi e copia, mappe e navigazione, messaggi preparati, calendario .ics scaricabile, diagnosi onesta, annulla/ripeti su ogni dato, comandi multipli, ricerca ovunque, analisi voti e simulazioni, allenamento matematica, abitudini/sonno/studio registrati, domani in sintesi e riepilogo settimana.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -356,6 +356,7 @@ const TRUTH=
 "• gestisco la tua settimana in modo malleabile: mi aggiorni giorno per giorno e un cambio vale solo per quel giorno; un orario diventa fisso solo quando dici tu «fisso». Gli esempi che mi fai sono esempi: non li inserisco come tuoi orari. Imparo quanto ci metti a fare le attività e, se prima di un impegno non ci stai coi tempi, ti avviso e faccio da solo quello che posso (ricerche, note, promemoria) mentre sei impegnato\n"+
 "• aiuto studio da primo superiore: «piano di studio», «spiegami semplice…», «interrogami su…» una domanda alla volta con correzione e punteggio salvato, «riassumi: …», compiti passo passo, schema e flashcard salvate con ripasso a scadenza («ripasso flashcard»); traduttore, calcoli e conversioni, liste («aggiungi … alla lista della spesa»), nota vocale trascritta e riordinata, timer e pomodoro, «cosa devo fare oggi/domani», promemoria legati alla settimana («ricordami prima di… di…»), meteo di oggi e domani, briefing solo quando me lo chiedi tu\n"+
 "• scuola e vita quotidiana, salvati solo su questo telefono: voti e medie per materia («ho preso 7 in matematica», «le mie medie», «quanto devo prendere per avere 6 in…»), verifiche e interrogazioni in programma con avviso la sera prima, compiti per domani, orario scolastico e zaino, spese/paghetta/saldo, acqua bevuta, sonno a cicli, fusi orari, cambio valuta BCE vero, respirazione guidata a voce\n"+
+"• affidabilità su tutto: ogni cambio ai dati si annulla con «annulla ultima azione» (e si rifà), comandi multipli con «e poi», «cerca ovunque: …» in tutti i tuoi dati, analisi voti con materia debole/forte e andamento, simulazioni di media senza salvare, allenamento di matematica corretto da me con punteggio, registro studio/abitudini/sonno/umore, date importanti, obiettivo di risparmio, «domani in sintesi» e «riepilogo della settimana» dai tuoi dati veri\n"+
 "• Spotify: «metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l'app Spotify sul telefono (link ufficiale https, iOS apre l'app da solo senza chiedere consenso; sito se l'app non c'è) e la tua playlist «La nostra playlist». Play, pausa e salta brano da qui richiedono il collegamento del tuo account Spotify: finché non c'è, te lo apro pronto e premi play lì, senza fingere il controllo\n"+
 "• ricerche e accessi senza schermate e senza annunci: se mi chiedi di cercare informazioni vado su Google, se mi chiedi un sito o un'app apro direttamente l'app sul telefono (ripiego sul sito se non c'è) o l'accesso ufficiale con «accedi a…» — decido io dalla frase intera e agisco in silenzio, nessun tasto browser. Accedi tu sul sito ufficiale: nessuna password vista o salvata da me. Gli accessi autonomi veri li farà il PC hub quando ci sarà e sarà collegato\n"+
 "• memoria personale vera, su questo telefono: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…». La uso nelle risposte e con Groq, e la cancelli quando vuoi\n"+
@@ -1362,7 +1363,7 @@ function systemPrompt(){
   "A «tutto bene?» rispondi come in una conversazione vera: una sola domanda di rimando, mai due domande di fila, mai la stessa formula ripetuta. "+
   ((convo.hisMood&&(Date.now()-convo.moodAt)<180*60000)?
     "Cristian ti ha detto "+agoText(convo.moodAt)+" che "+convo.moodDetail+": tienine conto e non chiedergli come sta come se non lo sapessi. ":"")+
-  studyPromptContext()+schoolPromptContext()+(here?"Cristian è in "+here.name.toLowerCase()+". ":"")+
+  studyPromptContext()+schoolPromptContext()+(typeof boostPromptContext==="function"?boostPromptContext():"")+(here?"Cristian è in "+here.name.toLowerCase()+". ":"")+
   (facts?"Memoria personale di Cristian, salvata da lui su questo telefono: usala quando serve per rispondere a tono (preferenze, nomi, cose dette), senza recitarla tutta e senza inventarne altre:\n"+facts:"");
 }
 /* Modelli Groq attuali self-serve: gpt-oss-120b principale, gpt-oss-20b
@@ -1803,7 +1804,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-21-disegno-in-aria";
+const BUILD_MARK="2026-12-21-tutto-piu-potente";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -1900,6 +1901,7 @@ async function briefing(kind,dry){
   if(dueCards&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"))
     lines.push("Flashcard da ripassare: "+dueCards+". Dì «ripasso flashcard» e te le chiedo una alla volta.");
   schoolBriefLines(kind).forEach(l=>lines.push(l));
+  if(typeof boostBriefLines==="function")boostBriefLines(kind).forEach(l=>lines.push(l));
   const planToday=studyPlanToday();
   if(planToday&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="esco")){
     const leftItems=planToday.items.filter(x=>!x.done);
@@ -2915,6 +2917,8 @@ function showLinks(){
       if(j.scuola&&typeof j.scuola==="object"){scuola=j.scuola;ensureScuola();saveScuola();}
       if(Array.isArray(j.soldi)){soldi=j.soldi;saveSoldi();}
       if(j.acqua&&typeof j.acqua==="object"){acqua=j.acqua;saveAcqua();}
+      if(Array.isArray(j.skills)){skills=j.skills;saveSkills();}
+      if(j.boost&&typeof j.boost==="object"){boost=j.boost;ensureBoost();saveBoost();}
       if(j.city){cfg.city=j.city;saveCfg();}
       if(j.prefs&&typeof j.prefs==="object"){
         if(j.prefs.city)cfg.city=String(j.prefs.city);
@@ -4591,6 +4595,7 @@ function diagnosisText(){
   "Studio: piano di studio, "+study.flashcards.length+" flashcard salvate ("+due+" da ripassare), interrogazioni con punteggio salvato"+
   (ls?" (ultimo: "+ls+")":"")+".\n"+
   schoolDiagText()+".\n"+
+  "Affidabilità: ogni cambio ai dati si può annullare («annulla ultima azione», «rifai ultima azione»), comandi multipli con «e poi», ricerca in tutto Jarvis («cerca ovunque: …»), allenamento matematica con correzione, registro studio/abitudini/sonno, analisi voti e simulazioni, riepilogo settimana e domani in sintesi.\n"+
   "Ponti veri pronti: condividi/copia (testo, note, liste, settimana, posizione), navigazione Maps, SMS ed email preparati, calendario .ics scaricabile, QR, password sicura, cronometro, concentrazione a cicli"+(cfg.focusMin?" ("+cfg.focusMin+" minuti salvati)":"")+".\n"+
   "Dati tuoi su questo telefono: "+notes.length+" note, "+Object.keys(lists).filter(k=>lists[k].length).length+" liste, "+
   upcomingReminders().length+" promemoria attivi, "+timers.filter(t=>t.at>Date.now()).length+" timer attivi, "+
@@ -4683,6 +4688,7 @@ function calendarEvents(){
       if(cancelled)return;
       const at=new Date(d),p=e.time.split(":");at.setHours(+p[0],+p[1]||0,0,0);
       if(at.getTime()>now-3600000)out.push({title:e.title,at:at.getTime(),dur:e.dur||60,desc:"Orario fisso detto da Cristian in Jarvis"});});}
+  if(typeof boostCalendarEvents==="function")boostCalendarEvents().forEach(e=>out.push(e));
   return out.sort((a,b)=>a.at-b.at);
 }
 function buildICS(events){
@@ -4701,9 +4707,10 @@ function downloadICS(events,label,dry,R){
   return R("Calendario scaricato, Cristian: "+events.length+" eventi ("+label+") con avviso 15 minuti prima. Aprendo il file .ics il telefono li importa nel Calendario: da lì l'avviso arriva anche a Jarvis chiuso.");
 }
 function exportDataObj(){
+  cfg.lastExportAt=Date.now();saveCfg();
   return{app:"Jarvis di Cristian",exportedAt:new Date().toISOString(),
     notes:notes,memory:memory,contacts:contacts,reminders:reminders,objectives:objectives,
-    casa:casa,week:week,lists:lists,study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,
+    casa:casa,week:week,lists:lists,study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,boost:(typeof boost!=="undefined"?boost:null),
     prefs:{city:cfg.city||"",home:cfg.home||"",rate:cfg.rate||1.02,vol:cfg.vol==null?1:cfg.vol,
       voice:cfg.voice!==false,device:cfg.device||"",bargeIn:cfg.bargeIn!==false,
       focusMin:cfg.focusMin||0,focusSessions:cfg.focusSessions||0}};
@@ -4714,7 +4721,7 @@ function startFocus(min,cycles,dry,R){
     " minuti con pause da 5, io in silenzio, statistiche salvate. Le notifiche le comanda iOS: da una pagina non le blocco e non fingo.");
   let left=cycles;
   const run=()=>{setTimer(min*60,"concentrazione",false);
-    const id=setTimeout(()=>{cfg.focusMin=(cfg.focusMin||0)+min;cfg.focusSessions=(cfg.focusSessions||0)+1;saveCfg();left--;
+    const id=setTimeout(()=>{cfg.focusMin=(cfg.focusMin||0)+min;cfg.focusSessions=(cfg.focusSessions||0)+1;saveCfg();if(typeof boost!=="undefined"){ensureBoost();boost.studyLog.push({min:min,subj:"concentrazione",at:Date.now()});saveBoost();}left--;
       if(left>0){beep();reply("Sessione finita, Cristian. Pausa di 5 minuti, poi la prossima: restano "+left+
         ". Concentrazione totale salvata: "+cfg.focusMin+" minuti.",
         [["PAUSA E RIPARTI",()=>{setTimer(5*60,"pausa",false);setTimeout(run,5*60000);}],
@@ -5824,7 +5831,627 @@ async function lifeHandle(text,n,dry,R){
   return null;
 }
 
+
+/* ===== TUTTO PIÙ POTENTE: affidabilità + scuola + vita quotidiana =====
+   Grafica e funzionamenti fermi. Qui sopra tutto il resto, senza togliere
+   niente: annulla/ripeti per ogni azione che cambia i dati, comandi
+   multipli con «e poi», ricerca in tutto Jarvis, analisi voti e
+   simulazioni, allenamento di matematica con correzione vera, registro
+   studio/abitudini/sonno/umore/passi, date importanti, obiettivo di
+   risparmio, confronto prezzi al chilo, riepilogo settimana, domani in
+   sintesi, formule, strumenti di testo. Dati solo su questo telefono,
+   partono vuoti: niente esempi seminati come dati di Cristian. */
+let boost=LS.get("jarvis_boost",null);
+function ensureBoost(){
+  if(!boost||typeof boost!=="object")boost={};
+  ["studyLog","moodLog","sleepLog","stepsLog","dates"].forEach(k=>{
+    if(!Array.isArray(boost[k]))boost[k]=[];});
+  if(!boost.habits||typeof boost.habits!=="object"||Array.isArray(boost.habits))boost.habits={};
+  if(boost.moneyGoal!==null&&typeof boost.moneyGoal!=="object")boost.moneyGoal=null;
+  return boost;
+}
+ensureBoost();
+const saveBoost=()=>{ensureBoost();LS.set("jarvis_boost",boost);};
+let undoStack=[],redoStack=[];
+const BOOST_NUM={zero:0,uno:1,una:1,un:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,
+  undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,diciassette:17,diciotto:18,diciannove:19,
+  venti:20,venticinque:25,trenta:30,quaranta:40,cinquanta:50,sessanta:60,novanta:90};
+function wordNum(s){s=norm(s);if(/^\d+(?:[.,]\d+)?$/.test(s))return parseFloat(s.replace(",","."));
+  return s in BOOST_NUM?BOOST_NUM[s]:null;}
+const saldoNow=()=>soldi.reduce((a,x)=>a+x.amt,0);
+function streakDays(isoList){
+  const set={};isoList.forEach(d=>set[d]=1);
+  let d=new Date(),streak=0;
+  if(!set[isoDay(d)])d=addDays(d,-1);
+  while(set[isoDay(d)]){streak++;d=addDays(d,-1);}
+  return streak;
+}
+function lastDaysSum(log,days,field){
+  const from=Date.now()-days*86400000;
+  return log.filter(x=>x.at>=from).reduce((a,x)=>a+(x[field]||0),0);
+}
+function boostBriefLines(kind){
+  ensureBoost();const lines=[];
+  if(kind==="briefing"||kind==="buongiorno"||kind==="rientro"){
+    const dueHabits=Object.keys(boost.habits).filter(k=>
+      boost.habits[k].days.indexOf(isoDay(new Date()))<0);
+    if(dueHabits.length)lines.push("Abitudini di oggi ancora da fare: "+
+      dueHabits.map(k=>boost.habits[k].name).join(", ")+".");
+    const wkMin=lastDaysSum(boost.studyLog,7,"min");
+    if(wkMin)lines.push("Studio registrato negli ultimi 7 giorni: "+wkMin+
+      " minuti. «Quanto ho studiato questa settimana» per il dettaglio.");
+  }
+  if(kind==="buonanotte"||kind==="briefing"){
+    const soon=boost.dates.map(x=>{
+      const now=new Date();now.setHours(0,0,0,0);
+      let d=new Date(now.getFullYear(),x.month,x.day);
+      if(d<now)d=new Date(now.getFullYear()+1,x.month,x.day);
+      return{name:x.name,days:Math.round((d-now)/86400000)};})
+      .filter(x=>x.days<=14).sort((a,b)=>a.days-b.days);
+    if(soon.length)lines.push("Date importanti vicine: "+
+      soon.map(x=>x.name+" tra "+x.days+" giorn"+(x.days===1?"o":"i")).join("; ")+".");
+  }
+  return lines;
+}
+function boostCalendarEvents(){
+  ensureBoost();const out=[],now=new Date();now.setHours(0,0,0,0);
+  boost.dates.forEach(x=>{
+    let d=new Date(now.getFullYear(),x.month,x.day,9,0,0,0);
+    if(d<now)d=new Date(now.getFullYear()+1,x.month,x.day,9,0,0,0);
+    out.push({title:x.name,at:d.getTime(),dur:60,desc:"Data importante segnata in Jarvis"});});
+  ensureScuola();
+  upcomingTests().forEach(x=>{
+    const d=dayFromIso(x.date);d.setHours(8,0,0,0);
+    out.push({title:capFirst(x.kind)+" di "+capFirst(x.subj)+(x.topic?" su "+x.topic:""),
+      at:d.getTime(),dur:60,desc:"Verifica/interrogazione segnata in Jarvis"});});
+  homeworkDue().forEach(x=>{
+    const d=dayFromIso(x.due);d.setHours(7,30,0,0);
+    if(d.getTime()>Date.now()-3600000)
+      out.push({title:"Compiti di "+capFirst(x.subj)+(x.text?": "+x.text:""),
+        at:d.getTime(),dur:30,desc:"Compiti segnati in Jarvis"});});
+  return out;
+}
+function boostPromptContext(){
+  ensureBoost();let s="";
+  const wkMin=lastDaysSum(boost.studyLog,7,"min");
+  if(wkMin)s+="Studio registrato da Cristian negli ultimi 7 giorni: "+wkMin+" minuti. ";
+  const hab=Object.keys(boost.habits);
+  if(hab.length)s+="Abitudini che sta seguendo: "+hab.map(k=>boost.habits[k].name).join(", ")+". ";
+  if(boost.moneyGoal)s+="Obiettivo di risparmio: "+fmtEuro(boost.moneyGoal.amt)+
+    " per "+boost.moneyGoal.what+" (saldo attuale "+fmtEuro(saldoNow())+"). ";
+  return s;
+}
+const FORMULAS=[
+  [/area (del|di un) cerchio|cerchio.*area/,"Area del cerchio = π × r². Circonferenza = 2 × π × r."],
+  [/area (del|di un) triangolo|triangolo.*area/,"Area del triangolo = (base × altezza) / 2."],
+  [/area (del|di un) rettangolo|rettangolo.*area/,"Area del rettangolo = base × altezza. Perimetro = 2 × (base + altezza)."],
+  [/area (del|di un) quadrato|quadrato.*area/,"Area del quadrato = lato × lato. Perimetro = 4 × lato. Diagonale = lato × √2."],
+  [/area (del|di un) trapezio|trapezio.*area/,"Area del trapezio = ((base maggiore + base minore) × altezza) / 2."],
+  [/area (del|di un) rombo|rombo.*area/,"Area del rombo = (diagonale maggiore × diagonale minore) / 2."],
+  [/volume (del|di un) cubo|cubo.*volume/,"Volume del cubo = lato³. Superficie totale = 6 × lato²."],
+  [/volume (del|di un) parallelepipedo|parallelepipedo.*volume/,"Volume del parallelepipedo = lunghezza × larghezza × altezza."],
+  [/volume (del|di un) cilindro|cilindro.*volume/,"Volume del cilindro = π × r² × altezza."],
+  [/volume (della|di una) sfera|sfera.*volume/,"Volume della sfera = (4/3) × π × r³. Superficie = 4 × π × r²."],
+  [/pitagora/,"Teorema di Pitagora: ipotenusa² = cateto₁² + cateto₂². Quindi ipotenusa = √(cateto₁² + cateto₂²)."],
+  [/velocita|velocità/,"Velocità = spazio / tempo. Spazio = velocità × tempo. Tempo = spazio / velocità."],
+  [/densita|densità/,"Densità = massa / volume."],
+  [/interesse semplice/,"Interesse semplice = capitale × tasso × tempo / 100 (tasso in %, tempo in anni)."],
+  [/interesse composto/,"Interesse composto: montante = capitale × (1 + tasso/100)^anni."],
+  [/percentuale|percento/,"Percentuale: parte = totale × percentuale / 100. Percentuale = parte / totale × 100."],
+  [/probabilita|probabilità/,"Probabilità = casi favorevoli / casi possibili."],
+  [/equazione (della|di una) retta|retta.*equazione/,"Equazione della retta: y = m x + q, dove m è la pendenza e q l'intercetta sull'asse y."],
+  [/media aritmetica|^formula della media|formula media/,"Media aritmetica = somma dei valori / numero dei valori."],
+  [/sconto/,"Prezzo scontato = prezzo × (1 − sconto/100). Risparmio = prezzo × sconto/100."]];
+function mathQuestion(kind){
+  const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const types=kind==="tabelline"?["tab"]:["tab","perc","frac","eq","pow","area","half"];
+  const t=types[Math.floor(Math.random()*types.length)];
+  if(t==="tab"){const a=rnd(3,12),b=rnd(3,12);
+    return{q:"Quanto fa "+a+" × "+b+"?",a:a*b,ex:a+" × "+b+" = "+(a*b)+"."};}
+  if(t==="perc"){const p=[10,20,25,30,40,50,75][rnd(0,6)],v=rnd(2,20)*10;
+    return{q:"Quanto è il "+p+"% di "+v+"?",a:p*v/100,ex:p+"% di "+v+" = "+v+" × "+p+"/100 = "+fmtNum(p*v/100)+"."};}
+  if(t==="frac"){const d=[2,3,4,5,6,8,10][rnd(0,6)],num=rnd(1,d-1),v=d*rnd(2,15);
+    return{q:"Quanto sono i "+num+"/"+d+" di "+v+"?",a:num/d*v,
+      ex:v+" / "+d+" = "+fmtNum(v/d)+", per "+num+" fa "+fmtNum(num/d*v)+"."};}
+  if(t==="eq"){const x=rnd(2,15),a=rnd(2,9),b=rnd(1,20);
+    return{q:"Risolvi: "+a+"x + "+b+" = "+(a*x+b)+". Quanto vale x?",a:x,
+      ex:a+"x = "+(a*x+b)+" − "+b+" = "+(a*x)+", quindi x = "+x+"."};}
+  if(t==="pow"){const a=rnd(2,12);
+    return{q:"Quanto fa "+a+"² ( "+a+" alla seconda )?",a:a*a,ex:a+" × "+a+" = "+(a*a)+"."};}
+  if(t==="area"){const b=rnd(3,20),h=rnd(3,15);
+    return{q:"Un rettangolo ha base "+b+" cm e altezza "+h+" cm. Area in cm²?",a:b*h,
+      ex:"Area = base × altezza = "+b+" × "+h+" = "+(b*h)+" cm²."};}
+  const v=rnd(3,40)*2;
+  return{q:"Quanto fa la metà di "+v+" più "+rnd(2,9)+"?",a:0,ex:"",_half:v};
+}
+function nextMath(p,dry,R,pre){
+  let mq=mathQuestion(p.kind);
+  if(mq._half){const add=parseInt(mq.q.match(/più (\d+)/)[1],10);
+    mq={q:mq.q,a:mq._half/2+add,ex:"Metà di "+mq._half+" = "+(mq._half/2)+", più "+add+" = "+(mq._half/2+add)+"."};}
+  if(!dry)pending={type:"mathquiz",kind:p.kind,answer:mq.a,explain:mq.ex,
+    asked:p.asked||0,score:p.score||0};
+  return R((pre||"")+"Allenamento di matematica, Cristian ("+(p.score||0)+" giuste su "+
+    (p.asked||0)+").\n"+mq.q+"\nRispondi col numero. «Basta allenamento» per fermarti.");
+}
+function parseDateFull(tn){
+  let m=tn.match(/(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?:\s+(\d{4}))?/);
+  if(m)return new Date(m[3]?+m[3]:new Date().getFullYear(),MONTH_NAMES[m[2]],+m[1]);
+  m=tn.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+  if(m)return new Date(m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):new Date().getFullYear(),+m[2]-1,+m[1]);
+  return null;
+}
+async function boostHandle(text,n,dry,R){
+  ensureBoost();ensureScuola();
+  const t=stripPolite(text),tn=norm(t);let m;
+  /* allenamento matematica in corso: la risposta è un numero */
+  if(pending&&pending.type==="mathquiz"){
+    const p=pending;
+    if(/^(basta|stop|fine|fermati|silenzio|basta allenamento|chiudi allenamento)\b/.test(tn)){
+      pending=null;
+      if(!dry&&p.asked>0){ensureStudy();
+        study.scores.push({kind:"allenamento matematica",score:p.score,asked:p.asked,at:Date.now()});
+        saveStudy();}
+      return R("Allenamento chiuso, Cristian: "+p.score+" giuste su "+p.asked+
+        (p.asked?" ("+Math.round(p.score/p.asked*100)+"%)":"")+
+        ". Punteggio salvato con gli altri di studio.");
+    }
+    const val=wordNum(tn.replace(/^x\s*=\s*/,"").replace(/\s*(cm2|cm|euro|%)$/,""));
+    if(val!==null&&tn.split(" ").length<=4){
+      const ok=Math.abs(val-p.answer)<0.011;
+      return nextMath({kind:p.kind,asked:p.asked+1,score:p.score+(ok?1:0)},dry,R,
+        (ok?"Giusto, Cristian. ":"Non è "+fmtNum(val)+": "+p.explain+" ")+"\n");
+    }
+    if(/^(non lo so|non so|boh|passo|aiuto|dimmi tu)$/.test(tn))
+      return nextMath({kind:p.kind,asked:p.asked+1,score:p.score},dry,R,
+        "Te lo dico io: "+p.explain+"\n");
+    pending=null; /* comando vero: esco dall'allenamento e lo eseguo */
+  }
+  if(/^(allenamento (di )?matematica|esercizi di matematica|quiz di matematica|allenami in matematica|fammi (degli )?esercizi di matematica)$/.test(tn))
+    return nextMath({kind:"misto",asked:0,score:0},dry,R,"");
+  if(/^(allenamento tabelline|tabelline allenamento|quiz tabelline|ripasso tabelline)$/.test(tn))
+    return nextMath({kind:"tabelline",asked:0,score:0},dry,R,"");
+  if(m=tn.match(/^formula\s+(?:dell|della|del|di|per)?\s*(.+)$/)||
+       tn.match(/^(?:qual e|qual è) la formula\s+(?:dell|della|del|di)?\s*(.+)$/)){
+    const hit=FORMULAS.find(f=>f[0].test(m[1])||f[0].test(tn));
+    if(hit)return R(hit[1]+" Dì «allenamento matematica» e te la faccio usare subito.");
+    return null;
+  }
+  /* ricerca in tutto Jarvis */
+  if(m=t.match(/^cerca\s+ovunque\s*[:]\s*(.+)$/i)||t.match(/^dove\s+ho\s+segnato\s+(.+?)\??$/i)||
+       t.match(/^cerca\s+in\s+tutto\s+jarvis\s*[:]\s*(.+)$/i)){
+    const q=norm(m[1]),hits=[];
+    const add=(where,s)=>{if(norm(s).indexOf(q)>=0)hits.push(where+": "+s);};
+    notes.forEach((x,i)=>add("Nota "+(i+1),x.t));
+    memory.forEach(x=>add("Memoria",x.t));
+    Object.keys(lists).forEach(k=>lists[k].forEach(x=>add("Lista "+k,(x.done?"[fatto] ":"")+x.t)));
+    upcomingReminders().forEach(r=>add("Promemoria",r.t+" — "+fmtWhen(r.at)));
+    week.tasks.filter(x=>!x.done).forEach(x=>add("Attività",x.title));
+    week.events.filter(e=>e.fixed).forEach(e=>add("Orario fisso",e.title+" "+fmtDays(e.days)+" "+e.time));
+    scuola.tests.filter(x=>!x.done).forEach(x=>add("Scuola",testLine(x)));
+    scuola.homework.filter(x=>!x.done).forEach(x=>add("Compiti",capFirst(x.subj)+(x.text?": "+x.text:"")));
+    ensureStudy();study.flashcards.forEach(c=>add("Flashcard",c.q));
+    boost.dates.forEach(x=>add("Data importante",x.name));
+    Object.keys(contacts).forEach(k=>add("Contatto",capFirst(k)));
+    return R(hits.length?("Ho cercato ovunque in Jarvis, Cristian. Trovato "+hits.length+
+      " per «"+m[1].trim()+"»:\n"+hits.slice(0,15).map(h=>"• "+h).join("\n")+
+      (hits.length>15?"\n…e altri "+(hits.length-15)+".":""))
+      :"Ho cercato in note, memoria, liste, promemoria, settimana, scuola, flashcard, date e contatti: niente con «"+
+      m[1].trim()+"», Cristian. Non me lo invento.");
+  }
+  /* liste: più cose in una frase sola */
+  if(m=t.match(/^(?:aggiungi|metti|segna)\s+(.+?)\s+(?:alla|nella|in)\s+lista(?:\s+(?:della|del|di|dei|delle))?\s*(.*?)\s*$/i)&&
+     /,|\be\b/.test(m[1])){
+    const name=listName(m[2]||"spesa");
+    const items=m[1].split(/\s*,\s*|\s+e\s+/).map(s=>s.trim()).filter(Boolean);
+    if(items.length>1){
+      if(!dry){lists[name]=lists[name]||[];
+        items.forEach(item=>{if(!lists[name].some(x=>norm(x.t)===norm(item)&&!x.done))
+          lists[name].push({t:item,done:false});});
+        saveLists();}
+      return R("Segnate "+items.length+" cose in lista "+name+", Cristian: "+
+        items.join(", ")+". Ora sono "+((lists[name]||[]).filter(x=>!x.done).length||items.length)+" da fare.");
+    }
+  }
+  /* promemoria e timer come li dici davvero */
+  if(m=tn.match(/^ricordami tra (mezz ora|un ora|una ora|(\d+|zero|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|quindici|venti|venticinque|trenta|quaranta|cinquanta|sessanta|novanta) (minuti|minuto|ore|ora)) (?:di )?(.+)$/)){
+    const mins=m[1]==="mezz ora"?30:(m[1]==="un ora"||m[1]==="una ora")?60:
+      (wordNum(m[2])||0)*((m[3]==="ore"||m[3]==="ora")?60:1);
+    if(mins>0)return R(addReminder(m[4].trim(),Date.now()+mins*60000,dry));
+  }
+  if(m=tn.match(/^ricordami (domani mattina|domani pomeriggio|domani sera|stasera|questa sera|domattina)(?: alle (\d{1,2})(?:[:.](\d{2}))?)? (?:di )?(.+)$/)){
+    const when=m[1],d=new Date();
+    if(when.indexOf("domani")===0||when==="domattina")d.setDate(d.getDate()+1);
+    const defH=when.indexOf("mattina")>=0||when==="domattina"?8:when.indexOf("pomeriggio")>=0?15:20;
+    d.setHours(m[2]?+m[2]:defH,+(m[3]||0),0,0);
+    if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);
+    return R(addReminder(m[4].trim(),d.getTime(),dry));
+  }
+  if(m=tn.match(/^timer (mezz ora|un ora|una ora|(\d+|zero|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|quindici|venti|venticinque|trenta|quaranta|cinquanta|sessanta|novanta) (minuti|minuto|secondi|secondo|ore|ora))(?: per| di)?\s*(.*)$/)){
+    const sec=m[1]==="mezz ora"?1800:(m[1]==="un ora"||m[1]==="una ora")?3600:
+      (wordNum(m[2])||0)*(m[3].indexOf("second")===0?1:(m[3]==="ore"||m[3]==="ora")?3600:60);
+    if(sec>0)return R(setTimer(sec,(m[4]||"").trim(),dry));
+  }
+  /* contatti: elenco e cancellazione veri */
+  if(/^(i miei contatti|contatti salvati|che numeri hai|numeri salvati)$/.test(tn)){
+    const ks=Object.keys(contacts);
+    return R(ks.length?("Numeri salvati solo su questo telefono, Cristian: "+
+      ks.map(k=>capFirst(k)).join(", ")+". «Chiama "+ks[0]+"» e chiamo subito; «cancella contatto "+
+      ks[0]+"» per toglierlo.")
+      :"Nessun numero salvato, Cristian. Dì «chiama mamma» e dimmi il numero una volta: resta solo su questo telefono.");
+  }
+  if(m=t.match(/^cancella\s+(?:il\s+)?contatto\s+(.+)$/i)){
+    const k=norm(m[1]);
+    if(!contacts[k])return R("Non ho un contatto «"+m[1].trim()+"», Cristian.");
+    if(!dry){delete contacts[k];saveContacts();}
+    return R("Contatto cancellato: "+m[1].trim()+". Il numero non è più su questo telefono in Jarvis.");
+  }
+  if(m=t.match(/^(?:fissa|pinna)\s+(?:la\s+)?nota\s+(\d+)$/i)){
+    const x=notes[+m[1]-1];
+    if(!x)return R("Non c'è una nota numero "+m[1]+", Cristian.");
+    if(!dry){x.pinned=true;saveNotes();}
+    return R("Nota fissata in cima, Cristian: «"+x.t+"». «Note fissate» per rivederle.");
+  }
+  if(/^(note fissate|le note fissate)$/.test(tn)){
+    const p=notes.filter(x=>x.pinned);
+    return R(p.length?("Note fissate:\n"+p.map(x=>"• "+x.t).join("\n"))
+      :"Nessuna nota fissata, Cristian. «Fissa nota 1» e la tengo in cima.");
+  }
+  /* registro studio vero */
+  if(m=tn.match(/^ho studiato (\d+) minuti(?: di (.+))?$/)||
+       tn.match(/^ho studiato (.+?) per (\d+) minuti$/)){
+    const min=+(m[2]&&/^\d+$/.test(m[2])?m[2]:m[1]);
+    const subj=cleanSubj((/^\d+$/.test(m[1])?(m[2]||"studio"):m[1])||"studio");
+    if(!dry){boost.studyLog.push({min:min,subj:subj,at:Date.now()});
+      boost.studyLog=boost.studyLog.slice(-400);saveBoost();}
+    const wk=lastDaysSum(boost.studyLog,7,"min")+(dry?min:0);
+    return R("Registrati "+min+" minuti di studio"+(subj!=="studio"?" di "+subj:"")+
+      ", Cristian. Ultimi 7 giorni: "+wk+" minuti. Serie: "+
+      streakDays(boost.studyLog.map(x=>isoDay(new Date(x.at))))+" giorn"+
+      (streakDays(boost.studyLog.map(x=>isoDay(new Date(x.at))))===1?"o":"i")+" di fila con studio registrato.");
+  }
+  if(/^(quanto ho studiato( questa settimana| oggi)?|studio di questa settimana|minuti di studio)$/.test(tn)){
+    const today=boost.studyLog.filter(x=>isoDay(new Date(x.at))===isoDay(new Date()))
+      .reduce((a,x)=>a+x.min,0);
+    const wk=lastDaysSum(boost.studyLog,7,"min");
+    const by={};boost.studyLog.filter(x=>x.at>=Date.now()-7*86400000)
+      .forEach(x=>{by[x.subj]=(by[x.subj]||0)+x.min;});
+    const det=Object.keys(by).sort((a,b)=>by[b]-by[a])
+      .map(k=>capFirst(k)+" "+by[k]+" min").join(", ");
+    return R(wk||today?("Studio registrato, Cristian: oggi "+today+" minuti, ultimi 7 giorni "+
+      wk+" minuti"+(det?" ("+det+")":"")+". Serie: "+
+      streakDays(boost.studyLog.map(x=>isoDay(new Date(x.at))))+" giorni di fila. "+
+      "Dì «ho studiato 40 minuti di storia» e registro anche quelli fuori dai pomodori.")
+      :"Nessuno studio registrato ancora, Cristian. I pomodori li registro da solo; fuori da quelli dì «ho studiato 40 minuti di storia».");
+  }
+  /* abitudini con serie vera */
+  if(m=t.match(/^(?:nuova abitudine|aggiungi abitudine|abitudine)\s*[:]\s*(.+)$/i)){
+    const name=m[1].trim(),k=norm(name);
+    if(!dry){if(!boost.habits[k])boost.habits[k]={name:name,days:[]};saveBoost();}
+    return R("Abitudine segnata: «"+name+"». Ogni giorno che la fai dì «ho fatto l'abitudine "+
+      name+"» e tengo io la serie.");
+  }
+  if(m=t.match(/^(?:ho fatto|segna|fatta)\s+(?:l\s+)?abitudine\s+(.+)$/i)||
+       t.match(/^abitudine\s+(.+?)\s+fatta$/i)){
+    const k=Object.keys(boost.habits).find(x=>x===norm(m[1])||
+      x.indexOf(norm(m[1]))>=0||norm(m[1]).indexOf(x)>=0);
+    if(!k)return R("Non ho un'abitudine «"+m[1].trim()+"», Cristian. Dì «nuova abitudine: "+
+      m[1].trim()+"» e comincio a seguirla.");
+    const today=isoDay(new Date());
+    if(!dry&&boost.habits[k].days.indexOf(today)<0){
+      boost.habits[k].days.push(today);saveBoost();}
+    const st=streakDays(boost.habits[k].days);
+    return R("Fatta: «"+boost.habits[k].name+"». Serie: "+st+" giorn"+(st===1?"o":"i")+
+      " di fila, "+boost.habits[k].days.length+" giorni in totale. Continua così, Cristian.");
+  }
+  if(/^(le mie abitudini|abitudini|come vanno le abitudini)$/.test(tn)){
+    const ks=Object.keys(boost.habits);
+    if(!ks.length)return R("Nessuna abitudine seguita, Cristian. Dì «nuova abitudine: leggere 10 minuti» e tengo io la serie giorno per giorno.");
+    return R("Le tue abitudini, Cristian:\n"+ks.map(k=>{
+      const h=boost.habits[k],done=h.days.indexOf(isoDay(new Date()))>=0;
+      return "• "+h.name+": serie "+streakDays(h.days)+" giorni, "+
+        (done?"fatta oggi":"ancora da fare oggi")+" ("+h.days.length+" in totale)";}).join("\n"));
+  }
+  if(m=t.match(/^cancella\s+(?:l\s+)?abitudine\s+(.+)$/i)){
+    const k=Object.keys(boost.habits).find(x=>x.indexOf(norm(m[1]))>=0);
+    if(!k)return R("Non ho un'abitudine «"+m[1].trim()+"», Cristian.");
+    const name=boost.habits[k].name;
+    if(!dry){delete boost.habits[k];saveBoost();}
+    return R("Abitudine cancellata: «"+name+"», con la sua serie.");
+  }
+  /* umore, sonno, passi: registro tuo, medie vere */
+  if(m=tn.match(/^(?:oggi (?:mi sento|sto)|umore|mi sento) (\d{1,2})(?: su 10|\/10)?$/)){
+    const v=Math.max(1,Math.min(10,+m[1]));
+    if(!dry){boost.moodLog.push({v:v,at:Date.now()});boost.moodLog=boost.moodLog.slice(-200);saveBoost();}
+    const wk=boost.moodLog.filter(x=>x.at>=Date.now()-7*86400000);
+    const avg=wk.length?wk.reduce((a,x)=>a+x.v,0)/wk.length:v;
+    return R("Segnato, Cristian: oggi "+v+"/10. Media degli ultimi 7 giorni: "+
+      fmtNum(avg)+"/10 su "+wk.length+" registrazion"+(wk.length===1?"e":"i")+
+      ". Resta solo su questo telefono.");
+  }
+  if(m=tn.match(/^ho dormito (\d+(?:[.,]\d+)?) ore(?: e mezz[ao])?$/)){
+    let h=parseFloat(m[1].replace(",","."));
+    if(/mezz/.test(tn)&&h===Math.floor(h))h+=0.5;
+    if(!dry){boost.sleepLog.push({h:h,at:Date.now()});boost.sleepLog=boost.sleepLog.slice(-200);saveBoost();}
+    const wk=boost.sleepLog.filter(x=>x.at>=Date.now()-7*86400000);
+    const avg=wk.length?wk.reduce((a,x)=>a+x.h,0)/wk.length:h;
+    return R("Sonno registrato: "+fmtNum(h)+" ore, Cristian. Media ultimi 7 giorni: "+
+      fmtNum(avg)+" ore a notte"+(avg<7.5?". Sei sotto: stasera prova ad andare a letto prima, domani rendi di più a scuola.":
+      avg>=8?". Buon ritmo: continua così.":". Vicino al giusto: mezz'ora in più aiuterebbe.")+
+      " «A che ora devo andare a dormire se mi sveglio alle 7» per i cicli.");
+  }
+  if(/^(quanto ho dormito|sonno di questa settimana|media del sonno)$/.test(tn)){
+    const wk=boost.sleepLog.filter(x=>x.at>=Date.now()-7*86400000);
+    if(!wk.length)return R("Nessun sonno registrato, Cristian. Dì «ho dormito 7 ore e mezza» al mattino e tengo io la media vera.");
+    return R("Sonno ultimi 7 giorni, Cristian: media "+
+      fmtNum(wk.reduce((a,x)=>a+x.h,0)/wk.length)+" ore a notte su "+wk.length+
+      " notti registrate (ultima: "+fmtNum(wk[wk.length-1].h)+" ore).");
+  }
+  if(m=tn.match(/^ho fatto (\d[\d. ]*) passi$/)){
+    const v=parseInt(m[1].replace(/[.\s]/g,""),10);
+    if(!dry){boost.stepsLog.push({v:v,at:Date.now()});boost.stepsLog=boost.stepsLog.slice(-200);saveBoost();}
+    const wk=boost.stepsLog.filter(x=>x.at>=Date.now()-7*86400000);
+    return R("Passi registrati: "+v.toLocaleString("it-IT")+", Cristian. Media ultimi 7 giorni: "+
+      Math.round(wk.reduce((a,x)=>a+x.v,0)/Math.max(1,wk.length)).toLocaleString("it-IT")+" al giorno.");
+  }
+  /* date importanti e conto alla rovescia tuo */
+  if(m=t.match(/^(?:segna|aggiungi|nuova)\s+data\s+importante\s*[:]\s*(.+?)\s+(?:il\s+)?(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)$/i)){
+    const name=m[1].trim();
+    if(!dry){boost.dates=boost.dates.filter(x=>norm(x.name)!==norm(name));
+      boost.dates.push({name:name,day:+m[2],month:MONTH_NAMES[norm(m[3])]});saveBoost();}
+    return R("Data importante segnata: "+name+", il "+m[2]+" "+m[3].toLowerCase()+
+      " ogni anno. La metto nel briefing quando si avvicina e nel calendario .ics.");
+  }
+  if(/^(le mie date importanti|date importanti)$/.test(tn)){
+    if(!boost.dates.length)return R("Nessuna data importante segnata, Cristian. Dì «segna data importante: compleanno di mamma il 15 marzo».");
+    const now=new Date();now.setHours(0,0,0,0);
+    return R("Date importanti, Cristian:\n"+boost.dates.map(x=>{
+      let d=new Date(now.getFullYear(),x.month,x.day);
+      if(d<now)d=new Date(now.getFullYear()+1,x.month,x.day);
+      const days=Math.round((d-now)/86400000);
+      return "• "+x.name+": "+d.toLocaleDateString("it-IT",{day:"numeric",month:"long"})+
+        " (tra "+days+" giorn"+(days===1?"o":"i")+")";}).join("\n"));
+  }
+  if(m=tn.match(/^quanti giorni mancano a(?:l|lla|llo)?\s+(.+)$/)){
+    const hit=boost.dates.find(x=>norm(x.name).indexOf(norm(m[1]))>=0||
+      norm(m[1]).indexOf(norm(x.name))>=0);
+    if(hit){const now=new Date();now.setHours(0,0,0,0);
+      let d=new Date(now.getFullYear(),hit.month,hit.day);
+      if(d<now)d=new Date(now.getFullYear()+1,hit.month,hit.day);
+      const days=Math.round((d-now)/86400000);
+      return R("A "+hit.name+" mancano "+days+" giorn"+(days===1?"o":"i")+", Cristian ("+
+        d.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})+").");}
+    return null; /* Natale e simili li sa già il motore dei conti pratici */
+  }
+  /* risparmio e prezzi veri */
+  if(m=t.match(/^obiettivo\s+(?:di\s+)?risparmio\s+(?:di\s+)?(\d+(?:[.,]\d+)?)\s*(?:euro)?\s+per\s+(.+)$/i)){
+    const amt=parseFloat(m[1].replace(",","."));
+    if(!dry){boost.moneyGoal={amt:amt,what:m[2].trim()};saveBoost();}
+    const left=Math.max(0,amt-saldoNow());
+    return R("Obiettivo di risparmio segnato, Cristian: "+fmtEuro(amt)+" per "+m[2].trim()+
+      ". Saldo attuale "+fmtEuro(saldoNow())+": ti mancano "+fmtEuro(left)+".");
+  }
+  if(/^(quanto mi manca per (?:l obiettivo|risparmiare)|obiettivo di risparmio|il mio obiettivo di risparmio)$/.test(tn)||
+     (m=t.match(/^quanto mi manca per\s+(.+?)\??$/i)&&boost.moneyGoal&&
+      norm(boost.moneyGoal.what).indexOf(norm(m[1]))>=0)){
+    if(!boost.moneyGoal)return R("Nessun obiettivo di risparmio segnato, Cristian. Dì «obiettivo risparmio 50 euro per le cuffie».");
+    const left=boost.moneyGoal.amt-saldoNow();
+    return R(left<=0?("Obiettivo raggiunto, Cristian: hai "+fmtEuro(saldoNow())+
+      " e ti servivano "+fmtEuro(boost.moneyGoal.amt)+" per "+boost.moneyGoal.what+".")
+      :("Per "+boost.moneyGoal.what+" ti mancano "+fmtEuro(left)+", Cristian: saldo "+
+      fmtEuro(saldoNow())+" su "+fmtEuro(boost.moneyGoal.amt)+" ("+
+      Math.max(0,Math.round(saldoNow()/boost.moneyGoal.amt*100))+"%)."));
+  }
+  if(m=tn.match(/^conviene\s+(\d+(?:[.,]\d+)?)\s*(grammi|g|chili|chilo|kg|litri|litro|l|ml)\s+a\s+(\d+(?:[.,]\d+)?)\s*(?:euro)?\s+o\s+(\d+(?:[.,]\d+)?)\s*(grammi|g|chili|chilo|kg|litri|litro|l|ml)\s+a\s+(\d+(?:[.,]\d+)?)/)){
+    const toBase=(v,u)=>u==="chili"||u==="chilo"||u==="kg"||u==="litri"||u==="litro"||u==="l"?v*1000:v;
+    const q1=toBase(parseFloat(m[1].replace(",",".")),m[2]),
+          p1=parseFloat(m[3].replace(",",".")),
+          q2=toBase(parseFloat(m[4].replace(",",".")),m[5]),
+          p2=parseFloat(m[6].replace(",","."));
+    const u1=p1/q1*1000,u2=p2/q2*1000;
+    const unit=(m[2]==="litri"||m[2]==="litro"||m[2]==="l"||m[2]==="ml")?"litro":"chilo";
+    return R("Prezzo vero al "+unit+", Cristian: il primo costa "+fmtEuro(u1)+" al "+unit+
+      ", il secondo "+fmtEuro(u2)+" al "+unit+". Conviene il "+
+      (u1<u2?"primo":"secondo")+", risparmi "+fmtEuro(Math.abs(u1-u2))+" al "+unit+".");
+  }
+  /* scuola: analisi, simulazioni, obiettivi di media */
+  if(/^(in che materia vado (peggio|meglio)|materia (piu|più) (debole|forte)|dove devo migliorare( a scuola)?|andamento (dei )?voti|come stanno andando i voti)$/.test(tn)){
+    const medie=mediePerMateria();
+    if(!medie.length)return R("Ancora nessun voto salvato, Cristian: «ho preso 7 in matematica» e da lì ti dico materia debole, forte e andamento veri.");
+    const sorted=medie.slice().sort((a,b)=>a.avg-b.avg);
+    const weak=sorted[0],strong=sorted[sorted.length-1];
+    const insuff=medie.filter(x=>x.avg<6);
+    const grades=scuola.grades;
+    let trend="";
+    if(grades.length>=4){const half=Math.floor(grades.length/2);
+      const a1=avgOf(grades.slice(0,half)),a2=avgOf(grades.slice(half));
+      trend=" Andamento: prima metà dei voti media "+fmtGrade(a1)+", seconda metà "+
+        fmtGrade(a2)+" ("+(a2>=a1?"in salita":"in calo")+").";}
+    return R("Analisi vera dei tuoi voti, Cristian: materia più debole "+capFirst(weak.subj)+
+      " (media "+fmtGrade(weak.avg)+" su "+weak.n+" voti), più forte "+capFirst(strong.subj)+
+      " (media "+fmtGrade(strong.avg)+"). Media generale "+fmtGrade(avgOf(grades))+"." +trend+
+      (insuff.length?" Sotto la sufficienza: "+insuff.map(x=>capFirst(x.subj)+" "+fmtGrade(x.avg)).join(", ")+
+        ". Partiamo da lì: «preparami per la verifica di "+insuff[0].subj+"» o «piano di studio di "+insuff[0].subj+"»."
+        :" Nessuna materia sotto la sufficienza. Per salire ancora, punta sulla più debole."),
+      [["PIANO DI STUDIO "+weak.subj.toUpperCase(),()=>submitText("Piano di studio di "+weak.subj)],
+       ["INTERROGAMI SU "+weak.subj.toUpperCase(),()=>submitText("Interrogami su "+weak.subj)]]);
+  }
+  if(m=tn.match(/^se prendo ((?:\d+(?:[.,]\d+)?[+-]?\s*(?:e|,)?\s*)+)in (.+?)(?: che media (?:avro|ho|faccio))?\??$/)){
+    const subj=cleanSubj(m[2]);
+    const news=m[1].split(/\s+e\s+|,/).map(s=>gradeVal(s.trim())).filter(v=>v!==null);
+    const list=gradesOf(subj);
+    if(!news.length)return null;
+    const cur=list.length?avgOf(list):null;
+    const sim=(list.reduce((a,g)=>a+g.v,0)+news.reduce((a,b)=>a+b,0))/(list.length+news.length);
+    return R("Simulazione senza salvare niente, Cristian: con "+
+      news.map(fmtGrade).join(" e ")+" in "+capFirst(subj)+" la media diventa "+
+      fmtGrade(sim)+(cur!==null?" (ora è "+fmtGrade(cur)+" su "+list.length+" voti)":
+      " (primo voto della materia)")+". Se poi lo prendi davvero, dimmelo e lo segno.");
+  }
+  if(m=tn.match(/^quanto devo prendere nelle prossime (\d+) (?:verifiche|prove|interrogazioni) per (?:avere|arrivare a|raggiungere)(?: la)?(?: media(?: del| di)?)?\s*(\d+(?:[.,]\d+)?)\s+in\s+(.+)$/)){
+    const k=+m[1],target=parseFloat(m[2].replace(",",".")),subj=cleanSubj(m[3]);
+    const list=gradesOf(subj);
+    if(!list.length)return R("Di "+capFirst(subj)+" non ho voti salvati, Cristian: dimmi «ho preso … in "+subj+"» e calcolo quanto ti serve davvero.");
+    const need=(target*(list.length+k)-list.reduce((a,g)=>a+g.v,0))/k;
+    if(need<=1)return R("In "+capFirst(subj)+" sei già a "+fmtGrade(avgOf(list))+
+      " di media, Cristian: anche con voti bassi nelle prossime "+k+" resti sopra "+fmtGrade(target)+".");
+    if(need>10)return R("Per arrivare a "+fmtGrade(target)+" in "+capFirst(subj)+
+      " in sole "+k+" prove servirebbe una media di "+fmtGrade(need)+": impossibile in così poche prove. Con più prove e voti alti si sale: puntare a "+fmtGrade(Math.min(9,target))+" è la strada vera.");
+    return R("Nelle prossime "+k+" prove di "+capFirst(subj)+" ti serve una media di "+
+      fmtGrade(need)+" per arrivare a "+fmtGrade(target)+" (ora sei a "+
+      fmtGrade(avgOf(list))+" su "+list.length+" voti), Cristian.");
+  }
+  if(m=tn.match(/^(?:obiettivo media|voglio (?:arrivare a|avere) (?:la )?media del|quanto mi manca alla media del)\s*(\d+(?:[.,]\d+)?)$/)){
+    const target=parseFloat(m[1].replace(",","."));
+    const medie=mediePerMateria();
+    if(!medie.length)return R("Ancora nessun voto salvato, Cristian: segna i primi voti e ti dico quanto manca alla media del "+fmtGrade(target)+", materia per materia.");
+    const gen=avgOf(scuola.grades);
+    const below=medie.filter(x=>x.avg<target).sort((a,b)=>a.avg-b.avg);
+    return R("Media generale ora: "+fmtGrade(gen)+", obiettivo "+fmtGrade(target)+
+      (gen>=target?", Cristian: ci sei già. Tienila con la materia più debole.":
+      ", Cristian: mancano "+fmtGrade(target-gen)+" punti di media.")+
+      (below.length?" Materie sotto l'obiettivo: "+
+        below.map(x=>capFirst(x.subj)+" "+fmtGrade(x.avg)).join(", ")+
+        ". La prima da spingere è "+capFirst(below[0].subj)+
+        ": «quanto devo prendere per avere "+fmtGrade(target)+" in "+below[0].subj+"» e ti faccio il conto esatto."
+        :" Tutte le materie sono già sopra l'obiettivo."));
+  }
+  /* domani in sintesi + riepilogo settimana */
+  if(/^(domani in sintesi|preparati per domani|cosa mi aspetta domani|domani cosa mi aspetta)$/.test(tn)){
+    const lines=[dayPlan(1)];
+    const dow=addDays(new Date(),1).getDay();
+    const mats=scuola.timetable[dow];
+    if(mats&&mats.length)lines.push("Materie di domani: "+mats.map(capFirst).join(", ")+
+      ". «Prepara lo zaino» per la lista completa.");
+    const hw=homeworkDue(isoDay(addDays(new Date(),1)));
+    if(hw.length)lines.push("Compiti per domani: "+
+      hw.map(x=>capFirst(x.subj)+(x.text?": "+x.text:"")).join("; ")+".");
+    const tests=upcomingTests().filter(x=>daysUntil(x.date)<=2);
+    if(tests.length)lines.push("In programma: "+tests.map(testLine).join("; ")+".");
+    if(cfg.city&&!dry){try{const w=await weatherCity(cfg.city,"domani");
+      if(w)lines.push(w);}catch(e){}}
+    else if(cfg.city)lines.push("Meteo di domani a "+cfg.city+": te lo controllo vero dal vivo.");
+    const sleep=boost.sleepLog.filter(x=>x.at>=Date.now()-7*86400000);
+    if(sleep.length)lines.push("Sonno medio ultimi 7 giorni: "+
+      fmtNum(sleep.reduce((a,x)=>a+x.h,0)/sleep.length)+
+      " ore. «A che ora devo andare a dormire se mi sveglio alle 7» per stasera.");
+    return R(lines.join("\n"),
+      [["PREPARA LO ZAINO",()=>submitText("Prepara lo zaino")],
+       ["PIANO DI STUDIO",()=>submitText("Piano di studio")],
+       ["CALENDARIO .ICS",()=>downloadICS(calendarEvents(),"promemoria, impegni, verifiche e compiti",false,R)]]);
+  }
+  if(/^(riepilogo (della )?settimana|come e andata la settimana|come è andata la settimana|bilancio della settimana)$/.test(tn)){
+    const lines=["Riepilogo vero degli ultimi 7 giorni, Cristian:"];
+    const wkGrades=scuola.grades.filter(g=>g.at>=Date.now()-7*86400000);
+    lines.push(wkGrades.length?"• Voti nuovi: "+wkGrades.map(g=>fmtGrade(g.v)+" in "+
+      capFirst(g.subj)).join(", ")+". Media generale: "+fmtGrade(avgOf(scuola.grades))+"."
+      :"• Nessun voto nuovo registrato questa settimana."+
+      (scuola.grades.length?" Media generale: "+fmtGrade(avgOf(scuola.grades))+".":""));
+    const wkMin=lastDaysSum(boost.studyLog,7,"min");
+    lines.push("• Studio registrato: "+wkMin+" minuti"+(wkMin?
+      " (serie "+streakDays(boost.studyLog.map(x=>isoDay(new Date(x.at))))+" giorni)":"")+
+      ". Flashcard da ripassare: "+dueFlashcards().length+".");
+    const spese=soldi.filter(x=>x.amt<0&&x.at>=Date.now()-7*86400000);
+    lines.push("• Spese: "+fmtEuro(-spese.reduce((a,x)=>a+x.amt,0))+" in "+
+      spese.length+" voci. Saldo: "+fmtEuro(saldoNow())+
+      (boost.moneyGoal?". Obiettivo "+boost.moneyGoal.what+": mancano "+
+        fmtEuro(Math.max(0,boost.moneyGoal.amt-saldoNow()))+".":"."));
+    const doneTasks=week.tasks.filter(x=>x.done).length;
+    lines.push("• Attività chiuse in settimana: "+doneTasks+
+      ", ancora aperte: "+pendingTasks().length+". Promemoria attivi: "+
+      upcomingReminders().length+".");
+    const hab=Object.keys(boost.habits);
+    if(hab.length)lines.push("• Abitudini: "+hab.map(k=>boost.habits[k].name+
+      " (serie "+streakDays(boost.habits[k].days)+")").join(", ")+".");
+    const sleep=boost.sleepLog.filter(x=>x.at>=Date.now()-7*86400000);
+    if(sleep.length)lines.push("• Sonno medio: "+
+      fmtNum(sleep.reduce((a,x)=>a+x.h,0)/sleep.length)+" ore a notte.");
+    const mood=boost.moodLog.filter(x=>x.at>=Date.now()-7*86400000);
+    if(mood.length)lines.push("• Umore medio registrato: "+
+      fmtNum(mood.reduce((a,x)=>a+x.v,0)/mood.length)+"/10.");
+    const tests=upcomingTests().filter(x=>daysUntil(x.date)<=7);
+    if(tests.length)lines.push("• Prossimi 7 giorni a scuola: "+tests.map(testLine).join("; ")+".");
+    return R(lines.join("\n"),
+      [["DOMANI IN SINTESI",()=>submitText("Domani in sintesi")],
+       ["LE MIE MEDIE",()=>submitText("Le mie medie")],
+       ["PIANO DI STUDIO",()=>submitText("Piano di studio")]]);
+  }
+  /* strumenti di testo e caso vero */
+  if(m=t.match(/^ordina\s+(?:in\s+)?(?:ordine\s+)?alfabeticamente\s*[:]\s*(.+)$/i)){
+    const items=m[1].split(/\s*,\s*|\s+e\s+/).map(s=>s.trim()).filter(Boolean)
+      .sort((a,b)=>a.localeCompare(b,"it"));
+    return copyReply(items.join(", "),"la lista in ordine alfabetico",dry,R);
+  }
+  if(m=t.match(/^elimina\s+(?:i\s+)?duplicati\s*[:]\s*(.+)$/i)){
+    const seen={},items=[];
+    m[1].split(/\s*,\s*|\s+e\s+/).forEach(s=>{const v=s.trim();
+      if(v&&!seen[norm(v)]){seen[norm(v)]=1;items.push(v);}});
+    return copyReply(items.join(", "),"la lista senza duplicati ("+items.length+" elementi)",dry,R);
+  }
+  if(m=t.match(/^inverti\s*(?:il\s+testo)?\s*[:]\s*(.+)$/i))
+    return copyReply(m[1].trim().split("").reverse().join(""),"il testo invertito",dry,R);
+  if(m=t.match(/^scegli\s+a\s+caso\s+tra\s+(.+)$/i)){
+    const items=m[1].split(/\s*,\s*|\s+o\s+|\s+e\s+/).map(s=>s.trim()).filter(Boolean);
+    if(items.length>1)return R("A caso vero, Cristian: "+
+      items[Math.floor(Math.random()*items.length)]+".");
+  }
+  if(m=tn.match(/^estrai\s+(?:a caso\s+)?dalla\s+lista(?:\s+(?:della|del|di))?\s*(.*)$/)){
+    const name=listName(m[1]||"spesa"),items=(lists[name]||[]).filter(x=>!x.done);
+    if(!items.length)return R("Lista "+name+" vuota, Cristian: niente da estrarre.");
+    return R("Estratto a caso dalla lista "+name+", Cristian: "+
+      items[Math.floor(Math.random()*items.length)].t+".");
+  }
+  /* date e età, conti esatti */
+  if(m=tn.match(/^quanti giorni (?:ci sono )?tra (?:il )?(.+?) e (?:il )?(.+)$/)){
+    const a=parseDateFull(m[1]),b=parseDateFull(m[2]);
+    if(a&&b)return R("Tra "+a.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})+
+      " e "+b.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})+
+      " ci sono "+Math.abs(Math.round((b-a)/86400000))+" giorni, Cristian.");
+  }
+  if(m=tn.match(/^quanti anni ha chi e nato (?:il )?(.+)$/)||
+       tn.match(/^eta di chi e nato (?:il )?(.+)$/)){
+    const d=parseDateFull(m[1]);
+    if(d){const now=new Date();let age=now.getFullYear()-d.getFullYear();
+      if(now<new Date(now.getFullYear(),d.getMonth(),d.getDate()))age--;
+      return R("Chi è nato il "+d.toLocaleDateString("it-IT",
+        {day:"numeric",month:"long",year:"numeric"})+" ha "+age+" anni, Cristian.");}
+  }
+  if(m=tn.match(/^che giorno era (?:il )?(.+)$/)){
+    const d=parseDateFull(m[1]);
+    if(d&&/\d{4}/.test(m[1]))return R("Il "+d.toLocaleDateString("it-IT",
+      {day:"numeric",month:"long",year:"numeric"})+" era "+
+      d.toLocaleDateString("it-IT",{weekday:"long"})+", Cristian.");
+  }
+  /* salute dei dati e backup */
+  if(/^(salute dei dati|quanto spazio occupano i miei dati|spazio dei miei dati|stato dei miei dati)$/.test(tn)){
+    let storage="";
+    if(!dry&&navigator.storage&&navigator.storage.estimate){
+      try{const e=await navigator.storage.estimate();
+        if(e.usage)storage=" Spazio usato da Jarvis su questo telefono: circa "+
+          Math.max(1,Math.round(e.usage/1024))+" KB.";}catch(err){}}
+    return R("I tuoi dati in Jarvis, Cristian: "+notes.length+" note, "+memory.length+
+      " cose in memoria, "+Object.keys(lists).filter(k=>lists[k].length).length+" liste, "+
+      upcomingReminders().length+" promemoria, "+scuola.grades.length+" voti, "+
+      study.flashcards.length+" flashcard, "+skills.length+" abilità imparate, "+
+      Object.keys(contacts).length+" contatti."+storage+
+      (cfg.lastExportAt?" Ultimo backup esportato: "+fmtWhen(cfg.lastExportAt)+"."
+        :" Nessun backup esportato ancora: «esporta tutto» e hai una copia tua.")+
+      " «Annulla ultima azione» ripara l'ultimo cambio, «cerca ovunque: …» trova tutto.");
+  }
+  if(/^(ultimo backup|quando ho fatto l ultimo backup)$/.test(tn))
+    return R(cfg.lastExportAt?("Ultimo backup esportato "+fmtWhen(cfg.lastExportAt)+
+      ", Cristian. «Esporta tutto» per farne uno nuovo adesso.")
+      :"Nessun backup esportato ancora, Cristian. «Esporta tutto» e scarichi la copia completa dei tuoi dati (mai chiave Groq e token).",
+      [["ESPORTA TUTTO",()=>submitText("Esporta tutto")]]);
+  if(/^(cosa posso annullare|ultima azione)$/.test(tn))
+    return R(undoStack.length?("Ultima azione che ha cambiato i dati: «"+
+      undoStack[undoStack.length-1].label+"». Dì «annulla ultima azione» e torno indietro; "+
+      "«rifai ultima azione» per rifarla.")
+      :"Niente da annullare in questa sessione, Cristian: annullo l'ultimo cambio ai dati (nota, voto, spesa, lista, promemoria…) appena lo fai.");
+  return null;
+}
+
 async function newHandle(text,n,dry,R){
+  const bo=await boostHandle(text,n,dry,R);if(bo!==null&&bo!==undefined)return bo;
   const skc=await skillCommandHandle(text,n,dry,R);if(skc!==null&&skc!==undefined)return skc;
   const br=browserHandle(text,n,dry,R);if(br!==null&&br!==undefined)return br;
   const pw=await powerHandle(text,n,dry,R);if(pw!==null&&pw!==undefined)return pw;
@@ -5943,7 +6570,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
@@ -6524,7 +7151,7 @@ function callName(name,dry){
   if(!dry)openSystem("tel:"+num);
   return reply("Chiamo "+name+".",null,{dry:dry});
 }
-async function handle(raw,opts){
+async function handleCore(raw,opts){
   opts=opts||{};const dry=!!opts.dry;
   let text=String(raw||"").trim();if(!text)return "";
   let n=norm(text);convo.turns++;observeUser(text,n);
@@ -6824,6 +7451,83 @@ async function handle(raw,opts){
     [["IMPOSTAZIONI",()=>showSettings()],["COSA SAI FARE DAVVERO",()=>submitText("Cosa sai fare davvero?")]]);
 }
 
+
+/* Annulla/ripeti + comandi multipli: ogni azione che cambia i dati lascia
+   una fotografia dello stato prima; «annulla ultima azione» la ripristina.
+   I segreti (chiave Groq, token) non entrano mai nelle fotografie. */
+function dataSnapshot(){
+  const cfgSafe=Object.assign({},cfg);
+  delete cfgSafe.lkey;delete cfgSafe.tgToken;delete cfgSafe.bridgeToken;
+  return JSON.stringify({notes:notes,memory:memory,contacts:contacts,casa:casa,
+    reminders:reminders,objectives:objectives,improveQ:improveQ,week:week,lists:lists,
+    study:study,scuola:scuola,soldi:soldi,acqua:acqua,skills:skills,boost:boost,cfg:cfgSafe});
+}
+function dataRestore(json){
+  const j=JSON.parse(json);
+  notes=j.notes;memory=j.memory;contacts=j.contacts;casa=j.casa;reminders=j.reminders;
+  objectives=j.objectives;improveQ=j.improveQ;week=j.week;lists=j.lists;study=j.study;
+  scuola=j.scuola;soldi=j.soldi;acqua=j.acqua;skills=j.skills;boost=j.boost;
+  const secrets={lkey:cfg.lkey,tgToken:cfg.tgToken,bridgeToken:cfg.bridgeToken};
+  cfg=Object.assign({},j.cfg,secrets);
+  saveNotes();saveMemory();saveContacts();saveCasa();saveReminders();saveObjectives();
+  saveImprove();saveWeek();saveLists();ensureStudy();saveStudy();ensureScuola();saveScuola();
+  saveSoldi();saveAcqua();saveSkills();ensureBoost();saveBoost();saveCfg();
+  pending=null;
+}
+const MULTI_START=/^(nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
+async function handle(raw,opts){
+  opts=opts||{};const dry=!!opts.dry;
+  const text=String(raw||"").trim();if(!text)return "";
+  const tn=norm(text);
+  if(/^(annulla ultima azione|annulla l ultima azione|undo)$/.test(tn)||
+     (tn==="annulla"&&!pending)){
+    if(dry)return reply("Annullo l'ultimo cambio ai dati (nota, voto, spesa, lista, promemoria, memoria…) e torno allo stato di prima. «Rifai ultima azione» per rifarlo.",null,{dry:true});
+    if(!undoStack.length)
+      return reply("Niente da annullare, Cristian: in questa sessione non hai ancora cambiato dati, o li ho già annullati tutti.");
+    const entry=undoStack.pop();
+    redoStack.push({label:entry.label,snap:dataSnapshot()});
+    dataRestore(entry.snap);
+    return reply("Annullato, Cristian: «"+entry.label+"» è come se non fosse successo. «Rifai ultima azione» se ci ripensi.");
+  }
+  if(/^(rifai ultima azione|rifai l ultima azione|redo)$/.test(tn)){
+    if(dry)return reply("Rifaccio l'ultima azione annullata, Cristian.",null,{dry:true});
+    if(!redoStack.length)return reply("Niente da rifare, Cristian: non hai annullato niente da rifare.");
+    const entry=redoStack.pop();
+    undoStack.push({label:entry.label,snap:dataSnapshot()});
+    dataRestore(entry.snap);
+    return reply("Rifatto, Cristian: «"+entry.label+"» è di nuovo attivo.");
+  }
+  /* comandi multipli: «nota: latte e poi ricordami tra 10 minuti di uscire» */
+  const parts=text.split(/\s+e poi\s+|\s*;\s+/i).map(s=>s.trim()).filter(Boolean);
+  if(parts.length>1&&parts.slice(1).every(p=>MULTI_START.test(norm(p)))){
+    const before=dry?null:dataSnapshot();
+    const wasVoice=cfg.voice;
+    if(!dry)cfg.voice=false;
+    const outs=[];
+    try{
+      for(const p of parts)outs.push(String(await handleCore(p,opts)||""));
+    }finally{if(!dry)cfg.voice=wasVoice;}
+    const joined=outs.filter(Boolean).join("\n");
+    if(!dry){
+      if(dataSnapshot()!==before){
+        undoStack.push({label:text.slice(0,80),snap:before});
+        if(undoStack.length>20)undoStack.shift();
+        redoStack=[];
+      }
+      if(joined&&cfg.voice)speak(joined);
+    }
+    return joined;
+  }
+  const before=dry?null:dataSnapshot();
+  const out=await handleCore(raw,opts);
+  if(!dry&&dataSnapshot()!==before){
+    undoStack.push({label:text.slice(0,80),snap:before});
+    if(undoStack.length>20)undoStack.shift();
+    redoStack=[];
+  }
+  return out;
+}
+
 /* ---------- pannelli: note, casa, impostazioni ---------- */
 function showSheet(html){$("card").innerHTML=html;$("sheet").classList.add("on");}
 function hideSheet(){$("sheet").classList.remove("on");}
@@ -7083,7 +7787,7 @@ window.__jarvis={build:BUILD_MARK,handle:handle,skills:function(){return skills;
       "Nota: interesse composto 1000 5 3","Quanto fa dodici per sette",
       "Impara a prepararmi per l'allenamento con nota e timer",
       "Organizza la mia serata di studio con nota, timer e promemoria",
-      "Crea una poesia sul mare","Routine buongiorno"];
+      "Crea una poesia sul mare","Annulla ultima azione","Rifai ultima azione","Cosa posso annullare","Nota: latte e poi ricordami tra 10 minuti di uscire","Cerca ovunque: latte","Aggiungi latte, pane e uova alla lista della spesa","Ricordami tra mezz'ora di bere","Ricordami domani sera di preparare lo zaino","Timer dieci minuti","I miei contatti","Fissa nota 1","Note fissate","Ho studiato 40 minuti di storia","Quanto ho studiato questa settimana","Nuova abitudine: leggere 10 minuti","Ho fatto l'abitudine leggere 10 minuti","Le mie abitudini","Oggi mi sento 7 su 10","Ho dormito 7 ore e mezza","Quanto ho dormito","Ho fatto 8000 passi","Segna data importante: compleanno di mamma il 15 marzo","Le mie date importanti","Quanti giorni mancano al compleanno di mamma","Obiettivo risparmio 50 euro per le cuffie","Quanto mi manca per le cuffie","Conviene 500 grammi a 3 euro o 1 chilo a 5,50 euro","In che materia vado peggio","Andamento voti","Se prendo 8 in matematica che media avrò","Quanto devo prendere nelle prossime 2 verifiche per avere 7 in matematica","Obiettivo media 7","Allenamento matematica","Allenamento tabelline","Formula dell'area del cerchio","Formula di Pitagora","Domani in sintesi","Riepilogo della settimana","Ordina alfabeticamente: banana, mela, arancia","Elimina duplicati: latte, pane, latte","Scegli a caso tra pizza, sushi, panino","Estrai dalla lista della spesa","Quanti giorni tra il 1 gennaio e il 15 marzo","Quanti anni ha chi è nato il 15 marzo 2010","Salute dei dati","Ultimo backup","Routine buongiorno"];
     const out=[];
     for(const p of phrases)out.push(p+" => "+String(await handle(p,{dry:true})).slice(0,160));
     return out;
