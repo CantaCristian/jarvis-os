@@ -949,7 +949,7 @@ const TRUTH=
 "• Spotify: «metti la nostra playlist», «cerca su Spotify…» e «apri Spotify» aprono direttamente l'app Spotify sul telefono (link ufficiale https, iOS apre l'app da solo senza chiedere consenso; sito se l'app non c'è) e la tua playlist «La nostra playlist». Play, pausa e salta brano da qui richiedono il collegamento del tuo account Spotify: finché non c'è, te lo apro pronto e premi play lì, senza fingere il controllo\n"+
 "• ricerche e accessi senza schermate e senza annunci: se mi chiedi di cercare informazioni vado su Google, se mi chiedi un sito o un'app apro direttamente l'app sul telefono (ripiego sul sito se non c'è) o l'accesso ufficiale con «accedi a…» — decido io dalla frase intera e agisco in silenzio, nessun tasto browser. Accedi tu sul sito ufficiale: nessuna password vista o salvata da me. Gli accessi autonomi veri li farà il PC hub quando ci sarà e sarà collegato\n"+
 "• memoria personale vera, su questo telefono: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…». La uso nelle risposte e con Groq, e la cancelli quando vuoi\n"+
-"• Telegram: col codice del bot in Impostazioni (resta solo su questo telefono, mai nel file) rilevo la tua chat quando scrivi al bot e ti rispondo lì in italiano con Groq, finché Jarvis resta aperto\n"+
+"• Telegram: col codice del bot in Impostazioni (resta solo su questo telefono, mai nel file) rilevo la tua chat e dal bot faccio davvero briefing, promemoria, note, settimana, missioni PC, vocali trascritti e foto descritte, con coda automatica se la rete cade e stato vero («stato telegram», «prova telegram»); finché Jarvis resta aperto, a pagina chiusa il bot tace e servirà il PC hub\n"+
 "• voce: mi interrompi parlando o toccando l'orb, «silenzio» mi ferma subito; se mi inceppo, riprovo da solo invece di restare muto\n"+
 "• sul telefono, in alto, Dynamic Island Jarvis: pillola espandibile al tocco con stato ascolto, timer, promemoria e azioni in corso, dati veri aggiornati ogni secondo finché Jarvis resta aperto\n"+
 "• ponti veri del telefono: «condividi: …» e «copia: …» (anche note, liste, settimana, posizione), «portami a…» con navigazione vera, «messaggio a mamma: …» ed email preparate pronte da inviare, «scarica calendario» per il file .ics con promemoria e impegni (avviso anche a Jarvis chiuso), QR, password sicura, cronometro, concentrazione a cicli con statistiche\n"+
@@ -2190,16 +2190,56 @@ async function groqVision(dataUrl,question){
    Il codice del bot (quello di BotFather) sta in cfg su questo
    dispositivo, come la chiave Groq: mai nel file pubblico, mai
    esportato, mai in chat. Finché Jarvis è aperto ascolto il bot
-   (getUpdates) e rispondo in italiano con Groq. A pagina chiusa il
-   bot non risponde: quello sarà il lavoro del futuro PC hub sempre
-   acceso. La chat si abbina solo col codice di collegamento mostrato
-   in Impostazioni sul telefono di Cristian: chi scrive al bot senza
-   quel codice non viene collegato e non riceve risposte personali.
-   Dopo l'abbinamento rispondo solo alla chat di Cristian. */
+   (getUpdates) e rispondo in italiano: comandi veri instradati nel
+   motore di Jarvis (promemoria, briefing, note, missioni PC, app
+   vere dichiarate), conversazione con Groq, vocali trascritti e
+   foto descritte. A pagina chiusa il bot NON risponde: quello sarà
+   il lavoro del futuro PC hub sempre acceso, e non fingo il
+   contrario. La chat si abbina solo col codice di collegamento
+   dentro il link APRI IL BOT: chi scrive senza quel codice non
+   viene collegato. Dopo l'abbinamento rispondo solo a Cristian.
+
+   Robustezza (diagnosi 2026-12-23): prima l'offset avanzava PRIMA
+   di elaborare il messaggio (un errore = messaggio perso per
+   sempre), le risposte fallite si perdevano, il retry era fisso,
+   due schede aperte si rubavano il bot (409) e dal bot non
+   passava nessun comando vero. Ora: offset salvato solo DOPO
+   l'elaborazione, deduplica degli update, coda in uscita
+   persistente con retry e backoff esponenziale (rispetta il
+   retry_after di Telegram), watchdog che riavvia l'ascolto
+   congelato da iOS, lucchetto tra schede, stato vero con ultimo
+   messaggio ed ultimo errore, test di connessione su richiesta. */
 let tgState={ok:null,msg:"non collegato",at:0};
-let tgPolling=false,tgAbort=null,tgHistory=[],tgGen=0;
-let tgLastPollAt=0,tgLastWakeAt=0,tgHiddenAt=0;
+let tgPolling=false,tgAbort=null,tgGen=0,tgFailStreak=0,tgAuthDead=false;
+let tgLastPollAt=0,tgLastWakeAt=0,tgHiddenAt=0,tgWatchdog=null,tgFlushing=false;
 const tgPairHinted=new Map();
+const tgTabId="t"+Math.random().toString(36).slice(2,10);
+function tgEnsureState(){
+  if(!Array.isArray(cfg.tgSeenIds))cfg.tgSeenIds=[];
+  if(!Array.isArray(cfg.tgOutbox))cfg.tgOutbox=[];
+  if(!Array.isArray(cfg.tgHistory))cfg.tgHistory=[];
+  if(!cfg.tgUpdateTries||typeof cfg.tgUpdateTries!=="object")cfg.tgUpdateTries={};
+}
+tgEnsureState();
+let tgHistory=cfg.tgHistory;
+function tgSaveHistory(){cfg.tgHistory=tgHistory.slice(-24);tgHistory=cfg.tgHistory;saveCfg();}
+function tgWhen(ts){
+  if(!ts)return "mai";
+  const d=new Date(ts),now=new Date();
+  const hh=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  if(d.toDateString()===now.toDateString())return "oggi alle "+hh;
+  const ieri=new Date(now.getTime()-86400000);
+  if(d.toDateString()===ieri.toDateString())return "ieri alle "+hh;
+  return d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})+" alle "+hh;
+}
+function tgRecordError(msg){
+  cfg.tgLastError={msg:String(msg||"errore"),at:Date.now()};saveCfg();
+}
+function tgRecordOk(){
+  cfg.tgLastOkAt=Date.now();
+  if(cfg.tgLastError&&cfg.tgLastError.at<cfg.tgLastOkAt)cfg.tgLastError=null;
+  saveCfg();
+}
 /* Il codice di abbinamento è STABILE tra un tentativo e l'altro di
    Cristian (altrimenti quello già arrivato al bot diventa invalido
    e il collegamento non riesce mai), ma lungo e casuale: viaggia
@@ -2215,9 +2255,6 @@ function tgEnsurePairCode(){
   if(tgToken()&&!tgChatId()&&!/^[A-Z0-9]{12}$/.test(cfg.tgPairCode||"")){
     cfg.tgPairCode=tgNewPairCode();saveCfg();}
 }
-/* Tentativi di abbinamento sbagliati: dopo 5 dalla stessa chat,
-   blocco di 15 minuti e codice nuovo. Il codice giusto invece
-   abbina sempre: è la prova che sei Cristian col suo telefono. */
 function tgPairAttempt(chatId,candidate){
   if(!candidate)return;
   if(!cfg.tgPairAttempts||typeof cfg.tgPairAttempts!=="object")cfg.tgPairAttempts={};
@@ -2231,28 +2268,18 @@ function tgPairAttempt(chatId,candidate){
 const tgToken=()=>String(cfg.tgToken||"").trim();
 const tgChatId=()=>cfg.tgChatId||null;
 function tgBotName(){return cfg.tgBotUser?("@"+cfg.tgBotUser):"@jarvis_cristian_2026_bot";}
-/* APRI IL BOT porta già il codice di abbinamento dentro il link:
-   su Telegram basta premere Avvia e il bot riceve «/start codice»,
-   niente da digitare a mano. */
 function tgBotURL(){
   tgEnsurePairCode();
   const base="https://t.me/"+(cfg.tgBotUser||"jarvis_cristian_2026_bot");
   return (!tgChatId()&&cfg.tgPairCode)?base+"?start="+cfg.tgPairCode:base;
 }
-/* Accetta il codice di BotFather anche incollato con testo intorno,
-   spazi o a capo: estraggo il token vero e basta. */
 function tgExtractToken(raw){
   const s=String(raw||"");
   const m=s.match(/\d{5,}:[A-Za-z0-9_-]{20,}/);
   if(m)return m[0];
-  /* Codice spezzato da spazi o a capo nell'incolla: ricucio e
-     tengo la lunghezza standard del segreto di BotFather. */
   const joined=s.replace(/\s+/g,"").match(/(\d{5,}):([A-Za-z0-9_-]{20,})/);
   return joined?joined[1]+":"+joined[2].slice(0,35):"";
 }
-/* Il codice di abbinamento vale in ogni forma: «/start CODICE»
-   (automatico dal tasto APRI IL BOT) o scritto a mano, anche con
-   spazi o trattini. Le parole normali non sono tentativi. */
 function tgPairCodeFromText(text){
   const s=String(text||"").trim();
   const start=s.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{6,32})\b/);
@@ -2261,21 +2288,37 @@ function tgPairCodeFromText(text){
   if(/\s/.test(s))return /^[A-Z0-9]{12}$/.test(compact)?compact:"";
   return /^[A-Z0-9]{10,14}$/.test(compact)?compact:"";
 }
+function tgOutboxCount(){tgEnsureState();return cfg.tgOutbox.length;}
+function tgDiagLine(){
+  const parts=[];
+  parts.push("Ultimo messaggio ricevuto: "+tgWhen(cfg.tgLastInAt||0)+
+    "; ultimo inviato: "+tgWhen(cfg.tgLastOutAt||0)+
+    "; ultimo contatto col bot: "+tgWhen(cfg.tgLastOkAt||0)+".");
+  if(cfg.tgLastError)parts.push("Ultimo errore ("+tgWhen(cfg.tgLastError.at)+"): "+cfg.tgLastError.msg+".");
+  const q=tgOutboxCount();
+  if(q)parts.push("Coda in uscita: "+q+" messaggi in attesa, li rimando da solo appena la rete torna.");
+  if(cfg.tgPendingPhone)parts.push("Azione telefono in attesa in Jarvis: «"+cfg.tgPendingPhone.text+"».");
+  return parts.join(" ");
+}
 function tgStatusText(){
-  if(tgState.ok===false)return (tgChatId()?"Collegamento interrotto: ":"Non collegato: ")+tgState.msg+".";
+  if(tgState.ok===false)return (tgChatId()?"Collegamento interrotto: ":"Non collegato: ")+tgState.msg+". "+tgDiagLine();
   if(!tgToken())return "Non collegato: incolla qui sotto il codice del bot che ti ha dato BotFather.";
   if(!tgChatId())return "Codice del bot accettato ("+tgBotName()+"), manca solo la tua chat: tocca APRI IL BOT qui sotto, su Telegram premi Avvia, poi torna qui in Jarvis. Rilevo la chat da solo (codice "+(cfg.tgPairCode||"—")+" già dentro il link, niente da scrivere) e ti mando subito la prova sul bot.";
-  if(tgState.ok===true)return "Collegato davvero: "+tgBotName()+" risponde in italiano finché Jarvis resta aperto"+(groqKey()?" (cervello Groq).":". Manca la chiave Groq qui sopra: senza, sul bot ti dico solo che sono collegato.");
-  return "Codice salvato ("+tgBotName()+"), chat rilevata: sto verificando il collegamento…";
+  if(tgState.ok===true)return "Collegato davvero: "+tgBotName()+" risponde in italiano finché Jarvis resta aperto"+
+    (groqKey()?" (cervello Groq, comandi veri, vocali e foto).":". Manca la chiave Groq qui sopra: senza, sul bot faccio i comandi locali ma non converso libero.")+
+    " "+tgDiagLine();
+  return "Codice salvato ("+tgBotName()+"), chat rilevata: sto verificando il collegamento… "+tgDiagLine();
 }
 function tgPill(){
-  if(tgToken()&&tgChatId()&&tgState.ok===true)return '<span class="pill ok">COLLEGATO</span>';
+  if(tgToken()&&tgChatId()&&tgState.ok===true)
+    return '<span class="pill ok">COLLEGATO'+(tgOutboxCount()?" · CODA "+tgOutboxCount():"")+'</span>';
   if(tgToken()&&tgState.ok!==false)return '<span class="pill warn">IN ATTESA DELLA TUA CHAT</span>';
   return '<span class="pill off">NON COLLEGATO</span>';
 }
 function tgRefreshUI(){
   const el=$("tgmsg");if(el)el.textContent=tgStatusText();
   const p=$("tgpill");if(p)p.innerHTML=tgPill();
+  const d=$("tgdiag");if(d)d.textContent=tgDiagLine();
 }
 async function tgApi(method,params,timeoutMs,signal){
   const ctrl=signal?null:new AbortController();
@@ -2287,49 +2330,269 @@ async function tgApi(method,params,timeoutMs,signal){
     let j=null;try{j=await res.json();}catch(e){}
     if(!res.ok||!j||j.ok!==true){
       const e=new Error("telegram");e.status=res.status;
-      e.detail=(j&&j.description)||("http "+res.status);throw e;}
+      e.detail=(j&&j.description)||("http "+res.status);
+      if(j&&j.parameters&&j.parameters.retry_after)e.retryAfter=+j.parameters.retry_after;
+      throw e;}
     return j.result;
   }finally{if(to)clearTimeout(to);}
 }
-async function tgSend(chatId,text){
+const tgSleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tgBackoffMs(streak){
+  return Math.min(60000,1000*Math.pow(2,Math.min(streak,6)))+Math.floor(Math.random()*700);
+}
+/* Invio grezzo: spezza i testi lunghi, tastiera sull'ultimo pezzo. */
+async function tgSendRaw(chatId,text,opts){
+  opts=opts||{};
   const clean=String(text||"").trim();if(!clean)return false;
-  for(let i=0;i<clean.length;i+=4000)
-    await tgApi("sendMessage",{chat_id:chatId,text:clean.slice(i,i+4000)},20000);
+  const chunks=[];
+  for(let i=0;i<clean.length;i+=4000)chunks.push(clean.slice(i,i+4000));
+  for(let i=0;i<chunks.length;i++){
+    const p={chat_id:chatId,text:chunks[i],disable_web_page_preview:true};
+    if(opts.keyboard&&i===chunks.length-1)p.reply_markup={inline_keyboard:opts.keyboard};
+    if(opts.replyTo&&i===0)p.reply_parameters={message_id:opts.replyTo};
+    await tgApi("sendMessage",p,20000);
+  }
+  cfg.tgLastOutAt=Date.now();saveCfg();
   return true;
 }
+/* Invio vero: 2 tentativi subito (rispettando il retry_after),
+   poi coda persistente sul telefono: il messaggio NON si perde,
+   parte da solo appena Telegram torna raggiungibile.
+   Ritorna true se partito, false se in coda. Con opts.queue=false
+   rilancia l'errore (serve alla prova di collegamento onesta). */
+async function tgSend(chatId,text,opts){
+  opts=opts||{};
+  const clean=String(text||"").trim();if(!clean)return false;
+  let lastErr=null;
+  for(let attempt=0;attempt<(opts.tries||2);attempt++){
+    try{await tgSendRaw(chatId,clean,opts);tgRecordOk();return true;}
+    catch(e){
+      lastErr=e;
+      if(e.status===401||e.status===403)break; /* codice/chat rifiutati: riprovare non serve */
+      if(attempt+1<(opts.tries||2))
+        await tgSleep(e.retryAfter?Math.min(30000,e.retryAfter*1000):1200+Math.random()*800);
+    }
+  }
+  tgRecordError("invio non riuscito: "+((lastErr&&lastErr.detail)||(lastErr&&lastErr.message)||"rete"));
+  if(opts.queue===false)throw lastErr||new Error("telegram");
+  tgEnsureState();
+  const dup=cfg.tgOutbox.some(x=>String(x.chatId)===String(chatId)&&x.text===clean);
+  if(!dup){
+    cfg.tgOutbox.push({id:"o"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      chatId:chatId,text:clean,keyboard:opts.keyboard||null,at:Date.now(),tries:0,nextAt:Date.now()+8000});
+    if(cfg.tgOutbox.length>50)cfg.tgOutbox=cfg.tgOutbox.slice(-50);
+    saveCfg();
+  }
+  tgRefreshUI();
+  return false;
+}
+async function tgFlushOutbox(){
+  if(tgFlushing||!tgToken()||!navigator.onLine)return;
+  tgEnsureState();
+  if(!cfg.tgOutbox.length)return;
+  tgFlushing=true;
+  try{
+    const now=Date.now();
+    for(const item of cfg.tgOutbox.slice()){
+      if(item.nextAt&&item.nextAt>now)continue;
+      try{
+        await tgSendRaw(item.chatId,item.text,{keyboard:item.keyboard||undefined});
+        cfg.tgOutbox=cfg.tgOutbox.filter(x=>x.id!==item.id);saveCfg();tgRecordOk();
+      }catch(e){
+        item.tries=(item.tries||0)+1;
+        if(e.status===401||e.status===403||item.tries>30||now-item.at>7*86400000){
+          cfg.tgOutbox=cfg.tgOutbox.filter(x=>x.id!==item.id);
+          tgRecordError("messaggio in coda scartato dopo "+item.tries+" tentativi: "+(e.detail||e.name||"errore"));
+        }else{
+          item.nextAt=now+(e.retryAfter?Math.min(120000,e.retryAfter*1000)
+            :Math.min(300000,5000*Math.pow(2,Math.min(item.tries,6))))+Math.floor(Math.random()*1500);
+          tgRecordError("coda in uscita in attesa: "+(e.detail||e.message||"rete"));
+        }
+        saveCfg();
+        break; /* rete giù: non martellare, riprova il watchdog */
+      }
+    }
+  }finally{tgFlushing=false;tgRefreshUI();}
+}
+/* Menù comandi del bot + tastiera rapida: si impostano da soli. */
+const TG_COMMANDS=[
+  {command:"briefing",description:"Briefing di adesso"},
+  {command:"promemoria",description:"I tuoi promemoria attivi"},
+  {command:"note",description:"Le tue note"},
+  {command:"settimana",description:"La tua settimana"},
+  {command:"missioni",description:"Missioni e coda PC"},
+  {command:"approvazioni",description:"Approvazioni in attesa"},
+  {command:"stato",description:"Stato vero del collegamento"},
+  {command:"aiuto",description:"Cosa posso fare da qui"}];
+function tgKeyboard(){
+  return [[{text:"Briefing",callback_data:"tg:briefing"},{text:"Promemoria",callback_data:"tg:promemoria"}],
+          [{text:"Note",callback_data:"tg:note"},{text:"Settimana",callback_data:"tg:settimana"}],
+          [{text:"Missioni PC",callback_data:"tg:missioni"},{text:"Stato",callback_data:"tg:stato"}]];
+}
+async function tgSetCommands(force){
+  if(!tgToken())return;
+  if(!force&&cfg.tgCmdsAt&&Date.now()-cfg.tgCmdsAt<86400000)return;
+  try{await tgApi("setMyCommands",{commands:TG_COMMANDS},12000);
+    cfg.tgCmdsAt=Date.now();saveCfg();}catch(e){}
+}
+function tgHelpText(){
+  return "Sono Jarvis, Cristian, collegato davvero finché la pagina resta aperta sul telefono (a pagina chiusa non rispondo: servirà il PC hub sempre acceso).\n"+
+    "Da qui faccio davvero:\n"+
+    "• comandi: /briefing /promemoria /note /settimana /missioni /approvazioni /stato\n"+
+    "• promemoria e timer: «ricordami tra 20 minuti di uscire», «sveglia alle 7:30», «timer 10 minuti» (app vere dichiarate: chiamo il comando e ti chiedo conferma, mai finto)\n"+
+    "• note e memoria: «nota: comprare il latte», «ricorda che…», «le mie note»\n"+
+    "• settimana, liste, spese, calorie, calendario, meteo, calcoli, traduzioni\n"+
+    "• missioni PC: «agente pc: …», «sul pc apri Word», «coda pc» (in coda se il PC è spento, parte da solo quando si accende)\n"+
+    "• vocali: mandami un vocale, lo trascrivo e lo eseguo\n"+
+    "• foto: mandami una foto, te la descrivo o leggo il testo\n"+
+    "• conversazione libera in italiano con Groq\n"+
+    "Aprire app e chiamare dal bot: te li preparo in Jarvis e te li propongo appena torni nella pagina, dichiarati, mai finti come già fatti.";
+}
+function tgStateText(){
+  return "Stato vero, Cristian:\n"+
+    "• Bot: "+tgBotName()+" — "+(tgState.ok===true?"in ascolto adesso":tgState.msg)+"\n"+
+    "• Pagina Jarvis: aperta (se la chiudi, il bot tace finché non la riapri o arriva il PC hub)\n"+
+    "• "+tgDiagLine()+"\n"+
+    "• Cervello Groq: "+(groqKey()?"collegato":"chiave mancante in Impostazioni")+"\n"+
+    "• Promemoria attivi: "+((typeof upcomingReminders==="function")?upcomingReminders().length:0)+
+    " · Note: "+notes.length+" · Memoria: "+memory.length;
+}
+/* Azioni che vivono sul telefono (aprire app, chiamare, camera,
+   file): da Telegram non le fingo. Le preparo, te le propongo in
+   Jarvis appena torni nella pagina, con un tocco le eseguo. */
+function tgQueuePhoneAction(text){
+  cfg.tgPendingPhone={text:String(text||"").trim(),at:Date.now()};saveCfg();
+  tgSurfacePhoneAction();
+  return "Preparata, Cristian: «"+cfg.tgPendingPhone.text+"». Da Telegram non posso aprire app o chiamare sul telefono mentre sei qui dentro, e non fingo di averlo fatto: appena torni in Jarvis te la propongo con un tocco e la eseguo subito.";
+}
+function tgSurfacePhoneAction(){
+  const p=cfg.tgPendingPhone;
+  if(!p||!p.text||document.hidden)return;
+  if(Date.now()-p.at>6*3600000){cfg.tgPendingPhone=null;saveCfg();return;}
+  if(tgSurfacePhoneAction.shown===p.at)return;
+  tgSurfacePhoneAction.shown=p.at;
+  addMsg("jv","Da Telegram mi hai chiesto: «"+p.text+"». La eseguo adesso?",
+    [["ESEGUI ADESSO",()=>{cfg.tgPendingPhone=null;saveCfg();submitText(p.text);}],
+     ["LASCIA PERDERE",()=>{cfg.tgPendingPhone=null;saveCfg();
+       reply("Va bene, Cristian: azione da Telegram scartata.");}]]);
+}
+/* Instradamento comandi veri nel motore di Jarvis, in silenzio
+   (niente voce che urla mentre sei su Telegram), con la risposta
+   che torna sul bot. Ritorna null se è conversazione libera. */
+async function tgRunInJarvis(phrase){
+  const wasVoice=cfg.voice;cfg.voice=false;
+  const logEl=$("log");const before=logEl?logEl.children.length:0;
+  try{
+    const out=await handle(phrase,{quiet:true});
+    return {out:String(out||"").trim(),
+      bubbled:!!(logEl&&logEl.children.length>before)};
+  }finally{cfg.voice=wasVoice;}
+}
+const TG_SLASH={briefing:"Briefing",promemoria:"I miei promemoria",note:"Le mie note",
+  settimana:"La mia settimana",missioni:"Missioni pc",approvazioni:"Approvazioni",
+  calendario:"Calendario",meteo:"Meteo",spese:"Quanto ho speso",
+  calorie:"Calorie di oggi",lista:"Lista della spesa",diagnosi:"Diagnosi onesta"};
+async function tgRoute(text){
+  const t=String(text||"").trim();
+  const slash=t.match(/^\/([a-z]+)(?:@\w+)?\s*([\s\S]*)$/i);
+  if(slash){
+    const cmd=slash[1].toLowerCase(),rest=(slash[2]||"").trim();
+    if(cmd==="start"||cmd==="aiuto"||cmd==="help")
+      return {out:(cmd==="start"?"Ciao Cristian, sono Jarvis, collegato davvero.\n":"")+tgHelpText(),keyboard:tgKeyboard()};
+    if(cmd==="stato")return {out:tgStateText(),keyboard:tgKeyboard()};
+    if(cmd==="nota"&&rest)return tgRunInJarvis("nota: "+rest);
+    if(cmd==="ricordami"&&rest)return tgRunInJarvis("ricordami "+rest);
+    if(cmd==="missione"&&rest)return tgRunInJarvis("agente pc: "+rest);
+    if(TG_SLASH[cmd])return tgRunInJarvis(TG_SLASH[cmd]+(rest?" "+rest:""));
+    return {out:"Comando /"+cmd+" non lo conosco, Cristian. Ecco quelli veri:\n"+tgHelpText(),keyboard:tgKeyboard()};
+  }
+  const n=norm(t);
+  /* conferme app vere e approvazioni: valgono anche da Telegram */
+  if(/^(timer|promemoria|sveglia|nota|calendario) (confermato|confermata|non c e|non ce)$/.test(n)||
+     /^(approva|rifiuta|approvazioni|centro approvazioni)\b/.test(n)||
+     /^(comando universale pronto|comando (sveglia|timer|promemoria|calendario|nota) pronto)$/.test(n))
+    return tgRunInJarvis(t);
+  /* azioni telefono: preparate e dichiarate, mai finte */
+  if(/^(apri|accedi|entra|vai|lancia|metti|chiama|whatsapp a|wa a|messaggio a|manda un messaggio|scrivi a|camera|apri la camera|scatta|crea|scarica|fai) (un |una |il |la |lo )?(whatsapp|spotify|instagram|youtube|telegram|maps|mappe|glovo|mamma|papà|papa|la camera|camera|una foto|foto|un pdf|pdf|un file|file|uno sticker|sticker|la nostra playlist|playlist)\b/.test(n)||
+     /^chiama\s+\S+/.test(n)||/^whatsapp\s+a\s+/.test(n))
+    return {out:tgQueuePhoneAction(t)};
+  /* ricerche: link vero sul bot, senza aprire niente sul telefono */
+  const cerca=t.match(/^cerca\s+(.+?)(?:\s+su\s+(youtube|google|maps|mappe|amazon|wikipedia))?$/i);
+  if(cerca&&typeof searchURL==="function")
+    return {out:"Ecco la ricerca, Cristian: "+searchURL(cerca[1],cerca[2]||"google")};
+  /* comandi veri del motore */
+  if(/^(briefing|routine|buongiorno|buonanotte|esco|rientro|ricordami|promemoria|sveglia|timer|nota|annota|appunta|ricorda che|dimentica|cosa sai di me|le mie note|i miei promemoria|la mia settimana|cosa devo fare|meteo|che tempo fa|calcola|quanto fa|traduci|converti|aggiungi|metti|lista|calendario|aggiungi evento|eventi di|agente pc|missione pc|piano pc|sul pc|nel pc|coda pc|missioni pc|stato agente|ferma agente|procedure pc|programma missione|missioni programmate|ho speso|quanto ho speso|ho mangiato|ho bevuto|quante calorie|calorie di oggi|obiettivo|i miei obiettivi|compiti|verifica|piano di studio|cosa sai fare|diagnosi|stato vero|accendi|spegni|alza|abbassa|volume|collegamenti|app vere|stato alexa|prova alexa|automatizza|le mie automazioni|backup|cerca nella memoria|cerca ovunque|diario|che ore sono|che giorno e|annulla ultima azione|rifai ultima azione|tra \d+|fra \d+)\b/.test(n)||
+     /^(le mie|i miei) (note|promemoria|liste|spese|abitudini)\b/.test(n)||
+     /\b(alla lista|in lista)\b/.test(n))
+    return tgRunInJarvis(t);
+  return null;
+}
 async function tgAnswer(text){
-  if(/^\/(start|aiuto|help)\b/.test(text))
-    return "Ciao Cristian, sono Jarvis, collegato davvero. Scrivimi qui e ti rispondo in italiano finché la pagina di Jarvis resta aperta sul telefono. A pagina chiusa non posso rispondere: quello sarà il lavoro del futuro PC hub sempre acceso.";
-  try{const sk=await skillAnswerText(text);if(sk)return sk;}catch(e){}
+  const routed=await tgRoute(text);
+  if(routed)return routed;
+  try{const sk=await skillAnswerText(text);if(sk)return {out:sk};}catch(e){}
   if(!groqKey())
-    return "Sono collegato, Cristian, ma per risponderti libero mi serve la chiave Groq in Impostazioni di Jarvis: mettila una volta e da lì conversiamo anche qui su Telegram.";
+    return {out:"Sono collegato, Cristian, e i comandi li faccio già (prova /briefing o «ricordami tra 10 minuti di…»). Per conversare libero mi serve la chiave Groq in Impostazioni di Jarvis: mettila una volta e parliamo anche qui."};
   const msgs=[{role:"system",content:systemPrompt()+
     "\n\nADESSO STAI PARLANDO SU TELEGRAM, nella chat del bot di Cristian. Rispondi in italiano, naturale e diretto, come Jarvis. "+
-    "Dal bot conversi e rispondi: le abilità assimilate (calcoli e procedure provate 25 volte) le esegui anche da qui; le altre azioni sul telefono (aprire app, chiamare) le fai dalla pagina; se Cristian chiede un'azione così, digli in una frase che la fai subito dalla pagina Jarvis aperta (o in futuro dal PC hub) e non fingere di averla fatta. "+
+    "I comandi veri (promemoria, briefing, note, missioni PC, app vere dichiarate) passano già dal motore di Jarvis prima di arrivare a te: se Cristian chiede un'azione, non fingere di averla fatta tu in chat, digli il comando esatto da scriverti qui e che lo esegui subito. "+
+    "Aprire app e chiamare da Telegram li prepari in Jarvis e li proponi al suo ritorno nella pagina. "+
     "Ricordagli il limite solo se serve: rispondi finché la pagina di Jarvis resta aperta, a pagina chiusa servirà il PC hub sempre acceso."}]
     .concat(tgHistory.slice(-12),[{role:"user",content:text}]);
   const out=await groqOnce(msgs,700);
   tgHistory.push({role:"user",content:text},{role:"assistant",content:out});
-  if(tgHistory.length>24)tgHistory=tgHistory.slice(-24);
-  return out;
+  tgSaveHistory();
+  return {out:out};
 }
-async function tgProcessText(chatId,text){
+/* Vocali e foto dal bot: scarico il file da Telegram e uso
+   Whisper / visione Groq veri. Senza chiave lo dico chiaro. */
+async function tgDownloadFile(fileId){
+  const f=await tgApi("getFile",{file_id:fileId},15000);
+  if(!f||!f.file_path)throw new Error("file non trovato su Telegram");
+  const res=await fetch("https://api.telegram.org/file/bot"+tgToken()+"/"+f.file_path);
+  if(!res.ok)throw new Error("scaricamento file fallito ("+res.status+")");
+  return await res.blob();
+}
+async function tgTranscribeVoice(fileId){
+  if(!groqKey())return null;
+  const blob=await tgDownloadFile(fileId);
+  const fd=new FormData();
+  fd.append("file",blob,"vocale.ogg");
+  fd.append("model","whisper-large-v3-turbo");fd.append("language","it");
+  fd.append("prompt","Jarvis, Cristian, briefing, promemoria, sveglia, timer, nota, lista della spesa.");
+  const res=await fetch("https://api.groq.com/openai/v1/audio/transcriptions",
+    {method:"POST",headers:{"Authorization":"Bearer "+groqKey()},body:fd});
+  if(!res.ok)throw await groqErrFromRes(res);
+  const j=await res.json();
+  return String(j.text||"").trim();
+}
+async function tgDescribePhoto(fileId,caption){
+  if(!groqKey()||typeof groqVision!=="function")return null;
+  const blob=await tgDownloadFile(fileId);
+  const dataUrl=await new Promise((res,rej)=>{
+    const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});
+  return await groqVision(dataUrl,caption||"Descrivi questa foto in italiano, concreto: cosa si vede, e se c'è testo leggilo.");
+}
+async function tgProcessText(chatId,text,opts){
+  opts=opts||{};
   addMsg("me","Telegram: "+text);
+  const typing=setInterval(()=>{
+    tgApi("sendChatAction",{chat_id:chatId,action:"typing"},8000).catch(()=>{});},4000);
   tgApi("sendChatAction",{chat_id:chatId,action:"typing"},8000).catch(()=>{});
-  let out;
-  try{out=await tgAnswer(text);}
-  catch(e){out="Qualcosa si è inceppato, Cristian ("+groqFriendly(e)+"). Riprova tra un attimo: resto collegato finché Jarvis è aperto.";}
-  try{await tgSend(chatId,out);addMsg("jv",out);}
-  catch(e){tgState={ok:false,msg:"non riesco a mandare messaggi sul bot",at:Date.now()};tgRefreshUI();}
+  let res;
+  try{res=await tgAnswer(text);}
+  catch(e){res={out:"Qualcosa si è inceppato, Cristian ("+groqFriendly(e)+"). Riprova tra un attimo: resto collegato finché Jarvis è aperto, e i comandi locali (/briefing, promemoria, note) funzionano comunque."};}
+  finally{clearInterval(typing);}
+  const out=(res&&res.out)||"Fatto, Cristian.";
+  const sent=await tgSend(chatId,out,{keyboard:res&&res.keyboard,replyTo:opts.replyTo});
+  if(!(res&&res.bubbled))addMsg("jv",out);
+  if(!sent)addMsg("jv","Risposta Telegram in coda sul telefono: parte da sola appena la rete torna, non si perde.");
 }
 async function tgHandleMessage(msg){
   if(!msg||!msg.chat||msg.chat.type!=="private")return;
   const chatId=msg.chat.id;
-  const text=String(msg.text||"").trim();
+  const text=String(msg.text||msg.caption||"").trim();
   if(!tgChatId()){
-    /* Abbinamento sicuro: la chat si collega solo se scrive il codice
-       di collegamento mostrato in Impostazioni sul telefono di Cristian.
-       Senza quel codice niente collegamento e niente risposte personali. */
     tgEnsurePairCode();
     const candidate=tgPairCodeFromText(text);
     if(!cfg.tgPairCode||candidate!==String(cfg.tgPairCode)){
@@ -2337,60 +2600,167 @@ async function tgHandleMessage(msg){
       const lastHint=tgPairHinted.get(String(chatId))||0;
       if(Date.now()-lastHint>30000){
         tgPairHinted.set(String(chatId),Date.now());
-        try{await tgSend(chatId,"Ciao Cristian, sono Jarvis: ci siamo quasi. Torna in Jarvis, Impostazioni, Telegram e tocca APRI IL BOT: poi qui premi Avvia e torno in Jarvis un attimo, così rilevo la tua chat da solo e ci colleghiamo.");}catch(e){}}
+        await tgSend(chatId,"Ciao Cristian, sono Jarvis: ci siamo quasi. Torna in Jarvis, Impostazioni, Telegram e tocca APRI IL BOT: poi qui premi Avvia e torna in Jarvis un attimo, così rilevo la tua chat da solo e ci colleghiamo.");}
       return;
     }
-    cfg.tgChatId=chatId;cfg.tgPairCode="";cfg.tgPairAttempts={};saveCfg();
+    cfg.tgChatId=chatId;cfg.tgPairCode="";cfg.tgPairAttempts={};
+    cfg.tgLastInAt=Date.now();saveCfg();
     tgState={ok:true,msg:"chat rilevata",at:Date.now()};tgRefreshUI();
-    addMsg("jv","Telegram collegato davvero, Cristian: ho rilevato la tua chat con "+tgBotName()+". Finché Jarvis resta aperto ti rispondo anche da lì, in italiano.");
-    try{await tgSend(chatId,"Ciao Cristian, sono Jarvis: collegato davvero. Scrivimi qui e ti rispondo in italiano finché la pagina di Jarvis resta aperta sul telefono. A pagina chiusa non posso rispondere: quello sarà il lavoro del futuro PC hub sempre acceso.");}catch(e){}
+    addMsg("jv","Telegram collegato davvero, Cristian: ho rilevato la tua chat con "+tgBotName()+". Finché Jarvis resta aperto ti rispondo anche da lì, in italiano, con comandi veri, vocali e foto.");
+    await tgSend(chatId,"Ciao Cristian, sono Jarvis: collegato davvero.\n"+tgHelpText(),{keyboard:tgKeyboard()});
+    tgSetCommands(true);
     return;
   }
   if(String(chatId)!==String(tgChatId()))return; /* solo Cristian */
-  if(!text){
-    try{await tgSend(chatId,"Per ora sul bot leggo i messaggi di testo, Cristian: scrivimi pure.");}catch(e){}
+  cfg.tgLastInAt=Date.now();saveCfg();tgRefreshUI();
+  const voice=msg.voice||msg.audio;
+  if(voice&&voice.file_id){
+    addMsg("me","Telegram: [vocale]");
+    let heard=null;
+    try{heard=await tgTranscribeVoice(voice.file_id);}catch(e){}
+    if(heard){await tgSend(chatId,"Ho capito: «"+heard+"»");
+      await tgProcessText(chatId,heard,{replyTo:msg.message_id});}
+    else await tgSend(chatId,groqKey()
+      ?"Il vocale non sono riuscito a trascriverlo, Cristian: riprova o scrivimi, eseguo lo stesso."
+      :"Vocale ricevuto, Cristian, ma per trascriverlo mi serve la chiave Groq in Impostazioni di Jarvis. Scrivimi pure: comandi e risposte funzionano già.");
     return;
   }
-  await tgProcessText(chatId,text);
+  if(Array.isArray(msg.photo)&&msg.photo.length){
+    addMsg("me","Telegram: [foto]"+(text?" "+text:""));
+    let desc=null;
+    try{desc=await tgDescribePhoto(msg.photo[msg.photo.length-1].file_id,text);}catch(e){}
+    const out=desc||(groqKey()
+      ?"Foto ricevuta, Cristian, ma la descrizione non è arrivata: riprova tra un attimo."
+      :"Foto ricevuta, Cristian, ma per descriverla mi serve la chiave Groq in Impostazioni di Jarvis.");
+    await tgSend(chatId,out);addMsg("jv",out);
+    return;
+  }
+  if(!text){
+    await tgSend(chatId,"Questo tipo di messaggio non lo leggo ancora, Cristian: testo, vocali e foto sì, e li eseguo davvero. Scrivimi pure o manda un vocale.");
+    return;
+  }
+  /* Messaggi arrivati mentre Jarvis era chiuso: Telegram li
+     conserva e li leggo alla riapertura, ma un timer o una
+     chiamata di mezz'ora fa non partono in ritardo da soli. */
+  const nTxt=norm(text);
+  if(cfg.tgStalePending&&/^(si|fallo|vai|ok fallo)$/.test(nTxt)){
+    const pendingText=cfg.tgStalePending;cfg.tgStalePending=null;saveCfg();
+    await tgProcessText(chatId,pendingText,{replyTo:msg.message_id});
+    return;
+  }
+  const ageMs=msg.date?Date.now()-msg.date*1000:0;
+  if(ageMs>30*60000&&/^(timer|sveglia|ricordami|chiama|apri|accendi|spegni|agente pc|sul pc|tra \d+|fra \d+)\b/.test(nTxt)){
+    cfg.tgStalePending=text;saveCfg();
+    await tgSend(chatId,"Questo messaggio è arrivato mentre Jarvis era chiuso ("+tgWhen(msg.date*1000)+"), Cristian: «"+text+"». Non lo eseguo in ritardo da solo: rispondi «sì» e lo faccio adesso, altrimenti lo lascio perdere.");
+    return;
+  }
+  await tgProcessText(chatId,text,{replyTo:msg.message_id});
+}
+async function tgHandleCallback(cb){
+  if(!cb||!cb.message||!cb.message.chat)return;
+  const chatId=cb.message.chat.id;
+  tgApi("answerCallbackQuery",{callback_query_id:cb.id},8000).catch(()=>{});
+  if(!tgChatId()||String(chatId)!==String(tgChatId()))return;
+  cfg.tgLastInAt=Date.now();saveCfg();
+  const data=String(cb.data||"");
+  const map={"tg:briefing":"/briefing","tg:promemoria":"/promemoria","tg:note":"/note",
+    "tg:settimana":"/settimana","tg:missioni":"/missioni","tg:stato":"/stato"};
+  if(map[data])await tgProcessText(chatId,map[data]);
+}
+/* Lucchetto tra schede: una sola pagina Jarvis ascolta il bot,
+   le altre aspettano e prendono il posto se la prima chiude.
+   Niente più guerre 409 tra schede. */
+function tgLockAcquire(){
+  try{
+    const cur=LS.get("jarvis_tg_lock",null);
+    const now=Date.now();
+    if(cur&&cur.id!==tgTabId&&now-(cur.at||0)<25000)return false;
+    LS.set("jarvis_tg_lock",{id:tgTabId,at:now});
+    const back=LS.get("jarvis_tg_lock",null);
+    return !!(back&&back.id===tgTabId);
+  }catch(e){return true;}
+}
+function tgLockHeartbeat(){
+  try{const cur=LS.get("jarvis_tg_lock",null);
+    if(cur&&cur.id===tgTabId)LS.set("jarvis_tg_lock",{id:tgTabId,at:Date.now()});}catch(e){}
+}
+function tgLockRelease(){
+  try{const cur=LS.get("jarvis_tg_lock",null);
+    if(cur&&cur.id===tgTabId)LS.del("jarvis_tg_lock");}catch(e){}
 }
 async function tgPollLoop(gen){
   let wait=0;
-  while(gen===tgGen&&tgToken()){
-    if(wait)await new Promise(r=>setTimeout(r,wait));
-    if(gen!==tgGen||!tgToken())break;
+  while(gen===tgGen&&tgToken()&&!tgAuthDead){
+    if(wait)await tgSleep(wait);
+    if(gen!==tgGen||!tgToken()||tgAuthDead)break;
     wait=0;
+    if(!tgLockAcquire()){
+      tgState={ok:false,msg:"un'altra scheda Jarvis sta già ascoltando il bot: questa aspetta e prende il posto da sola se l'altra chiude",at:Date.now()};
+      tgRefreshUI();wait=12000;continue;
+    }
     const ctrl=new AbortController();tgAbort=ctrl;
     const safety=setTimeout(()=>ctrl.abort(),40000);
     tgLastPollAt=Date.now();
     try{
       const updates=await tgApi("getUpdates",
-        {offset:cfg.tgOffset||undefined,timeout:25,allowed_updates:["message"]},0,ctrl.signal);
+        {offset:cfg.tgOffset||undefined,timeout:25,limit:100,
+         allowed_updates:["message","callback_query"]},0,ctrl.signal);
       clearTimeout(safety);tgLastPollAt=Date.now();
       if(gen!==tgGen)break;
+      tgFailStreak=0;tgRecordOk();
       if(tgState.ok!==true){tgState={ok:true,msg:"in ascolto",at:Date.now()};tgRefreshUI();}
+      tgFlushOutbox();
       for(const u of updates){
-        if(u.update_id>=(cfg.tgOffset||0)){cfg.tgOffset=u.update_id+1;saveCfg();}
-        if(u.message)await tgHandleMessage(u.message);
         if(gen!==tgGen)break;
+        tgEnsureState();
+        const seen=cfg.tgSeenIds.indexOf(u.update_id)>=0||u.update_id<(cfg.tgOffset||0);
+        if(!seen){
+          try{
+            if(u.message)await tgHandleMessage(u.message);
+            else if(u.callback_query)await tgHandleCallback(u.callback_query);
+            delete cfg.tgUpdateTries[u.update_id];
+          }catch(e){
+            /* Non avanzo l'offset: riprovo questo update al giro
+               dopo, fino a 3 volte, poi lo salto dichiarandolo. */
+            const tries=(cfg.tgUpdateTries[u.update_id]||0)+1;
+            cfg.tgUpdateTries[u.update_id]=tries;saveCfg();
+            tgRecordError("elaborazione messaggio fallita (tentativo "+tries+"): "+(e.message||e.name||"errore"));
+            if(tries<3){wait=3000;break;}
+            delete cfg.tgUpdateTries[u.update_id];
+            if(tgChatId())tgSend(tgChatId(),"Un tuo messaggio mi si è inceppato tre volte, Cristian, e l'ho dovuto saltare per non bloccarmi: rimandamelo e lo faccio subito.");
+          }
+        }
+        /* Offset e deduplica salvati solo DOPO l'elaborazione. */
+        cfg.tgSeenIds.push(u.update_id);
+        if(cfg.tgSeenIds.length>200)cfg.tgSeenIds=cfg.tgSeenIds.slice(-200);
+        if(u.update_id>=(cfg.tgOffset||0))cfg.tgOffset=u.update_id+1;
+        saveCfg();
       }
     }catch(e){
       clearTimeout(safety);
       if(gen!==tgGen)break;
-      if(e&&e.name==="AbortError"){wait=1000;continue;}
+      if(e&&e.name==="AbortError"){wait=800;continue;}
+      tgFailStreak++;
       if(e.status===401){
+        tgAuthDead=true;
         tgState={ok:false,msg:"Telegram rifiuta il codice del bot: ricopialo da BotFather in Impostazioni e riprova",at:Date.now()};
-        tgRefreshUI();break;}
+        tgRecordError(tgState.msg);tgRefreshUI();break;}
       if(e.status===409){
-        tgState={ok:false,msg:"un'altra pagina Jarvis sta già ascoltando il bot: chiudi le altre schede di Jarvis, riprovo da solo tra pochi secondi",at:Date.now()};
-        tgRefreshUI();wait=8000;continue;}
-      tgState={ok:false,msg:"rete non raggiungibile, riprovo da solo",at:Date.now()};
-      tgRefreshUI();wait=6000;
+        tgState={ok:false,msg:"un altro ascoltatore ha il bot (altra scheda o dispositivo): riprovo da solo con calma, chiudi le altre schede di Jarvis se vuoi che risponda questa",at:Date.now()};
+        tgRecordError("conflitto 409: altro ascoltatore sul bot");
+        tgRefreshUI();wait=Math.max(15000,tgBackoffMs(tgFailStreak));continue;}
+      const why=e.status===429?"Telegram chiede di rallentare"
+        :navigator.onLine?"rete non raggiungibile":"sei offline";
+      tgState={ok:false,msg:why+", riprovo da solo (tentativo "+tgFailStreak+")",at:Date.now()};
+      tgRecordError(why+(e.detail?" ("+e.detail+")":""));
+      tgRefreshUI();
+      wait=e.retryAfter?Math.min(120000,e.retryAfter*1000):tgBackoffMs(tgFailStreak);
     }
   }
   if(gen===tgGen){tgPolling=false;tgAbort=null;}
 }
 function tgStartPolling(){
-  if(tgPolling||!tgToken())return;
+  if(tgPolling||!tgToken()||tgAuthDead)return;
   tgPolling=true;const gen=++tgGen;tgPollLoop(gen);
 }
 function tgStopPolling(){
@@ -2399,16 +2769,39 @@ function tgStopPolling(){
   tgAbort=null;
 }
 /* Sul telefono, passando a Telegram, iOS sospende questa pagina e
-   l'ascolto del bot resta congelato a metà: al ritorno non basta
-   «avviare» (risulta già avviato), va riavviato davvero, così i
-   messaggi in attesa (Avvia compreso) vengono letti subito. */
+   l'ascolto resta congelato a metà: al ritorno va riavviato
+   davvero, così i messaggi in attesa vengono letti subito. */
 function tgWake(force){
-  if(!tgToken())return;
+  if(!tgToken()||tgAuthDead)return;
   const now=Date.now();
-  if(now-tgLastWakeAt<2000)return;
+  if(now-tgLastWakeAt<800)return;
   if(!force&&tgPolling&&now-tgLastPollAt<35000)return;
   tgLastWakeAt=now;
   tgStopPolling();tgStartPolling();
+  tgFlushOutbox();tgSurfacePhoneAction();
+}
+/* Test vero su richiesta: getMe + prova di scrittura in chat,
+   con esito dichiarato e ultimo errore registrato. */
+async function tgTestConnection(){
+  if(!tgToken())return {ok:false,msg:"Nessun codice bot salvato, Cristian: incollalo qui sotto e tocca COLLEGA E PROVA."};
+  try{
+    const me=await tgApi("getMe",{},15000);
+    cfg.tgBotUser=me.username||cfg.tgBotUser;saveCfg();
+    if(!tgChatId()){
+      tgState={ok:true,msg:"bot verificato, chat da rilevare",at:Date.now()};tgRefreshUI();
+      return {ok:true,msg:"Bot verificato ("+tgBotName()+"), Cristian, ma la tua chat non è ancora rilevata: tocca APRI IL BOT, su Telegram premi Avvia, poi torna qui."};}
+    await tgSend(tgChatId(),"Prova di collegamento riuscita, Cristian: Jarvis è in ascolto adesso e ti risponde finché la pagina resta aperta. "+tgDiagLine(),
+      {queue:false,tries:1,keyboard:tgKeyboard()});
+    tgState={ok:true,msg:"in ascolto",at:Date.now()};tgRecordOk();tgRefreshUI();
+    tgWake(true);
+    return {ok:true,msg:"Prova riuscita, Cristian: ti ho scritto su "+tgBotName()+" adesso. "+tgDiagLine()};
+  }catch(e){
+    const msg=e.status===401?"Telegram rifiuta il codice del bot: ricopialo da BotFather, tutto intero."
+      :e.status===403?"Il bot non può scriverti: apri il bot su Telegram, premi Avvia, poi riprova."
+      :"Prova non riuscita ("+(e.detail||e.name||"rete")+"): controlla la connessione e riprova tra un attimo.";
+    tgState={ok:false,msg:msg,at:Date.now()};tgRecordError(msg);tgRefreshUI();
+    return {ok:false,msg:msg};
+  }
 }
 async function tgConnect(fromField){
   const raw=String(fromField||"").trim();
@@ -2418,8 +2811,11 @@ async function tgConnect(fromField){
   if(!v){
     tgState={ok:false,msg:"in quello che hai incollato non trovo il codice di BotFather (è lungo, con i due punti in mezzo, tipo 123456789:AA…): ricopialo dal messaggio di BotFather e riprova",at:Date.now()};
     tgRefreshUI();return false;}
-  if(v!==tgToken()){cfg.tgChatId=null;cfg.tgOffset=0;cfg.tgBotUser="";tgHistory=[];}
+  if(v!==tgToken()){
+    cfg.tgChatId=null;cfg.tgOffset=0;cfg.tgBotUser="";cfg.tgSeenIds=[];
+    cfg.tgOutbox=[];cfg.tgUpdateTries={};tgHistory=[];tgSaveHistory();}
   cfg.tgToken=v;saveCfg();
+  tgAuthDead=false;tgFailStreak=0;
   tgEnsurePairCode();
   tgStopPolling();
   const el=$("tgmsg");if(el)el.textContent="Collego e provo…";
@@ -2427,16 +2823,18 @@ async function tgConnect(fromField){
     await tgApi("deleteWebhook",{drop_pending_updates:false},15000).catch(()=>null);
     const me=await tgApi("getMe",{},15000);
     cfg.tgBotUser=me.username||"";saveCfg();
-    tgState={ok:true,msg:"bot verificato",at:Date.now()};
+    tgState={ok:true,msg:"bot verificato",at:Date.now()};tgRecordOk();
     tgEnsurePairCode(); /* stabile: mai rigenerarlo a ogni tentativo */
+    tgSetCommands(true);
     tgStartPolling();tgRefreshUI();
     if(tgChatId()){
       try{
-        await tgSend(tgChatId(),"Prova riuscita, Cristian: Jarvis è collegato a Telegram e ti risponde in italiano finché la pagina resta aperta. A pagina chiusa servirà il futuro PC hub sempre acceso.");
+        await tgSend(tgChatId(),"Prova riuscita, Cristian: Jarvis è collegato a Telegram e ti risponde in italiano finché la pagina resta aperta. Comandi veri, vocali e foto: /aiuto per l'elenco. A pagina chiusa servirà il futuro PC hub sempre acceso.",
+          {queue:false,tries:1,keyboard:tgKeyboard()});
         addMsg("jv","Telegram collegato davvero, Cristian: ti ho mandato la prova su "+tgBotName()+".");
       }catch(e){
         tgState={ok:false,msg:"bot verificato, ma non riesco a scriverti: apri il bot su Telegram, premi Avvia e riprova",at:Date.now()};
-        tgRefreshUI();return false;}
+        tgRecordError(tgState.msg);tgRefreshUI();return false;}
     }else{
       addMsg("jv","Codice del bot accettato, Cristian: in Impostazioni tocca APRI IL BOT, su Telegram premi Avvia, poi torna qui in Jarvis. Rilevo la tua chat da solo e ti mando subito la prova sul bot.");
     }
@@ -2447,33 +2845,49 @@ async function tgConnect(fromField){
       :e.status===409
       ?"un'altra pagina Jarvis sta ascoltando il bot: chiudi le altre schede di Jarvis e riprova"
       :"rete non raggiungibile per la prova ("+(e.detail||e.name||"errore")+"): controlla la connessione e riprova tra un attimo",at:Date.now()};
+    tgRecordError(tgState.msg);
     tgRefreshUI();return false;
   }
 }
 function tgDisconnect(){
-  tgStopPolling();
-  cfg.tgToken="";cfg.tgChatId=null;cfg.tgOffset=0;cfg.tgBotUser="";cfg.tgPairCode="";cfg.tgPairAttempts={};saveCfg();
-  tgHistory=[];tgState={ok:null,msg:"non collegato",at:Date.now()};
+  tgStopPolling();tgLockRelease();
+  cfg.tgToken="";cfg.tgChatId=null;cfg.tgOffset=0;cfg.tgBotUser="";cfg.tgPairCode="";
+  cfg.tgPairAttempts={};cfg.tgSeenIds=[];cfg.tgOutbox=[];cfg.tgUpdateTries={};
+  cfg.tgPendingPhone=null;saveCfg();
+  tgHistory=[];tgSaveHistory();
+  tgAuthDead=false;tgFailStreak=0;
+  tgState={ok:null,msg:"non collegato",at:Date.now()};
 }
 function tgInit(){
-  tgEnsurePairCode();
-  if(tgToken())tgStartPolling();
+  tgEnsureState();tgEnsurePairCode();
+  if(tgToken()){tgStartPolling();tgSetCommands(false);tgFlushOutbox();}
+  tgSurfacePhoneAction();
   window.addEventListener("online",()=>tgWake(true));
+  window.addEventListener("focus",()=>tgWake(false));
   window.addEventListener("pageshow",e=>{if(e.persisted)tgWake(true);});
+  window.addEventListener("pagehide",()=>tgLockRelease());
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden){tgHiddenAt=Date.now();return;}
-    /* Ritorno da Telegram: riavvio l'ascolto e leggo subito
-       l'Avvia in attesa, così l'abbinamento si chiude da solo. */
     tgWake(Date.now()-tgHiddenAt>2500);
     setTimeout(()=>tgRefreshUI(),1500);
   });
+  /* Watchdog: se iOS ha congelato l'ascolto o la rete è tornata,
+     riavvio da solo; la coda in uscita riparte appena può. */
+  if(tgWatchdog)clearInterval(tgWatchdog);
+  tgWatchdog=setInterval(()=>{
+    if(!tgToken()||tgAuthDead)return;
+    tgLockHeartbeat();
+    if(!tgPolling){tgStartPolling();return;}
+    if(!document.hidden&&Date.now()-tgLastPollAt>70000)tgWake(true);
+    tgFlushOutbox();
+  },15000);
 }
 
 /* ---------- assistente giornaliero, collegamenti, automiglioramento ----------
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-22c-file-veri-comando-universale";
+const BUILD_MARK="2026-12-23-telegram-robusto-comandi-veri";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -2705,7 +3119,7 @@ function linksStatusText(){
   const dayCount=week.overrides.filter(o=>!o.cancelled&&o.date>=isoDay(new Date())).length;
   return "Telefono: questo dispositivo, "+(navigator.onLine?"online":"offline")+", cervello "+(groqKey()?"Groq collegato":"locale (chiave in Impostazioni)")+".\n"+pc+".\n"+ax+(cfg.alexaVerifiedAt?" (confermata da te il "+fmtWhen(cfg.alexaVerifiedAt)+")":"")+".\n"+
     "Ricerche su Google e accessi diretti ad app/login ufficiali: li decido dalla frase intera e li faccio in silenzio, senza schermata browser e senza password viste o salvate. Accessi autonomi veri dal PC hub quando sarà collegato.\n"+
-    "Telegram: "+(tgToken()&&tgChatId()&&tgState.ok===true?"bot "+tgBotName()+" collegato, risponde in italiano finché Jarvis resta aperto":tgToken()?"codice salvato su questo telefono, chat da rilevare o collegamento da verificare":"bot non collegato, codice da mettere in Impostazioni")+".\n"+
+    "Telegram: "+(tgToken()&&tgChatId()&&tgState.ok===true?"bot "+tgBotName()+" collegato e in ascolto, comandi veri/vocali/foto finché Jarvis resta aperto (a pagina chiusa tace: PC hub)":tgToken()?"codice salvato su questo telefono, chat da rilevare o collegamento da verificare":"bot non collegato, codice da mettere in Impostazioni")+". "+tgDiagLine()+"\n"+
     "HomeKit: presente ma non usato, come hai deciso tu: nessun dispositivo comandato da lì.\n"+
     "Settimana malleabile: "+fixedCount+" orari fissi (solo quelli che hai detto fissi), "+dayCount+" impegni segnati giorno per giorno, "+week.tasks.filter(t=>!t.done).length+" attività da fare.\n"+
     (typeof hubStatusLine==="function"?hubStatusLine()+"\n":"")+
@@ -8442,6 +8856,14 @@ async function powerHandle(text,n,dry,R){
     return R("Per salvare la canzone nei preferiti serve il collegamento del tuo account Spotify a Jarvis, Cristian: senza, non fingo. Te lo apro e tocchi il cuore lì.",
       [["APRI SPOTIFY",()=>openSpotifyApp()]]);
   /* --- Telegram / PC extra, stati onesti --- */
+  if(/^(stato telegram|telegram stato|diagnosi telegram)$/.test(tn)){
+    return R(tgToken()&&tgChatId()?tgStateText()
+      :"Telegram non è ancora collegato, Cristian: in Impostazioni incolla il codice del bot e tocca COLLEGA E PROVA, poi APRI IL BOT, premi Avvia su Telegram e torna qui.",
+      [["IMPOSTAZIONI",()=>showSettings()],["APRI IL BOT",()=>openURL(tgBotURL(),false)]]);}
+  if(/^(prova telegram|test telegram|prova il bot|prova connessione telegram)$/.test(tn)){
+    if(dry)return R("Provo il collegamento Telegram vero: verifico il bot e ti scrivo in chat, con esito dichiarato.");
+    const r=await tgTestConnection();
+    return R(r.msg,[["IMPOSTAZIONI",()=>showSettings()],["APRI IL BOT",()=>openURL(tgBotURL(),false)]]);}
   if(/^(manda|scrivi|invia).*\btelegram\b/.test(tn)||/^telegram\s*[:]\s*/.test(tn)){
     if(tgToken()&&tgChatId()&&tgState.ok===true)
       return R("Telegram è collegato davvero, Cristian: scrivimi su "+tgBotName()+" e ti rispondo in italiano finché Jarvis resta aperto. A pagina chiusa servirà il futuro PC hub sempre acceso.",
@@ -19263,8 +19685,10 @@ function showSettings(){
     '<input class="field" id="tgin" type="password" autocomplete="off" placeholder="'+(tgToken()?"codice già salvato su questo telefono":"incolla qui il codice del bot")+'">'+
     '<div class="row"><button class="btn hot" type="button" id="tgconnect">COLLEGA E PROVA</button>'+
     '<button class="btn" type="button" id="tgopen">APRI IL BOT</button>'+
+    (tgToken()?'<button class="btn" type="button" id="tgtest">PROVA CONNESSIONE</button>':"")+
     (tgToken()?'<button class="btn" type="button" id="tgdel">SCOLLEGA</button>':"")+"</div>"+
-    '<p class="dim" style="margin-top:10px">1) Incolla il codice di BotFather e tocca COLLEGA E PROVA. 2) Tocca APRI IL BOT: su Telegram premi Avvia (il codice di collegamento è già dentro il link, niente da scrivere). 3) Torna qui in Jarvis: rilevo la tua chat da solo e ti mando la prova sul bot. Da lì ti rispondo in italiano con Groq finché Jarvis resta aperto. Il codice resta solo su questo telefono: mai nel file pubblico, mai in chat. A pagina chiusa il bot non risponde: per quello servirà il futuro PC hub sempre acceso.</p>'+
+    '<p class="dim" style="margin-top:8px" id="tgdiag">'+esc(tgDiagLine())+"</p>"+
+    '<p class="dim" style="margin-top:10px">1) Incolla il codice di BotFather e tocca COLLEGA E PROVA. 2) Tocca APRI IL BOT: su Telegram premi Avvia (il codice di collegamento è già dentro il link, niente da scrivere). 3) Torna qui in Jarvis: rilevo la tua chat da solo e ti mando la prova sul bot. Da lì ti rispondo in italiano finché Jarvis resta aperto: comandi veri (briefing, promemoria, note, missioni PC), vocali trascritti, foto descritte, coda automatica se la rete cade. Il codice resta solo su questo telefono: mai nel file pubblico, mai in chat. A pagina chiusa il bot non risponde: per quello servirà il futuro PC hub sempre acceso.</p>'+
     "<h3>Studio Creativo e ironia</h3>"+
     '<p class="dim">Immagini di ogni tipo, video veri registrati sul telefono, foto con la luce da professionista. Ironia attuale: '+esc(cfg.ironia||"leggera")+'.</p>'+
     '<div class="seg wrap"><button type="button" id="irspenta" class="'+(cfg.ironia==="spenta"?"on":"")+'">IRONIA SPENTA</button>'+
@@ -19402,6 +19826,11 @@ function showSettings(){
       if(m)m.textContent="Apro il bot: su Telegram premi Avvia, poi torna qui in Jarvis e rilevo la tua chat da solo.";}
     openURL(tgBotURL(),false);};
   if(tgToken()){tgWake(false);setTimeout(()=>tgRefreshUI(),1600);}
+  const tgt=$("tgtest");if(tgt)tgt.onclick=async()=>{tgt.disabled=true;tgt.textContent="PROVO…";
+    const r=await tgTestConnection();
+    const m=$("tgmsg");if(m)m.textContent=r.msg;
+    tgt.disabled=false;tgt.textContent="PROVA CONNESSIONE";tgRefreshUI();
+    if(m)m.textContent=r.msg;};
   const tgd=$("tgdel");if(tgd)tgd.onclick=()=>{tgDisconnect();showSettings();
     reply("Telegram scollegato, Cristian: codice e chat cancellati da questo telefono.");};
   const setIronia=v=>{cfg.ironia=v;saveCfg();showSettings();
@@ -19562,7 +19991,7 @@ pcInit();islandInit();hubInit();glovoInit();applyDeviceMode();requestAnimationFr
 console.log("[JARVIS] assistente giornaliero · dispositivo="+(cfg.device||"telefono")+" · modoPC="+pcMode()+" · groq="+!!groqKey()+" · note="+notes.length+" · promemoria="+upcomingReminders().length);
 
 /* collaudo con le frasi vere di Cristian (dry: niente aperture, niente voce) */
-window.__jarvis={build:BUILD_MARK,handle:handle,voiceModules:{sections:function(){return VM_SECTIONS.map(s=>s.name);},panelOpen:vmSheetOpen,panelTitle:vmPanelTitle,fields:function(){return vmFields().map(el=>({label:vmLabelFor(el),kind:vmFieldKind(el),value:vmFieldValueText(el)}));},buttons:function(){return vmButtons().map(b=>b.label);}},skills:function(){return skills;},skillTests:async function(s){return runSkillTests(validateSkill(s));},runSkill:function(s,inputs){return runSkill(validateSkill(s),inputs);},extractNumbers:extractNumbers,matchSkill:function(t){return matchSkill(norm(coreText(t)));},looksComputable:function(t){return looksComputable(coreText(t),norm(coreText(t)));},browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg,extractToken:tgExtractToken,pairCodeFromText:tgPairCodeFromText,botURL:tgBotURL};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},scuola:function(){return scuola;},soldi:function(){return soldi;},checkWeek:checkWeek,air:function(){return{on:airOn,color:airColor,eraser:airEraser,hands:airHandsOk};},setAir:setAir,airHand:airHand,airClear:airClear,
+window.__jarvis={build:BUILD_MARK,handle:handle,voiceModules:{sections:function(){return VM_SECTIONS.map(s=>s.name);},panelOpen:vmSheetOpen,panelTitle:vmPanelTitle,fields:function(){return vmFields().map(el=>({label:vmLabelFor(el),kind:vmFieldKind(el),value:vmFieldValueText(el)}));},buttons:function(){return vmButtons().map(b=>b.label);}},skills:function(){return skills;},skillTests:async function(s){return runSkillTests(validateSkill(s));},runSkill:function(s,inputs){return runSkill(validateSkill(s),inputs);},extractNumbers:extractNumbers,matchSkill:function(t){return matchSkill(norm(coreText(t)));},looksComputable:function(t){return looksComputable(coreText(t),norm(coreText(t)));},browser:{apps:APPS,resolve:resolveApp},lists:function(){return lists;},study:function(){return study;},memory:function(){return memory;},diagnosis:diagnosisText,telegram:function(){return{connected:!!(tgToken()&&tgChatId()&&tgState.ok===true),chatDetected:!!tgChatId(),bot:cfg.tgBotUser||"",state:tgState.msg,offset:cfg.tgOffset||0,outbox:tgOutboxCount(),lastInAt:cfg.tgLastInAt||0,lastOutAt:cfg.tgLastOutAt||0,lastOkAt:cfg.tgLastOkAt||0,lastError:cfg.tgLastError||null,diag:tgDiagLine(),route:tgRoute,help:tgHelpText,extractToken:tgExtractToken,pairCodeFromText:tgPairCodeFromText,botURL:tgBotURL};},reminders:function(){return reminders;},convo:function(){return convo;},week:function(){return week;},scuola:function(){return scuola;},soldi:function(){return soldi;},checkWeek:checkWeek,air:function(){return{on:airOn,color:airColor,eraser:airEraser,hands:airHandsOk};},setAir:setAir,airHand:airHand,airClear:airClear,
   orb:function(){return{mood:mood,weights:Object.assign({},orbWeights),bands:Object.assign({},orbBands),particles:particles.length,stride:orbStride,frameMs:Math.round(orbFrameMs)};},fx:function(){return{mode:fxMode,name:FX_MODES[fxMode],hand:!!fxHand,face:!!fxFace};},setFx:setFx,
   whatsapp:function(phone,text){return openWhatsApp(true,phone,text);},
   glovo:{orders:function(){return glovoOrders;},active:glovoActive,parse:glovoParseOrder,
