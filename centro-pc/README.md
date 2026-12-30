@@ -30,3 +30,18 @@ stessa grafica, funzioni intatte.
   (`whoami`, `hostname`, `ipconfig`, `dir download/documenti/desktop/immagini`,
   `tasklist`, `disco`). Niente comandi liberi, niente password.
 - Per togliere l'avvio automatico: `Disinstalla-Centro-Jarvis.ps1`.
+
+## Telefono → centro PC (HTTPS obbligatorio)
+Jarvis sul telefono è servito in HTTPS: il browser blocca le chiamate a
+`http://IP-DEL-PC:8765` (mixed content), quindi quell'indirizzo dal telefono
+NON funziona anche se l'HP è acceso. Strada vera:
+1. Installa **Tailscale** su HP e iPhone, stesso account.
+2. Sul PC, una volta: `tailscale serve --https=443 http://127.0.0.1:8765`
+3. In Jarvis → Collegamenti, indirizzo ponte:
+   `https://NOME-PC.nome-tailnet.ts.net` + token del ponte.
+Da fuori casa funziona uguale, senza aprire porte su internet.
+
+## Supervisore
+`Jarvis-Supervisore.ps1` (mutex, uno solo) tiene vivi ponte e barra:
+se uno dei due muore lo riavvia con attesa crescente e scrive in
+`supervisore.log`. L'installer registra lui all'avvio, non il .bat.

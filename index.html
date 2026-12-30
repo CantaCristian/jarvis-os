@@ -3039,7 +3039,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-30-centro-pc";
+const BUILD_MARK="2026-12-30-giornata-centro-pc";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -3178,7 +3178,21 @@ async function briefing(kind,dry){
 /* ----- ponte PC e Alexa: stato vero, mai dichiarato senza prova ----- */
 const bridgeBase=()=>String(cfg.bridgeUrl||"").trim().replace(/\/+$/,"")||
   (cfg.device==="pc"?"http://127.0.0.1:8765":"");
+function bridgeUrlProblem(){
+  const base=bridgeBase();if(!base)return "ponte non configurato";
+  let u;try{u=new URL(base);}catch(e){return "indirizzo ponte non valido";}
+  const host=u.hostname.toLowerCase();
+  const loopback=(host==="127.0.0.1"||host==="localhost"||host==="::1");
+  const priv=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(host)||host.endsWith(".local")||host.endsWith(".ts.net");
+  if(u.protocol!=="https:"&&!loopback&&!priv)
+    return "indirizzo ponte pubblico in HTTP: token non inviato per sicurezza";
+  if(location.protocol==="https:"&&u.protocol==="http:"&&!loopback)
+    return "pagina HTTPS verso ponte HTTP in rete locale: Safari/Chrome lo bloccano (mixed content). Strada vera: Tailscale Serve HTTPS sul PC (tailscale serve --https=443 http://127.0.0.1:8765) e indirizzo https://nome-pc.tailnet.ts.net in Collegamenti; in casa dal PC stesso 127.0.0.1 va bene";
+  return "";
+}
 async function bridgeFetch(path,opts,timeoutMs){
+  const problem=bridgeUrlProblem();
+  if(problem&&problem!=="ponte non configurato")throw new Error(problem);
   const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),timeoutMs||7000);
   try{return await fetch(bridgeBase()+path,Object.assign({signal:ctrl.signal,
     headers:{"Content-Type":"application/json","X-Jarvis-Token":String(cfg.bridgeToken||"")}},opts||{}));}
@@ -3189,8 +3203,9 @@ async function bridgePing(){
   try{const r=await bridgeFetch("/status");
     let data=null;try{data=await r.json();}catch(e){}
     if(r.ok&&data&&data.info&&typeof pcBridgeInfo!=="undefined")pcBridgeInfo=data.info;
-    bridgeState=r.ok?{ok:true,msg:"ponte PC raggiungibile",at:Date.now()}
-      :{ok:false,msg:(data&&data.message)||("il ponte risponde "+r.status),at:Date.now()};}
+    if(r.ok&&data)cfg.bridgeVersion=data.version||"vecchia"; 
+    bridgeState=r.ok?{ok:true,msg:"ponte PC raggiungibile"+(data&&data.version?" (ponte "+data.version+")":" (ponte vecchio: riscarica il pacchetto Windows)"),at:Date.now()}
+      :{ok:false,msg:r.status===401?"token del ponte sbagliato o mancante":((data&&data.message)||("il ponte risponde "+r.status)),at:Date.now()};}
   catch(e){bridgeState={ok:false,msg:"ponte non raggiungibile ("+e.message+")",at:Date.now()};}
   return bridgeState;
 }
@@ -3684,6 +3699,7 @@ function pcTargetLabel(target){
 /* ----- ponte locale: comandi veri, risposta vera, niente finzioni ----- */
 async function pcBridgeCommand(action,payload,timeoutMs){
   const body=Object.assign({action:action,source:"jarvis-pc",
+    requestId:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("r"+Date.now()+"-"+Math.random().toString(36).slice(2)),
     mode:pcMode(),target:cfg.pcTarget||"attiva"},payload||{});
   const r=await bridgeFetch("/command",{method:"POST",body:JSON.stringify(body)},timeoutMs||7000);
   let data=null;
@@ -4538,17 +4554,27 @@ function Send-ToJarvisWindow($text) {
   return $false
 }
 function Load-Queue {
-  if (Test-Path $QueueFile) {
-    try {
-      $raw = Get-Content $QueueFile -Raw
-      if ($raw) { return @($raw | ConvertFrom-Json) }
-    } catch {}
+  foreach ($file in @($QueueFile, ($QueueFile + ".bak"))) {
+    if (Test-Path $file) {
+      try {
+        $raw = Get-Content $file -Raw
+        if ($raw) { return @($raw | ConvertFrom-Json) }
+      } catch {}
+    }
   }
   return @()
 }
 function Save-Queue($q) {
-  $json = ConvertTo-Json -InputObject @($q) -Depth 6
-  Set-Content -Path $QueueFile -Value $json -Encoding UTF8
+  # potatura: chiusi vecchi via, coda mai infinita su HP debole
+  $nowMs = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+  $keep = @($q | Where-Object {
+    $_.status -eq "in coda" -or ($nowMs - [long]$_.at) -lt 2592000000
+  } | Select-Object -Last 100)
+  $json = ConvertTo-Json -InputObject @($keep) -Depth 6
+  $tmp = $QueueFile + ".tmp"
+  Set-Content -Path $tmp -Value $json -Encoding UTF8
+  if (Test-Path $QueueFile) { Copy-Item $QueueFile ($QueueFile + ".bak") -Force -ErrorAction SilentlyContinue }
+  Move-Item $tmp $QueueFile -Force
 }
 function Invoke-QueuedTasks($openIfNeeded) {
   $q = @(Load-Queue)
@@ -4639,6 +4665,17 @@ function Safe-UserPath($p) {
   if (-not [IO.Path]::IsPathRooted($s)) { $s = Join-Path $env:USERPROFILE $s }
   $full = [IO.Path]::GetFullPath($s)
   $root = [IO.Path]::GetFullPath($env:USERPROFILE)
+  # risolvi junction/symlink esistenti: niente fuga dal profilo
+  $probe = $full
+  while ($probe -and -not (Test-Path $probe)) { $probe = Split-Path -Parent $probe }
+  if ($probe) {
+    $item = Get-Item $probe -Force -ErrorAction SilentlyContinue
+    if ($item -and $item.LinkType -and $item.Target) {
+      $target = [IO.Path]::GetFullPath([string]($item.Target | Select-Object -First 1))
+      $rest = $full.Substring($probe.Length)
+      $full = [IO.Path]::GetFullPath((Join-Path $target $rest.TrimStart("\")))
+    }
+  }
   if (-not ($full -eq $root -or $full.StartsWith($root + "\"))) {
     throw "Percorso fuori dalla cartella utente: $full"
   }
@@ -4646,7 +4683,7 @@ function Safe-UserPath($p) {
 }
 function Test-BlockedExt($path) {
   $ext = [IO.Path]::GetExtension([string]$path).ToLower()
-  return @(".exe",".bat",".cmd",".ps1",".msi",".dll",".scr",".com",".vbs",".js",".jse",".wsf",".jar",".reg",".lnk",".hta") -contains $ext
+  return @(".exe",".bat",".cmd",".ps1",".msi",".dll",".scr",".com",".vbs",".js",".jse",".wsf",".jar",".reg",".lnk",".hta",".url",".docm",".xlsm",".pptm",".cpl",".msc",".application",".gadget",".inf",".scf",".pif") -contains $ext
 }
 function Get-ForegroundTitle {
   $h = [JarvisWin]::GetForegroundWindow()
@@ -4705,8 +4742,10 @@ function Screenshot-Data {
 }
 function Click-At($x1000, $y1000, $button, $double) {
   $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
-  $x = [int]($b.Left + ([double]$x1000 / 1000) * $b.Width)
-  $y = [int]($b.Top + ([double]$y1000 / 1000) * $b.Height)
+  $cx = [math]::Max(0, [math]::Min(1000, [double]$x1000))
+  $cy = [math]::Max(0, [math]::Min(1000, [double]$y1000))
+  $x = [int]($b.Left + ($cx / 1000) * $b.Width)
+  $y = [int]($b.Top + ($cy / 1000) * $b.Height)
   [JarvisWin]::SetCursorPos($x, $y) | Out-Null
   Start-Sleep -Milliseconds 160
   $down = 0x0002; $up = 0x0004
@@ -4776,6 +4815,7 @@ function Write-TextFileSafe($p, $content, $append, $overwrite) {
 }
 function Move-FileSafe($from, $to, $copy) {
   $src = Safe-UserPath $from
+  if (Test-ProtectedFolder $src) { throw "Non sposto la cartella utente o una cartella di sistema: $src" }
   $dst = Safe-UserPath $to
   if (-not (Test-Path $src)) { throw "File non trovato: $src" }
   if (Test-BlockedExt $dst) { throw "Estensione non permessa: $dst" }
@@ -4786,8 +4826,22 @@ function Move-FileSafe($from, $to, $copy) {
   else { Move-Item -Path $src -Destination $dst }
   return @{ from = $src; to = $dst }
 }
+function Test-ProtectedFolder($full) {
+  $root = [IO.Path]::GetFullPath($env:USERPROFILE)
+  if ($full -eq $root) { return $true }
+  foreach ($k in @("Downloads","Documents","Desktop","Pictures","Music","Videos")) {
+    $known = Join-Path $env:USERPROFILE $k
+    if ($full -eq [IO.Path]::GetFullPath($known)) { return $true }
+  }
+  foreach ($special in @("MyDocuments","Desktop","MyPictures","MyMusic","MyVideos")) {
+    $sp = [Environment]::GetFolderPath($special)
+    if ($sp -and $full -eq [IO.Path]::GetFullPath($sp)) { return $true }
+  }
+  return $false
+}
 function Recycle-FileSafe($p) {
   $file = Safe-UserPath $p
+  if (Test-ProtectedFolder $file) { throw "Non mando nel Cestino la cartella utente o una cartella di sistema: $file" }
   if (-not (Test-Path $file)) { throw "File non trovato: $file" }
   Add-Type -AssemblyName Microsoft.VisualBasic
   if ((Get-Item $file).PSIsContainer) {
@@ -4804,6 +4858,9 @@ function Open-FileSafe($p) {
   Start-Process $file
   return @{ path = $file }
 }
+$BridgeVersion = "2026-12-30-giornata"
+$script:AuthFails = @{}
+$script:SeenRequests = @{}
 $listener = New-Object Net.HttpListener
 $listener.Prefixes.Add("http://$($Bind):$Port/")
 $listener.Start()
@@ -4825,19 +4882,34 @@ while ($listener.IsListening) {
       Send-Json $ctx @{ ok = $true } 200
       continue
     }
-    if ($ctx.Request.Headers["X-Jarvis-Token"] -ne $Token) {
+    $remoteIp = [string]$ctx.Request.RemoteEndPoint.Address
+    $failRec = $script:AuthFails[$remoteIp]
+    if ($failRec -and $failRec.until -gt (Get-Date)) {
+      Send-Json $ctx @{ ok = $false; message = "troppi tentativi token sbagliati: riprova tra qualche minuto" } 429
+      continue
+    }
+    if ($ctx.Request.Headers["X-Jarvis-Token"] -cne $Token) {
+      if (-not $failRec) { $failRec = @{ count = 0; until = (Get-Date) } }
+      $failRec.count++
+      if ($failRec.count -ge 10) { $failRec.until = (Get-Date).AddMinutes(5); $failRec.count = 0 }
+      $script:AuthFails[$remoteIp] = $failRec
       Send-Json $ctx @{ ok = $false; message = "token del ponte mancante o sbagliato" } 401
       continue
     }
+    $script:AuthFails.Remove($remoteIp)
     $path = $ctx.Request.Url.AbsolutePath
     $body = @{}
     if ($ctx.Request.HasEntityBody) {
       $reader = New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)
       $raw = $reader.ReadToEnd()
+      if ($raw -and $raw.Length -gt 1048576) {
+        Send-Json $ctx @{ ok = $false; message = "richiesta troppo grande (max 1 MB)" } 413
+        continue
+      }
       if ($raw) { $body = $raw | ConvertFrom-Json }
     }
     if ($path -eq "/status") {
-      Send-Json $ctx @{ ok = $true; message = "ponte PC raggiungibile"; info = @{ system = System-Info; network = Network-Info; center = "pc"; at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() } } 200
+      Send-Json $ctx @{ ok = $true; message = "ponte PC raggiungibile"; version = $BridgeVersion; caps = @("pc-health","pc-battery","pc-wifi","pc-uptime","terminal-safe","queue","sync","agente"); info = @{ system = System-Info; network = Network-Info; center = "pc"; at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() } } 200
       continue
     }
     if ($path -eq "/sync") {
@@ -4930,6 +5002,11 @@ while ($listener.IsListening) {
     }
     $action = [string]$body.action
     $target = [string]$body.target
+    $reqId = [string]$body.requestId
+    if ($reqId -and $script:SeenRequests.ContainsKey($reqId)) {
+      Send-Json $ctx @{ ok = $true; message = $script:SeenRequests[$reqId]; duplicate = $true } 200
+      continue
+    }
     $msg = "Fatto sul PC."
     $info = @{ action = $action }
     switch ($action) {
@@ -5010,8 +5087,9 @@ while ($listener.IsListening) {
       "search-files" {
         $q = [string]$body.query
         $roots = @((Known-Folder "Documents"), (Known-Folder "Desktop"), (Known-Folder "Downloads"), (Known-Folder "Pictures")) | Where-Object { Test-Path $_ }
+        $qEsc = [Management.Automation.WildcardPattern]::Escape($q)
         $hits = Get-ChildItem -Path $roots -Recurse -File -ErrorAction SilentlyContinue |
-          Where-Object { $_.Name -like "*$q*" } | Select-Object -First 12
+          Where-Object { $_.Name -like "*$qEsc*" } | Select-Object -First 12
         if ($hits) {
           $msg = "Trovati per '$q': " + (($hits | ForEach-Object { $_.FullName }) -join " | ")
         } else { $msg = "Nessun file trovato per '$q' nella cartella utente." }
@@ -5102,6 +5180,23 @@ while ($listener.IsListening) {
         $msg = "Wake-on-LAN predisposto: MAC $($info.mac), IP $($info.ip), broadcast $($info.broadcast). " + ($notes -join "; ") + ". Restano BIOS Wake on LAN attivo, cavo Ethernet e avvio rapido spento."
       }
 
+      "pc-battery" {
+        $bat = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($bat) {
+          $stato = switch ($bat.BatteryStatus) { 2 {"in carica"} 3 {"carica completa"} 1 {"a batteria"} default {"stato " + $bat.BatteryStatus} }
+          $msg = "Batteria PC: $($bat.EstimatedChargeRemaining)%, $stato."
+        } else { $msg = "Nessuna batteria rilevata: PC fisso o batteria non leggibile da Windows." }
+      }
+      "pc-wifi" {
+        $w = netsh wlan show interfaces 2>$null | Select-String "SSID|Segnale|Signal|Stato|State" | ForEach-Object { $_.Line.Trim() }
+        if ($w) { $msg = "Wi-Fi PC: " + ($w -join "; ") + "." }
+        else { $info = Network-Info; $msg = "Wi-Fi non leggibile (forse cavo Ethernet): scheda $($info.adapter), IP $($info.ip)." }
+      }
+      "pc-uptime" {
+        $os = Get-CimInstance Win32_OperatingSystem
+        $up = (Get-Date) - $os.LastBootUpTime
+        $msg = "PC acceso da $([int]$up.TotalHours) ore e $($up.Minutes) minuti (avvio $($os.LastBootUpTime))."
+      }
       "pc-health" {
         $os = Get-CimInstance Win32_OperatingSystem
         $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
@@ -5142,10 +5237,47 @@ while ($listener.IsListening) {
             $d = Get-PSDrive -Name C
             $msg = "Disco C: liberi $([math]::Round($d.Free/1GB,1)) GB."
           }
-          default { throw "Comando terminale non in elenco sicuro: consentiti whoami, hostname, ipconfig, dir download/documenti/desktop/immagini, tasklist, disco. Niente comandi liberi dal telefono." }
+          "^batteria$" {
+            $bat = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1
+            $msg = if ($bat) { "Batteria: $($bat.EstimatedChargeRemaining)%." } else { "Nessuna batteria rilevata." }
+          }
+          "^wifi$" {
+            $w = netsh wlan show interfaces 2>$null | Select-String "SSID|Segnale|Signal" | ForEach-Object { $_.Line.Trim() }
+            $msg = if ($w) { "Wi-Fi: " + ($w -join "; ") + "." } else { "Wi-Fi non leggibile (forse Ethernet)." }
+          }
+          "^uptime$" {
+            $os = Get-CimInstance Win32_OperatingSystem
+            $up = (Get-Date) - $os.LastBootUpTime
+            $msg = "Acceso da $([int]$up.TotalHours) ore e $($up.Minutes) minuti."
+          }
+          "^data$" { $msg = "Data e ora PC: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')." }
+          "^avvio$" {
+            $items = Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue | Select-Object -First 15
+            $msg = "Programmi all'avvio: " + (($items | ForEach-Object { $_.Name }) -join ", ") + "."
+          }
+          "^servizi$" {
+            $names = @("wuauserv","BITS","WinDefend","Spooler","AudioSrv","Dhcp","Dnscache")
+            $msg = "Servizi chiave: " + (($names | ForEach-Object { $sv = Get-Service $_ -ErrorAction SilentlyContinue; if ($sv) { "$_=$($sv.Status)" } }) -join ", ") + "."
+          }
+          "^errori$" {
+            $since = (Get-Date).AddHours(-24)
+            $ev = Get-WinEvent -FilterHashtable @{LogName="System"; Level=1,2; StartTime=$since} -MaxEvents 5 -ErrorAction SilentlyContinue
+            $msg = if ($ev) { "Errori critici ultime 24h: " + (($ev | ForEach-Object { "$($_.TimeCreated.ToString('HH:mm')) $($_.ProviderName)" }) -join "; ") + "." } else { "Nessun errore critico nelle ultime 24 ore." }
+          }
+          "^dir (musica|video)$" {
+            $folder = @{musica="Music";video="Videos"}[$Matches[1]]
+            $path = Known-Folder $folder
+            $items = Get-ChildItem -Path $path -ErrorAction SilentlyContinue | Select-Object -First 20
+            $msg = "Contenuto $folder (" + @($items).Count + " mostrati): " + (($items | ForEach-Object { $_.Name }) -join ", ")
+          }
+          default { throw "Comando terminale non in elenco sicuro: consentiti whoami, hostname, ipconfig, dir download/documenti/desktop/immagini/musica/video, tasklist, disco, batteria, wifi, uptime, data, avvio, servizi, errori. Niente comandi liberi dal telefono." }
         }
       }
       default { throw "Azione non in elenco: $action" }
+    }
+    if ($reqId) {
+      $script:SeenRequests[$reqId] = $msg
+      if ($script:SeenRequests.Count -gt 100) { $script:SeenRequests.Clear(); $script:SeenRequests[$reqId] = $msg }
     }
     Send-Json $ctx @{ ok = $true; message = $msg; info = $info } 200
   } catch {
@@ -5418,6 +5550,54 @@ Set-Mode "comando"
 $tray.Visible = $false
 `;
 }
+
+function pcSupervisorScript(){
+return String.raw`# Jarvis Supervisore - tiene vivi ponte e barra, uno solo (mutex)
+$ErrorActionPreference = "SilentlyContinue"
+$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$mutex = New-Object Threading.Mutex($false, "Global\JarvisCentroSupervisore")
+if (-not $mutex.WaitOne(0)) { exit }
+$LogFile = Join-Path $Root "supervisore.log"
+function Log($m) {
+  $line = (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + " " + $m
+  Add-Content -Path $LogFile -Value $line -Encoding UTF8
+  if ((Get-Item $LogFile -ErrorAction SilentlyContinue).Length -gt 262144) {
+    Get-Content $LogFile -Tail 200 | Set-Content $LogFile -Encoding UTF8
+  }
+}
+function Bridge-Alive {
+  try {
+    $r = Invoke-WebRequest -Uri "http://127.0.0.1:8765/status" -TimeoutSec 3 -UseBasicParsing
+    return $true
+  } catch {
+    # 401 = ponte vivo, token mancante nella sonda: va bene cosi
+    if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 401) { return $true }
+    return $false
+  }
+}
+function Bar-Alive {
+  return [bool](Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq "JARVIS" })
+}
+$bridgeFails = 0; $barFails = 0
+Log "Supervisore avviato"
+while ($true) {
+  if (-not (Bridge-Alive)) {
+    $bridgeFails++
+    Log "Ponte non risponde (tentativo $bridgeFails): lo riavvio"
+    Start-Process powershell -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File",(Join-Path $Root "Jarvis-Ponte.ps1"),"-Bind","+" -WindowStyle Minimized
+  } else { $bridgeFails = 0 }
+  if (-not (Bar-Alive)) {
+    $barFails++
+    Log "Barra non trovata (tentativo $barFails): la riavvio"
+    Start-Process powershell -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",(Join-Path $Root "Jarvis-Barra.ps1")
+  } else { $barFails = 0 }
+  $wait = 20
+  if ($bridgeFails -gt 3 -or $barFails -gt 3) { $wait = 60 }
+  Start-Sleep -Seconds $wait
+}
+`;
+}
+
 function pcCentroInstaller(){
 return [
 "# Jarvis Centro PC - installazione sull'HP (reversibile)",
@@ -5431,22 +5611,23 @@ return [
 "# Riserva porta per ascoltare oltre localhost + firewall solo rete privata",
 "netsh http delete urlacl url=http://+:8765/ 2>$null | Out-Null",
 "netsh http add urlacl url=http://+:8765/ user=$env:USERNAME | Out-Null",
-"if (-not (Get-NetFirewallRule -DisplayName 'Jarvis Ponte 8765' -ErrorAction SilentlyContinue)) {",
-"  New-NetFirewallRule -DisplayName 'Jarvis Ponte 8765' -Direction Inbound -Protocol TCP -LocalPort 8765 -Action Allow -Profile Private | Out-Null",
-"}",
+"Remove-NetFirewallRule -DisplayName 'Jarvis Ponte 8765' -ErrorAction SilentlyContinue",
+"New-NetFirewallRule -DisplayName 'Jarvis Ponte 8765' -Direction Inbound -Protocol TCP -LocalPort 8765 -Action Allow -Profile Private -RemoteAddress LocalSubnet | Out-Null",
 "# Sempre sveglio da corrente: niente sospensione/ibernazione, coperchio chiuso = resta acceso, schermo si spegne dopo 5 minuti",
 "powercfg /change standby-timeout-ac 0",
 "powercfg /change hibernate-timeout-ac 0",
 "powercfg /change monitor-timeout-ac 5",
 "powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0",
+"powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP RTCWAKE 1",
 "powercfg /setactive SCHEME_CURRENT",
+"# salva energia originale per disinstallazione pulita",
+"powercfg /getactivescheme | Set-Content (Join-Path $Root 'energia-originale.txt') -Encoding ASCII",
 "# Avvio centro: ponte in rete privata + barra + Jarvis locale",
 "$bat = @(",
 "  '@echo off',",
 "  'cd /d %~dp0',",
-"  'start \"Jarvis Ponte\" powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0Jarvis-Ponte.ps1\" -Bind +',",
-"  'timeout /t 1 /nobreak >nul',",
-"  'start \"Jarvis Barra\" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"%~dp0Jarvis-Barra.ps1\"',",
+"  'start \"Jarvis Supervisore\" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"%~dp0Jarvis-Supervisore.ps1\"',",
+"  'timeout /t 2 /nobreak >nul',",
 "  'start \"\" \"%~dp0Jarvis-locale.html\"'",
 ") -join \"`r`n\"",
 "Set-Content -Path (Join-Path $Root 'Avvia-Centro-Jarvis.bat') -Value $bat -Encoding ASCII",
@@ -5456,7 +5637,10 @@ return [
 "Register-ScheduledTask -TaskName 'Jarvis Centro' -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null",
 "Write-Host 'Centro Jarvis installato: parte da solo a ogni login Windows.'",
 "Write-Host 'Ora avvia Avvia-Centro-Jarvis.bat, leggi il TOKEN nella finestra del ponte e mettilo in Jarvis > Collegamenti sul telefono e sul PC.'",
-"Write-Host 'Indirizzo dal telefono in casa: http://IP-DEL-PC:8765 (di a Jarvis: rete pc). Da fuori casa: Tailscale, mai aprire la porta su internet.'",
+"$ips = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { $_.IPAddress }",
+"Write-Host ('IP di questo PC: ' + ($ips -join ', '))",
+"Write-Host 'IMPORTANTE dal telefono: Jarvis e in HTTPS, il browser blocca http://IP:8765 (mixed content). Strada vera: installa Tailscale su PC e telefono, poi sul PC: tailscale serve --https=443 http://127.0.0.1:8765 e in Jarvis > Collegamenti metti https://NOME-PC.tailnet.ts.net col token.'",
+"Write-Host 'Mai aprire la porta 8765 su internet.'",
 "Read-Host 'Premi Invio per chiudere'"].join("\r\n");
 }
 function pcCentroUninstaller(){
@@ -5465,6 +5649,8 @@ return [
 "$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
 "if (-not $isAdmin) { Start-Process powershell -Verb RunAs -ArgumentList \"-NoProfile -ExecutionPolicy Bypass -File `\"$PSCommandPath`\"\"; exit }",
 "Unregister-ScheduledTask -TaskName 'Jarvis Centro' -Confirm:$false -ErrorAction SilentlyContinue",
+"Get-ScheduledTask -TaskName 'JarvisMissione-*' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue",
+"Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'Jarvis-(Ponte|Barra|Supervisore)' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
 "Remove-NetFirewallRule -DisplayName 'Jarvis Ponte 8765' -ErrorAction SilentlyContinue",
 "netsh http delete urlacl url=http://+:8765/ | Out-Null",
 "Write-Host 'Centro Jarvis disinstallato: niente parte piu da solo. Le impostazioni energia restano come sono.'",
@@ -5537,6 +5723,7 @@ function pcPackageFiles(){
     {name:"Avvia-Jarvis-Windows.bat",data:bat},
     {name:"Jarvis-Ponte.ps1",data:pcBridgeScript()},
     {name:"Jarvis-Barra.ps1",data:pcBarScript()},
+    {name:"Jarvis-Supervisore.ps1",data:pcSupervisorScript()},
     {name:"Installa-Centro-Jarvis.ps1",data:pcCentroInstaller()},
     {name:"Disinstalla-Centro-Jarvis.ps1",data:pcCentroUninstaller()},
     {name:"Jarvis-locale.html",data:pcLocalHtmlCopy()}];
@@ -7007,7 +7194,7 @@ function isExactLocal(cn){
   return /^(tutto bene|tutto ok|come stai|come va|stai bene|come te la passi)( tu)?$/.test(cn)||
   /^(che ore sono|che ora e|che giorno e|che data e|data di oggi|dove sono|dove mi trovo|la mia posizione|dove sono in casa|in che stanza sono)$/.test(cn)||
   /^cosa c e in .+$/.test(cn)||/^cosa c e davanti.*$/.test(cn)||/^cosa vedi.*$/.test(cn)||
-  /^(le mie note|note|mostra le note|leggi le note|i miei promemoria|promemoria|che promemoria ho|promemoria attivi)$/.test(cn)||
+  /^(le mie note|che note ho|quali note ho|note|mostra le note|leggi le note|i miei promemoria|promemoria|che promemoria ho|promemoria attivi)$/.test(cn)||
   /^(collegamenti|stato collegamenti|comandi|aiuto|cosa sai fare( davvero)?|cosa puoi fare|cosa non puoi|i tuoi limiti|chi sei|che versione sei|versione|impostazioni|camera|casa|diagnosi|diagnosi onesta|stato vero|cosa sai di me|la mia memoria|le mie flashcard|ripasso flashcard|piano di studio|il mio piano di studio|i miei punteggi|la mia routine|routine|apri spotify|metti la nostra playlist|la nostra playlist|ripeti|esporta i miei dati|apri instagram|apri youtube)$/.test(cn)||
   /^(la mia settimana|settimana|i miei orari|orari della settimana|mostra la settimana|apri la settimana|cosa devo fare oggi|che devo fare oggi|cosa devo fare domani|che devo fare domani|le mie attivita|attivita da fare|le mie liste|liste|pomodoro|timer studio|nota vocale|interrogami|quanto manca al timer)$/.test(cn)||
   /^(dispositivi|i miei dispositivi|homekit|prova alexa|test alexa|alexa va|funziona alexa|stato alexa|collegamento alexa|controlla domande alexa|prova il pc|il pc e collegato|pc collegato)$/.test(cn)||
@@ -10158,6 +10345,14 @@ async function boostHandle(text,n,dry,R){
     const mins=m[1]==="mezz ora"?30:(m[1]==="un ora"||m[1]==="una ora")?60:
       (wordNum(m[2])||0)*((m[3]==="ore"||m[3]==="ora")?60:1);
     if(mins>0)return R(addReminder(m[4].trim(),Date.now()+mins*60000,dry));
+  }
+  if(m=tn.match(/^ricordami (oggi|domani|dopodomani) alle (\d{1,2})(?:[:.](\d{2}))? (?:di )?(.+)$/)){
+    const d=new Date();
+    if(m[1]==="domani")d.setDate(d.getDate()+1);
+    if(m[1]==="dopodomani")d.setDate(d.getDate()+2);
+    d.setHours(+m[2],+(m[3]||0),0,0);
+    if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);
+    return R(addReminder(m[4].trim(),d.getTime(),dry));
   }
   if(m=tn.match(/^ricordami (domani mattina|domani pomeriggio|domani sera|stasera|questa sera|domattina)(?: alle (\d{1,2})(?:[:.](\d{2}))?)? (?:di )?(.+)$/)){
     const when=m[1],d=new Date();
@@ -14338,22 +14533,25 @@ async function syncDevices(manual){
     return{ok:false,msg:e.message};
   }finally{beatBusy=false;}
 }
+let centerBackoffMs=30000;
 function centerInit(){
-  if(centerTimer)clearInterval(centerTimer);
+  if(centerTimer)clearTimeout(centerTimer);
   centerCurrent=centerNow();
-  const tick=()=>{
+  const tick=async()=>{
     deviceBeat.telefono={at:Date.now(),alive:!document.hidden};saveBeat();
-    if(bridgeBase()&&!document.hidden)syncDevices(false);
-    else centerNote(centerNow(),"controllo periodico");
+    if(bridgeBase()&&!document.hidden){
+      const res=await syncDevices(false);
+      centerBackoffMs=(res&&res.ok)?30000:Math.min(300000,centerBackoffMs*2);
+    }else centerNote(centerNow(),"controllo periodico");
     schedDueCheck();
+    centerTimer=setTimeout(tick,centerBackoffMs);
   };
-  centerTimer=setInterval(tick,30000);
+  centerTimer=setTimeout(tick,6000);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden){deviceBeat.telefono={at:Date.now(),alive:true};saveBeat();
       if(bridgeBase())syncDevices(false);schedDueCheck();}
   });
-  window.addEventListener("online",()=>{if(bridgeBase())syncDevices(false);});
-  setTimeout(tick,6000);
+  window.addEventListener("online",()=>{centerBackoffMs=30000;if(bridgeBase())syncDevices(false);});
 }
 
 /* ---------- comandi: programmate, centro, battito, sveglie ---------- */
@@ -23182,7 +23380,10 @@ function centroStatusText(){
   const lines=[];
   lines.push("Centro PC, Cristian. Architettura vera: PC centro principale, telefono telecomando leggero, Alexa solo se entrambi spenti; appena il PC torna, il controllo torna a lui.");
   lines.push("Questo dispositivo: "+(cfg.device==="pc"?"modalita PC, modo "+PC_MODE_LABEL[pcMode()]+" (Ctrl+Alt+1/2/3, Ctrl+K per scrivere, Ctrl+Alt+M microfono, Ctrl+Alt+J barra)":"modalita telefono")+(cfg.hpLight?", profilo HP leggero attivo (orb alleggerita per AMD A4/4GB)":"")+".");
-  lines.push("Ponte: "+(bridgeBase()?bridgeBase()+" - "+bridgeState.msg:"non configurato")+". Coda compiti in attesa: "+q+".");
+  const prob=(typeof bridgeUrlProblem==="function")?bridgeUrlProblem():"";
+  const age=bridgeState.at?Math.round((Date.now()-bridgeState.at)/1000):null;
+  lines.push("Ponte: "+(bridgeBase()?bridgeBase()+" - "+bridgeState.msg+(age!==null?" (provato "+age+" s fa)":""):"non configurato")+". Coda compiti in attesa: "+q+".");
+  if(prob&&prob!=="ponte non configurato")lines.push("Attenzione ponte: "+prob+".");
   lines.push("Telegram: "+(tgToken()?(tgChatId()?"bot collegato, risponde finche il centro resta aperto":"codice salvato, chat da rilevare"):"non collegato")+". Alexa: "+vmkStatusText()+".");
   lines.push("Per l'H24 vero sull'HP: pacchetto Windows («scarica barra Windows»), poi Installa-Centro-Jarvis.ps1 una volta: avvio automatico al login, niente sospensione da corrente, coperchio chiuso senza spegnersi, ponte raggiungibile dal telefono in casa col token (da fuori: Tailscale, mai porta aperta su internet). Finche non lo installi, non dichiaro il centro attivo.");
   lines.push("Comandi centro: «salute pc», «processi pc», «disco pc», «rete pc», «terminale pc: ipconfig» (solo comandi sicuri in elenco), «profilo hp», «scorciatoie pc», «installa centro pc».");
@@ -23241,6 +23442,24 @@ async function centroPcHandle(text,n,dry,R){
     return centroBridgeAction("pc-disk",{},dry,R,"disco pc");
   if(/^(rete pc|ip pc|indirizzo pc|ip del pc)$/.test(tn))
     return centroBridgeAction("pc-network",{},dry,R,"rete pc");
+  if(/^(batteria pc|batteria del pc|carica pc|pc in carica)$/.test(tn))
+    return centroBridgeAction("pc-battery",{},dry,R,"batteria pc");
+  if(/^(wifi pc|wi fi pc|rete wifi pc|segnale wifi pc)$/.test(tn))
+    return centroBridgeAction("pc-wifi",{},dry,R,"wifi pc");
+  if(/^(da quanto e acceso il pc|uptime pc|pc acceso da quanto|tempo accensione pc)$/.test(tn))
+    return centroBridgeAction("pc-uptime",{},dry,R,"uptime pc");
+  if(/^(diagnosi centro|diagnosi centro pc|controlla centro pc|test centro pc|prova centro pc)$/.test(tn)){
+    if(dry)return R("Diagnosi vera del centro: provo il ponte, leggo versione e stato, e ti dico cosa manca senza dichiarare attivo ciò che non lo è.");
+    const prob=bridgeUrlProblem();
+    if(prob)return R("Diagnosi centro, Cristian: "+prob+". Ponte configurato: "+(bridgeBase()||"no")+". «Installa centro pc» per la strada completa.",
+      [["INSTALLA CENTRO PC",()=>submitText("Installa centro pc")],["COLLEGAMENTI",()=>showLinks()]]);
+    const st=await bridgePing();
+    return R("Diagnosi centro, Cristian:\n• Ponte: "+st.msg+" (provato adesso)\n• Indirizzo: "+bridgeBase()+"\n"+centroStatusText(),
+      [["SALUTE PC",()=>submitText("Salute pc")],["COLLEGAMENTI",()=>showLinks()]]);
+  }
+  if(/^(aiuto centro|aiuto centro pc|comandi centro pc|comandi pc centro)$/.test(tn)){
+    return R("Comandi centro PC, Cristian:\n• «centro pc» stato vero · «diagnosi centro» prova ponte e versione\n• «salute pc» CPU/RAM/disco · «processi pc» · «disco pc» · «rete pc»\n• «batteria pc» · «wifi pc» · «da quanto è acceso il pc»\n• «terminale pc: ipconfig» solo comandi sicuri (whoami, hostname, ipconfig, dir download/documenti/desktop/immagini/musica/video, tasklist, disco, batteria, wifi, uptime, data, avvio, servizi, errori)\n• «profilo hp» leggero per l'HP · «scorciatoie pc» tastiera · «installa centro pc» strada completa\n• «sul PC apri Word» e «agente pc: …» per agire sul computer");
+  }
   const tm=text.match(/^terminale\s+pc\s*[:\-]?\s*(.+)$/i)||text.match(/^esegui\s+sul\s+pc\s*[:\-]?\s*(.+)$/i);
   if(tm){
     const cmd=tm[1].trim();
@@ -23254,17 +23473,13 @@ function centroWatchdog(){
   if(centroWatchdogOn)return;centroWatchdogOn=true;
   const tick=async()=>{
     if(document.hidden)return;
-    if(cfg.device==="pc"||bridgeBase()){
-      try{const s=await bridgePing();
-        if(s.ok){centroLastPingOk=Date.now();centroPingFails=0;
-          if(typeof flushPcQueue==="function")flushPcQueue().catch(()=>{});}
-        else centroPingFails++;
-      }catch(e){centroPingFails++;}
-    }
+    /* ping/sync/coda li fa centerInit con backoff: qui solo Telegram,
+       niente doppio watchdog sullo stesso ponte. */
     if(typeof tgToken==="function"&&tgToken()&&typeof tgStartPolling==="function"){
       try{tgStartPolling();}catch(e){}}
+    if(typeof vmkWake==="function"){try{vmkWake();}catch(e){}}
   };
-  setInterval(tick,30000);
+  setInterval(tick,45000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});
   window.addEventListener("online",tick);
   setTimeout(tick,4000);
