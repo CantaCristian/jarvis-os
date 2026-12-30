@@ -784,14 +784,22 @@ let orbWeights={idle:1,listening:0,thinking:0,searching:0,speaking:0};
 let orbBands={low:0,mid:0,high:0};
 let orbTouch={x:0,y:0,at:-1e9,strength:0,down:false};
 let orbTouchRipples=[];
+function orbLightAuto(){
+  /* HP debole (pochi core / poca RAM): profilo leggero da solo,
+     stessa grafica. «Profilo normale pc» lo spegne a mano. */
+  if(cfg.hpLight!==undefined&&cfg.hpLight!==null)return !!cfg.hpLight;
+  const cores=navigator.hardwareConcurrency||8;
+  const mem=navigator.deviceMemory||8;
+  return cfg.device==="pc"&&(cores<=2||mem<=4);
+}
 function orbInit(){
   const wrap=$("orbwrap"),r=wrap.getBoundingClientRect();
   orbSize=Math.max(190,Math.min(r.width,r.height-26,560));
-  const dpr=Math.min(window.devicePixelRatio||1,cfg.hpLight?1.25:(cfg.device==="pc"?2:1.75));
+  const dpr=Math.min(window.devicePixelRatio||1,orbLightAuto()?1.25:(cfg.device==="pc"?2:1.75));
   orbC.width=orbSize*dpr;orbC.height=orbSize*dpr;
   orbC.style.width=orbSize+"px";orbC.style.height=orbSize+"px";
   octx.setTransform(dpr,0,0,dpr,0,0);
-  const N=cfg.hpLight?900:(cfg.device==="pc"?2600:1250);particles=[];orbPool=[];orbIdx=[];
+  const N=orbLightAuto()?900:(cfg.device==="pc"?2600:1250);particles=[];orbPool=[];orbIdx=[];
   const ga=Math.PI*(3-Math.sqrt(5));
   for(let i=0;i<N;i++){const y=1-(i/(N-1))*2,rad=Math.sqrt(1-y*y),th=ga*i;
     particles.push({x:Math.cos(th)*rad,y:y,z:Math.sin(th)*rad,o:Math.random()});
@@ -8038,14 +8046,15 @@ function listText(name){
 }
 function listsHandle(text,n,dry,R){
   let m=text.match(/^(?:aggiungi|metti|segna)\s+(.+?)\s+(?:alla|nella|in)\s+lista(?:\s+(?:della|del|di|dei|delle))?\s*(.*?)\s*$/i);
-  if(m){const name=listName(m[2]||"spesa"),item=m[1].trim();
+  if(m){const name=listName(m[2]||"spesa"),item=m[1].trim().replace(/^(il|lo|la|le|gli|un|una|uno)\s+/i,"");
     if(!dry){lists[name]=lists[name]||[];
       if(!lists[name].some(x=>norm(x.t)===norm(item)&&!x.done))lists[name].push({t:item,done:false});
       saveLists();}
     return R("Segnato in lista "+name+": «"+item+"». Ora sono "+((lists[name]||[]).filter(x=>!x.done).length||1)+" da fare.");}
   if(m=text.match(/^(?:togli|cancella|rimuovi)\s+(.+?)\s+dalla\s+lista(?:\s+(?:della|del|di))?\s*(.*?)\s*$/i)){
     const name=listName(m[2]||"spesa"),items=lists[name]||[];
-    const i=items.findIndex(x=>norm(x.t)===norm(m[1])||norm(x.t).indexOf(norm(m[1]))>=0);
+    const q=norm(m[1]).replace(/^(il|lo|la|le|gli|un|una|uno)\s+/,"");
+    const i=items.findIndex(x=>norm(x.t)===q||norm(x.t).indexOf(q)>=0||q.indexOf(norm(x.t))>=0);
     if(i<0)return R("In lista "+name+" non trovo «"+m[1].trim()+"», Cristian.");
     const t=items[i].t;if(!dry){items.splice(i,1);saveLists();}
     return R("Tolti dalla lista "+name+": «"+t+"».");}
@@ -9192,6 +9201,18 @@ async function powerHandle(text,n,dry,R){
       :"Cronometro a zero, Cristian. Dì «cronometro» e parto.");
   }
   /* --- voce al massimo --- */
+  if(/^(piu forte|volume piu alto|alza il volume della voce)$/.test(tn)){
+    if(!dry){cfg.vol=1;saveCfg();}return R("Voce al massimo, Cristian.");}
+  if(/^(piu piano|volume piu basso|abbassa il volume della voce)$/.test(tn)){
+    if(!dry){cfg.vol=.55;saveCfg();}return R("Voce abbassata, Cristian. «Più forte» per tornare al massimo.");}
+  if(/^(smetti di parlare|stop voce|ferma la voce|silenzio jarvis)$/.test(tn)){
+    if(!dry)stopSpeak();
+    return R("Mi fermo, Cristian. Dimmi pure la prossima cosa.");}
+  if(/^(ascolto continuo|attiva ascolto continuo|ascoltami sempre)$/.test(tn)){
+    return R("Ascolto continuo, Cristian: tocca una volta il microfono e resto in ascolto frase dopo frase finché lo ritocchi. A pagina chiusa non posso ascoltare: per quello serve il centro PC acceso o l'app nativa.");}
+  if(/^(spegni ascolto continuo|disattiva ascolto continuo|basta ascoltare)$/.test(tn)){
+    if(!dry&&typeof stopContinuousListening==="function")stopContinuousListening();
+    return R("Ascolto continuo spento, Cristian. Tocca il microfono quando vuoi parlarmi.");}
   if(/^(voce piu alta|alza la voce|parla piu forte)$/.test(tn)){
     if(!dry){cfg.vol=1;saveCfg();}return R("Voce al massimo, Cristian.");}
   if(/^(voce piu bassa|abbassa la voce|parla piu piano di volume)$/.test(tn)){
@@ -9930,7 +9951,7 @@ async function lifeHandle(text,n,dry,R){
     return R("Respirazione fermata, Cristian. Sono qui.");
   }
   /* --- soldi: spese, paghetta, saldo --- */
-  if(m=t.match(/^ho speso (\d+(?:[.,]\d+)?)(?:\s*euro)?(?:\s+(?:per|in|di)\s+(.+))?$/i)||
+  if(m=t.match(/^(?:segnati che |segna che |appuntati che )?ho speso (\d+(?:[.,]\d+)?)(?:\s*euro)?(?:\s+(?:per|in|di)\s+(.+))?$/i)||
      t.match(/^spesa di (\d+(?:[.,]\d+)?)(?:\s*euro)?(?:\s+per\s+(.+))?$/i)){
     const amt=parseFloat(m[1].replace(",",".")),note=(m[2]||"").trim();
     if(dry)return R("Segno la spesa di "+fmtEuro(amt)+(note?" per "+note:"")+" e aggiorno il saldo.");
@@ -17474,7 +17495,19 @@ async function proHandle(text,n,dry,R){
       ["Ho comprato il latte",/lista|non era|tolgo/i],
       ["Cosa manca in casa?",/manca|lista/i],
       ["Di cosa parlavamo?",/prima|sessione/i],
-      ["Fai due cose: nota: latte e poi timer di dieci minuti",/latte/i]];
+      ["Fai due cose: nota: latte e poi timer di dieci minuti",/latte/i],
+      ["Centro pc",/centro pc/i],["Diagnosi centro",/diagnosi centro/i],
+      ["Aiuto centro",/batteria pc/i],["Batteria pc",/ponte/i],
+      ["Wifi pc",/ponte/i],["Da quanto è acceso il pc",/ponte/i],
+      ["Salute pc",/ponte/i],["Terminale pc: ipconfig",/ponte/i],
+      ["Terminale pc: formatta c",/non lo eseguo/i],
+      ["Profilo hp",/profilo hp/i],["Scorciatoie pc",/ctrl/i],
+      ["Che note ho",/not[ae]/i],
+      ["Segnati che ho speso 5 euro per la merenda",/spesa|5/i],
+      ["Ascolto continuo",/microfono/i],["Smetti di parlare",/fermo/i],
+      ["Ricordami domani alle 7 di portare il quaderno",/07:00/i],
+      ["Non aprire WhatsApp",/^(?!.*invisibile)/i],
+      ["Cosa significa apri WhatsApp",/^(?!.*invisibile)/i]];
     const phrases=checks.map(c=>c[0]);
     let ok=0;const bad=[];
     for(const pair of checks){
@@ -20919,6 +20952,25 @@ async function handleCore(raw,opts){
   let n=norm(text);convo.turns++;observeUser(text,n);
   const R=(t,a)=>reply(t,a,{dry:dry,silent:!!opts.quiet});
   const centroOut=await centroPcHandle(text,n,dry,R);if(centroOut!==null&&centroOut!==undefined)return centroOut;
+  /* frasi quotidiane che altri gestori intercettavano male */
+  {let m0;
+   if((m0=n.match(/^ricordami (oggi|domani|dopodomani) alle (\d{1,2})(?:[:.](\d{2}))? (?:di )?(.+)$/))){
+     const d=new Date();
+     if(m0[1]==="domani")d.setDate(d.getDate()+1);
+     if(m0[1]==="dopodomani")d.setDate(d.getDate()+2);
+     d.setHours(+m0[2],+(m0[3]||0),0,0);
+     if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);
+     return R(addReminder(m0[4].trim(),d.getTime(),dry));
+   }
+   if(/^(che note ho|quali note ho|che note hai)$/.test(n)){
+     if(!notes.length)return R("Nessuna nota ancora, Cristian. Dì «nota: comprare il latte» e la tengo qui.");
+     return R("Le tue note:\n"+notes.map((x,i)=>(i+1)+". "+x.t).join("\n"));
+   }
+   if(/^segnati che ho speso\b/.test(n)&&typeof lifeHandle==="function"){
+     const out=await lifeHandle(text.replace(/^segnati che\s+/i,""),n.replace(/^segnati che\s+/,""),dry,R);
+     if(out!==null&&out!==undefined)return out;
+   }
+  }
   if(pending&&(pending.type==="voiceForm"||pending.type==="voicePick")){
     const vmOut=vmPendingHandle(text,n,dry,R);
     if(vmOut!==null&&vmOut!==undefined)return vmOut;
@@ -23449,7 +23501,7 @@ async function centroPcHandle(text,n,dry,R){
   if(/^(da quanto e acceso il pc|uptime pc|pc acceso da quanto|tempo accensione pc)$/.test(tn))
     return centroBridgeAction("pc-uptime",{},dry,R,"uptime pc");
   if(/^(diagnosi centro|diagnosi centro pc|controlla centro pc|test centro pc|prova centro pc)$/.test(tn)){
-    if(dry)return R("Diagnosi vera del centro: provo il ponte, leggo versione e stato, e ti dico cosa manca senza dichiarare attivo ciò che non lo è.");
+    if(dry)return R("Diagnosi centro vera: provo il ponte, leggo versione e stato, e ti dico cosa manca senza dichiarare attivo ciò che non lo è.");
     const prob=bridgeUrlProblem();
     if(prob)return R("Diagnosi centro, Cristian: "+prob+". Ponte configurato: "+(bridgeBase()||"no")+". «Installa centro pc» per la strada completa.",
       [["INSTALLA CENTRO PC",()=>submitText("Installa centro pc")],["COLLEGAMENTI",()=>showLinks()]]);
