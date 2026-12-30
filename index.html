@@ -23469,7 +23469,7 @@ async function centroPcHandle(text,n,dry,R){
       "1) Sull'HP apri il mio link, scegli PC e di' «scarica barra Windows»: scarichi Jarvis-Windows.zip.\n"+
       "2) Estrai lo zip in una cartella fissa (per esempio Documenti\\Jarvis) e fai tasto destro su Installa-Centro-Jarvis.ps1 > Esegui con PowerShell. Chiede amministratore una volta: registra avvio automatico al login, firewall solo rete privata, niente sospensione da corrente e coperchio chiuso senza spegnersi.\n"+
       "3) Avvia Avvia-Centro-Jarvis.bat: nella finestra del ponte leggi il TOKEN e mettilo in Collegamenti sul telefono e sul PC. Mai in chat, mai nel file.\n"+
-      "4) Dal telefono in casa l'indirizzo ponte e' http://IP-DEL-PC:8765 («rete pc» te lo dice); da fuori casa Tailscale, mai aprire la porta su internet.\n"+
+      "4) Dal telefono Jarvis e' in HTTPS e il browser blocca http://IP-DEL-PC:8765: strada vera Tailscale su HP e iPhone, sul PC una volta «tailscale serve --https=443 http://127.0.0.1:8765», poi in Collegamenti indirizzo https://NOME-PC.tailnet.ts.net col token. Mai aprire la porta su internet. Il supervisore tiene vivi ponte e barra e li riavvia se muoiono.\n"+
       "5) Prova: dal telefono di' «sul PC apri Word» e «salute pc». Se rispondono, il centro e' vero: Telegram e Alexa diventano telecomandi verso l'HP sempre acceso.\n"+
       "Finche non fai questi passaggi sull'HP, il centro H24 non e' attivo e non lo fingo. L'HP (AMD A4, 4 GB) basta come centro leggero: di' «profilo hp» per alleggerirmi.",
       dry?null:[["SCARICA BARRA WINDOWS",()=>pcDownloadPackage(false,(t,a)=>reply(t,a))],
