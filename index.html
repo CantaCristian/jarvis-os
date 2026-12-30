@@ -821,6 +821,7 @@ orbC.addEventListener("pointermove",e=>{if(orbTouch.down)orbTouchAt(e,false);});
   orbC.addEventListener(ev,()=>{orbTouch.down=false;}));
 function orbDraw(t){
   requestAnimationFrame(orbDraw);
+  if(document.hidden)return;try{if(document.querySelector(".sheet.on"))return}catch(e){}
   /* a riposo 30fps bastano e avanzano: telefono più leggero, stessa grafica */
   if(mood==="idle"&&orbLastDrawT&&t-orbLastDrawT<33)return;
   orbLastDrawT=t;
@@ -1096,10 +1097,11 @@ function detectMood(raw,n){
       return mk("stanco","sei "+m[1].replace(/a$/,"o"));
     if(/^(stanco|esausto|sonno)[. ]*$/.test(n))return mk("stanco","sei stanco");
   }
+  if(/\bnon (sono|mi sento) (molto |tanto )?(content[oa]|felice|caric[oa]|motivat[oa]|gasat[oa])\b/.test(n)||/\bnon e vero che sto bene\b/.test(n))return mk("male","non stai bene");
   if(/\bsto (molto |davvero |abbastanza )?bene\b/.test(n)||/\bbenissimo\b/.test(n)||/\balla grande\b/.test(n)||/\bmi sento bene\b/.test(n))return mk("bene","stai bene");
   if(/\b(tutto bene anche io|anche io tutto bene|io tutto bene|io sto bene)\b/.test(n))return mk("bene","stai bene");
   if(/^(bene|bene grazie|tutto bene grazie|abbastanza bene|molto bene)[. ]*$/.test(n))return mk("bene","stai bene");
-  if(m=n.match(/\b(felice|content[oa]|gasat[oa]|caric[oa]|motivat[oa])\b/))return mk("bene","sei "+m[1].replace(/a$/,"o"),true);
+  if(m=n.match(/\b(felice|content[oa]|gasat[oa]|caric[oa]|motivat[oa])\b/)&&!/\bnon\b[^.]*\b(felice|content[oa])\b/.test(n))return mk("bene","sei "+m[1].replace(/a$/,"o"),true);
   if(/\bnon (sto|mi sento) male\b/.test(n))return mk("bene","non stai male");
   if(negStanco)return mk("bene","non sei stanco");
   return null;
@@ -7214,6 +7216,7 @@ function isExactLocal(cn){
   /^(modalita pc|modalita telefono|modo comando|modo detta|modo scrivi|comando|detta|scrivi|inizia dettatura|fine dettatura|comandi pc|stato pc|stato offline|memoria pc|comandi imparati|scarica barra windows|barra windows|dettatura windows|prova il ponte|riduci barra|espandi barra|dynamic island|island|stato island|apri dynamic island|chiudi dynamic island|nascondi dynamic island|mostra dynamic island|glovo|apri glovo|ordini glovo|carrello|carrello glovo|stato ordine|traccia ordine|i miei ordini|solito ordine|conferma ordine|conferma ordine glovo|prepara sul pc|prepara ordine sul pc)$/.test(cn);
 }
 function isInfoQuestion(core,cn){
+  if(/^(e la media di|media |quanto manca al timer|.+ e nella (spesa|lista))/.test(cn))return false;
   if(isExactLocal(cn))return false;
   if(/^(devo fare|ho da fare|aggiungi attivita|nuova attivita|nota|annota|appunta|ricordami|inizio|comincio)\b/.test(cn))return false;
   if(/^(puoi|potresti|riesci a|mi puoi|vuoi)\s+/.test(cn)&&ACTION_VERBS.test(cn.replace(/^(puoi|potresti|riesci a|mi puoi|vuoi)\s+/,"")))return false;
@@ -7270,7 +7273,7 @@ async function webAnswerInner(core,cn){
   const mw=meaningWord(core,cn);
   if(mw){
     const def=await wiktionary(mw);
-    if(def)return{text:"«"+mw+"» significa: "+def,source:"Wikizionario"};
+    if(def)if(mw==="tutto bene"||mw==="tutto a posto")return{text:"«"+mw+"» vuol dire che le cose vanno bene, che non c'è nessun problema.",source:"Wikizionario"};return{text:"Parola per parola: "+parts.join("; ")+".",source:"Wikizionario"};
     const words=mw.split(/\s+/);
     if(words.length>=2&&words.length<=3){
       const parts=[];
@@ -18497,6 +18500,28 @@ async function newHandle(text,n,dry,R){
 /* ----- comandi giornalieri: prima delle chiacchiere, istantanei ----- */
 async function dailyHandle(text,n,dry,R){
   let m;
+  /* frasi naturali aggiuntive (audit 2026-12-30) */
+  if(m=n.match(/^(?:tra|fra) (mezz ora|mezzora|un ora|\d+ minuti?) (?:ricordami|avvisami) (?:di )?(.+)$/)){
+    const sec=m[1].includes("mezz")?1800:m[1].includes("un ora")?3600:parseInt(m[1])*60;
+    if(!dry)addReminder(m[2],Date.now()+sec*1000);
+    return R("Fatto Cristian, tra "+(sec>=3600?"un'ora":Math.round(sec/60)+" minuti")+" ti ricordo: "+m[2]+".");}
+  if(m=text.match(/^(?:aggiungi|metti|segna) (?:alla|nella|in) (?:lista (?:della )?)?spesa (.+)$/i)){
+    const items=m[1].split(/\s+e\s+|,/).map(x=>x.trim()).filter(Boolean);
+    if(!dry){lists.spesa=lists.spesa||[];items.forEach(x=>{if(!lists.spesa.some(y=>norm(y.t)===norm(x)&&!y.done))lists.spesa.push({t:x,done:false});});saveLists();}
+    return R("Segnato nella spesa: "+items.join(", ")+".");}
+  if(m=n.match(/^(?:il |la |lo )?(.+?) (?:e|è) nella (spesa|lista)\??$/)){
+    const arr=(lists[m[2]==="spesa"?"spesa":"lista"]||[]);const found=arr.some(x=>norm(x.t||x.text||x).includes(m[1].trim()));
+    return R(found?("Sì Cristian, "+m[1]+" è nella "+m[2]+"."):("No Cristian, "+m[1]+" non è nella "+m[2]+"."));}
+  if(m=n.match(/^quanto manca al timer (?:di |della |del )?(.+?)\??$/)){
+    const t=(timers||[]).find(x=>norm(x.label||"").includes(m[1].trim()));
+    if(!t)return R("Non ho un timer attivo per "+m[1]+", Cristian.");
+    const left=Math.max(0,Math.round((t.endsAt-Date.now())/1000));
+    return R("Al timer "+(t.label||"")+" mancano "+Math.floor(left/60)+" minuti e "+(left%60)+" secondi.");}
+  if(m=n.match(/^(?:e )?la media di (.+?)\??$/)||n.match(/^media (.+?)\??$/)){
+    const subj=(m[1]||"").trim();const gs=(scuola.grades||[]).filter(g=>norm(g.subject||"").includes(subj));
+    if(!gs.length)return R("Non ho voti segnati di "+subj+", Cristian.");
+    const avg=gs.reduce((a,g)=>a+Number(g.value||0),0)/gs.length;
+    return R("Media di "+subj+": "+avg.toFixed(2).replace(".",",")+" su "+gs.length+" voti.");}
   if(m=text.match(/^(?:migliorati|automigliorati|migliora te stesso|aggiornati da solo)\b[:\s]*(.*)$/i))
     return migliora(m[1]||"",dry);
   if(/^(miglioramenti|coda miglioramenti|apri miglioramenti|automiglioramento)$/.test(n)){
@@ -23542,7 +23567,7 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();cfg.pcCollapsed=false;saveCfg();pcSyncUI();
     const inp=$("pcinp");if(inp)inp.focus();}
   else if(e.key==="Escape"){
-    try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(err){}
+    try{if(window.speechSynthesis)stopSpeak();}catch(err){}
     const sheet=$("sheet");if(sheet&&sheet.classList.contains("on"))hideSheet();}
 });
 try{centroWatchdog();}catch(e){}
