@@ -47,7 +47,7 @@ Register-ScheduledTask -TaskName 'Jarvis Centro' -Action $action -Trigger $trigg
 # 6) Verifica finale vera
 $task = Get-ScheduledTask -TaskName 'Jarvis Centro' -ErrorAction SilentlyContinue
 if (-not $task) { throw 'Verifica fallita: attivita Jarvis Centro non registrata' }
-foreach ($f in @('Jarvis-Ponte.ps1','Jarvis-Barra.ps1','Jarvis-Supervisore.ps1','Avvia-Centro-Jarvis.bat','energia-originale.txt')) {
+foreach ($f in @('Jarvis-Ponte.ps1','Jarvis-Barra.ps1','Jarvis-Supervisore.ps1','Jarvis-TV.ps1','Avvia-Centro-Jarvis.bat','energia-originale.txt')) {
   if (-not (Test-Path (Join-Path $Root $f))) { throw ('Verifica fallita: manca ' + $f) }
 }
 Write-Host 'Verifica finale OK: avvio automatico registrato, energia originale salvata, ponte solo su 127.0.0.1.'

@@ -66,3 +66,21 @@ per componente con log in `supervisore.log`, rispetta i flag di stop
 voluto (`ferma-centro.txt`, `ferma-ponte.txt`, `ferma-barra.txt`).
 La barra si riconosce dal titolo `JARVIS BARRA`, non dalla pagina browser.
 L'installer registra il supervisore all'avvio, non il .bat.
+
+## TV smart (Jarvis-TV.ps1)
+Il ponte resta solo su `127.0.0.1`: è il centro HP, in rete locale, a
+parlare alla TV. Il telefono raggiunge il ponte via Tailscale Serve.
+- Marche/protocolli locali: Samsung Tizen (REST 8001 + websocket, token
+  da pairing), LG webOS (SSAP 3000, client-key da pairing a schermo),
+  Philips JointSpace (1925, pairing digest sui modelli nuovi),
+  Android/Google TV e TCL Android (ADB 5555 se abilitato sulla TV),
+  TCL/Roku (ECP 8060), YouTube via DIAL dove esposto, accensione
+  Wake-on-LAN col MAC salvato (CEC da PC Windows non disponibile).
+- Setup da Jarvis: «collega tv», poi «tv salotto samsung 192.168.1.50»
+  (o «cerca tv in rete» per scoperta SSDP), poi «pairing tv salotto» e
+  accetta a schermo. Config e token solo sul PC in `tv-config.json`,
+  mai nel file pubblicato o in chat.
+- Sequenza «metti Geolier»: accendi (WoL + verifica) → apri app →
+  cerca → riproduci, passo verificato per passo; se un passo fallisce
+  Jarvis dice dove si è fermato, mai «fatto» senza conferma ponte/TV.
+- Senza TV configurata: setup guidato, zero simulazione.

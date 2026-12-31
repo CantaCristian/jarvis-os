@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-31-notte-centro-pc">
+<meta name="jarvis-build" content="2026-12-31-notte-tv-centro-pc">
 <meta name="description" content="Jarvis di Cristian: assistente personale, centro PC via Tailscale, voce e comandi veri.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3208,7 +3208,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-31-notte-centro-pc";
+const BUILD_MARK="2026-12-31-notte-tv-centro-pc";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -4562,6 +4562,8 @@ if (-not (Test-Path $TokenFile)) {
 }
 $Token = (Get-Content $TokenFile -Raw).Trim()
 $QueueFile = Join-Path $Root "coda-compiti.json"
+$TvScript = Join-Path $Root "Jarvis-TV.ps1"
+if (Test-Path $TvScript) { . $TvScript }
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
@@ -4894,7 +4896,8 @@ function Safe-UserPath($p) {
       $low -match "\\\.gnupg(\\|$)" -or
       [IO.Path]::GetFileName($low) -eq "token.txt" -or
       [IO.Path]::GetFileName($low) -eq "coda-compiti.json" -or
-      [IO.Path]::GetFileName($low) -eq "sync-stato.json") {
+      [IO.Path]::GetFileName($low) -eq "sync-stato.json" -or
+      [IO.Path]::GetFileName($low) -eq "tv-config.json") {
     throw "Percorso protetto, non lo tocco: $full"
   }
   return $full
@@ -5076,7 +5079,7 @@ function Open-FileSafe($p) {
   Start-Process $file
   return @{ path = $file }
 }
-$BridgeVersion = "2026-12-31-notte-centro-pc"
+$BridgeVersion = "2026-12-31-notte-tv-centro-pc"
 $script:AuthFails = @{}
 $script:SeenRequests = @{}
 $script:StatusCache = $null
@@ -5154,7 +5157,7 @@ while ($listener.IsListening) {
       if ($raw) { $body = $raw | ConvertFrom-Json }
     }
     if ($path -eq "/status") {
-      Send-Json $ctx @{ ok = $true; message = "ponte PC raggiungibile"; version = $BridgeVersion; caps = @("health","pc-health","pc-battery","pc-wifi","pc-uptime","terminal-safe","queue","queue-ack","sync","agente","screenshot"); info = Get-StatusInfoCached } 200
+      Send-Json $ctx @{ ok = $true; message = "ponte PC raggiungibile"; version = $BridgeVersion; caps = @("health","tv","pc-health","pc-battery","pc-wifi","pc-uptime","terminal-safe","queue","queue-ack","sync","agente","screenshot"); info = Get-StatusInfoCached } 200
       continue
     }
     if ($path -eq "/queue-ack") {
@@ -5249,8 +5252,35 @@ while ($listener.IsListening) {
       Send-Json $ctx @{ ok = $true; message = "Aperto sul PC." } 200
       continue
     }
+    if ($path -eq "/tv" -or $path -eq "/tv-status" -or $path -eq "/tv-discover" -or $path -eq "/tv-config") {
+      if (-not (Get-Command Invoke-TvSequence -ErrorAction SilentlyContinue)) {
+        Send-Json $ctx @{ ok = $false; configured = $false; message = "componente TV non presente in questo pacchetto: scarica il pacchetto Windows aggiornato (Jarvis-TV.ps1) e riavvia il centro" } 501
+        continue
+      }
+      if ($path -eq "/tv-status") { Send-Json $ctx (Tv-StatusSummary) 200; continue }
+      if ($path -eq "/tv-discover") {
+        $found = @(Discover-Tvs)
+        Send-Json $ctx @{ ok = $true; found = $found; message = $(if ($found.Count) { "TV trovate in rete: " + $found.Count } else { "nessuna TV trovata via SSDP: TV accesa e stessa rete dell'HP?" }) } 200
+        continue
+      }
+      if ($path -eq "/tv-config") {
+        $brand = ([string]$body.brand).ToLower(); $ip = [string]$body.ip; $room = ([string]$body.room).ToLower()
+        if ($brand -notin @("samsung","lg","philips","android","tcl","roku") -or $ip -notmatch "^\d{1,3}(\.\d{1,3}){3}$" -or -not $room) {
+          Send-Json $ctx @{ ok = $false; message = "config TV non valida: servono marca nota, IP locale e stanza" } 400
+          continue
+        }
+        $list = @(Load-TvConfig | Where-Object { $_.room -ne $room })
+        $list += [pscustomobject]@{ name = $(if ($body.name) { [string]$body.name } else { "TV $room" }); room = $room; brand = $brand; ip = $ip; mac = [string]$body.mac; token = "" }
+        Save-TvConfig $list
+        Send-Json $ctx @{ ok = $true; configured = $true; message = "TV $room ($brand, $ip) salvata solo sul centro HP. Ora pairing: di' pairing tv $room e accetta a schermo." } 200
+        continue
+      }
+      $res = Invoke-TvSequence $body
+      Send-Json $ctx $res 200
+      continue
+    }
     if ($path -eq "/device") {
-      Send-Json $ctx @{ ok = $false; message = "dispositivi casa non collegati a questo ponte locale" } 501
+      Send-Json $ctx @{ ok = $false; message = "dispositivi casa non collegati a questo ponte locale: per la TV usa i comandi TV (componente Jarvis-TV sul centro HP)" } 501
       continue
     }
     if ($path -ne "/command") {
@@ -5953,7 +5983,7 @@ return [
 "# 6) Verifica finale vera",
 "$task = Get-ScheduledTask -TaskName 'Jarvis Centro' -ErrorAction SilentlyContinue",
 "if (-not $task) { throw 'Verifica fallita: attivita Jarvis Centro non registrata' }",
-"foreach ($f in @('Jarvis-Ponte.ps1','Jarvis-Barra.ps1','Jarvis-Supervisore.ps1','Avvia-Centro-Jarvis.bat','energia-originale.txt')) {",
+"foreach ($f in @('Jarvis-Ponte.ps1','Jarvis-Barra.ps1','Jarvis-Supervisore.ps1','Jarvis-TV.ps1','Avvia-Centro-Jarvis.bat','energia-originale.txt')) {",
 "  if (-not (Test-Path (Join-Path $Root $f))) { throw ('Verifica fallita: manca ' + $f) }",
 "}",
 "Write-Host 'Verifica finale OK: avvio automatico registrato, energia originale salvata, ponte solo su 127.0.0.1.'",
@@ -5988,6 +6018,580 @@ return [
 "Write-Host 'Centro Jarvis disinstallato e verificato: niente parte piu da solo. Energia originale in energia-originale.txt, impostazioni energia restano come sono finche non le rimetti tu.'",
 "Read-Host 'Premi Invio per chiudere'"].join("\r\n");
 }
+/* Componente TV smart del centro HP: PowerShell senza dipendenze,
+   protocolli locali per marca, config/token solo sul PC. */
+function pcTvScript(){return String.raw`# Jarvis TV Bridge - controllo TV smart dalla rete locale, dal centro HP.
+# Niente dipendenze: solo PowerShell/.NET gia' presenti su Windows.
+# Config e token/pairing SOLO su questo PC (tv-config.json accanto a
+# questo file): mai nel file pubblicato, mai in chat.
+# Il ponte Jarvis ascolta solo su 127.0.0.1; e' questo componente, sul PC,
+# a parlare alla TV in LAN. Il telefono raggiunge il ponte via Tailscale.
+# Protocolli locali per marca, dove esistono davvero:
+#  Samsung Tizen: REST 8001 + websocket remote control (token da pairing)
+#  LG webOS: SSAP websocket 3000 (client-key da pairing a schermo)
+#  Philips: JointSpace HTTP 1925 (pairing digest sui modelli nuovi)
+#  Android TV/Google TV/TCL Android: ADB 5555 se abilitato sulla TV
+#  Roku/TCL Roku: ECP HTTP 8060
+#  YouTube: DIAL (POST /apps/YouTube) dove la TV lo espone
+# Accensione: Wake-on-LAN col MAC salvato (TV in standby di rete) o
+# tasto power del protocollo. CEC da PC Windows non e' disponibile:
+# non lo fingiamo.
+param([string]$Action = "", [string]$Room = "", [string]$Brand = "",
+      [string]$Ip = "", [string]$Name = "", [string]$Mac = "")
+$ErrorActionPreference = "SilentlyContinue"
+$script:TvRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not $script:TvRoot) { $script:TvRoot = (Get-Location).Path }
+$script:TvConfigFile = Join-Path $script:TvRoot "tv-config.json"
+
+function Load-TvConfig {
+  if (Test-Path $script:TvConfigFile) {
+    try {
+      $raw = Get-Content $script:TvConfigFile -Raw
+      if ($raw) { return @($raw | ConvertFrom-Json) }
+    } catch {}
+  }
+  return @()
+}
+function Save-TvConfig($list) {
+  $json = ConvertTo-Json -InputObject @($list) -Depth 6
+  $tmp = $script:TvConfigFile + ".tmp"
+  Set-Content -Path $tmp -Value $json -Encoding UTF8
+  Move-Item $tmp $script:TvConfigFile -Force
+}
+function Find-Tv($room, $name) {
+  $list = @(Load-TvConfig)
+  if (-not $list.Count) { return $null }
+  if ($name) {
+    $hit = $list | Where-Object { $_.name -eq $name } | Select-Object -First 1
+    if ($hit) { return $hit }
+  }
+  if ($room) {
+    $r = ([string]$room).ToLower()
+    $hit = $list | Where-Object { ([string]$_.room).ToLower() -eq $r } | Select-Object -First 1
+    if ($hit) { return $hit }
+    return $null
+  }
+  return $list[0]
+}
+function Test-TvPort($ip, $port, $timeoutMs) {
+  if (-not $timeoutMs) { $timeoutMs = 900 }
+  $client = New-Object Net.Sockets.TcpClient
+  try {
+    $iar = $client.BeginConnect($ip, $port, $null, $null)
+    if (-not $iar.AsyncWaitHandle.WaitOne($timeoutMs)) { return $false }
+    $client.EndConnect($iar)
+    return $true
+  } catch { return $false } finally { $client.Close() }
+}
+function Tv-Ports($brand) {
+  switch (([string]$brand).ToLower()) {
+    "samsung" { return @(8001, 8002) }
+    "lg" { return @(3000, 3001) }
+    "philips" { return @(1925, 1926) }
+    "android" { return @(5555, 8008, 8009) }
+    "tcl" { return @(5555, 8060, 8008) }
+    "roku" { return @(8060) }
+    default { return @(8001, 3000, 1925, 5555, 8060, 8008) }
+  }
+}
+function Test-TvReachable($tv) {
+  foreach ($port in (Tv-Ports $tv.brand)) {
+    if (Test-TvPort $tv.ip $port 900) { return $true }
+  }
+  return $false
+}
+function Send-Wol($mac) {
+  $clean = ([string]$mac) -replace "[^0-9A-Fa-f]", ""
+  if ($clean.Length -ne 12) { throw "MAC non valido per Wake-on-LAN" }
+  $bytes = New-Object byte[] 102
+  for ($i = 0; $i -lt 6; $i++) { $bytes[$i] = 0xFF }
+  $macBytes = for ($i = 0; $i -lt 12; $i += 2) { [Convert]::ToByte($clean.Substring($i, 2), 16) }
+  for ($r = 0; $r -lt 16; $r++) {
+    for ($i = 0; $i -lt 6; $i++) { $bytes[6 + $r * 6 + $i] = $macBytes[$i] }
+  }
+  $udp = New-Object Net.Sockets.UdpClient
+  try {
+    $udp.EnableBroadcast = $true
+    $udp.Send($bytes, $bytes.Length, (New-Object Net.IPEndPoint ([Net.IPAddress]::Broadcast, 9))) | Out-Null
+  } finally { $udp.Close() }
+}
+function Invoke-TvHttp($method, $url, $body, $contentType, $timeoutSec) {
+  if (-not $timeoutSec) { $timeoutSec = 6 }
+  $params = @{ Method = $method; Uri = $url; TimeoutSec = $timeoutSec; UseBasicParsing = $true }
+  if ($body) { $params.Body = $body }
+  if ($contentType) { $params.ContentType = $contentType }
+  try {
+    $r = Invoke-WebRequest @params
+    return @{ ok = $true; status = [int]$r.StatusCode; body = [string]$r.Content }
+  } catch {
+    $status = 0
+    if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
+    return @{ ok = $false; status = $status; body = [string]$_.Exception.Message }
+  }
+}
+function Send-TvWebSocket($url, $messages, $waitMs) {
+  # messaggi JSON in sequenza, raccoglie le risposte per waitMs totale
+  if (-not $waitMs) { $waitMs = 4000 }
+  try { [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true } } catch {}
+  $ws = New-Object Net.WebSockets.ClientWebSocket
+  $cts = New-Object Threading.CancellationTokenSource
+  $cts.CancelAfter(12000)
+  $replies = @()
+  try {
+    $ws.ConnectAsync([Uri]$url, $cts.Token).GetAwaiter().GetResult() | Out-Null
+    foreach ($msg in $messages) {
+      $buf = [Text.Encoding]::UTF8.GetBytes([string]$msg)
+      $seg = New-Object ArraySegment[byte] -ArgumentList (, $buf)
+      $ws.SendAsync($seg, [Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).GetAwaiter().GetResult() | Out-Null
+      Start-Sleep -Milliseconds 350
+    }
+    $deadline = (Get-Date).AddMilliseconds($waitMs)
+    $rbuf = New-Object byte[] 16384
+    while ((Get-Date) -lt $deadline -and $ws.State -eq [Net.WebSockets.WebSocketState]::Open) {
+      $rcts = New-Object Threading.CancellationTokenSource
+      $rcts.CancelAfter(700)
+      try {
+        $seg = New-Object ArraySegment[byte] -ArgumentList (, $rbuf)
+        $res = $ws.ReceiveAsync($seg, $rcts.Token).GetAwaiter().GetResult()
+        if ($res.Count -gt 0) {
+          $replies += [Text.Encoding]::UTF8.GetString($rbuf, 0, $res.Count)
+        }
+        if ($res.MessageType -eq [Net.WebSockets.WebSocketMessageType]::Close) { break }
+      } catch { break }
+    }
+    try { $ws.CloseAsync([Net.WebSockets.WebSocketCloseStatus]::NormalClosure, "", [Threading.CancellationToken]::None).GetAwaiter().GetResult() | Out-Null } catch {}
+    return @{ ok = $true; replies = $replies }
+  } catch {
+    return @{ ok = $false; replies = $replies; error = [string]$_.Exception.Message }
+  } finally { $ws.Dispose() }
+}
+function Save-TvToken($tv, $token) {
+  if (-not $token) { return }
+  $list = @(Load-TvConfig)
+  foreach ($item in $list) {
+    if ($item.ip -eq $tv.ip -and $item.room -eq $tv.room) {
+      $item | Add-Member -NotePropertyName token -NotePropertyValue ([string]$token) -Force
+    }
+  }
+  Save-TvConfig $list
+  $tv | Add-Member -NotePropertyName token -NotePropertyValue ([string]$token) -Force
+}
+# ---- Samsung Tizen ----
+function Samsung-Url($tv) {
+  $name64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("Jarvis"))
+  $url = "ws://" + $tv.ip + ":8001/api/v2/channels/samsung.remote.control?name=" + $name64
+  if ($tv.token) { $url += "&token=" + [Uri]::EscapeDataString([string]$tv.token) }
+  return $url
+}
+function Samsung-Key($tv, $key) {
+  $msg = @{ method = "ms.remote.control"; params = @{ Cmd = "Click"; DataOfCmd = $key; Option = "false"; TypeOfRemote = "SendRemoteKey" } } | ConvertTo-Json -Compress
+  $res = Send-TvWebSocket (Samsung-Url $tv) @($msg) 2500
+  foreach ($reply in $res.replies) {
+    try {
+      $j = $reply | ConvertFrom-Json
+      if ($j.event -eq "ms.channel.connect" -and $j.data.token) { Save-TvToken $tv $j.data.token }
+      if ($j.event -eq "ms.channel.unauthorized") {
+        throw "Samsung chiede conferma a schermo: accetta il pairing sulla TV e riprova"
+      }
+    } catch {
+      if ($_.Exception.Message -match "pairing") { throw }
+    }
+  }
+  if (-not $res.ok) { throw ("websocket Samsung non raggiunto: " + $res.error) }
+  return "tasto $key inviato via websocket Tizen"
+}
+function Samsung-Launch($tv, $app) {
+  $ids = @{ youtube = "111299001912"; netflix = "11101200001"; spotify = "3201606009684" }
+  $id = $ids[([string]$app).ToLower()]
+  if (-not $id) { throw "app $app non in elenco Samsung" }
+  $r = Invoke-TvHttp "POST" ("http://" + $tv.ip + ":8001/api/v2/applications/" + $id) $null $null 6
+  if (-not $r.ok) { throw ("lancio app Samsung fallito (HTTP " + $r.status + ")") }
+  Start-Sleep -Seconds 2
+  $check = Invoke-TvHttp "GET" ("http://" + $tv.ip + ":8001/api/v2/applications/" + $id) $null $null 6
+  return "app $app lanciata su Samsung (HTTP " + $r.status + ", verifica " + $check.status + ")"
+}
+# ---- LG webOS SSAP ----
+function Lg-Request($tv, $uri, $payload) {
+  $register = @{
+    type = "register"; id = "register_0"
+    payload = @{
+      forcePairing = $false; pairingType = "PROMPT"
+      manifest = @{
+        manifestVersion = 1; appVersion = "1.0"
+        permissions = @("LAUNCH", "CONTROL_AUDIO", "CONTROL_POWER", "CONTROL_MEDIA_PLAYBACK", "READ_CURRENT_CHANNEL", "READ_RUNNING_APPS")
+      }
+    }
+  }
+  if ($tv.token) { $register.payload["client-key"] = [string]$tv.token }
+  $msgs = @(($register | ConvertTo-Json -Depth 6 -Compress))
+  if ($uri) {
+    $req = @{ type = "request"; id = "req_1"; uri = $uri; payload = $payload }
+    $msgs += ($req | ConvertTo-Json -Depth 6 -Compress)
+  }
+  $res = Send-TvWebSocket ("ws://" + $tv.ip + ":3000") $msgs 5000
+  $paired = $false; $answer = $null
+  foreach ($reply in $res.replies) {
+    try {
+      $j = $reply | ConvertFrom-Json
+      if ($j.type -eq "registered" -and $j.payload."client-key") {
+        Save-TvToken $tv $j.payload."client-key"; $paired = $true
+      }
+      if ($j.id -eq "req_1") { $answer = $j }
+    } catch {}
+  }
+  if (-not $res.ok) { throw ("websocket LG non raggiunto: " + $res.error) }
+  if (-not $paired -and -not $tv.token) {
+    throw "LG chiede pairing a schermo: accetta la richiesta sulla TV e riprova"
+  }
+  if ($uri -and $answer -and $answer.type -eq "error") {
+    throw ("LG ha rifiutato " + $uri + ": " + [string]$answer.error)
+  }
+  return @{ paired = $paired; answer = $answer }
+}
+function Lg-Launch($tv, $app, $query) {
+  $ids = @{ youtube = "youtube.leanback.v4"; netflix = "netflix"; spotify = "spotify-beehive" }
+  $id = $ids[([string]$app).ToLower()]
+  if (-not $id) { throw "app $app non in elenco LG" }
+  $payload = @{ id = $id }
+  if ($query -and $app -eq "youtube") { $payload.params = @{ query = [string]$query } }
+  Lg-Request $tv "ssap://system.launcher/launch" $payload | Out-Null
+  Start-Sleep -Seconds 2
+  $fg = Lg-Request $tv "ssap://com.webos.applicationManager/getForegroundAppInfo" @{}
+  $fgId = ""
+  try { $fgId = [string]$fg.answer.payload.appId } catch {}
+  if ($fgId -and $fgId -ne $id) { throw "app in primo piano diversa ($fgId), lancio non verificato" }
+  return "app $app lanciata su LG" + $(if ($fgId) { " e verificata in primo piano" } else { " (verifica primo piano non disponibile)" })
+}
+# ---- Philips JointSpace ----
+function Philips-Key($tv, $key) {
+  $body = @{ key = $key } | ConvertTo-Json -Compress
+  $r = Invoke-TvHttp "POST" ("http://" + $tv.ip + ":1925/6/input/key") $body "application/json" 6
+  if ($r.status -eq 401) { throw "Philips chiede pairing (digest): va fatto una volta dal PC con la guida Philips, poi riprova" }
+  if (-not $r.ok) { throw ("JointSpace Philips fallito (HTTP " + $r.status + ")") }
+  return "tasto $key inviato via JointSpace"
+}
+function Philips-Launch($tv, $app) {
+  $r = Invoke-TvHttp "GET" ("http://" + $tv.ip + ":1925/6/applications") $null $null 6
+  if ($r.status -eq 401) { throw "Philips chiede pairing (digest): va fatto una volta dal PC, poi riprova" }
+  if (-not $r.ok) { throw ("elenco app Philips non letto (HTTP " + $r.status + ")") }
+  $apps = $null
+  try { $apps = ($r.body | ConvertFrom-Json).applications } catch {}
+  $hit = $apps | Where-Object { ([string]$_.label).ToLower() -match ([string]$app).ToLower() } | Select-Object -First 1
+  if (-not $hit) { throw "app $app non trovata sulla Philips" }
+  $body = @{ intent = $hit.intent } | ConvertTo-Json -Depth 6 -Compress
+  $launch = Invoke-TvHttp "POST" ("http://" + $tv.ip + ":1925/6/activities/launch") $body "application/json" 6
+  if (-not $launch.ok) { throw ("lancio app Philips fallito (HTTP " + $launch.status + ")") }
+  return "app $app lanciata su Philips"
+}
+# ---- Roku ECP ----
+function Roku-Key($tv, $key) {
+  $r = Invoke-TvHttp "POST" ("http://" + $tv.ip + ":8060/keypress/" + $key) $null $null 6
+  if (-not $r.ok) { throw ("ECP Roku fallito (HTTP " + $r.status + ")") }
+  return "tasto $key inviato via ECP"
+}
+function Roku-Launch($tv, $app, $query) {
+  $ids = @{ youtube = "837"; netflix = "12"; spotify = "22297" }
+  $id = $ids[([string]$app).ToLower()]
+  if (-not $id) { throw "app $app non in elenco Roku" }
+  $url = "http://" + $tv.ip + ":8060/launch/" + $id
+  if ($query) { $url += "?contentId=" + [Uri]::EscapeDataString([string]$query) }
+  $r = Invoke-TvHttp "POST" $url $null $null 6
+  if (-not $r.ok) { throw ("lancio app Roku fallito (HTTP " + $r.status + ")") }
+  return "app $app lanciata su Roku"
+}
+# ---- Android TV via ADB (solo se abilitato sulla TV) ----
+function Android-Adb($tv, $argsList) {
+  $adb = Get-Command adb -ErrorAction SilentlyContinue
+  if (-not $adb) {
+    throw "Android TV: serve adb sul PC o debug ADB abilitato sulla TV (Impostazioni > Sistema > Opzioni sviluppatore). Senza, non comando la TV e non fingo"
+  }
+  $target = [string]$tv.ip + ":5555"
+  & $adb.Source connect $target | Out-Null
+  $out = & $adb.Source -s $target shell @argsList 2>&1
+  if ($LASTEXITCODE -ne 0) { throw ("ADB fallito: " + ($out -join " ")) }
+  return ($out -join " ")
+}
+function Android-Key($tv, $code) {
+  Android-Adb $tv @("input", "keyevent", [string]$code) | Out-Null
+  return "keyevent $code inviato via ADB"
+}
+function Android-Launch($tv, $app, $query) {
+  $pkgs = @{ youtube = "com.google.android.youtube.tv"; netflix = "com.netflix.ninja"; spotify = "com.spotify.tv.android" }
+  $pkg = $pkgs[([string]$app).ToLower()]
+  if (-not $pkg) { throw "app $app non in elenco Android TV" }
+  if ($query -and $app -eq "youtube") {
+    $url = "https://www.youtube.com/results?search_query=" + [Uri]::EscapeDataString([string]$query)
+    Android-Adb $tv @("am", "start", "-a", "android.intent.action.VIEW", "-d", $url, $pkg) | Out-Null
+    return "YouTube aperto su Android TV con ricerca «$query» (risultati a schermo)"
+  }
+  Android-Adb $tv @("monkey", "-p", $pkg, "-c", "android.intent.category.LAUNCHER", "1") | Out-Null
+  return "app $app lanciata su Android TV"
+}
+# ---- DIAL YouTube (cerca -> riproduci un video preciso) ----
+function Find-YoutubeVideoId($query) {
+  $url = "https://www.youtube.com/results?search_query=" + [Uri]::EscapeDataString([string]$query)
+  try {
+    $r = Invoke-WebRequest -Uri $url -TimeoutSec 10 -UseBasicParsing -Headers @{ "User-Agent" = "Mozilla/5.0" }
+    $m = [regex]::Match([string]$r.Content, '"videoId":"([A-Za-z0-9_-]{11})"')
+    if ($m.Success) { return $m.Groups[1].Value }
+  } catch {}
+  return $null
+}
+function Dial-Youtube($tv, $videoId) {
+  foreach ($port in @(8008, 8080, 8009)) {
+    $r = Invoke-TvHttp "POST" ("http://" + $tv.ip + ":" + $port + "/apps/YouTube") ("v=" + $videoId) "text/plain" 6
+    if ($r.ok -or $r.status -eq 201) { return "YouTube DIAL avviato sul video $videoId (porta $port)" }
+  }
+  throw "DIAL YouTube non esposto da questa TV"
+}
+function Tv-KeyFor($tv, $action) {
+  $brand = ([string]$tv.brand).ToLower()
+  switch ($brand) {
+    "samsung" {
+      $map = @{ "power-off" = "KEY_POWER"; "volume-up" = "KEY_VOLUP"; "volume-down" = "KEY_VOLDOWN"; "mute" = "KEY_MUTE"; "pause" = "KEY_PAUSE"; "play" = "KEY_PLAY" }
+      return Samsung-Key $tv $map[$action]
+    }
+    "lg" {
+      $map = @{ "power-off" = "ssap://system/turnOff"; "volume-up" = "ssap://audio/volumeUp"; "volume-down" = "ssap://audio/volumeDown"; "mute" = "ssap://audio/setMute"; "pause" = "ssap://media.controls/pause"; "play" = "ssap://media.controls/play" }
+      $payload = @{}
+      if ($action -eq "mute") { $payload = @{ mute = $true } }
+      Lg-Request $tv $map[$action] $payload | Out-Null
+      return "comando $action inviato via SSAP LG"
+    }
+    "philips" {
+      $map = @{ "power-off" = "Standby"; "volume-up" = "VolumeUp"; "volume-down" = "VolumeDown"; "mute" = "Mute"; "pause" = "Pause"; "play" = "Play" }
+      return Philips-Key $tv $map[$action]
+    }
+    "roku" {
+      $map = @{ "power-off" = "PowerOff"; "volume-up" = "VolumeUp"; "volume-down" = "VolumeDown"; "mute" = "VolumeMute"; "pause" = "Play"; "play" = "Play" }
+      return Roku-Key $tv $map[$action]
+    }
+    default {
+      $map = @{ "power-off" = 26; "volume-up" = 24; "volume-down" = 25; "mute" = 164; "pause" = 127; "play" = 126 }
+      return Android-Key $tv $map[$action]
+    }
+  }
+}
+function Tv-LaunchApp($tv, $app, $query) {
+  $brand = ([string]$tv.brand).ToLower()
+  switch ($brand) {
+    "samsung" { return Samsung-Launch $tv $app }
+    "lg" { return Lg-Launch $tv $app $query }
+    "philips" { return Philips-Launch $tv $app }
+    "roku" { return Roku-Launch $tv $app $query }
+    default { return Android-Launch $tv $app $query }
+  }
+}
+function Invoke-TvSequence($body) {
+  $steps = @()
+  $addStep = {
+    param($name, $ok, $detail)
+    $script:steps += @{ step = $name; ok = [bool]$ok; detail = [string]$detail }
+  }
+  $script:steps = @()
+  $action = [string]$body.action
+  $room = [string]$body.room
+  $app = [string]$body.app
+  $query = [string]$body.query
+  $tv = Find-Tv $room ([string]$body.name)
+  if (-not $tv) {
+    $list = @(Load-TvConfig)
+    $msg = if ($list.Count) {
+      "Nessuna TV configurata per la stanza «$room». TV note: " + (($list | ForEach-Object { $_.name + " (" + $_.room + ", " + $_.brand + ")" }) -join ", ")
+    } else {
+      "Nessuna TV configurata sul centro HP: non simulo niente. Di' «collega tv» e la configuriamo insieme (marca, stanza, IP), poi pairing a schermo."
+    }
+    return @{ ok = $false; configured = ($list.Count -gt 0); steps = @(); message = $msg;
+              alternative = "«collega tv» per il setup guidato, oppure «cerca tv in rete» dal centro HP" }
+  }
+  $label = [string]$tv.name + " (" + [string]$tv.room + ", " + [string]$tv.brand + ")"
+  try {
+    if ($action -eq "status") {
+      $reach = Test-TvReachable $tv
+      & $addStep "raggiungibile" $reach $(if ($reach) { "risponde in rete locale" } else { "non risponde: spenta, standby senza rete o IP cambiato" })
+      return @{ ok = $reach; configured = $true; reachable = $reach; tv = $label; steps = $script:steps;
+                message = "TV $label configurata, " + $(if ($reach) { "raggiungibile adesso" } else { "non raggiungibile adesso" }) }
+    }
+    if ($action -eq "pair") {
+      switch (([string]$tv.brand).ToLower()) {
+        "samsung" { Samsung-Key $tv "KEY_HOME" | Out-Null }
+        "lg" { Lg-Request $tv $null @{} | Out-Null }
+        default { throw "pairing per $($tv.brand): segui la guida a schermo della TV (ADB/JointSpace), poi riprova «stato tv»" }
+      }
+      & $addStep "pairing" $true "token salvato solo sul PC"
+      return @{ ok = $true; configured = $true; tv = $label; steps = $script:steps;
+                message = "Pairing TV $label riuscito, token salvato solo sul centro HP" }
+    }
+    # accensione quando serve
+    $needsOn = @("power-on", "launch-app", "play-query", "play") -contains $action
+    if ($needsOn -and -not (Test-TvReachable $tv)) {
+      if ($tv.mac) {
+        Send-Wol $tv.mac
+        & $addStep "accendi (Wake-on-LAN)" $true "pacchetto magico inviato al MAC salvato"
+        $deadline = (Get-Date).AddSeconds(25)
+        $up = $false
+        while ((Get-Date) -lt $deadline) {
+          Start-Sleep -Seconds 2
+          if (Test-TvReachable $tv) { $up = $true; break }
+        }
+        & $addStep "verifica accensione" $up $(if ($up) { "TV risponde in rete" } else { "TV ancora non risponde dopo WoL" })
+        if (-not $up) { throw "accensione non verificata: standby di rete/WoL da abilitare nelle impostazioni TV" }
+      } else {
+        & $addStep "accendi" $false "TV non raggiungibile e MAC non salvato: niente Wake-on-LAN"
+        throw "TV spenta o irraggiungibile e MAC non configurato: accendila col telecomando una volta, poi «collega tv» per salvare il MAC"
+      }
+    } elseif ($needsOn) {
+      & $addStep "accendi" $true "TV gia' raggiungibile in rete"
+    }
+    switch ($action) {
+      "power-on" {
+        return @{ ok = $true; configured = $true; tv = $label; steps = $script:steps;
+                  message = "TV $label accesa e verificata in rete" }
+      }
+      "play-query" {
+        if (-not $app) { $app = "youtube" }
+        if ($app -eq "youtube" -and $query) {
+          $videoId = Find-YoutubeVideoId $query
+          if ($videoId) {
+            try {
+              $detail = Dial-Youtube $tv $videoId
+              & $addStep "apri YouTube e riproduci" $true $detail
+              return @{ ok = $true; configured = $true; tv = $label; steps = $script:steps;
+                        message = "In riproduzione su TV $label: «$query» via YouTube" }
+            } catch {
+              & $addStep "DIAL YouTube" $false $_.Exception.Message
+            }
+          } else {
+            & $addStep "cerca su YouTube" $false "nessun video trovato per «$query»"
+          }
+        }
+        $detail = Tv-LaunchApp $tv $app $query
+        & $addStep "apri app" $true $detail
+        if ($query -and $app -ne "youtube") {
+          & $addStep "cerca" $false "ricerca dentro $app non disponibile via protocollo locale"
+          return @{ ok = $false; configured = $true; tv = $label; steps = $script:steps;
+                    message = "Mi sono fermato alla ricerca: $app e' aperta su TV $label, ma cercare «$query» dentro $app non si puo' dal protocollo locale. Alternativa: telecomando vocale della TV, o «metti $query su YouTube sulla tv»" }
+        }
+        if ($query) {
+          & $addStep "cerca e riproduci" $false "app aperta con ricerca, riproduzione non verificata dal protocollo"
+          return @{ ok = $false; configured = $true; tv = $label; steps = $script:steps;
+                    message = "YouTube e' aperta su TV $label con la ricerca «$query», ma la riproduzione non e' verificata: premi OK sul telecomando o dimmi «play tv»" }
+        }
+        return @{ ok = $true; configured = $true; tv = $label; steps = $script:steps;
+                  message = "App $app aperta su TV $label" }
+      }
+      "launch-app" {
+        $detail = Tv-LaunchApp $tv $app $query
+        & $addStep "apri app" $true $detail
+        return @{ ok = $true; configured = $true; tv = $label; steps = $script:steps;
+                  message = "App $app aperta su TV $label" }
+      }
+      default {
+        $detail = Tv-KeyFor $tv $action
+        & $addStep $action $true $detail
+        return @{ ok = $true; configured = $true; tv = $label; steps = $script:steps;
+                  message = "Fatto su TV $label: $action ($detail)" }
+      }
+    }
+  } catch {
+    $failed = [string]$_.Exception.Message
+    & $addStep "fallito" $false $failed
+    return @{ ok = $false; configured = $true; tv = $label; steps = $script:steps;
+              message = "Non l'ho fatto, Cristian: mi sono fermato qui - $failed";
+              alternative = "controlla TV accesa e stessa rete dell'HP, poi «diagnosi tv»" }
+  }
+}
+function Discover-Tvs {
+  # SSDP M-SEARCH: raccoglie LOCATION e legge nome/marca dalla descrizione
+  $found = @{}
+  $udp = New-Object Net.Sockets.UdpClient
+  try {
+    $udp.Client.ReceiveTimeout = 2500
+    $crlf = [string][char]13 + [char]10
+    $msg = "M-SEARCH * HTTP/1.1" + $crlf + "HOST: 239.255.255.250:1900" + $crlf + 'MAN: "ssdp:discover"' + $crlf + "MX: 2" + $crlf + "ST: ssdp:all" + $crlf + $crlf
+    $buf = [Text.Encoding]::ASCII.GetBytes($msg)
+    $ep = New-Object Net.IPEndPoint ([Net.IPAddress]::Parse("239.255.255.250"), 1900)
+    $udp.Send($buf, $buf.Length, $ep) | Out-Null
+    $deadline = (Get-Date).AddSeconds(4)
+    while ((Get-Date) -lt $deadline) {
+      try {
+        $remote = New-Object Net.IPEndPoint ([Net.IPAddress]::Any, 0)
+        $data = $udp.Receive([ref]$remote)
+        $text = [Text.Encoding]::ASCII.GetString($data)
+        $loc = [regex]::Match($text, "(?im)^LOCATION:\s*(\S+)")
+        if ($loc.Success -and -not $found.ContainsKey($remote.Address.ToString())) {
+          $found[$remote.Address.ToString()] = $loc.Groups[1].Value
+        }
+      } catch { break }
+    }
+  } finally { $udp.Close() }
+  $results = @()
+  foreach ($ip in $found.Keys) {
+    $name = ""; $brand = "sconosciuta"; $model = ""
+    try {
+      $desc = Invoke-WebRequest -Uri $found[$ip] -TimeoutSec 4 -UseBasicParsing
+      $xml = [string]$desc.Content
+      $name = [regex]::Match($xml, "<friendlyName>([^<]+)</friendlyName>").Groups[1].Value
+      $man = [regex]::Match($xml, "<manufacturer>([^<]+)</manufacturer>").Groups[1].Value
+      $model = [regex]::Match($xml, "<modelName>([^<]+)</modelName>").Groups[1].Value
+      $all = ($name + " " + $man + " " + $model).ToLower()
+      if ($all -match "samsung") { $brand = "samsung" }
+      elseif ($all -match "lg|webos") { $brand = "lg" }
+      elseif ($all -match "philips") { $brand = "philips" }
+      elseif ($all -match "tcl") { $brand = "tcl" }
+      elseif ($all -match "roku") { $brand = "roku" }
+      elseif ($all -match "android|google|sony|hisense") { $brand = "android" }
+    } catch {}
+    $results += @{ ip = $ip; name = $name; brand = $brand; model = $model; location = $found[$ip] }
+  }
+  return $results
+}
+function Tv-StatusSummary {
+  $list = @(Load-TvConfig)
+  if (-not $list.Count) { return @{ configured = $false; tvs = @(); message = "nessuna TV configurata sul centro HP" } }
+  $tvs = @()
+  foreach ($tv in $list) {
+    $tvs += @{ name = [string]$tv.name; room = [string]$tv.room; brand = [string]$tv.brand;
+               ip = [string]$tv.ip; paired = [bool]$tv.token; reachable = (Test-TvReachable $tv) }
+  }
+  return @{ configured = $true; tvs = $tvs;
+            message = (($tvs | ForEach-Object {
+              $_.name + " (" + $_.room + ", " + $_.brand + "): " +
+              $(if ($_.reachable) { "raggiungibile" } else { "non raggiungibile" }) +
+              $(if ($_.paired) { ", pairing salvato" } else { ", pairing da fare" })
+            }) -join "; ") }
+}
+# CLI solo se chiamato con -Action (dot-source dal ponte definisce e basta)
+if ($Action) {
+  switch ($Action.ToLower()) {
+    "discover" {
+      $found = @(Discover-Tvs)
+      if (-not $found.Count) { Write-Host "Nessuna TV trovata via SSDP: controlla che sia accesa e sulla stessa rete dell'HP." }
+      $found | ForEach-Object { Write-Host ($_.ip + "  " + $_.brand + "  " + $_.name + "  " + $_.model) }
+    }
+    "config" {
+      if (-not $Brand -or -not $Ip -or -not $Room) {
+        Write-Host "Uso: Jarvis-TV.ps1 -Action config -Brand samsung|lg|philips|android|tcl|roku -Ip 192.168.1.x -Room salotto [-Name TV] [-Mac AA:BB:CC:DD:EE:FF]"
+        break
+      }
+      $list = @(Load-TvConfig | Where-Object { $_.room -ne $Room })
+      $list += [pscustomobject]@{ name = $(if ($Name) { $Name } else { "TV $Room" }); room = $Room;
+                                 brand = $Brand.ToLower(); ip = $Ip; mac = $Mac; token = "" }
+      Save-TvConfig $list
+      Write-Host "TV $Room ($Brand, $Ip) salvata solo su questo PC. Ora: -Action pair -Room $Room e accetta a schermo."
+    }
+    "pair" {
+      $res = Invoke-TvSequence @{ action = "pair"; room = $Room }
+      Write-Host $res.message
+    }
+    "status" {
+      $sum = Tv-StatusSummary
+      Write-Host $sum.message
+    }
+    default { Write-Host "Azioni: discover, config, pair, status" }
+  }
+}
+`;}
 function pcPackageFiles(){
   const readme=[
 "JARVIS WINDOWS - barra sopra le finestre, dettatura e comandi locali",
@@ -6049,6 +6653,14 @@ function pcPackageFiles(){
 "Mai aprire la porta su internet o in LAN.",
 "Per toglierlo: Disinstalla-Centro-Jarvis.ps1.",
 "",
+"TV SMART (dal centro HP, stessa rete): Jarvis-TV.ps1 scopre e comanda",
+"Samsung Tizen, LG webOS, Philips JointSpace, Android/Google TV (ADB",
+"se abilitato), TCL/Roku ECP, YouTube via DIAL, accensione Wake-on-LAN.",
+"Da Jarvis di «collega tv»: config guidata marca/stanza/IP, pairing a",
+"schermo una volta, token solo sul PC in tv-config.json. Il ponte resta",
+"solo su 127.0.0.1: e il PC a parlare alla TV in LAN, il telefono arriva",
+"al ponte via Tailscale Serve. Senza TV configurata Jarvis non simula.",
+"",
 "Per fermare tutto: chiudi la barra (X o icona vicino all'orologio) e la",
 "finestra del ponte."].join("\r\n");
   const bat=[
@@ -6063,6 +6675,7 @@ function pcPackageFiles(){
     {name:"Avvia-Jarvis-Windows.bat",data:bat},
     {name:"Jarvis-Ponte.ps1",data:pcBridgeScript()},
     {name:"Jarvis-Barra.ps1",data:pcBarScript()},
+    {name:"Jarvis-TV.ps1",data:pcTvScript()},
     {name:"Jarvis-Supervisore.ps1",data:pcSupervisorScript()},
     {name:"Installa-Centro-Jarvis.ps1",data:pcCentroInstaller()},
     {name:"Disinstalla-Centro-Jarvis.ps1",data:pcCentroUninstaller()},
@@ -8189,6 +8802,117 @@ function devicesText(){
      "\nAccendo TV e dispositivi e condivido lo schermo solo se Alexa o il ponte PC li raggiungono davvero; altrimenti te lo dico chiaro.";
   return s;
 }
+/* ----- TV smart vere, dal centro HP -----
+   Telefono e pagina soli non comandano una TV in modo affidabile: e' il
+   centro HP in rete locale (Jarvis-TV.ps1) a parlare alla TV coi protocolli
+   locali per marca. Qui si manda la sequenza al ponte e si riporta solo
+   cio' che il ponte/TV confermano, passo per passo. Nessuna TV
+   configurata = setup guidato, zero simulazione. Token/pairing solo sul PC. */
+const TV_ROOMS=["salotto","salone","camera","cucina","bagno","studio","soggiorno"];
+function tvRoomOf(tn){
+  for(const r of TV_ROOMS)if(new RegExp("\\b"+r+"\\b").test(tn))return r==="salone"?"salotto":r;
+  const m=tn.match(/\btv\s+(?:di\s+|della\s+|del\s+)?(mamma|sorella|mia|tua)\b/);
+  return m?m[1]:"";
+}
+function tvSetupText(){
+  return "Colleghiamo la TV vera, Cristian. La pagina da sola non la comanda: la comanda il centro HP in rete locale (componente Jarvis-TV nel pacchetto Windows aggiornato), il telefono arriva al ponte via Tailscale.\n"+
+  "1) TV accesa, stessa rete Wi-Fi/Ethernet dell'HP.\n"+
+  "2) Dimmi marca, stanza e IP, in una frase: «tv salotto samsung 192.168.1.50». Marche: Samsung, LG, Philips, Android/Google TV, TCL, Roku. IP: impostazioni TV > Rete. Se non lo sai: «cerca tv in rete» e il centro la scopre.\n"+
+  "3) Poi «pairing tv salotto»: sulla TV compare la richiesta, accettala col telecomando. Token/pairing restano solo sul PC, mai qui.\n"+
+  "4) Per accenderla da spenta serve Wake-on-LAN: attiva «accensione da rete» nelle impostazioni TV e dimmi anche il MAC se lo vedi: «tv salotto samsung 192.168.1.50 mac AA:BB:CC:DD:EE:FF».\n"+
+  "Finche' non e' configurata e provata, non dico mai «fatto» sulla TV.";
+}
+async function tvBridgeCall(path,payload,dry,R,what){
+  if(dry)return R("Comando TV letto per intero: "+what+". Lo esegue il centro HP in rete locale (accendi se serve, apri app, cerca, riproduci), passo verificato per passo: dichiaro fatto solo con conferma del ponte/TV. Senza TV configurata ti guido al collegamento, senza fingere.");
+  if(!bridgeBase())return R("La TV non la comando da questa pagina da sola, Cristian: serve il centro HP collegato (ponte via Tailscale) e la TV configurata li'. "+tvSetupText());
+  try{
+    const r=await bridgeFetch(path,{method:"POST",body:JSON.stringify(payload||{})},45000);
+    const j=await r.json().catch(()=>null);
+    if(!j)return R("Il ponte ha risposto senza dati sulla TV, Cristian: non dichiaro niente di fatto. Di' «diagnosi tv».");
+    if(j.configured!==undefined){cfg.tvConfigured=!!j.configured;cfg.tvAt=Date.now();saveCfg();}
+    let msg=String(j.message||"");
+    if(Array.isArray(j.steps)&&j.steps.length)
+      msg+="\nPassi: "+j.steps.map(s=>(s.ok?"✓ ":"✗ ")+s.step+(s.detail?" ("+s.detail+")":"")).join(" · ");
+    if(j.alternative&&!j.ok)msg+="\nAlternativa: "+j.alternative;
+    if(j.ok===false&&j.configured===false)msg+="\n"+tvSetupText();
+    return R(msg);
+  }catch(e){
+    return R("Centro HP non raggiunto per la TV ("+e.message+"), Cristian: niente e' stato fatto sulla TV. Controlla HP acceso e Tailscale, poi «diagnosi tv».");
+  }
+}
+async function tvHandle(text,n,dry,R){
+  let tn=n.replace(/[?!.,]+$/,"").trim();
+  tn=tn.replace(/^(ehi|hey|ciao)?\s*jarvis\s*[,!:.-]?\s+/,"").trim();
+  /* domande sulla frase: non eseguire */
+  if(/^(cosa significa|che vuol dire|come si dice|che significa)\b/.test(tn))return null;
+  if(/^(non|niente|mai)\b/.test(tn)&&/\btv\b|televisione/.test(tn))
+    return R("Ok Cristian, non tocco la TV.");
+  const room=tvRoomOf(tn);
+  /* setup e stato */
+  if(/^(collega|configura|aggiungi)\s+(la\s+)?tv\b/.test(tn)||/^collegati\s+alla\s+tv\b/.test(tn))
+    return R(tvSetupText());
+  if(/^(tv collegate|stato tv|diagnosi tv|come sta la tv|la tv e accesa|la tv è accesa)\b/.test(tn)||
+     /^controlla\s+(la\s+)?tv\b/.test(tn))
+    return tvBridgeCall("/tv-status",{},dry,R,"stato vero delle TV configurate sul centro HP");
+  if(/^(cerca|scopri|trova)\s+(le\s+)?tv\s+in\s+rete\b/.test(tn))
+    return tvBridgeCall("/tv-discover",{},dry,R,"scoperta TV in rete locale dal centro HP (SSDP)");
+  {
+    const m=tn.match(/^tv\s+(\w+)\s+(samsung|lg|philips|android|google|tcl|roku)\s+(\d{1,3}(?:\.\d{1,3}){3})(?:\s+mac\s+([0-9a-f:.-]+))?$/);
+    if(m){
+      const brand=m[2]==="google"?"android":m[2];
+      return tvBridgeCall("/tv-config",{room:m[1],brand,ip:m[3],mac:m[4]||""},dry,R,
+        "salvo sul centro HP la TV "+m[1]+" ("+brand+", "+m[3]+"), config solo sul PC");
+    }
+  }
+  if(/^pairing\s+tv\b/.test(tn))
+    return tvBridgeCall("/tv",{action:"pair",room},dry,R,"pairing TV "+(room||"")+" con conferma a schermo, token solo sul PC");
+  /* app sulla tv / query */
+  {
+    let m=tn.match(/^(?:metti|apri|avvia|lancia)\s+(netflix|spotify|youtube)\s+(?:sulla|su la|in)\s+tv\b/);
+    if(m)return tvBridgeCall("/tv",{action:"launch-app",app:m[1],room},dry,R,"accendo la TV se serve e apro "+m[1]+" sulla TV"+(room?" in "+room:""));
+    m=tn.match(/^(?:metti|cerca|riproduci|fai partire)\s+(.+?)\s+su\s+(youtube|netflix|spotify)\s+(?:sulla|su la|in)\s+tv\b/);
+    if(m)return tvBridgeCall("/tv",{action:"play-query",app:m[2],query:m[1],room},dry,R,
+      "sequenza TV: accendi, apri "+m[2]+", cerca «"+m[1]+"», riproduci");
+    m=tn.match(/^(?:metti|riproduci|fai partire)\s+(.+?)\s+(?:sulla|su la|in)\s+tv\b/);
+    if(m&&!/^(netflix|spotify|youtube)$/.test(m[1]))
+      return tvBridgeCall("/tv",{action:"play-query",app:"youtube",query:m[1],room},dry,R,
+        "sequenza TV: accendi, apri YouTube, cerca «"+m[1]+"», riproduci");
+  }
+  /* potenza/volume/pausa */
+  if(/^(accendi|sveglia)\s+(la\s+)?(tv|televisione)\b/.test(tn))
+    return tvBridgeCall("/tv",{action:"power-on",room},dry,R,"accendo la TV"+(room?" in "+room:"")+" (Wake-on-LAN se configurata) e verifico che risponda");
+  if(/^(spegni)\s+(la\s+)?(tv|televisione)\b/.test(tn))
+    return tvBridgeCall("/tv",{action:"power-off",room},dry,R,"spengo la TV"+(room?" in "+room:""));
+  if(/^(volume tv (piu forte|più forte|su)|alza (il )?volume (della |di )?tv|tv piu forte|tv più forte)\b/.test(tn))
+    return tvBridgeCall("/tv",{action:"volume-up",room},dry,R,"volume TV su");
+  if(/^(volume tv (piano|piu piano|più piano|giu|giù)|abbassa (il )?volume (della |di )?tv|tv piu piano|tv più piano)\b/.test(tn))
+    return tvBridgeCall("/tv",{action:"volume-down",room},dry,R,"volume TV giu'");
+  if(/^(muto tv|silenzia la tv|tv muto)\b/.test(tn))
+    return tvBridgeCall("/tv",{action:"mute",room},dry,R,"muto TV");
+  if(/^(pausa tv|metti in pausa la tv|ferma la tv)\b/.test(tn))
+    return tvBridgeCall("/tv",{action:"pause",room},dry,R,"pausa TV");
+  if(/^(play tv|riprendi la tv|riproduci sulla tv|fai ripartire la tv)\b/.test(tn))
+    return tvBridgeCall("/tv",{action:"play",room},dry,R,"riproduci TV");
+  /* «metti <artista>» nudo: sequenza TV se la TV e' il contesto scelto;
+     playlist/app/Spotify espliciti restano alla musica. In dry descrivo
+     la sequenza e la condizione onesta. */
+  {
+    const m=tn.match(/^metti\s+(.+)$/);
+    if(m){
+      const q=m[1].trim();
+      const excluded=/^(la nostra playlist|la playlist|playlist|spotify|netflix|youtube|in pausa|il timer|un timer|la sveglia|un promemoria|in calendario)\b/.test(q)||
+        /\bsu spotify\b|\bin playlist\b|\bsul pc\b|\bsul telefono\b/.test(q);
+      if(!excluded&&q.length>=2&&q.split(/\s+/).length<=6){
+        if(dry)return R("«Metti "+q+"» letto come sequenza TV, Cristian: accendo la TV se serve (Wake-on-LAN), apro YouTube, cerco «"+q+"» e riproduco, passo verificato per passo dal centro HP. Se nessuna TV e' configurata ti guido al collegamento («collega tv»), non fingo la riproduzione. Per Spotify di' «metti "+q+" su Spotify».");
+        if(cfg.tvConfigured||bridgeBase())
+          return tvBridgeCall("/tv",{action:"play-query",app:"youtube",query:q,room},dry,R,
+            "sequenza TV per «"+q+"»");
+        return null; /* niente centro/TV: resta la strada musica esistente */
+      }
+    }
+  }
+  return null;
+}
 async function deviceControl(core,cn,dry,R){
   const share=/\b(condividi|proietta|trasmetti|manda)\b.*\b(schermo|telefono|pc|computer)\b/.test(cn)&&/\b(tv|televisione)\b/.test(cn);
   const power=cn.match(/^(accendi|spegni)\s+(la\s+|il\s+|le\s+)?(tv|televisione|luce|luci|clima|condizionatore)\b/);
@@ -8220,7 +8944,7 @@ async function deviceControl(core,cn,dry,R){
   return R("Qui devo essere chiaro, Cristian: la TV"+where+(known?" la ricordo":" non è ancora segnata")+
     ", ma non ho un collegamento vero per accenderla o condividere lo schermo da questa pagina, quindi non fingo di averlo fatto.\n"+
     "Strade vere, in ordine:\n"+
-    "• Alexa dal telefono (niente PC): app Alexa → collega la TV smart o una presa smart → routine con webhook in Collegamenti. Da lì «accendi la TV del salone» lo eseguo io.\n"+
+    "• Alexa dal telefono (niente PC): app Alexa → collega la TV smart o una presa smart → routine con webhook in Collegamenti. Da lì «metti Geolier» sequenza TV vera dal centro HP (accendi, YouTube, cerca, riproduci) · «collega tv» · «diagnosi tv» · «accendi la tv in salotto» lo eseguo io.\n"+
     (share?"• Condividere lo schermo adesso: Centro di Controllo iPhone → Duplica schermo → la TV (AirPlay), oppure Cast se la TV lo supporta. Una pagina web non può avviare la duplicazione da sola: iOS lo vieta.\n":"")+
     "• Ponte sul PC quando ce l'avrai: comanda TV e schermo del computer.\n"+
     "HomeKit resta presente ma non usato, come hai deciso tu.",
@@ -21384,6 +22108,7 @@ async function handleCoreInner(raw,opts){
   let n=norm(text);convo.turns++;observeUser(text,n);
   const R=(t,a)=>reply(t,a,{dry:dry,silent:!!opts.quiet});
   const centroOut=await centroPcHandle(text,n,dry,R);if(centroOut!==null&&centroOut!==undefined)return centroOut;
+  const tvOut=await tvHandle(text,n,dry,R);if(tvOut!==null&&tvOut!==undefined)return tvOut;
   /* frasi quotidiane che altri gestori intercettavano male */
   {let m0;
    if((m0=n.match(/^ricordami (oggi|domani|dopodomani) alle (\d{1,2})(?:[:.](\d{2}))? (?:di )?(.+)$/))){
@@ -21817,7 +22542,7 @@ function dataRestore(json){
   if(typeof applyDeviceMode==="function")applyDeviceMode();
   pending=null;
 }
-const MULTI_START=/^(alza|abbassa|spegni|accendi|vai|dimmi|fammi|crea|manda|leggi|ferma|pausa|salta|mostrami|chiudi|controlla il pc|come sta|centro pc|salute pc|diagnosi centro|screenshot|segnati|fai dire ad alexa|annuncia su alexa|modalita quotidiana|azioni rapide|cattura rapida|cosa devo fare adesso|routine|idea|segna idea|scansiona qr|leggi qr|apri sezione|sezione|modulo|compila il modulo|leggi il modulo|chiudi sezione|campo|premi|programma missione|missioni programmate|centro operativo|battito dispositivi|wake on lan|gesti a distanza|calibra gesti|voce jarvis|aggiungi evento|calendario|eventi di|automatizza|le mie automazioni|backup|fai backup|cerca nella memoria|cerca ovunque|prepara email|scrivi email|bozze email|prova voce|stato voce|stato alexa|diario|sul pc|nel pc|metti in coda|coda pc|avvisami|chiamami|ho mangiato|ho bevuto|quante calorie|calorie di oggi|cerca prodotto|quanto costa|portami|cerca .* vicino a me|approvazioni|nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|detta|scrivi|volume|minimizza|massimizza|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|ordina|glovo|carrello|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
+const MULTI_START=/^(metti|alza|abbassa|spegni|accendi|collega tv|stato tv|diagnosi tv|pausa tv|volume tv|vai|dimmi|fammi|crea|manda|leggi|ferma|pausa|salta|mostrami|chiudi|controlla il pc|come sta|centro pc|salute pc|diagnosi centro|screenshot|segnati|fai dire ad alexa|annuncia su alexa|modalita quotidiana|azioni rapide|cattura rapida|cosa devo fare adesso|routine|idea|segna idea|scansiona qr|leggi qr|apri sezione|sezione|modulo|compila il modulo|leggi il modulo|chiudi sezione|campo|premi|programma missione|missioni programmate|centro operativo|battito dispositivi|wake on lan|gesti a distanza|calibra gesti|voce jarvis|aggiungi evento|calendario|eventi di|automatizza|le mie automazioni|backup|fai backup|cerca nella memoria|cerca ovunque|prepara email|scrivi email|bozze email|prova voce|stato voce|stato alexa|diario|sul pc|nel pc|metti in coda|coda pc|avvisami|chiamami|ho mangiato|ho bevuto|quante calorie|calorie di oggi|cerca prodotto|quanto costa|portami|cerca .* vicino a me|approvazioni|nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|detta|scrivi|volume|minimizza|massimizza|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|ordina|glovo|carrello|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
 async function handle(raw,opts){
   opts=opts||{};
   const ch=opts.channel||currentChannel||"telefono";
@@ -24024,6 +24749,14 @@ async function centroPcHandle(text,n,dry,R){
     const lastSync=(typeof deviceBeat!=="undefined"&&deviceBeat.pc&&deviceBeat.pc.at)?deviceBeat.pc.at:0;
     const isTs=/\.ts\.net/i.test(bridgeBase()||"");
     const isLoop=/127\.0\.0\.1|localhost/i.test(bridgeBase()||"");
+    let tvLine="TV: stato non letto (ponte senza componente TV? scarica il pacchetto aggiornato)";
+    if(st.caps&&st.caps.includes("tv")){
+      try{
+        const tr=await bridgeFetch("/tv-status",{method:"POST",body:"{}"},15000);
+        const tj=await tr.json().catch(()=>null);
+        if(tj)tvLine="TV: "+(tj.configured?tj.message:"nessuna configurata sul centro HP («collega tv» per il setup)");
+      }catch(e){tvLine="TV: stato non letto ("+e.message+")";}
+    }
     return R("Diagnosi centro vera, Cristian:\n"+
       "• Ponte: "+st.msg+" (provato adesso"+(st.latencyMs!=null?", latenza "+st.latencyMs+" ms":"")+")\n"+
       "• Versione ponte: "+(st.version||cfg.bridgeVersion||"sconosciuta (ponte vecchio?)")+" · pagina: "+BUILD_MARK+"\n"+
@@ -24032,6 +24765,7 @@ async function centroPcHandle(text,n,dry,R){
       "• Token: "+(cfg.bridgeToken?"salvato su questo dispositivo (col token si comanda il PC)":"mancante")+"\n"+
       "• Coda PC: "+qIn+" in coda, "+qCons+" consegnati in attesa di ack\n"+
       "• Ultima sync: "+(lastSync?fmtWhen(lastSync):"mai registrata")+"\n"+
+      "• "+tvLine+"\n"+
       "• Barra/pagina sul PC: dal telefono non le vedo direttamente; le tiene vive il supervisore sull'HP (sonda /health, riavvio dopo 3 sonde fallite). Se il ponte risponde, il centro gira.\n"+
       centroStatusText(),
       [["SALUTE PC",()=>submitText("Salute pc")],["COLLEGAMENTI",()=>showLinks()]]);
@@ -24249,6 +24983,7 @@ if(/[?&]debug\b/.test(location.search))window.__jarvis={build:BUILD_MARK,centro:
       "Scrivi a mamma che arrivo tra dieci minuti","Telefona a mamma","Metti musica","Torcia","Scansiona QR",
       "Quanto ci vuole per andare a scuola?","Portami a scuola","Prepara domani","Sono tornato da scuola","E domani?","E stasera?",      "Ricordami tra dieci minuti di bere acqua","Ricordami fra mezz'ora di preparare lo zaino","Ricordami domani alle sette e mezza di prendere il libro",
       "Jarvis, come sta l'HP?","Il pc è acceso?","Controlla il pc","Diagnosi centro","Apri Word sul pc","Chiudi Word sul pc",
+      "Metti Geolier","Metti Geolier su YouTube sulla tv","Accendi la tv","Spegni la tv in salotto","Volume tv più forte","Volume tv piano","Pausa tv","Metti Netflix sulla tv","Metti Spotify sulla tv in camera","Collega tv","Tv collegate","Diagnosi tv","Cerca tv in rete","Non accendere la tv","Cosa significa accendi la tv",
       "Alza il volume del pc","Volume pc a 50","Screenshot del pc","Centro pc","Salute pc",
       "Timer 5 minuti, aggiungi latte alla lista della spesa","Aggiungi latte, pane e uova alla lista della spesa",
       "Nota: latte, pane e poi ricordami di uscire","Timer 1 ora e 30 minuti","Ho speso 5,50 euro",
