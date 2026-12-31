@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-31-azioni-web-coach">
+<meta name="jarvis-build" content="2026-12-31-grafica-viva">
 <meta name="description" content="Jarvis di Cristian: assistente personale, centro PC via Tailscale, voce e comandi veri.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -261,6 +261,117 @@ body[data-mood="listening"] #hint{color:var(--cy)}
 #fxcv{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #camfx.hot{border-color:var(--line2);color:#ffd9a0}
 @media(prefers-reduced-motion:reduce){#micbtn.live{animation:none}#livecap{transition:none}#livecap .caret{animation:none}}
+
+/* ===== Grafica viva 2026-12-31: stessa identita, piu profondita =====
+   Sfera protagonista, chat piccola, Moduli a card. Niente dati finti:
+   i grafici nascono solo da registrazioni vere. Transizioni brevi
+   (120-260ms), rispetto di prefers-reduced-motion, profilo HP leggero
+   senza blur pesanti. */
+:root{--bg2:#020a18;--glass:rgba(6,30,50,.62);--glass2:rgba(8,42,68,.78);
+--edge:rgba(120,225,255,.28);--edge2:rgba(255,190,110,.42);
+--shadow:0 18px 48px rgba(0,0,0,.52);--r:20px;
+--ease:cubic-bezier(.22,.9,.28,1)}
+body{background:
+ radial-gradient(ellipse 78% 54% at 50% 34%,rgba(16,110,140,.5),rgba(1,5,14,0) 64%),
+ radial-gradient(ellipse 46% 34% at 88% 104%,rgba(255,122,0,.13),rgba(1,5,14,0) 62%),
+ radial-gradient(ellipse 40% 30% at 6% -4%,rgba(45,212,191,.12),rgba(1,5,14,0) 60%),
+ linear-gradient(180deg,var(--bg2),var(--bg) 46%,#01030a)}
+body::before{opacity:.42;background-size:64px 64px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse 120% 90% at 50% 42%,transparent 55%,rgba(0,0,0,.5) 100%)}
+#app{z-index:1}
+.brand h1{text-shadow:0 0 22px rgba(34,211,238,.8),0 0 54px rgba(34,211,238,.35)}
+#status{letter-spacing:.04em}
+#dot,#pcdot{transition:background .25s var(--ease),box-shadow .25s var(--ease)}
+.btn,.chip,.mini,.round,.seg button,.pc-toggle{transition:background .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .12s var(--ease),box-shadow .16s var(--ease)}
+.btn{background:linear-gradient(180deg,rgba(12,52,80,.78),rgba(5,28,46,.78));box-shadow:inset 0 1px 0 rgba(160,235,255,.14)}
+.btn:hover{box-shadow:inset 0 1px 0 rgba(160,235,255,.2),0 6px 18px rgba(0,0,0,.35),0 0 16px rgba(34,211,238,.18)}
+.btn:focus-visible,.chip:focus-visible,.mini:focus-visible,.round:focus-visible,
+.seg button:focus-visible,.pc-toggle:focus-visible,.room:focus-visible,
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid var(--cy);outline-offset:2px}
+.chip{background:rgba(6,34,54,.5)}
+.chip:hover{transform:translateY(-1px)}
+#hint{transition:opacity .25s var(--ease),color .25s var(--ease);text-shadow:0 2px 12px rgba(0,0,0,.7)}
+#orb{filter:drop-shadow(0 18px 44px rgba(34,211,238,.16))}
+body.hp-light #orb{filter:none}
+/* chat piccola ma leggibile */
+#log{scrollbar-color:rgba(34,211,238,.4) transparent}
+.msg{box-shadow:0 10px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(180,240,255,.1);
+ animation:msgin .22s var(--ease)}
+@keyframes msgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.jv{background:linear-gradient(160deg,rgba(8,40,64,.92),rgba(3,18,32,.9))}
+.msg.me{background:linear-gradient(160deg,rgba(245,158,11,.24),rgba(245,158,11,.1))}
+#inp,#pcinp{transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
+#inp:focus,#pcinp:focus{box-shadow:0 0 0 3px rgba(34,211,238,.16),0 0 22px rgba(34,211,238,.16)}
+.round{background:linear-gradient(180deg,rgba(12,52,80,.9),rgba(5,28,46,.9));box-shadow:inset 0 1px 0 rgba(160,235,255,.16),0 8px 20px rgba(0,0,0,.35)}
+/* pannelli Moduli / dashboard */
+.sheet{background:rgba(1,4,12,.66);backdrop-filter:blur(6px)}
+body.hp-light .sheet{backdrop-filter:none}
+.sheet.on .card{animation:cardin .24s var(--ease)}
+@keyframes cardin{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(175deg,rgba(6,34,56,.97),rgba(2,14,26,.97));
+ border-color:var(--edge);border-radius:24px;box-shadow:var(--shadow),0 0 0 1px rgba(34,211,238,.06),0 0 42px rgba(34,211,238,.1);
+ scrollbar-color:rgba(34,211,238,.4) transparent}
+.card h2{font-size:17px;text-shadow:0 0 16px rgba(34,211,238,.5)}
+.card h3{display:flex;align-items:center;gap:9px}
+.card h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(34,211,238,.4),transparent)}
+.dev,.note,.room{background:linear-gradient(165deg,var(--glass2),rgba(4,22,38,.72));
+ border-color:rgba(120,225,255,.2);border-radius:18px;
+ box-shadow:inset 0 1px 0 rgba(180,240,255,.1),0 10px 26px rgba(0,0,0,.3)}
+.dev h3::after{display:none}
+.room{transition:border-color .16s var(--ease),background .16s var(--ease),transform .12s var(--ease)}
+.room:hover{border-color:var(--cy);transform:translateY(-1px)}
+.field{border-radius:14px;transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.field:focus{box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.pill{backdrop-filter:blur(4px)}
+body.hp-light .pill{backdrop-filter:none}
+/* dashboard coach: griglia di card, vuoti onesti */
+.card:has(.coach-card){width:min(880px,100%)}
+body.pc .card:has(.coach-card){width:min(1020px,100%)}
+.coach-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media(min-width:640px){.coach-grid{grid-template-columns:1fr 1fr}
+ .coach-card.wide{grid-column:1/-1}}
+.coach-card{margin-top:0}
+.coach-card h3{margin:0 0 8px}
+.coach-card .big{font-family:Orbitron,sans-serif;font-weight:700;font-size:21px;color:#eaf9ff;letter-spacing:.04em}
+.coach-empty{border:1px dashed rgba(143,195,214,.4);border-radius:14px;
+ padding:11px 13px;color:var(--dim);font-size:15px;line-height:1.45;
+ background:rgba(2,12,24,.45)}
+.coach-bar{height:10px;border-radius:999px;background:rgba(120,160,190,.16);
+ overflow:hidden;margin-top:9px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.coach-bar i{display:block;height:100%;border-radius:999px;
+ background:linear-gradient(90deg,var(--teal),var(--cy) 62%,#a5f3fc);
+ box-shadow:0 0 14px rgba(34,211,238,.55);transition:width .5s var(--ease)}
+.coach-heat{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+.coach-heat span{width:15px;height:15px;border-radius:5px;background:rgba(120,160,190,.15);
+ box-shadow:inset 0 0 0 1px rgba(143,195,214,.14)}
+.coach-heat span.done{background:linear-gradient(160deg,#67e8f9,var(--cy));box-shadow:0 0 9px rgba(34,211,238,.5)}
+.coach-heat span.skip{background:rgba(255,217,160,.72)}
+/* Dynamic Island web + barra PC */
+body:not(.pc) #island{background:rgba(0,2,8,.94);border-color:rgba(120,225,255,.34);
+ box-shadow:0 16px 42px rgba(0,0,0,.6),0 0 28px rgba(34,211,238,.18),inset 0 1px 0 rgba(180,240,255,.12)}
+.island-row{background:linear-gradient(165deg,rgba(10,44,70,.72),rgba(4,22,38,.66));
+ border-color:rgba(120,225,255,.18);box-shadow:inset 0 1px 0 rgba(180,240,255,.09)}
+body.pc #pcbar{background:linear-gradient(180deg,rgba(6,34,56,.97),rgba(2,14,26,.95));
+ border-color:var(--edge);box-shadow:0 20px 54px rgba(0,0,0,.58),0 0 38px rgba(34,211,238,.15),inset 0 1px 0 rgba(180,240,255,.12)}
+body.hp-light #pcbar{backdrop-filter:none}
+#livecap{box-shadow:0 14px 36px rgba(0,0,0,.45)}
+/* schermi grandi / TV: stessa Jarvis, respiro in piu */
+@media(min-width:1600px){
+ #app{max-width:1280px}
+ body.pc #app{max-width:1400px}
+ body.pc #pcbar{width:min(1400px,calc(100vw - 32px))}
+ .msg{font-size:19px}
+ #hint{font-size:16px}
+ .card p,.card li{font-size:18px}
+}
+@media(max-width:620px){.msg{border-radius:15px}.card{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){
+ .msg,.sheet.on .card{animation:none}
+ .coach-bar i{transition:none}
+ .chip:hover,.room:hover{transform:none}
+}
 </style>
 </head>
 <body>
@@ -906,7 +1017,7 @@ function reply(text,actions,opts){
 const orbC=$("orb"),octx=orbC.getContext("2d");
 let orbSize=300,particles=[],rot=0,amp=0;
 let orbPool=[],orbStride=1,orbFrameMs=16,orbFrameCount=0,orbLastT=0;
-let orbIdx=[],orbLastDrawT=0;
+let orbIdx=[],orbLastDrawT=0,orbGlowCache={key:"",g:null};
 const orbReducedMQ=(window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):null);
 let orbReduced=!!(orbReducedMQ&&orbReducedMQ.matches);
 if(orbReducedMQ&&orbReducedMQ.addEventListener)
@@ -925,7 +1036,8 @@ function orbLightAuto(){
 }
 function orbInit(){
   const wrap=$("orbwrap"),r=wrap.getBoundingClientRect();
-  orbSize=Math.max(190,Math.min(r.width,r.height-26,560));
+  orbSize=Math.max(190,Math.min(r.width,r.height-26,window.innerWidth>=1600?740:560));
+  document.body.classList.toggle("hp-light",orbLightAuto());
   const dpr=Math.min(window.devicePixelRatio||1,orbLightAuto()?1.25:(cfg.device==="pc"?2:1.75));
   orbC.width=orbSize*dpr;orbC.height=orbSize*dpr;
   orbC.style.width=orbSize+"px";orbC.style.height=orbSize+"px";
@@ -1020,18 +1132,24 @@ function orbDraw(t){
     octx.lineWidth=2;
     octx.beginPath();octx.arc(c,c,rr,0,7);octx.stroke();}
   /* onde dal tocco */
-  orbTouchRipples=orbTouchRipples.filter(r=>t-r.at<900);
+  orbTouchRipples=reduced?[]:orbTouchRipples.filter(r=>t-r.at<900);
   for(const r of orbTouchRipples){const k=(t-r.at)/900;
     octx.strokeStyle="rgba(160,235,255,"+(0.65*(1-k))+")";octx.lineWidth=2;
     octx.beginPath();octx.arc(r.x,r.y,8+k*R*0.85,0,7);octx.stroke();}
   const touchAge=t-orbTouch.at;
   const touchForce=orbTouch.strength*Math.exp(-touchAge/420)*(orbTouch.down?1:0.75);
-  /* alone */
-  const g=octx.createRadialGradient(c,c,0,c,c,R*1.55);
+  /* alone: gradiente in cache (niente allocazioni per frame) */
   const warmGlow=wSpe*0.5+wSea*0.18;
-  g.addColorStop(0,"rgba("+(34+warmGlow*180)+","+(211-warmGlow*60)+",238,.30)");
-  g.addColorStop(.55,"rgba(34,211,238,.08)");g.addColorStop(1,"rgba(34,211,238,0)");
-  octx.fillStyle=g;octx.beginPath();octx.arc(c,c,R*1.55,0,7);octx.fill();
+  const glowKey=orbSize+"|"+Math.round(warmGlow*8);
+  if(orbGlowCache.key!==glowKey){orbGlowCache.key=glowKey;
+    const gg=octx.createRadialGradient(c,c,0,c,c,R*1.55);
+    gg.addColorStop(0,"rgba("+Math.round(34+warmGlow*180)+","+Math.round(211-warmGlow*60)+",238,.32)");
+    gg.addColorStop(.55,"rgba(34,211,238,.08)");gg.addColorStop(1,"rgba(34,211,238,0)");
+    orbGlowCache.g=gg;}
+  octx.fillStyle=orbGlowCache.g;octx.beginPath();octx.arc(c,c,R*1.55,0,7);octx.fill();
+  /* alone di profondita: bordo luminoso dietro la sfera */
+  octx.strokeStyle="rgba(120,225,255,"+(0.10+0.16*energy+0.1*wLis)+")";
+  octx.lineWidth=1.4;octx.beginPath();octx.arc(c,c,R*1.045,0,7);octx.stroke();
   /* orbite inclinate con satelliti: tenui a riposo, vive in ricerca/pensiero */
   const orbits=[
     {rx:1.24,ry:0.42,tilt:-0.42,speed:0.00042,phase:0.4,col:"34,211,238"},
@@ -1113,15 +1231,28 @@ function orbDraw(t){
   orbIdx.sort((a,b)=>orbPool[a].z-orbPool[b].z);
   const warmAt=0.93-0.21*wSpe-0.05*wSea;
   for(let pi=0;pi<n;pi++){const p=orbPool[orbIdx[pi]];
-    const front=(p.z+1)/2;
+    const front=(p.z+1)/2; /* 0 dietro, 1 davanti: profondita vera */
+    const depthA=0.06+front*front*0.94;
+    const twinkle=(!reduced&&p.o>0.965)?0.5+0.5*Math.sin(t/340+p.o*90):0;
     if(p.glow>0.25)
-      octx.fillStyle="rgba(255,190,90,"+Math.min(1,0.35+front*0.65+p.glow*0.4)+")";
+      octx.fillStyle="rgba(255,190,90,"+Math.min(1,0.3+depthA*0.7+p.glow*0.4)+")";
     else if(p.o>warmAt)
-      octx.fillStyle="rgba(255,170,60,"+(0.35+front*0.65)+")";
+      octx.fillStyle="rgba(255,170,60,"+(0.18+depthA*0.82)+")";
+    else if(front>0.86) /* bordo frontale piu chiaro: luce sul contorno */
+      octx.fillStyle="rgba(190,245,255,"+(0.55+twinkle*0.45)+")";
     else
-      octx.fillStyle="rgba(80,220,255,"+(0.14+front*0.8)+")";
-    octx.beginPath();octx.arc(p.x,p.y,(0.7+front*1.5)*p.size,0,7);octx.fill();
+      octx.fillStyle="rgba(80,220,255,"+(depthA*(0.82+twinkle*0.35))+")";
+    octx.beginPath();
+    octx.arc(p.x,p.y,(0.45+front*front*1.85)*p.size*(1+twinkle*0.5),0,7);
+    octx.fill();
   }
+  /* riflesso speculare in alto a sinistra: volume, non decorazione */
+  const specKey=orbSize+"s"+Math.round(energy*6);
+  if(orbGlowCache.skey!==specKey){orbGlowCache.skey=specKey;
+    const sp=octx.createRadialGradient(c-R*0.38,c-R*0.42,0,c-R*0.38,c-R*0.42,R*0.55);
+    sp.addColorStop(0,"rgba(230,252,255,"+(0.16+0.12*energy).toFixed(3)+")");
+    sp.addColorStop(1,"rgba(230,252,255,0)");orbGlowCache.spec=sp;}
+  octx.fillStyle=orbGlowCache.spec;octx.beginPath();octx.arc(c,c,R*1.02,0,7);octx.fill();
   /* nucleo: ciano, arancione mentre parlo, più chiaro in ricerca */
   const core=octx.createRadialGradient(c,c,0,c,c,R*0.34);
   if(wSpe>0.5){core.addColorStop(0,"rgba(255,247,230,.97)");core.addColorStop(.4,"rgba(245,158,11,.6)");core.addColorStop(1,"rgba(245,158,11,0)");}
@@ -3210,7 +3341,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-31-azioni-web-coach";
+const BUILD_MARK="2026-12-31-grafica-viva";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -5082,7 +5213,7 @@ function Open-FileSafe($p) {
   Start-Process $file
   return @{ path = $file }
 }
-$BridgeVersion = "2026-12-31-azioni-web-coach"
+$BridgeVersion = "2026-12-31-grafica-viva"
 $script:AuthFails = @{}
 $script:SeenRequests = @{}
 $script:StatusCache = $null
@@ -21829,15 +21960,13 @@ function coachHeatHtml(h){
   for(let i=13;i>=0;i--){
     const iso=isoDay(addDays(new Date(),-i));
     const done=h.days.indexOf(iso)>=0,skip=h.skips.indexOf(iso)>=0;
-    cells+='<span title="'+iso+(done?" fatta":skip?" saltata (skip onesto)":" vuota")+
-      '" style="display:inline-block;width:14px;height:14px;border-radius:4px;margin:1px;background:'+
-      (done?"var(--cy)":skip?"rgba(255,217,160,.75)":"rgba(120,160,190,.18)")+'"></span>';}
-  return cells;
+    cells+='<span class="'+(done?"done":skip?"skip":"")+'" title="'+iso+
+      (done?" fatta":skip?" saltata (skip onesto)":" vuota")+'"></span>';}
+  return '<div class="coach-heat">'+cells+"</div>";
 }
 function coachBarHtml(pct){
   const p=Math.max(0,Math.min(100,Math.round(pct||0)));
-  return '<div style="height:10px;border-radius:999px;background:rgba(120,160,190,.18);overflow:hidden;margin-top:6px">'+
-    '<div style="height:100%;width:'+p+'%;background:var(--cy)"></div></div>';
+  return '<div class="coach-bar" role="img" aria-label="'+p+' per cento"><i style="width:'+p+'%"></i></div>';
 }
 function showCoachPanel(){
   ensureCoach();
@@ -21854,13 +21983,14 @@ function showCoachPanel(){
   const agParts=["mattina","pomeriggio","sera","senza orario","promemoria"]
     .filter(b=>ag[b]&&ag[b].length)
     .map(b=>"<b>"+esc(capFirst(b))+"</b>: "+esc(ag[b].join("; ")));
-  const card=(title,body)=>'<div class="dev"><h3>'+esc(title)+"</h3>"+body+"</div>";
-  const empty=phrase=>'<p class="dim">Nessun dato registrato. Dimmelo così: «'+esc(phrase)+'».</p>';
+  const card=(title,body,wide)=>'<div class="dev coach-card'+(wide?" wide":"")+'"><h3>'+esc(title)+"</h3>"+body+"</div>";
+  const empty=phrase=>'<p class="coach-empty">Nessun dato registrato, e non lo invento. Dimmelo così: «'+esc(phrase)+'».</p>';
   let html=closeBtn+"<h2>DASHBOARD · COACH</h2>"+
     '<p class="dim">La tua giornata dai dati veri registrati parlando o scrivendo. Il vuoto resta vuoto finché non me lo dici tu: niente numeri inventati, niente diagnosi, niente calorie precise finte. Ogni registrazione si annulla con «annulla ultima registrazione».</p>'+
+    '<div class="coach-grid">'+
     card("Giornata · "+romeDateText(),
       agParts.length?"<p>"+agParts.join("<br>")+"</p>"
-        :empty("domani allenamento alle 17"))+
+        :empty("domani allenamento alle 17"),true)+
     card("Sonno",sleep?"<p>Ultima registrazione: <b>"+esc(fmtNum(sleep.h))+" ore</b>"+
         (sleep.bed?" (letto "+esc(sleep.bed)+" → sveglia "+esc(sleep.wake)+")":"")+
         (sleepAvg?"<br>Media 7 giorni: "+esc(fmtNum(sleepAvg.avg))+" ore su "+sleepAvg.n+" notti":"")+"</p>"+
@@ -21896,9 +22026,10 @@ function showCoachPanel(){
     :empty("diario personale: oggi è andata bene"));
   const sugg=coachSuggestion();
   html+=card("Coach",sugg?"<p>"+esc(capFirst(sugg))+"</p>"
-    :'<p class="dim">Nessun consiglio senza dati nuovi: registra sonno, umore o un\'abitudine e leggo la tua giornata vera.</p>');
-  if(pc)html+='<div class="dev"><h3>Settimana vera</h3><p style="white-space:pre-wrap">'+
+    :'<p class="coach-empty">Nessun consiglio senza dati nuovi: registra sonno, umore o un\'abitudine e leggo la tua giornata vera.</p>',true);
+  if(pc)html+='<div class="dev coach-card wide"><h3>Settimana vera</h3><p style="white-space:pre-wrap">'+
     esc(coachWeekText())+"</p></div>";
+  html+="</div>";
   html+='<label style="display:block;margin-top:12px">Registra parlando o scrivendo</label>'+
     '<div class="row"><input class="field" id="coachquick" placeholder="Es. ho dormito 7 ore" style="flex:2;margin:0">'+
     '<button class="btn hot" type="button" id="coachsend">SEGNA</button></div>'+
