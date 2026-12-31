@@ -8,7 +8,7 @@ Set-Content -Path (Join-Path $Root 'ferma-centro.txt') -Value 'stop voluto' -Enc
 Start-Sleep -Seconds 2
 Unregister-ScheduledTask -TaskName 'Jarvis Centro' -Confirm:$false -ErrorAction SilentlyContinue
 Get-ScheduledTask -TaskName 'JarvisMissione-*' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
-Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'Jarvis-(Ponte|Barra|Supervisore)' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'Jarvis-(Ponte|Barra|Supervisore|Telegram)' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Remove-NetFirewallRule -DisplayName 'Jarvis Ponte 8765' -ErrorAction SilentlyContinue
 netsh http delete urlacl url=http://+:8765/ 2>$null | Out-Null
 $task = Get-ScheduledTask -TaskName 'Jarvis Centro' -ErrorAction SilentlyContinue

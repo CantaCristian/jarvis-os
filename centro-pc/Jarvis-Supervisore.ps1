@@ -19,6 +19,11 @@ function Bridge-Alive {
     return ($r.StatusCode -eq 200)
   } catch { return $false }
 }
+function Telegram-Alive {
+  $byCmd = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match 'Jarvis-Telegram' }
+  return [bool]$byCmd
+}
 function Bar-Alive {
   # barra vera, non la pagina browser intitolata JARVIS
   $byTitle = Get-Process -ErrorAction SilentlyContinue |
@@ -29,8 +34,8 @@ function Bar-Alive {
   return [bool]$byCmd
 }
 function Test-StopFlag($name) { return (Test-Path (Join-Path $Root $name)) }
-$bridgeFails = 0; $barFails = 0
-$bridgeRestarts = @(); $barRestarts = @()
+$bridgeFails = 0; $barFails = 0; $tgFails = 0
+$bridgeRestarts = @(); $barRestarts = @(); $tgRestarts = @()
 $MaxRestartsPerHour = 10
 Log "Supervisore avviato (sonda /health, riavvio dopo 3 sonde fallite)"
 while ($true) {
@@ -41,6 +46,7 @@ while ($true) {
   $now = Get-Date
   $bridgeRestarts = @($bridgeRestarts | Where-Object { ($now - $_).TotalMinutes -lt 60 })
   $barRestarts = @($barRestarts | Where-Object { ($now - $_).TotalMinutes -lt 60 })
+  $tgRestarts = @($tgRestarts | Where-Object { ($now - $_).TotalMinutes -lt 60 })
   if (-not (Test-StopFlag "ferma-ponte.txt")) {
     if (-not (Bridge-Alive)) {
       $bridgeFails++
@@ -75,8 +81,24 @@ while ($true) {
       }
     } else { $barFails = 0 }
   }
+  # Telegram centro: solo se configurato (setup fatto), mai loop a vuoto
+  if (-not (Test-StopFlag "ferma-telegram.txt") -and
+      (Test-Path (Join-Path $Root "telegram-config.json"))) {
+    if (-not (Telegram-Alive)) {
+      $tgFails++
+      if ($tgFails -ge 3) {
+        if ($tgRestarts.Count -ge $MaxRestartsPerHour) {
+          Log "Telegram centro: tetto riavvii raggiunto, aspetto senza martellare"
+        } else {
+          Log "Telegram centro non gira: lo riavvio (ascolto H24 dal PC)"
+          Start-Process powershell -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File",(Join-Path $Root "Jarvis-Telegram.ps1") -WindowStyle Hidden
+          $tgRestarts += $now
+        }
+        $tgFails = 0
+      }
+    } else { $tgFails = 0 }
+  }
   $wait = 20
   if ($bridgeRestarts.Count -gt 3 -or $barRestarts.Count -gt 3) { $wait = 60 }
   Start-Sleep -Seconds $wait
 }
-

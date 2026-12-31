@@ -29,12 +29,12 @@ Invoke-PowerCfg @('/setacvalueindex','SCHEME_CURRENT','SUB_BUTTONS','LIDACTION',
 Invoke-PowerCfg @('/setacvalueindex','SCHEME_CURRENT','SUB_SLEEP','RTCWAKE','1')
 Invoke-PowerCfg @('/setactive','SCHEME_CURRENT')
 # 4) Togli eventuali flag di stop voluto
-Remove-Item (Join-Path $Root 'ferma-centro.txt'),(Join-Path $Root 'ferma-ponte.txt'),(Join-Path $Root 'ferma-barra.txt') -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $Root 'ferma-centro.txt'),(Join-Path $Root 'ferma-ponte.txt'),(Join-Path $Root 'ferma-barra.txt'),(Join-Path $Root 'ferma-telegram.txt') -ErrorAction SilentlyContinue
 # 5) Avvio centro: supervisore (ponte loopback + barra) + Jarvis locale
 $bat = @(
   '@echo off',
   'cd /d %~dp0',
-  'del /q ferma-centro.txt ferma-ponte.txt ferma-barra.txt 2>nul',
+  'del /q ferma-centro.txt ferma-ponte.txt ferma-barra.txt ferma-telegram.txt 2>nul',
   'start "Jarvis Supervisore" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0Jarvis-Supervisore.ps1"',
   'timeout /t 2 /nobreak >nul',
   'start "" "%~dp0Jarvis-locale.html"'
@@ -47,7 +47,7 @@ Register-ScheduledTask -TaskName 'Jarvis Centro' -Action $action -Trigger $trigg
 # 6) Verifica finale vera
 $task = Get-ScheduledTask -TaskName 'Jarvis Centro' -ErrorAction SilentlyContinue
 if (-not $task) { throw 'Verifica fallita: attivita Jarvis Centro non registrata' }
-foreach ($f in @('Jarvis-Ponte.ps1','Jarvis-Barra.ps1','Jarvis-Supervisore.ps1','Jarvis-TV.ps1','Avvia-Centro-Jarvis.bat','energia-originale.txt')) {
+foreach ($f in @('Jarvis-Ponte.ps1','Jarvis-Barra.ps1','Jarvis-Supervisore.ps1','Jarvis-TV.ps1','Jarvis-Telegram.ps1','Avvia-Centro-Jarvis.bat','energia-originale.txt')) {
   if (-not (Test-Path (Join-Path $Root $f))) { throw ('Verifica fallita: manca ' + $f) }
 }
 Write-Host 'Verifica finale OK: avvio automatico registrato, energia originale salvata, ponte solo su 127.0.0.1.'
@@ -60,4 +60,5 @@ Write-Host '3) Sul PC: tailscale serve --https=443 http://127.0.0.1:8765'
 Write-Host '4) In Jarvis > Collegamenti: https://centro.NOME-TAILNET.ts.net col token.'
 Write-Host 'Usa Serve (privato, solo i tuoi dispositivi), MAI Funnel: Funnel pubblicherebbe Jarvis su internet.'
 Write-Host 'Mai aprire la porta 8765 su internet o in LAN.'
+Write-Host 'TELEGRAM H24 DAL CENTRO (una volta): chiudi la pagina Jarvis sul telefono, poi in questa cartella: powershell -ExecutionPolicy Bypass -File .\Jarvis-Telegram.ps1 -Setup - incolla il codice BotFather sull''HP (mai in chat) e manda al bot il codice di abbinamento mostrato. Da li'' risponde il centro anche a telefono chiuso; la pagina si mette in pausa da sola.'
 Read-Host 'Premi Invio per chiudere'

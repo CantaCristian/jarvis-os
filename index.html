@@ -526,7 +526,7 @@ body.hp-light #pcbar{backdrop-filter:none}
   <canvas id="fxcv" aria-label="Effetti MediaPipe mano e viso sopra la camera"></canvas>
   <canvas id="aircv" aria-label="Disegno in aria sopra la camera"></canvas>
   <div id="airdot"></div>
-  <div id="camhud"><span id="camlabel">camera</span><button class="btn" id="camdraw" type="button">DISEGNA</button><button class="btn" id="camfx" type="button">EFFETTI</button><button class="btn" id="camgest" type="button">GESTI</button><button class="btn" id="camshot" type="button">FOTO</button><button class="btn hot" id="camlight" type="button">LUCE</button><button class="btn" id="camread" type="button">LEGGI TESTO</button><button class="btn" id="camflip" type="button">GIRA</button><button class="btn" id="camclose" type="button">CHIUDI</button></div>
+  <div id="camhud"><span id="camlabel">camera</span><button class="btn" id="camdraw" type="button">DISEGNA</button><button class="btn" id="camfx" type="button">EFFETTI</button><button class="btn" id="camgest" type="button">GESTI</button><button class="btn" id="camshot" type="button">FOTO</button><button class="btn hot" id="camlight" type="button">LUCE</button><button class="btn" id="camscan" type="button">SCAN</button><button class="btn" id="camtorch" type="button">TORCIA</button><button class="btn" id="camread" type="button">LEGGI TESTO</button><button class="btn" id="camflip" type="button">GIRA</button><button class="btn" id="camclose" type="button">CHIUDI</button></div>
   <div id="airbar" aria-label="Strumenti disegno in aria">
     <button class="sw on" type="button" data-c="#22d3ee" style="background:#22d3ee" aria-label="Penna ciano"></button>
     <button class="sw" type="button" data-c="#ff7a00" style="background:#ff7a00" aria-label="Penna arancione"></button>
@@ -2644,6 +2644,7 @@ let tgState={ok:null,msg:"non collegato",at:0};
 let tgPolling=false,tgAbort=null,tgGen=0,tgFailStreak=0,tgAuthDead=false;
 let tgLastPollAt=0,tgLastWakeAt=0,tgHiddenAt=0,tgWatchdog=null,tgFlushing=false;
 let tgProcessing=false,tgSendChain=Promise.resolve();
+let tgProcessingSince=0,tgCentroActive=false,tgCentroCheckAt=0,tgCentroMsg="";
 const tgPairHinted=new Map();
 const tgTabId="t"+Math.random().toString(36).slice(2,10);
 function tgEnsureState(){
@@ -2730,9 +2731,14 @@ function tgDiagLine(){
   const q=tgOutboxCount();
   if(q)parts.push("Coda in uscita: "+q+" messaggi in attesa, li rimando da solo appena la rete torna.");
   if(cfg.tgPendingPhone)parts.push("Azione telefono in attesa in Jarvis: «"+cfg.tgPendingPhone.text+"».");
+  if(tgCentroActive)parts.push("Telegram lo ascolta il centro HP H24 ("+tgCentroMsg+"): questa pagina e' in pausa apposta, per non rubare i messaggi al centro; se il centro si ferma, riprendo io da sola.");
+  else if(document.hidden)parts.push("Pagina in background: iOS sospende Safari e l'ascolto Telegram e' in pausa; appena rientri in Jarvis leggo i messaggi in attesa da solo, senza ricaricare la pagina. A pagina chiusa risponde solo il centro HP sempre acceso.");
+  else if(tgPolling)parts.push("Ascolto attivo adesso in questa pagina: i messaggi arrivano senza ricaricare.");
   return parts.join(" ");
 }
 function tgStatusText(){
+  if(tgCentroActive)return "Telegram lo ascolta il centro HP, Cristian, H24 anche a telefono chiuso: "+tgCentroMsg+". Questa pagina non ascolta in parallelo (due ascoltatori si rubano i messaggi); se il centro si ferma, riprendo io da sola. "+tgDiagLine();
+  if(tgToken()&&tgChatId()&&document.hidden)return "In pausa, Cristian: Safari e' in background e iOS sospende questa pagina, quindi non posso ascoltare Telegram finche' non rientri in Jarvis. Appena rientri leggo i messaggi in attesa da solo, senza ricaricare. Per rispondere a telefono chiuso serve il centro HP sempre acceso. "+tgDiagLine();
   if(tgState.ok===false)return (tgChatId()?"Collegamento interrotto: ":"Non collegato: ")+tgState.msg+". "+tgDiagLine();
   if(!tgToken())return "Non collegato: incolla qui sotto il codice del bot che ti ha dato BotFather.";
   if(!tgChatId())return "Codice del bot accettato ("+tgBotName()+"), manca solo la tua chat: tocca APRI IL BOT qui sotto, su Telegram premi Avvia, poi torna qui in Jarvis. Rilevo la chat da solo (codice "+(cfg.tgPairCode||"—")+" già dentro il link, niente da scrivere) e ti mando subito la prova sul bot.";
@@ -2742,8 +2748,14 @@ function tgStatusText(){
   return "Codice salvato ("+tgBotName()+"), chat rilevata: sto verificando il collegamento… "+tgDiagLine();
 }
 function tgPill(){
+  if(tgCentroActive)
+    return '<span class="pill ok">CENTRO HP IN ASCOLTO H24</span>';
+  if(tgToken()&&tgChatId()&&document.hidden)
+    return '<span class="pill warn">IN PAUSA: SAFARI IN BACKGROUND</span>';
+  if(tgToken()&&tgChatId()&&tgState.ok===false)
+    return '<span class="pill off">ERRORE: RIPROVO DA SOLO</span>';
   if(tgToken()&&tgChatId()&&tgState.ok===true)
-    return '<span class="pill ok">COLLEGATO'+(tgOutboxCount()?" · CODA "+tgOutboxCount():"")+'</span>';
+    return '<span class="pill ok">IN ASCOLTO'+(tgOutboxCount()?" · CODA "+tgOutboxCount():"")+'</span>';
   if(tgToken()&&tgState.ok!==false)return '<span class="pill warn">IN ATTESA DELLA TUA CHAT</span>';
   return '<span class="pill off">NON COLLEGATO</span>';
 }
@@ -3126,7 +3138,7 @@ function tgLockAcquire(){
   try{
     const cur=LS.get("jarvis_tg_lock",null);
     const now=Date.now();
-    if(cur&&cur.id!==tgTabId&&now-(cur.at||0)<25000)return false;
+    if(cur&&cur.id!==tgTabId&&now-(cur.at||0)<12000)return false;
     LS.set("jarvis_tg_lock",{id:tgTabId,at:now});
     const back=LS.get("jarvis_tg_lock",null);
     return !!(back&&back.id===tgTabId);
@@ -3148,10 +3160,10 @@ async function tgPollLoop(gen){
     wait=0;
     if(!tgLockAcquire()){
       tgState={ok:false,msg:"un'altra scheda Jarvis sta già ascoltando il bot: questa aspetta e prende il posto da sola se l'altra chiude",at:Date.now()};
-      tgRefreshUI();wait=12000;continue;
+      tgRefreshUI();wait=3000;continue;
     }
     const ctrl=new AbortController();tgAbort=ctrl;
-    const safety=setTimeout(()=>ctrl.abort(),40000);
+    const safety=setTimeout(()=>ctrl.abort(),35000);
     tgLastPollAt=Date.now();
     try{
       const updates=await tgApi("getUpdates",
@@ -3173,7 +3185,7 @@ async function tgPollLoop(gen){
           if(cfg.tgSeenIds.length>200)cfg.tgSeenIds=cfg.tgSeenIds.slice(-200);
           if(u.update_id>=(cfg.tgOffset||0))cfg.tgOffset=u.update_id+1;
           saveCfg();
-          tgProcessing=true;
+          tgProcessing=true;tgProcessingSince=Date.now();
           try{
             const label=(u.message&&(u.message.text||u.message.caption))||"telegram";
             await enqueueCommand("telegram",label,async()=>{
@@ -3186,7 +3198,7 @@ async function tgPollLoop(gen){
             cfg.tgUpdateTries[u.update_id]=tries;saveCfg();
             tgRecordError("elaborazione messaggio fallita (tentativo "+tries+"): "+(e.message||e.name||"errore"));
             if(tgChatId())tgSend(tgChatId(),"Un tuo messaggio mi si è inceppato, Cristian: rimandamelo e lo faccio subito, senza duplicare quello gia' fatto.");
-          }finally{tgProcessing=false;}
+          }finally{tgProcessing=false;tgProcessingSince=0;}
         }
       }
     }catch(e){
@@ -3225,14 +3237,44 @@ function tgStopPolling(){
    l'ascolto resta congelato a metà: al ritorno va riavviato
    davvero, così i messaggi in attesa vengono letti subito. */
 function tgWake(force){
-  if(tgProcessing)return; /* niente duplicati mentre elaboro un messaggio */
-  if(!tgToken()||tgAuthDead)return;
+  if(!tgToken()||tgAuthDead||tgCentroActive)return;
   const now=Date.now();
-  if(now-tgLastWakeAt<800)return;
+  if(now-tgLastWakeAt<400)return;
+  /* Elaborazione in corso da poco: il loop riprende da solo dopo.
+     Ma se e' inceppata da oltre 90s (fetch congelata da iOS), NON
+     restare bloccata per sempre in attesa di un reload: riavvio
+     l'ascolto. Offset/seen sono gia' salvati, niente duplicati. */
+  if(tgProcessing&&now-tgProcessingSince<90000&&!force)return;
   if(!force&&tgPolling&&now-tgLastPollAt<35000)return;
   tgLastWakeAt=now;
+  tgProcessing=false;tgProcessingSince=0;
   tgStopPolling();tgStartPolling();
-  tgFlushOutbox();tgSurfacePhoneAction();
+  tgFlushOutbox();tgSurfacePhoneAction();tgRefreshUI();
+}
+/* Centro HP: se il ponte dice che Telegram lo ascolta lui H24,
+   questa pagina smette di ascoltare (409 tra due ascoltatori) e
+   riprende da sola se il centro sparisce. Controllo leggero. */
+async function tgCheckCentro(){
+  const now=Date.now();
+  if(now-tgCentroCheckAt<45000)return;
+  tgCentroCheckAt=now;
+  if(typeof bridgeBase!=="function"||!bridgeBase()||typeof bridgeFetch!=="function"){
+    if(tgCentroActive){tgCentroActive=false;tgWake(true);}
+    return;
+  }
+  try{
+    const r=await bridgeFetch("/telegram-status",{method:"POST",body:"{}"},6000);
+    const active=!!(r&&r.listening&&r.at&&now-r.at<120000);
+    tgCentroMsg=(r&&r.message)||"centro HP in ascolto";
+    if(active&&!tgCentroActive){
+      tgCentroActive=true;tgStopPolling();
+      tgState={ok:true,msg:"in ascolto dal centro HP",at:now};tgRefreshUI();
+    }else if(!active&&tgCentroActive){
+      tgCentroActive=false;tgRefreshUI();tgWake(true);
+    }else if(active)tgRefreshUI();
+  }catch(e){
+    if(tgCentroActive){tgCentroActive=false;tgRefreshUI();tgWake(true);}
+  }
 }
 /* Test vero su richiesta: getMe + prova di scrittura in chat,
    con esito dichiarato e ultimo errore registrato. */
@@ -3317,13 +3359,14 @@ function tgInit(){
   if(tgToken()){tgStartPolling();tgSetCommands(false);tgFlushOutbox();}
   tgSurfacePhoneAction();
   window.addEventListener("online",()=>tgWake(true));
-  window.addEventListener("focus",()=>tgWake(false));
-  window.addEventListener("pageshow",e=>{if(e.persisted)tgWake(true);});
-  window.addEventListener("pagehide",()=>tgLockRelease());
+  window.addEventListener("focus",()=>tgWake(true));
+  window.addEventListener("pageshow",()=>tgWake(true));
+  window.addEventListener("pagehide",()=>{tgHiddenAt=Date.now();tgLockRelease();});
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden){tgHiddenAt=Date.now();return;}
-    tgWake(Date.now()-tgHiddenAt>2500);
-    setTimeout(()=>tgRefreshUI(),1500);
+    if(document.hidden){tgHiddenAt=Date.now();tgRefreshUI();return;}
+    /* rientro in primo piano: catch-up immediato, mai reload */
+    tgWake(true);
+    setTimeout(()=>tgRefreshUI(),1200);
   });
   /* Watchdog: se iOS ha congelato l'ascolto o la rete è tornata,
      riavvio da solo; la coda in uscita riparte appena può. */
@@ -3331,17 +3374,22 @@ function tgInit(){
   tgWatchdog=setInterval(()=>{
     if(!tgToken()||tgAuthDead)return;
     tgLockHeartbeat();
+    tgCheckCentro();
+    if(tgCentroActive)return;
     if(!tgPolling){tgStartPolling();return;}
-    if(!document.hidden&&Date.now()-tgLastPollAt>70000)tgWake(true);
+    const now=Date.now();
+    if(!document.hidden&&(
+      (tgProcessing&&now-tgProcessingSince>90000)||
+      (!tgProcessing&&now-tgLastPollAt>45000)))tgWake(true);
     tgFlushOutbox();
-  },15000);
+  },5000);
 }
 
 /* ---------- assistente giornaliero, collegamenti, automiglioramento ----------
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-31-grafica-viva";
+const BUILD_MARK="2026-12-31-telegram-camera";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -5031,7 +5079,9 @@ function Safe-UserPath($p) {
       [IO.Path]::GetFileName($low) -eq "token.txt" -or
       [IO.Path]::GetFileName($low) -eq "coda-compiti.json" -or
       [IO.Path]::GetFileName($low) -eq "sync-stato.json" -or
-      [IO.Path]::GetFileName($low) -eq "tv-config.json") {
+      [IO.Path]::GetFileName($low) -eq "tv-config.json" -or
+      [IO.Path]::GetFileName($low) -eq "telegram-config.json" -or
+      [IO.Path]::GetFileName($low) -eq "telegram-stato.json") {
     throw "Percorso protetto, non lo tocco: $full"
   }
   return $full
@@ -5213,7 +5263,7 @@ function Open-FileSafe($p) {
   Start-Process $file
   return @{ path = $file }
 }
-$BridgeVersion = "2026-12-31-grafica-viva"
+$BridgeVersion = "2026-12-31-telegram-camera"
 $script:AuthFails = @{}
 $script:SeenRequests = @{}
 $script:StatusCache = $null
@@ -5291,7 +5341,22 @@ while ($listener.IsListening) {
       if ($raw) { $body = $raw | ConvertFrom-Json }
     }
     if ($path -eq "/status") {
-      Send-Json $ctx @{ ok = $true; message = "ponte PC raggiungibile"; version = $BridgeVersion; caps = @("health","tv","pc-health","pc-battery","pc-wifi","pc-uptime","terminal-safe","queue","queue-ack","sync","agente","screenshot"); info = Get-StatusInfoCached } 200
+      Send-Json $ctx @{ ok = $true; message = "ponte PC raggiungibile"; version = $BridgeVersion; caps = @("health","tv","telegram-centro","pc-health","pc-battery","pc-wifi","pc-uptime","terminal-safe","queue","queue-ack","sync","agente","screenshot"); info = Get-StatusInfoCached } 200
+      continue
+    }
+    if ($path -eq "/telegram-status") {
+      $tgFile = Join-Path $Root "telegram-stato.json"
+      $tgSt = $null
+      if (Test-Path $tgFile) {
+        try { $tgSt = Get-Content $tgFile -Raw | ConvertFrom-Json } catch {}
+      }
+      if ($tgSt) {
+        Send-Json $ctx @{ ok = $true; listening = [bool]$tgSt.listening;
+          message = [string]$tgSt.message; at = [long]$tgSt.at } 200
+      } else {
+        Send-Json $ctx @{ ok = $true; listening = $false;
+          message = "Telegram centro non configurato: setup Jarvis-Telegram.ps1 -Setup sull'HP"; at = 0 } 200
+      }
       continue
     }
     if ($path -eq "/queue-ack") {
@@ -6003,6 +6068,11 @@ function Bridge-Alive {
     return ($r.StatusCode -eq 200)
   } catch { return $false }
 }
+function Telegram-Alive {
+  $byCmd = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match 'Jarvis-Telegram' }
+  return [bool]$byCmd
+}
 function Bar-Alive {
   # barra vera, non la pagina browser intitolata JARVIS
   $byTitle = Get-Process -ErrorAction SilentlyContinue |
@@ -6013,8 +6083,8 @@ function Bar-Alive {
   return [bool]$byCmd
 }
 function Test-StopFlag($name) { return (Test-Path (Join-Path $Root $name)) }
-$bridgeFails = 0; $barFails = 0
-$bridgeRestarts = @(); $barRestarts = @()
+$bridgeFails = 0; $barFails = 0; $tgFails = 0
+$bridgeRestarts = @(); $barRestarts = @(); $tgRestarts = @()
 $MaxRestartsPerHour = 10
 Log "Supervisore avviato (sonda /health, riavvio dopo 3 sonde fallite)"
 while ($true) {
@@ -6025,6 +6095,7 @@ while ($true) {
   $now = Get-Date
   $bridgeRestarts = @($bridgeRestarts | Where-Object { ($now - $_).TotalMinutes -lt 60 })
   $barRestarts = @($barRestarts | Where-Object { ($now - $_).TotalMinutes -lt 60 })
+  $tgRestarts = @($tgRestarts | Where-Object { ($now - $_).TotalMinutes -lt 60 })
   if (-not (Test-StopFlag "ferma-ponte.txt")) {
     if (-not (Bridge-Alive)) {
       $bridgeFails++
@@ -6058,6 +6129,23 @@ while ($true) {
         Log "Barra non trovata (controllo $barFails/3): aspetto prima di riavviare"
       }
     } else { $barFails = 0 }
+  }
+  # Telegram centro: solo se configurato (setup fatto), mai loop a vuoto
+  if (-not (Test-StopFlag "ferma-telegram.txt") -and
+      (Test-Path (Join-Path $Root "telegram-config.json"))) {
+    if (-not (Telegram-Alive)) {
+      $tgFails++
+      if ($tgFails -ge 3) {
+        if ($tgRestarts.Count -ge $MaxRestartsPerHour) {
+          Log "Telegram centro: tetto riavvii raggiunto, aspetto senza martellare"
+        } else {
+          Log "Telegram centro non gira: lo riavvio (ascolto H24 dal PC)"
+          Start-Process powershell -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File",(Join-Path $Root "Jarvis-Telegram.ps1") -WindowStyle Hidden
+          $tgRestarts += $now
+        }
+        $tgFails = 0
+      }
+    } else { $tgFails = 0 }
   }
   $wait = 20
   if ($bridgeRestarts.Count -gt 3 -or $barRestarts.Count -gt 3) { $wait = 60 }
@@ -6099,12 +6187,12 @@ return [
 "Invoke-PowerCfg @('/setacvalueindex','SCHEME_CURRENT','SUB_SLEEP','RTCWAKE','1')",
 "Invoke-PowerCfg @('/setactive','SCHEME_CURRENT')",
 "# 4) Togli eventuali flag di stop voluto",
-"Remove-Item (Join-Path $Root 'ferma-centro.txt'),(Join-Path $Root 'ferma-ponte.txt'),(Join-Path $Root 'ferma-barra.txt') -ErrorAction SilentlyContinue",
+"Remove-Item (Join-Path $Root 'ferma-centro.txt'),(Join-Path $Root 'ferma-ponte.txt'),(Join-Path $Root 'ferma-barra.txt'),(Join-Path $Root 'ferma-telegram.txt') -ErrorAction SilentlyContinue",
 "# 5) Avvio centro: supervisore (ponte loopback + barra) + Jarvis locale",
 "$bat = @(",
 "  '@echo off',",
 "  'cd /d %~dp0',",
-"  'del /q ferma-centro.txt ferma-ponte.txt ferma-barra.txt 2>nul',",
+"  'del /q ferma-centro.txt ferma-ponte.txt ferma-barra.txt ferma-telegram.txt 2>nul',",
 "  'start \"Jarvis Supervisore\" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"%~dp0Jarvis-Supervisore.ps1\"',",
 "  'timeout /t 2 /nobreak >nul',",
 "  'start \"\" \"%~dp0Jarvis-locale.html\"'",
@@ -6117,7 +6205,7 @@ return [
 "# 6) Verifica finale vera",
 "$task = Get-ScheduledTask -TaskName 'Jarvis Centro' -ErrorAction SilentlyContinue",
 "if (-not $task) { throw 'Verifica fallita: attivita Jarvis Centro non registrata' }",
-"foreach ($f in @('Jarvis-Ponte.ps1','Jarvis-Barra.ps1','Jarvis-Supervisore.ps1','Jarvis-TV.ps1','Avvia-Centro-Jarvis.bat','energia-originale.txt')) {",
+"foreach ($f in @('Jarvis-Ponte.ps1','Jarvis-Barra.ps1','Jarvis-Supervisore.ps1','Jarvis-TV.ps1','Jarvis-Telegram.ps1','Avvia-Centro-Jarvis.bat','energia-originale.txt')) {",
 "  if (-not (Test-Path (Join-Path $Root $f))) { throw ('Verifica fallita: manca ' + $f) }",
 "}",
 "Write-Host 'Verifica finale OK: avvio automatico registrato, energia originale salvata, ponte solo su 127.0.0.1.'",
@@ -6130,6 +6218,7 @@ return [
 "Write-Host '4) In Jarvis > Collegamenti: https://centro.NOME-TAILNET.ts.net col token.'",
 "Write-Host 'Usa Serve (privato, solo i tuoi dispositivi), MAI Funnel: Funnel pubblicherebbe Jarvis su internet.'",
 "Write-Host 'Mai aprire la porta 8765 su internet o in LAN.'",
+"Write-Host 'TELEGRAM H24 DAL CENTRO (una volta): chiudi la pagina Jarvis sul telefono, poi in questa cartella: powershell -ExecutionPolicy Bypass -File .\\Jarvis-Telegram.ps1 -Setup - incolla il codice BotFather sull'HP (mai in chat) e manda al bot il codice di abbinamento mostrato. Da li' risponde il centro anche a telefono chiuso; la pagina si mette in pausa da sola.'",
 "Read-Host 'Premi Invio per chiudere'"].join("\r\n");
 }
 function pcCentroUninstaller(){
@@ -6144,7 +6233,7 @@ return [
 "Start-Sleep -Seconds 2",
 "Unregister-ScheduledTask -TaskName 'Jarvis Centro' -Confirm:$false -ErrorAction SilentlyContinue",
 "Get-ScheduledTask -TaskName 'JarvisMissione-*' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue",
-"Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'Jarvis-(Ponte|Barra|Supervisore)' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
+"Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'Jarvis-(Ponte|Barra|Supervisore|Telegram)' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
 "Remove-NetFirewallRule -DisplayName 'Jarvis Ponte 8765' -ErrorAction SilentlyContinue",
 "netsh http delete urlacl url=http://+:8765/ 2>$null | Out-Null",
 "$task = Get-ScheduledTask -TaskName 'Jarvis Centro' -ErrorAction SilentlyContinue",
@@ -6726,6 +6815,274 @@ if ($Action) {
   }
 }
 `;}
+function pcTelegramScript(){return String.raw`# Jarvis Telegram CENTRO HP - polling H24 dal computer sempre acceso.
+# Il token del bot sta SOLO su questo PC in telegram-config.json
+# (permessi solo utente corrente): mai nel file pubblicato, mai in chat.
+# Setup una volta sull'HP, con la pagina Jarvis sul telefono CHIUSA
+# (due ascoltatori sullo stesso bot si rubano i messaggi, errore 409):
+#   powershell -ExecutionPolicy Bypass -File .\Jarvis-Telegram.ps1 -Setup
+# Incolla il codice BotFather quando lo chiede (non si vede mentre
+# scrivi), poi manda al bot il codice di abbinamento mostrato a schermo.
+# Da li' il supervisore tiene vivo questo componente: i messaggi
+# arrivano qui anche a telefono chiuso, il comando va nella coda del
+# ponte (POST /queue), Jarvis sul PC lo esegue e l'ack torna qui,
+# che risponde su Telegram. Niente ack = dico che e' in coda, non
+# fingo "fatto". Stop voluto: file ferma-telegram.txt.
+param([switch]$Setup)
+$ErrorActionPreference = "SilentlyContinue"
+$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not $Root) { $Root = (Get-Location).Path }
+$CfgFile = Join-Path $Root "telegram-config.json"
+$StateFile = Join-Path $Root "telegram-stato.json"
+$LogFile = Join-Path $Root "telegram.log"
+$TokenFile = Join-Path $Root "token.txt"
+$Bridge = "http://127.0.0.1:8765"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+function Log($m) {
+  $line = (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + " " + $m
+  Add-Content -Path $LogFile -Value $line -Encoding UTF8
+  if ((Get-Item $LogFile -ErrorAction SilentlyContinue).Length -gt 262144) {
+    Get-Content $LogFile -Tail 200 | Set-Content $LogFile -Encoding UTF8
+  }
+}
+function Save-Cfg($cfg) {
+  $json = ConvertTo-Json -InputObject $cfg -Depth 6
+  $tmp = $CfgFile + ".tmp"
+  Set-Content -Path $tmp -Value $json -Encoding UTF8
+  Move-Item $tmp $CfgFile -Force
+  # solo l'utente corrente puo' leggere il token
+  try {
+    $acl = Get-Acl $CfgFile
+    $acl.SetAccessRuleProtection($true, $false)
+    $rule = New-Object Security.AccessControl.FileSystemAccessRule(
+      [Security.Principal.WindowsIdentity]::GetCurrent().Name,
+      "FullControl", "Allow")
+    $acl.SetAccessRule($rule)
+    Set-Acl -Path $CfgFile -AclObject $acl
+  } catch {}
+}
+function Load-Cfg {
+  if (Test-Path $CfgFile) {
+    try {
+      $raw = Get-Content $CfgFile -Raw
+      if ($raw) { return ($raw | ConvertFrom-Json) }
+    } catch {}
+  }
+  return $null
+}
+function Save-State($listening, $msg) {
+  $st = @{ listening = [bool]$listening; message = [string]$msg
+           at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
+  try { ($st | ConvertTo-Json) | Set-Content -Path $StateFile -Encoding UTF8 } catch {}
+}
+function Tg-Api($token, $method, $body, $timeoutSec) {
+  $uri = "https://api.telegram.org/bot" + $token + "/" + $method
+  $json = ConvertTo-Json -InputObject $body -Depth 6 -Compress
+  $r = Invoke-RestMethod -Uri $uri -Method Post -Body $json -ContentType "application/json" -TimeoutSec $timeoutSec
+  if (-not $r.ok) { throw ("Telegram " + $method + ": " + $r.description) }
+  return $r.result
+}
+function Tg-Send($token, $chatId, $text) {
+  $clean = ([string]$text).Trim()
+  if (-not $clean) { $clean = "Fatto, Cristian." }
+  for ($i = 0; $i -lt $clean.Length; $i += 4000) {
+    $chunk = $clean.Substring($i, [Math]::Min(4000, $clean.Length - $i))
+    Tg-Api $token "sendMessage" @{ chat_id = $chatId; text = $chunk;
+      disable_web_page_preview = $true } 20 | Out-Null
+  }
+}
+function Bridge-Token {
+  if (Test-Path $TokenFile) {
+    return (Get-Content $TokenFile -Raw).Trim()
+  }
+  return ""
+}
+function Bridge-Call($path, $body) {
+  $headers = @{ "X-Jarvis-Token" = (Bridge-Token) }
+  $json = ConvertTo-Json -InputObject $body -Depth 6 -Compress
+  return Invoke-RestMethod -Uri ($Bridge + $path) -Method Post -Body $json -ContentType "application/json" -Headers $headers -TimeoutSec 15
+}
+
+if ($Setup) {
+  Write-Host "Setup Telegram sul centro HP. Chiudi prima la pagina Jarvis sul telefono."
+  $secure = Read-Host "Incolla il codice del bot (BotFather), non si vede mentre scrivi" -AsSecureString
+  $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+  $token = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr).Trim()
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+  if ($token -notmatch "^\d{5,}:[A-Za-z0-9_-]{20,}$") {
+    Write-Host "Codice non valido: ricopialo tutto intero da BotFather e riprova."
+    exit 1
+  }
+  try {
+    Tg-Api $token "deleteWebhook" @{ drop_pending_updates = $false } 15 | Out-Null
+    $me = Tg-Api $token "getMe" @{} 15
+  } catch {
+    Write-Host ("Bot non verificato: " + $_.Exception.Message)
+    exit 1
+  }
+  $chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+  $pair = -join (1..12 | ForEach-Object { $chars[(Get-Random -Maximum $chars.Length)] })
+  Write-Host ("Bot verificato: @" + $me.username)
+  Write-Host "Apri il bot su Telegram e mandagli esattamente questo codice:"
+  Write-Host ("  " + $pair)
+  Write-Host "Aspetto il messaggio (max 5 minuti)..."
+  $deadline = (Get-Date).AddMinutes(5)
+  $offset = 0; $chatId = $null
+  while ((Get-Date) -lt $deadline -and -not $chatId) {
+    try {
+      $updates = @(Tg-Api $token "getUpdates" @{
+        offset = $offset; timeout = 20; allowed_updates = @("message") } 30)
+      foreach ($u in $updates) {
+        $offset = [long]$u.update_id + 1
+        $txt = ""
+        if ($u.message) { $txt = ([string]$u.message.text).Trim().ToUpper() }
+        if ($txt -eq $pair -or $txt -eq ("/START " + $pair)) {
+          $chatId = $u.message.chat.id
+        }
+      }
+    } catch {
+      Write-Host ("Attesa interrotta: " + $_.Exception.Message)
+      Start-Sleep -Seconds 3
+    }
+  }
+  if (-not $chatId) {
+    Write-Host "Codice non arrivato: riprova il setup, pagina Jarvis sul telefono chiusa."
+    exit 1
+  }
+  $cfg = [pscustomobject]@{
+    token = $token; chatId = $chatId; botUser = [string]$me.username
+    offset = $offset; seen = @(); pending = @()
+  }
+  Save-Cfg $cfg
+  Remove-Item (Join-Path $Root "ferma-telegram.txt") -ErrorAction SilentlyContinue
+  try {
+    Tg-Send $token $chatId "Centro HP collegato, Cristian: da adesso ti rispondo da qui anche a telefono chiuso, finche' l'HP resta acceso e collegato alla corrente. La pagina sul telefono si mette in pausa da sola per non rubare i messaggi."
+  } catch {}
+  Write-Host "Fatto: token salvato solo su questo PC. Il supervisore tiene vivo l'ascolto."
+  exit 0
+}
+
+$cfg = Load-Cfg
+if (-not $cfg -or -not $cfg.token -or -not $cfg.chatId) {
+  Log "Telegram centro non configurato: esegui Jarvis-Telegram.ps1 -Setup sull'HP"
+  Save-State $false "Telegram centro non configurato: setup da fare sull'HP"
+  exit 0
+}
+$mutex = New-Object Threading.Mutex($false, "Local\JarvisCentroTelegram")
+if (-not $mutex.WaitOne(0)) { exit 0 }
+Log ("Ascolto Telegram dal centro HP (@" + $cfg.botUser + ")")
+$failStreak = 0
+while ($true) {
+  if (Test-Path (Join-Path $Root "ferma-telegram.txt")) {
+    Log "Flag ferma-telegram presente: ascolto fermato (stop voluto)"
+    Save-State $false "Telegram centro fermato da te"
+    break
+  }
+  if (Test-Path (Join-Path $Root "ferma-centro.txt")) {
+    Save-State $false "Centro fermato"
+    break
+  }
+  try {
+    Save-State $true "in ascolto dal centro HP"
+    $updates = @(Tg-Api $cfg.token "getUpdates" @{
+      offset = [long]$cfg.offset; timeout = 10
+      allowed_updates = @("message", "callback_query") } 20)
+    $failStreak = 0
+    foreach ($u in $updates) {
+      $uid = [long]$u.update_id
+      if (@($cfg.seen) -contains $uid) {
+        if ($uid -ge [long]$cfg.offset) { $cfg.offset = $uid + 1; Save-Cfg $cfg }
+        continue
+      }
+      $chatId = $null; $text = ""
+      if ($u.message) {
+        $chatId = $u.message.chat.id
+        $text = ([string]$u.message.text).Trim()
+        if (-not $text -and $u.message.voice) { $text = "" }
+      } elseif ($u.callback_query -and $u.callback_query.message) {
+        $chatId = $u.callback_query.message.chat.id
+        $map = @{ "tg:briefing" = "/briefing"; "tg:promemoria" = "/promemoria"
+                  "tg:note" = "/note"; "tg:settimana" = "/settimana"
+                  "tg:missioni" = "/missioni"; "tg:stato" = "/stato" }
+        $text = [string]$map[[string]$u.callback_query.data]
+        try { Tg-Api $cfg.token "answerCallbackQuery" @{
+          callback_query_id = $u.callback_query.id } 8 | Out-Null } catch {}
+      }
+      # offset/seen salvati PRIMA di eseguire: niente duplicati a riavvio
+      $cfg.seen = @(@($cfg.seen) + $uid | Select-Object -Last 200)
+      if ($uid -ge [long]$cfg.offset) { $cfg.offset = $uid + 1 }
+      Save-Cfg $cfg
+      if ([string]$chatId -ne [string]$cfg.chatId) { continue }
+      if (-not $text) {
+        try { Tg-Send $cfg.token $chatId "Dal centro HP leggo il testo, Cristian: vocali e foto per ora passano dalla pagina sul telefono. Scrivimi pure il comando." } catch {}
+        continue
+      }
+      if ($text -match "^/(stato|start|aiuto|help)(@\w+)?\s*$") {
+        try { Tg-Send $cfg.token $chatId "Sono Jarvis sul centro HP, Cristian: in ascolto H24 finche' il computer resta acceso e collegato alla corrente, anche a telefono chiuso. Scrivimi un comando vero: promemoria, note, settimana, missioni PC, briefing." } catch {}
+        continue
+      }
+      $taskId = "tg-" + $uid
+      try {
+        $task = @{ id = $taskId
+                   at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+                   text = $text; notBefore = 0; priority = "alta"
+                   approved = $false; schedId = ""; repeat = ""
+                   notifyCall = $false }
+        Bridge-Call "/queue" @{ tasks = @($task) } | Out-Null
+        $cfg.pending = @(@($cfg.pending) + [pscustomobject]@{
+          taskId = $taskId; chatId = $chatId; text = $text
+          at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+          warned = $false })
+        Save-Cfg $cfg
+        Log ("Comando Telegram in coda centro: " + $taskId)
+      } catch {
+        Log ("Ponte non raggiungibile per " + $taskId + ": " + $_.Exception.Message)
+        try { Tg-Send $cfg.token $chatId "Messaggio ricevuto sul centro, Cristian, ma il ponte Jarvis sul PC non risponde adesso: controlla che il centro sia avviato sull'HP e rimandamelo." } catch {}
+      }
+    }
+    # risposte in attesa di ack dalla pagina Jarvis sul PC
+    if (@($cfg.pending).Count) {
+      try {
+        $status = Bridge-Call "/queue-status" @{}
+        $still = @()
+        foreach ($p in @($cfg.pending)) {
+          $t = @($status.tasks) | Where-Object { $_.id -eq $p.taskId } |
+            Select-Object -First 1
+          $ageMin = ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() -
+            [long]$p.at) / 60000
+          if ($t -and $t.status -eq "fatto") {
+            $out = ([string]$t.result).Trim()
+            if (-not $out) { $out = "Fatto, Cristian." }
+            try { Tg-Send $cfg.token $p.chatId $out } catch {}
+          } elseif ($t -and $t.status -eq "errore") {
+            try { Tg-Send $cfg.token $p.chatId ("Non ci sono riuscito, Cristian: " + [string]$t.result) } catch {}
+          } elseif ($ageMin -gt 10) {
+            try { Tg-Send $cfg.token $p.chatId "Il comando e' ancora in coda sul centro, Cristian: Jarvis sul PC non ha confermato. Appena il centro risponde te lo esegue, senza duplicarlo." } catch {}
+          } else {
+            if ($ageMin -gt 2 -and -not $p.warned) {
+              $p | Add-Member -NotePropertyName warned -NotePropertyValue $true -Force
+              try { Tg-Send $cfg.token $p.chatId "Ricevuto, Cristian: lo sta eseguendo il centro HP, ti rispondo appena conferma." } catch {}
+            }
+            $still += $p
+          }
+        }
+        $cfg.pending = $still
+        Save-Cfg $cfg
+      } catch {
+        Log ("Controllo ack fallito: " + $_.Exception.Message)
+      }
+    }
+  } catch {
+    $failStreak++
+    $wait = [Math]::Min(60, [Math]::Pow(2, [Math]::Min($failStreak, 6)))
+    Log ("Errore ascolto (tentativo " + $failStreak + ", riprovo tra " +
+      $wait + "s): " + $_.Exception.Message)
+    Save-State $false ("errore rete Telegram, riprovo da solo (tentativo " + $failStreak + ")")
+    Start-Sleep -Seconds $wait
+  }
+}
+`;}
 function pcPackageFiles(){
   const readme=[
 "JARVIS WINDOWS - barra sopra le finestre, dettatura e comandi locali",
@@ -6795,6 +7152,19 @@ function pcPackageFiles(){
 "solo su 127.0.0.1: e il PC a parlare alla TV in LAN, il telefono arriva",
 "al ponte via Tailscale Serve. Senza TV configurata Jarvis non simula.",
 "",
+"TELEGRAM H24 DAL CENTRO HP: con la pagina Jarvis sul telefono CHIUSA,",
+"una volta sola in questa cartella:",
+"powershell -ExecutionPolicy Bypass -File .\\Jarvis-Telegram.ps1 -Setup",
+"Incolla il codice BotFather sull'HP (mai in chat, resta solo sul PC in",
+"telegram-config.json) e manda al bot il codice di abbinamento mostrato.",
+"Da li' il supervisore tiene vivo l'ascolto: i messaggi arrivano al",
+"centro anche a telefono chiuso, il comando va in coda al ponte, Jarvis",
+"sul PC lo esegue e la risposta torna su Telegram. La pagina sul",
+"telefono si mette in pausa da sola (due ascoltatori si rubano i",
+"messaggi) e riprende se il centro si ferma. A pagina chiusa senza",
+"centro acceso Telegram non risponde: iOS sospende Safari, non e' un",
+"bug da ricarica. Stop voluto: file ferma-telegram.txt.",
+"",
 "Per fermare tutto: chiudi la barra (X o icona vicino all'orologio) e la",
 "finestra del ponte."].join("\r\n");
   const bat=[
@@ -6810,6 +7180,7 @@ function pcPackageFiles(){
     {name:"Jarvis-Ponte.ps1",data:pcBridgeScript()},
     {name:"Jarvis-Barra.ps1",data:pcBarScript()},
     {name:"Jarvis-TV.ps1",data:pcTvScript()},
+    {name:"Jarvis-Telegram.ps1",data:pcTelegramScript()},
     {name:"Jarvis-Supervisore.ps1",data:pcSupervisorScript()},
     {name:"Installa-Centro-Jarvis.ps1",data:pcCentroInstaller()},
     {name:"Disinstalla-Centro-Jarvis.ps1",data:pcCentroUninstaller()},
@@ -10205,18 +10576,65 @@ function freeSlots(offset){
   return cap1(relDayLabel(d))+" impegni: "+ev.map(e=>e.title+" "+e.time).join("; ")+
     ". Spazi liberi (almeno 30 minuti, tra le 7 e le 22): "+(gaps.length?gaps.join(", "):"nessuno")+".";
 }
-async function capturePhoto(dry,R){
-  if(dry)return R("Scatto una foto vera dalla camera aperta e te la faccio scaricare o condividere. Senza camera aperta la apro prima, col tuo permesso.");
+function camEnhanceDocument(cv){
+  /* scanner onesto: ritaglio sul foglio chiaro + contrasto/grigio.
+     Niente OCR inventato: il testo lo legge Groq se c'e' la chiave. */
+  const ctx=cv.getContext("2d"),w=cv.width,h=cv.height;
+  const img=ctx.getImageData(0,0,w,h),px=img.data;
+  let minX=w,minY=h,maxX=0,maxY=0,found=0;
+  const step=Math.max(2,Math.floor(Math.min(w,h)/240));
+  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+    const i=(y*w+x)*4,lum=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+    if(lum>150){found++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+  }
+  let sx=0,sy=0,sw=w,sh=h;
+  if(found>40&&(maxX-minX)>w*0.3&&(maxY-minY)>h*0.3){
+    const pad=Math.round(Math.min(w,h)*0.02);
+    sx=Math.max(0,minX-pad);sy=Math.max(0,minY-pad);
+    sw=Math.min(w-sx,maxX-minX+pad*2);sh=Math.min(h-sy,maxY-minY+pad*2);
+  }
+  const out=document.createElement("canvas");out.width=sw;out.height=sh;
+  const octx=out.getContext("2d");
+  octx.drawImage(cv,sx,sy,sw,sh,0,0,sw,sh);
+  const oimg=octx.getImageData(0,0,sw,sh),op=oimg.data;
+  for(let i=0;i<op.length;i+=4){
+    let lum=0.299*op[i]+0.587*op[i+1]+0.114*op[i+2];
+    lum=Math.max(0,Math.min(255,(lum-128)*1.35+140));
+    op[i]=op[i+1]=op[i+2]=lum;
+  }
+  octx.putImageData(oimg,0,0);
+  return out;
+}
+async function capturePhoto(dry,R,docScan){
+  if(dry)return R(docScan
+    ?"Scansiono il documento vero dalla camera: ritaglio sul foglio, contrasto e grigio per leggerlo meglio, poi scarichi o condividi. Il testo lo leggo solo con Groq, mai inventato."
+    :"Scatto una foto vera dalla camera aperta e te la faccio scaricare o condividere. Senza camera aperta la apro prima, col tuo permesso.");
   const ok=await openCamera();if(!ok)return "";
-  await new Promise(r=>setTimeout(r,500));
-  const v=$("camv"),cv=document.createElement("canvas");
-  cv.width=v.videoWidth||1280;cv.height=v.videoHeight||720;
-  cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
-  const url=cv.toDataURL("image/jpeg",.9);
+  await new Promise(r=>setTimeout(r,450)); /* fuoco/esposizione si assestano */
+  const v=$("camv");let cv=document.createElement("canvas");
+  let usedCapture=false;
+  try{
+    const tr=camTrack();
+    if(window.ImageCapture&&tr){
+      const blob=await new ImageCapture(tr).takePhoto();
+      const bmp=await createImageBitmap(blob);
+      cv.width=bmp.width;cv.height=bmp.height;
+      cv.getContext("2d").drawImage(bmp,0,0);
+      usedCapture=true;
+    }
+  }catch(e){usedCapture=false;}
+  if(!usedCapture){
+    cv.width=v.videoWidth||1280;cv.height=v.videoHeight||720;
+    const ctx=cv.getContext("2d");
+    if(camFacing==="user"){ctx.translate(cv.width,0);ctx.scale(-1,1);}
+    ctx.drawImage(v,0,0,cv.width,cv.height);
+  }
+  if(docScan)cv=camEnhanceDocument(cv);
+  const url=cv.toDataURL("image/jpeg",.92);
   const dl=()=>{const a=document.createElement("a");a.href=url;a.download="jarvis-foto.jpg";
     document.body.appendChild(a);a.click();a.remove();};
   dl();
-  return reply("Foto scattata e scaricata in File, Cristian. Per metterla nell'app Foto tocca CONDIVIDI FOTO e scegli «Salva in Foto»: una pagina non scrive da sola in Foto.",[["MODIFICA LUCE",async()=>{await stLoadPhotoSource(url,"foto scattata");closeCamera();showStudio("foto");}],["SCARICA ANCORA",dl],
+  return reply((docScan?"Documento scansionato":"Foto scattata")+" ("+cv.width+"x"+cv.height+") e scaricata in File, Cristian. Per metterla nell'app Foto tocca CONDIVIDI FOTO e scegli «Salva in Foto»: una pagina non scrive da sola in Foto.",[["MODIFICA LUCE",async()=>{await stLoadPhotoSource(url,"foto scattata");closeCamera();showStudio("foto");}],["SCARICA ANCORA",dl],
     ["CONDIVIDI FOTO",async()=>{try{const blob=await(await fetch(url)).blob();
       const f=new File([blob],"jarvis-foto.jpg",{type:"image/jpeg"});
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
@@ -10605,25 +11023,39 @@ async function powerHandle(text,n,dry,R){
     return bridgeOpen("cerca "+m[1].trim(),dry);
   /* --- camera al massimo --- */
   if(/^(scatta|fai) (una )?foto$/.test(tn))return capturePhoto(dry,R);
+  if(/^(scansiona|scanner|scan) (il |un |questo )?(documento|foglio|compito|pagina)$/.test(tn)||/^(scansiona documento|scanner documento)$/.test(tn))
+    return capturePhoto(dry,R,true);
+  if(/^(stato camera|diagnosi camera|camera stato|come sta la camera)$/.test(tn)){
+    if(dry)return R("Ti dico lo stato vero della camera: fronte/retro, risoluzione, fps, zoom, torcia, microfono insieme e gesti.");
+    return R(camDiagText(),[[camStream?"CHIUDI CAMERA":"APRI CAMERA",()=>submitText(camStream?"Chiudi camera":"Apri camera")]]);
+  }
+  if(/^(camera frontale|usa la camera frontale|frontale)$/.test(tn)||/^(camera posteriore|usa la camera posteriore|posteriore)$/.test(tn)){
+    const want=/frontale/.test(tn)?"user":"environment";
+    if(dry)return R("Passo alla camera "+(want==="user"?"frontale":"posteriore")+" vera, col permesso.");
+    if(camStream&&camFacing===want)return R("Camera già "+(want==="user"?"frontale":"posteriore")+", Cristian.");
+    const prev=camFacing;camFacing=want;
+    if(camStream){camStream.getTracks().forEach(x=>x.stop());camStream=null;camTorch=false;}
+    const ok2=await openCamera();
+    if(!ok2){camFacing=prev;await openCamera();return R("Quella camera non si è aperta, Cristian: sono tornato alla "+(prev==="user"?"frontale":"posteriore")+".");}
+    return R("Camera "+(want==="user"?"frontale":"posteriore")+" attiva, Cristian.");
+  }
   if(/^(leggi (il|questo) testo|leggi davanti|cosa c e scritto)$/.test(tn)){
     if(dry)return R("Apro la camera e, con la chiave Groq, leggo il testo davanti a te. Senza chiave te la apro e basta, senza inventare parole.");
     return describeView("Leggi tutto il testo visibile in questa immagine, parola per parola. Se non c'è testo, dillo.");}
   if(/^(gira|ruota|inverti) (la )?camera$/.test(tn)){
     if(dry)return R("Giro la camera: frontale o posteriore, vera, col permesso.");
+    const prev=camFacing;
     camFacing=camFacing==="environment"?"user":"environment";
-    if(camStream){camStream.getTracks().forEach(x=>x.stop());camStream=null;}
+    if(camStream){camStream.getTracks().forEach(x=>x.stop());camStream=null;camTorch=false;}
     const ok=await openCamera();
-    return ok?R("Camera girata: "+(camFacing==="user"?"frontale":"posteriore")+"."):"";}
+    if(!ok){camFacing=prev;await openCamera();
+      return R("Giro non riuscito, Cristian: resto sulla camera "+(prev==="user"?"frontale":"posteriore")+".");}
+    return R("Camera girata: "+(camFacing==="user"?"frontale":"posteriore")+".");}
   if(/^(accendi|spegni) (la )?torcia( della camera)?$/.test(tn)){
     if(dry)return R("Provo la torcia vera della camera, se il telefono la lascia comandare da una pagina; altrimenti te lo dico chiaro.");
-    const ok=await openCamera();if(!ok)return "";
-    try{const tr=camStream.getVideoTracks()[0];
-      const cap=tr.getCapabilities&&tr.getCapabilities();
-      if(!cap||!cap.torch)throw new Error("no");
-      camTorch=!camTorch;
-      await tr.applyConstraints({advanced:[{torch:camTorch}]});
-      return R("Torcia "+(camTorch?"accesa":"spenta")+", Cristian.");
-    }catch(e){return R("La torcia da questa pagina il telefono non me la lascia comandare, Cristian: la accendi dal Centro di Controllo. Non fingo un interruttore che non ho.");}
+    const want=/^accendi/.test(tn);
+    const done=await camSetTorch(want);
+    return done?R("Torcia "+(camTorch?"accesa":"spenta")+", Cristian."):"";
   }
   if(/^(disegna in aria|scrivi in aria|air writing|disegno in aria|apri (il )?disegno( in aria)?|penna in aria)$/.test(tn)){
     if(dry)return R("Apro la camera in air writing: indice alzato da solo disegna in aria, indice+medio ferma il tratto; sotto colori, gomma, cancella e salva. Camera frontale specchiata come uno specchio.");
@@ -20770,27 +21202,109 @@ function dailyInit(){
 
 /* ---------- camera e gesti: solo col permesso, zoom vero ---------- */
 let camStream=null,camZoom=1,gestureLoop=null,handsObj=null,camGen=0;
+let camPinchSmooth=null,camOpenSince=0,camLastFrameAt=0;
+function camWeakDevice(){
+  try{return !!(cfg.hpLight||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4));}
+  catch(e){return false;}
+}
+function camTrack(){return camStream&&camStream.getVideoTracks()[0];}
+function camSettings(){
+  try{const tr=camTrack();return (tr&&tr.getSettings&&tr.getSettings())||{};}
+  catch(e){return{};}
+}
+function camDiagText(){
+  if(!camStream)return "Camera chiusa, Cristian: nessuna traccia attiva, microfono "+(continuousListen?"in ascolto continuo":"spento")+". Dì «apri camera» e la apro col tuo permesso.";
+  const st=camSettings(),tr=camTrack();
+  const cap=(tr&&tr.getCapabilities&&tr.getCapabilities())||{};
+  return "Camera vera, Cristian: "+(camFacing==="user"?"frontale":"posteriore")+
+    ", "+(st.width||$("camv").videoWidth||"?")+"x"+(st.height||$("camv").videoHeight||"?")+
+    (st.frameRate?" a "+Math.round(st.frameRate)+" fps":"")+
+    ", zoom "+camZoom.toFixed(1)+"x"+(cap.zoom?" (ottico/digitale del telefono)":" (digitale in pagina)")+
+    ", torcia "+(cap.torch?(camTorch?"accesa":"disponibile, spenta"):"non comandabile da questa pagina")+
+    ", microfono "+(continuousListen?"in ascolto continuo insieme alla camera":"spento: tocca il microfono e restano accesi insieme")+
+    ", gesti "+(gestOn?"a distanza attivi":"pinza per zoomare, mano aperta tenuta azzera")+".";
+}
 function setZoom(z){if(airOn){camZoom=1;airApplyView();return;}
   camZoom=Math.max(1,Math.min(3.5,z));
-  $("camv").style.transform="scale("+camZoom+")";
+  const mirror=(typeof airMirror==="function"&&airMirror())?" scaleX(-1)":"";
+  $("camv").style.transform="scale("+camZoom+")"+mirror;
   $("camlabel").textContent="camera · zoom "+camZoom.toFixed(1)+"x";
-  try{const tr=camStream&&camStream.getVideoTracks()[0];
+  try{const tr=camTrack();
     const cap=tr&&tr.getCapabilities&&tr.getCapabilities();
     if(cap&&cap.zoom)tr.applyConstraints({advanced:[{zoom:Math.min(cap.zoom.max,Math.max(cap.zoom.min,camZoom))}]});}catch(e){}}
+function camConstraints(){
+  const weak=camWeakDevice();
+  return {video:{
+    facingMode:{ideal:camFacing},
+    width:{ideal:weak?1280:1920},height:{ideal:weak?720:1080},
+    frameRate:{ideal:weak?24:30,max:30}
+  },audio:false};
+}
+async function camApplyTrackTuning(){
+  const tr=camTrack();if(!tr||!tr.getCapabilities)return;
+  try{
+    const cap=tr.getCapabilities(),adv={};
+    if(cap.focusMode&&cap.focusMode.indexOf("continuous")>=0)adv.focusMode="continuous";
+    if(cap.exposureMode&&cap.exposureMode.indexOf("continuous")>=0)adv.exposureMode="continuous";
+    if(cap.whiteBalanceMode&&cap.whiteBalanceMode.indexOf("continuous")>=0)adv.whiteBalanceMode="continuous";
+    if(Object.keys(adv).length)await tr.applyConstraints({advanced:[adv]});
+  }catch(e){/* il telefono decide: niente finta taratura */}
+}
 async function openCamera(){
   if(camStream){$("cam").classList.add("on");return true;}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
     {reply("Su questo browser la camera non è disponibile per la pagina, Cristian. Non fingo: qui non posso aprirla.");return false;}
+  const tries=[camConstraints(),
+    {video:{facingMode:{ideal:camFacing},width:{ideal:1280},height:{ideal:720}},audio:false},
+    {video:true,audio:false}];
+  let lastErr=null;
+  for(const cons of tries){
+    try{camStream=await navigator.mediaDevices.getUserMedia(cons);lastErr=null;break;}
+    catch(e){lastErr=e;
+      if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))break;}
+  }
+  if(!camStream){
+    const name=lastErr&&lastErr.name;
+    reply(name==="NotAllowedError"||name==="SecurityError"
+      ?"Camera non aperta, Cristian: il permesso è negato. Concedilo in Safari (aA nella barra indirizzi, Impostazioni sito web, Fotocamera) e dimmi «apri camera»: senza permesso non vedo niente, e non fingo di vedere."
+      :name==="NotFoundError"||name==="OverconstrainedError"
+      ?"Camera non trovata su questo dispositivo, Cristian: nessuna fotocamera disponibile per la pagina."
+      :name==="NotReadableError"
+      ?"Camera occupata, Cristian: un'altra app la sta usando. Chiudila e dimmi «apri camera»."
+      :"Camera non aperta, Cristian ("+(name||"errore")+") : riprova con «apri camera», senza permesso o camera libera non vedo niente.");
+    return false;
+  }
+  const v=$("camv");v.srcObject=camStream;
+  try{await v.play();}catch(e){}
+  $("cam").classList.add("on");camTorch=false;camPinchSmooth=null;camOpenSince=0;
+  setZoom(1);camApplyTrackTuning();
+  const tr=camTrack();
+  if(tr)tr.onended=()=>{if(camStream){camStream=null;$("cam").classList.remove("on");
+    $("camlabel").textContent="camera interrotta dal sistema";
+    reply("La camera si è interrotta, Cristian (il sistema ha chiuso la traccia): dimmi «apri camera» e la riapro pulita.",null,{speak:false});}};
+  const st=camSettings();
+  $("camlabel").textContent="camera "+(camFacing==="user"?"frontale":"posteriore")+
+    (st.width?" · "+st.width+"x"+st.height:"")+" · pinza zoom, mano aperta azzera"+
+    (continuousListen?" · microfono acceso insieme":"");
+  loadGestures();
+  if(fxMode){fxResize();if(airMirror())$("camv").style.transform="scaleX(-1)";loadFace();fxLabel();}
+  if(airOn){airResize();airApplyView();airLabel();}
+  return true;
+}
+async function camSetTorch(on){
+  const ok=await openCamera();if(!ok)return false;
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:false});
-    $("camv").srcObject=camStream;$("cam").classList.add("on");setZoom(1);
-    $("camlabel").textContent="camera · due dita per zoomare";
-    loadGestures();
-    if(fxMode){fxResize();if(airMirror())$("camv").style.transform="scaleX(-1)";loadFace();fxLabel();}
-    if(airOn){airResize();airApplyView();airLabel();}
+    const tr=camTrack();
+    const cap=tr&&tr.getCapabilities&&tr.getCapabilities();
+    if(!cap||!cap.torch)throw new Error("no");
+    camTorch=!!on;
+    await tr.applyConstraints({advanced:[{torch:camTorch}]});
+    const b=$("camtorch");if(b)b.classList.toggle("hot",camTorch);
+    $("camlabel").textContent="torcia "+(camTorch?"accesa":"spenta");
     return true;
   }catch(e){
-    reply("Camera non aperta: il permesso non c'è o è stato negato. Se vuoi, concedilo dal browser e dimmi «apri camera»: senza permesso non vedo niente, e non fingo di vedere.");
+    camTorch=false;
+    reply("La torcia da questa pagina il telefono non me la lascia comandare, Cristian: la accendi dal Centro di Controllo. Non fingo un interruttore che non ho.",null,{speak:false});
     return false;
   }
 }
@@ -20803,9 +21317,18 @@ function closeCamera(){
   if(gestureLoop){cancelAnimationFrame(gestureLoop);gestureLoop=null;}
   if(handsObj){try{handsObj.close();}catch(e){}handsObj=null;}
   if(typeof faceObj!=="undefined"&&faceObj){try{faceObj.close();}catch(e){}faceObj=null;}
-  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  if(camStream){
+    camStream.getTracks().forEach(t=>{
+      try{if(camTorch&&t.applyConstraints)t.applyConstraints({advanced:[{torch:false}]});}catch(e){}
+      try{t.onended=null;}catch(e){}
+      t.stop();});
+    camStream=null;}
+  camTorch=false;camZoom=1;camPinchSmooth=null;camOpenSince=0;
+  const v=$("camv");try{v.pause();v.srcObject=null;v.style.transform="";}catch(e){}
+  const b=$("camtorch");if(b)b.classList.remove("hot");
   readyStatus();
 }
+window.addEventListener("pagehide",()=>{if(camStream)closeCamera();});
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 async function loadGestures(){
   if(gestureLoop)return; /* loop già attivo: niente doppioni */
@@ -20825,11 +21348,29 @@ async function loadGestures(){
       if(fxMode)return; /* con gli effetti attivi niente zoom a pinza */
       if(!lm)return;
       const d=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y);
-      const open=[8,12,16,20].every(i=>Math.hypot(lm[i].x-lm[0].x,lm[i].y-lm[0].y)>0.28);
-      if(open&&d>0.16){setZoom(1);$("camlabel").textContent="mano aperta · zoom azzerato";}
-      else{setZoom(1+d*9);$("camlabel").textContent="pinza · zoom "+camZoom.toFixed(1)+"x";}
+      const size=Math.hypot(lm[9].x-lm[0].x,lm[9].y-lm[0].y)||0.15;
+      const open=[8,12,16,20].every(i=>Math.hypot(lm[i].x-lm[0].x,lm[i].y-lm[0].y)>size*1.55);
+      if(open&&d>size*0.9){
+        if(!camOpenSince)camOpenSince=Date.now();
+        if(Date.now()-camOpenSince>550&&camZoom!==1){
+          camPinchSmooth=null;setZoom(1);
+          $("camlabel").textContent="mano aperta · zoom azzerato";}
+        return;
+      }
+      camOpenSince=0;
+      /* pinza relativa alla grandezza della mano: stessa apertura,
+         stesso zoom vicino o lontano; smoothing anti-tremolio */
+      const target=Math.max(1,Math.min(3.5,0.55+(d/size)*1.55));
+      camPinchSmooth=camPinchSmooth==null?target:camPinchSmooth+(target-camPinchSmooth)*0.35;
+      if(Math.abs(camPinchSmooth-camZoom)>0.03){
+        setZoom(camPinchSmooth);
+        $("camlabel").textContent="pinza · zoom "+camZoom.toFixed(1)+"x";}
     });
     const tick=async()=>{if(!camStream||gen!==camGen){gestureLoop=null;return;}
+      const minGap=camWeakDevice()?66:33; /* HP debole 15fps, telefono 30 */
+      if(document.hidden||$("camv").readyState<2||Date.now()-camLastFrameAt<minGap){
+        gestureLoop=requestAnimationFrame(tick);return;}
+      camLastFrameAt=Date.now();
       fxFrame++;
       try{
         if(fxMode&&faceObj&&fxFrame%(airOn?3:2)===0)
@@ -21351,7 +21892,7 @@ async function describeView(question){
   reply("Guardo…",null,{speak:false});
   await new Promise(r=>setTimeout(r,700));
   const v=$("camv"),cv=document.createElement("canvas");
-  cv.width=640;cv.height=Math.round(640*(v.videoHeight||480)/(v.videoWidth||640));
+  cv.width=960;cv.height=Math.round(960*(v.videoHeight||480)/(v.videoWidth||640));
   cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
   try{const txt=await groqVision(cv.toDataURL("image/jpeg",.72),question||"Cosa c'è davanti a me?");
     return reply(txt);}
@@ -25563,7 +26104,7 @@ async function submitTextInner(t){
     reply("Qualcosa si è inceppato, Cristian. Non resto muto: riprova, o dimmelo in un altro modo.");}
   if(ackId&&typeof bridgeFetch==="function"&&bridgeBase()){
     try{await bridgeFetch("/queue-ack",{method:"POST",
-      body:JSON.stringify({id:ackId,ok:ackOk,message:ackMsg.slice(0,300)})},8000);}
+      body:JSON.stringify({id:ackId,ok:ackOk,message:ackMsg.slice(0,3500)})},8000);}
     catch(e){/* ack non arrivato: il compito resta "consegnato", onesto */}
   }
   islandDoneAction();
@@ -25580,6 +26121,8 @@ $("notebtn").onclick=showNotes;
 $("casabtn").onclick=showCasa;
 $("setbtn").onclick=showSettings;
 $("camclose").onclick=closeCamera;
+$("camscan").onclick=()=>capturePhoto(false,reply,true);
+$("camtorch").onclick=()=>camSetTorch(!camTorch);
 $("camshot").onclick=()=>capturePhoto(false,(t,a)=>reply(t,a));
 $("camlight").onclick=async()=>{const v=$("camv");
   if(!v.videoWidth){reply("Camera non ancora pronta, Cristian: aspetta un secondo e tocca LUCE.");return;}

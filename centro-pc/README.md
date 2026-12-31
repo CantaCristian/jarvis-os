@@ -84,3 +84,19 @@ parlare alla TV. Il telefono raggiunge il ponte via Tailscale Serve.
   cerca → riproduci, passo verificato per passo; se un passo fallisce
   Jarvis dice dove si è fermato, mai «fatto» senza conferma ponte/TV.
 - Senza TV configurata: setup guidato, zero simulazione.
+
+## Telegram H24 dal centro (Jarvis-Telegram.ps1)
+La pagina sul telefono non puo' ascoltare a Safari chiuso/in background:
+iOS la sospende. Il centro HP si': una volta sola, con la pagina Jarvis
+sul telefono **chiusa** (due ascoltatori si rubano i messaggi, 409):
+`powershell -ExecutionPolicy Bypass -File .\Jarvis-Telegram.ps1 -Setup`
+Incolla il codice BotFather **sull'HP** (mai in chat): resta solo sul PC
+in `telegram-config.json`, permessi solo utente corrente. Manda al bot
+il codice di abbinamento mostrato. Da li' il supervisore tiene vivo
+l'ascolto: messaggi anche a telefono chiuso, comando in coda al ponte
+(`POST /queue`), Jarvis sul PC esegue, ack e risposta tornano su
+Telegram. La pagina sul telefono vede `/telegram-status` e si mette in
+pausa da sola; se il centro si ferma, riprende lei. Stop voluto: file
+`ferma-telegram.txt`. Vocali/foto dal centro: non ancora, testo si';
+la pagina sul telefono continua a farli quando e' aperta e il centro
+non ascolta.
