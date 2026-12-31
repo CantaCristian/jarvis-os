@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS</title>
 <meta name="theme-color" content="#01050e">
-<meta name="jarvis-build" content="2026-12-31-notte-tv-centro-pc">
+<meta name="jarvis-build" content="2026-12-31-azioni-web-coach">
 <meta name="description" content="Jarvis di Cristian: assistente personale, centro PC via Tailscale, voce e comandi veri.">
 <link rel="preconnect" href="https://api.groq.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -544,7 +544,7 @@ function enqueueCommand(channel,label,fn,opts){
 function pendingTtlMs(type){
   if(/^(approval|pcPower|forgetAll|restoreBackup|clearJournal|voipConfirm|agentPlan|agentVisionConsent)$/.test(type||""))return 2*60000;
   if(/^(alexaConfirm)$/.test(type||""))return 10*60000;
-  if(/^(quiz|mathquiz|flashcard|voiceForm|voicePick|agentAsk|agentManual)$/.test(type||""))return 30*60000;
+  if(/^(quiz|mathquiz|flashcard|voiceForm|voicePick|agentAsk|agentManual|coachFlow)$/.test(type||""))return 30*60000;
   return 5*60000; /* inserimento dati e default */
 }
 function setPending(p,channel){
@@ -557,8 +557,10 @@ function tagPending(){
     pending._ttl=pendingTtlMs(pending.type);}
 }
 function pendingExpired(p,now){return !!(p&&p._at&&p._ttl&&(now||Date.now())-p._at>p._ttl);}
-function isSessionPending(p){return !!(p&&/^(quiz|mathquiz|flashcard|voiceForm|voicePick|agentAsk|agentManual)$/.test(p.type||""));}
+function isSessionPending(p){return !!(p&&/^(quiz|mathquiz|flashcard|voiceForm|voicePick|agentAsk|agentManual|coachFlow)$/.test(p.type||""));}
 function isPendingAnswer(n){
+  if(typeof pending!=="undefined"&&pending&&pending.type==="coachFlow")
+    return !/^(apri|chiama|cerca|timer|ricordami|dashboard|buongiorno|buonanotte|check[ -]?in|revisione settimana|annulla ultima|sul pc|accendi|spegni|metti|volume)\b/.test(n);
   return /^(si|no|ok|annulla|lascia|niente|confermo|conferma|approvo|approva|rifiuta|vai|fallo|consento|senza screenshot|con screenshot|ha funzionato|non ha funzionato|funziona|non funziona|timer confermato|promemoria confermato|sveglia confermata|nota confermata|calendario confermato)\b/.test(n)||/^[\d\s+]+$/.test(n);
 }
 /* Prepara il pending per un nuovo ingresso: scaduto via, altro canale
@@ -603,7 +605,7 @@ function splitCompound(raw){
   const text=String(raw||"").trim();
   if(!text)return{parts:[],notExecuted:[]};
   const core=text.replace(/^(ehi|hey|ciao)?\s*jarvis\s*[,!:.-]?\s*/i,"");
-  if(/^(nota|annota|appunta|messaggio|msg|detta|dettatura)\s*:/i.test(core)||
+  if(/^(nota|annota|appunta|messaggio|msg|detta|dettatura|segnati tutto|brain dump|scomponi|pasto|allenamento|diario personale|journal|nuova routine)\s*:/i.test(core)||
      /^(cerca|cercami|ricerca|riassumi|traduci|quando dico|impara comando|agente pc|missione pc|piano pc|sul pc fai tutto tu|fai tutto tu sul pc|fai due cose|fai tre cose)\b/i.test(core))
     return{parts:[text],notExecuted:[]};
   if(/^(scrivi a|whatsapp a|wa a|email a|manda un messaggio a|crea( un)? file|genera( un)? file|ordina alfabeticamente|elimina duplicati|scegli a caso|aggiungi evento|automatizza)\b[^:]*:/i.test(core))
@@ -3208,7 +3210,7 @@ function tgInit(){
    Telefono: questa pagina. PC: ponte HTTP sul computer (token sul PC, mai qui
    il token GitHub). Alexa: webhook/routine, perché Alexa non prende comandi
    diretti da una pagina. H24 vero = PC/server sempre acceso. */
-const BUILD_MARK="2026-12-31-notte-tv-centro-pc";
+const BUILD_MARK="2026-12-31-azioni-web-coach";
 const GH_RAW="https://raw.githubusercontent.com/CantaCristian/jarvis-os/main/index.html";
 if(cfg.idleImprove===undefined)cfg.idleImprove=true;
 let reminders=LS.get("jarvis_promemoria",[])||[];
@@ -3330,6 +3332,7 @@ async function briefing(kind,dry){
     lines.push("Flashcard da ripassare: "+dueCards+". Dì «ripasso flashcard» e te le chiedo una alla volta.");
   schoolBriefLines(kind).forEach(l=>lines.push(l));
   if(typeof boostBriefLines==="function")boostBriefLines(kind).forEach(l=>lines.push(l));
+  if(typeof coachBriefLines==="function")coachBriefLines(kind).forEach(l=>lines.push(l));
   const planToday=studyPlanToday();
   if(planToday&&(kind==="briefing"||kind==="buongiorno"||kind==="rientro"||kind==="esco"||kind==="mattina"||kind==="sera")){
     const leftItems=planToday.items.filter(x=>!x.done);
@@ -5079,7 +5082,7 @@ function Open-FileSafe($p) {
   Start-Process $file
   return @{ path = $file }
 }
-$BridgeVersion = "2026-12-31-notte-tv-centro-pc"
+$BridgeVersion = "2026-12-31-azioni-web-coach"
 $script:AuthFails = @{}
 $script:SeenRequests = @{}
 $script:StatusCache = $null
@@ -11220,7 +11223,7 @@ async function lifeHandle(text,n,dry,R){
 let boost=LS.get("jarvis_boost",null);
 function ensureBoost(){
   if(!boost||typeof boost!=="object")boost={};
-  ["studyLog","moodLog","sleepLog","stepsLog","dates"].forEach(k=>{
+  ["studyLog","moodLog","sleepLog","stepsLog","dates","workoutLog","mealLog","energyLog","journalLog","waterLog"].forEach(k=>{
     if(!Array.isArray(boost[k]))boost[k]=[];});
   if(!boost.habits||typeof boost.habits!=="object"||Array.isArray(boost.habits))boost.habits={};
   if(boost.moneyGoal!==null&&typeof boost.moneyGoal!=="object")boost.moneyGoal=null;
@@ -11250,7 +11253,8 @@ function boostBriefLines(kind){
   ensureBoost();const lines=[];
   if(kind==="briefing"||kind==="buongiorno"||kind==="rientro"){
     const dueHabits=Object.keys(boost.habits).filter(k=>
-      boost.habits[k].days.indexOf(isoDay(new Date()))<0);
+      boost.habits[k].days.indexOf(isoDay(new Date()))<0&&
+      !(boost.habits[k].skips||[]).includes(isoDay(new Date())));
     if(dueHabits.length)lines.push("Abitudini di oggi ancora da fare: "+
       dueHabits.map(k=>boost.habits[k].name).join(", ")+".");
     const wkMin=lastDaysSum(boost.studyLog,7,"min");
@@ -11293,6 +11297,7 @@ function boostPromptContext(){
   if(wkMin)s+="Studio registrato da Cristian negli ultimi 7 giorni: "+wkMin+" minuti. ";
   const hab=Object.keys(boost.habits);
   if(hab.length)s+="Abitudini che sta seguendo: "+hab.map(k=>boost.habits[k].name).join(", ")+". ";
+  if(typeof coachPromptContext==="function")s+=coachPromptContext();
   if(boost.moneyGoal)s+="Obiettivo di risparmio: "+fmtEuro(boost.moneyGoal.amt)+
     " per "+boost.moneyGoal.what+" (saldo attuale "+fmtEuro(saldoNow())+"). ";
   return s;
@@ -11514,7 +11519,7 @@ async function boostHandle(text,n,dry,R){
     return R("Abitudine segnata: «"+name+"». Ogni giorno che la fai dì «ho fatto l'abitudine "+
       name+"» e tengo io la serie.");
   }
-  if(m=t.match(/^(?:ho fatto|segna|fatta)\s+(?:l\s+)?abitudine\s+(.+)$/i)||
+  if(m=t.match(/^(?:ho fatto|segna|fatta)\s+(?:l['’]\s*|l\s+)?abitudine\s+(.+)$/i)||
        t.match(/^abitudine\s+(.+?)\s+fatta$/i)){
     const k=Object.keys(boost.habits).find(x=>x===norm(m[1])||
       x.indexOf(norm(m[1]))>=0||norm(m[1]).indexOf(x)>=0);
@@ -19571,6 +19576,7 @@ async function revHandle(text,n,dry,R){
 }
 
 async function newHandle(text,n,dry,R){
+  const coach=await coachHandle(text,n,dry,R);if(coach!==null&&coach!==undefined)return coach;
   const rev=await revHandle(text,n,dry,R);if(rev!==null&&rev!==undefined)return rev;
   const quo=await quoHandle(text,n,dry,R);if(quo!==null&&quo!==undefined)return quo;
   const mk=await markHandle(text,n,dry,R);if(mk!==null&&mk!==undefined)return mk;
@@ -19730,7 +19736,7 @@ async function dailyHandle(text,n,dry,R){
     const t=await checkUpdate(true);return R(t||"Sei già sull'ultima versione pubblicata su GitHub, Cristian.");
   }
   if(/^(comandi|aiuto|cosa posso dirti|che comandi hai)\b/.test(n))
-    return R("Comandi veri, Cristian:\n• modalità quotidiana: «cosa devo fare adesso?», «routine mattina / scuola / pomeriggio / sera / esco / rientro / buonanotte», «sto uscendo», «sono rientrato», «cattura rapida», «idea: …», «azioni rapide» (personalizzabili; le scorciatoie imparate le propongo solo dopo tre usi veri), «uso quotidiano», «insegnami a usarti»; tempi detti a parole («ricordami tra dieci minuti di…», «fra mezz'ora», «domani alle sette e mezza»), follow-up («e domani?»), «l'ho fatto», «rimanda di 10 minuti», «quanto manca alle 18?», «sono libero domani?», «ripassiamo storia per dieci minuti», «stato Telegram», «test funzioni» (autotest vero in dry-run)\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• app vere iPhone: «sveglia alle 7:30» (app Orologio vera col comando «Jarvis Sveglia»), «app vere» per lo stato, «collega comando universale» per «Jarvis Comando» (input azione|dati: timer|10, promemoria|testo|data, sveglia|07:30|Scuola, nota|testo, calendario|titolo|inizio|fine|luogo) o «collega sveglia / timer / promemoria / calendario / nota» per i comandi singoli, guida una volta sola; dopo aver chiamato il comando dico solo che l'ho chiamato e chiedo conferma che timer/promemoria sia apparso nell'app vera, senza dichiararlo creato finché non lo verifichi («timer confermato», «promemoria non c'è»)\n• file veri: «crea un file PDF con titolo Scuola: …», «crea file HTML/TXT/MD/CSV/JSON: …», «crea immagine PNG di…», «crea sticker PNG trasparente con scritta Jarvis» — file generato sul telefono, aperto subito, link in chat APRI/SCARICA/CONDIVIDI (link locale valido in sessione; sticker trasparente vero nel PNG, alcune app possono appiattirlo condividendo), «i miei file», «condividi ultimo file»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• da computer Windows: barra flottante in alto, «modalità PC», modi «Comando / Detta / Scrivi», «inizia dettatura» e «fine dettatura», «in Word scrivi…», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «apri Download», «quando dico studio, apri Word», «comandi PC», «stato offline», «scarica barra Windows» per barra sempre sopra le finestre e ponte locale\n• telefono: tocca la Dynamic Island in alto per ascolto, timer, promemoria e azioni · «dynamic island» · «apri/chiudi dynamic island» · «nascondi/mostra dynamic island»\n• hub: «sul PC apri Word» da ovunque (coda compiti PC: a PC spento restano in coda finché si accende), «coda pc», «esegui coda pc ora», «cancella compito 1», «quando il pc si accende apri Word», «avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami», «prova chiamata» (vera telefonata solo col numero VoIP), «approvazioni» e «approva 1» per i passi rischiosi, «cerca una farmacia vicino a me» con distanze vere, «dove si trova…», «salva luogo: palestra a…», «i miei luoghi», «ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000», «cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo approvazione\n• scuola Argo/DidUP sola lettura: «scuola» (riquadro compiti/verifiche/voti/orario/bacheca), «aggiorna Argo» (snapshot dal PC hub, solo novità), «bacheca», «collega Argo» (credenziali solo sul PC, mai qui)\n• briefing e controllo: «briefing mattina», «briefing sera», «briefing mattina alle 7» / «briefing sera alle 21» (opt-in, finché resto aperto), «niente briefing automatici», «centro approvazioni», «registro azioni», «cosa hai fatto»\n• memoria modificabile: «cosa sai di me», «apri memoria», «modifica memoria 2: …»\n• piano studio 25/5: «piano di studio 25/5», «inizia il primo blocco», «blocco fatto», «salta blocco»\n• agente PC controllo totale: «agente pc: organizza Download», «sul pc fai tutto tu: …», «piano pc: …» ed «esegui piano», «stato agente», «ferma agente», «missioni pc», «procedure pc», «riprova missione», «cosa può fare l'agente PC» — pianifico, eseguo sul computer dal ponte Windows, verifico a schermo e ripianifico da solo; dal telefono la missione va in coda al PC hub; autofatture parcheggiate per scelta tua\n• ordini Glovo: «preparami due Happy Meal del McDonald's su Glovo», «ordina una pizza margherita e una Coca-Cola da Alice Pizza», «conferma ordine», «prepara sul PC», «apri Glovo», «carrello», «aggiungi una Coca-Cola al carrello», «nota per il rider: …», «ho ordinato, arriva tra 25 minuti», «stato ordine», «è in consegna», «è arrivato», «solito ordine», «i miei ordini», «annulla ordine» — ordine da confermare in Jarvis, poi Glovo già sul menu del negozio (link salvato) o sulla ricerca della tua città già scritta, prodotto copiato; dal telefono non aggiungo io al carrello, aggiungi tu e tocchi Ordina, sul PC l'Agente lo riempie e si ferma prima di pagare; tracking fasi e avvisi\n• funzioni vere: «funzioni vere» (elenco con stato), «prova voce» / «stato voce» (voce naturale interrompibile), «cerca nella memoria: …» e «diario» (memoria profonda), «calendario» / «aggiungi evento: dentista domani alle 15» / «eventi di domani» (calendario locale con avvisi), «prepara email a mamma: oggetto | testo» / «bozze email» (email aperta in Mail, invio tuo), «stato Alexa» / «prova Alexa» (webhook con stato provato), «automatizza: ogni giorno alle 7:30 fai briefing» / «le mie automazioni» (routine automatiche), «backup» / «fai backup» / «verifica backup» (backup con checksum e copia locale)\n• intelligenza Mark: «Jarvis ragiona: …» (ragionamento approfondito con verifica e risposta finale chiara), «cosa ho scritto su…» e «ritrova l'appunto su…» (ricerca per significato in note/memoria/compiti), «sono a casa» (bentornato con meteo e solo ciò che conta), «sii più scherzoso» / «rispondi in massimo due frasi» / «chiamami Cristian» / «la mia personalità» (personalità salvata sul telefono), «quando dico buonanotte rispondi sogni d'oro» e «quando dico musica apri Spotify» (comandi personalizzati, «i miei comandi personalizzati»), «avvisi intelligenti» (solo scadenze, verifiche, promemoria e pioggia probabile dai dati veri). Posta Gmail e wake word a pagina chiusa: serve il PC hub sempre acceso, non li fingo\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
+    return R("Comandi veri, Cristian:\n• modalità quotidiana: «cosa devo fare adesso?», «routine mattina / scuola / pomeriggio / sera / esco / rientro / buonanotte», «sto uscendo», «sono rientrato», «cattura rapida», «idea: …», «azioni rapide» (personalizzabili; le scorciatoie imparate le propongo solo dopo tre usi veri), «uso quotidiano», «insegnami a usarti»; tempi detti a parole («ricordami tra dieci minuti di…», «fra mezz'ora», «domani alle sette e mezza»), follow-up («e domani?»), «l'ho fatto», «rimanda di 10 minuti», «quanto manca alle 18?», «sono libero domani?», «ripassiamo storia per dieci minuti», «stato Telegram», «test funzioni» (autotest vero in dry-run)\n• «briefing» e «routine» / «routine buongiorno / esco / rientro / buonanotte», collegati alla tua settimana malleabile\n• ricerche e accessi in silenzio, senza schermate: «cerca…» e «cerca informazioni su…» vanno su Google, «apri Instagram / YouTube / TikTok…» apre direttamente l'app sul telefono con ripiego sul sito, «accedi a Spotify / Instagram…» porta all'accesso ufficiale senza password viste o salvate\n• Spotify: «metti la nostra playlist», «cerca su Spotify…», «apri Spotify» app diretta (play/pausa da qui: account da collegare)\n• memoria: «ricorda che…», «preferisco…», «cosa sai di me», «dimentica…»\n• «ricordami tra 20 minuti di…», «i miei promemoria»\n• app vere iPhone: «sveglia alle 7:30» (app Orologio vera col comando «Jarvis Sveglia»), «app vere» per lo stato, «collega comando universale» per «Jarvis Comando» (input azione|dati: timer|10, promemoria|testo|data, sveglia|07:30|Scuola, nota|testo, calendario|titolo|inizio|fine|luogo) o «collega sveglia / timer / promemoria / calendario / nota» per i comandi singoli, guida una volta sola; dopo aver chiamato il comando dico solo che l'ho chiamato e chiedo conferma che timer/promemoria sia apparso nell'app vera, senza dichiararlo creato finché non lo verifichi («timer confermato», «promemoria non c'è»)\n• file veri: «crea un file PDF con titolo Scuola: …», «crea file HTML/TXT/MD/CSV/JSON: …», «crea immagine PNG di…», «crea sticker PNG trasparente con scritta Jarvis» — file generato sul telefono, aperto subito, link in chat APRI/SCARICA/CONDIVIDI (link locale valido in sessione; sticker trasparente vero nel PNG, alcune app possono appiattirlo condividendo), «i miei file», «condividi ultimo file»\n• «nota: …», «le mie note», «meteo a Roma», «imposta città Roma»\n• «chiama mamma», «manda sms a mamma: …», «apri YouTube», «cerca … su YouTube»\n• «la mia settimana» malleabile: un giorno e un'ora valgono solo per quel giorno («domani allenamento alle 17», «venerdì niente lezione»), fisso solo se dici «fisso» coi giorni («nuoto fisso martedì e venerdì alle 16:30»); «che ho domani?», «devo fare…», «inizio…», «ho finito»\n• «collegamenti», «prova Alexa», «sul PC apri YouTube», «Alexa, accendi la luce», «accendi la TV del salone»\n• «migliorati», «aggiungi obiettivo: …», «controlla aggiornamenti», «cosa sai fare davvero» per la diagnosi onesta\n• studio: «piano di studio», «spiegami semplice…», «interrogami su…» con punteggio salvato, «ripasso flashcard», «le mie flashcard», «i miei punteggi», «riassumi: …», «aiutami coi compiti: …», «schema di…», «flashcard su…»\n• «traduci … in inglese», «converti 5 km in metri», «quanto fa dodici per sette»\n• liste: «aggiungi latte alla lista della spesa», «lista della spesa», «le mie liste»\n• «nota vocale», «riordina l'ultima nota», «pomodoro», «modalità concentrazione», «quanto manca al timer»\n• «cosa devo fare oggi/domani», «ricordami prima di… di…», «meteo domani»\n• «ripeti», «parla più piano / più veloce», «esporta i miei dati»\n• ponti: «condividi: …», «copia: …», «condividi le note / la lista della spesa / la posizione», «portami a…» (anche a piedi/in bici/mezzi), «cerca … vicino a me», «messaggio a mamma: …», «email a nome@esempio.it: …», «scarica calendario» (.ics con avvisi), «metti in calendario: dentista domani alle 15»\n• «ricordami ogni giorno alle 8 di…», «rimanda promemoria di 10 minuti», «concentrazione 25 minuti per 4 sessioni», «cronometro», «quando sono libero domani?», «meteo prossimi giorni», «sconto 30% su 80», «media di 7 8 9», «lancia una moneta», «genera password», «crea qr di…», «scatta foto», «leggi il testo», «batteria», «rete», «statistiche studio», «ripasso di oggi», «esporta tutto», «importa dati»\n• scuola: «ho preso 7 in matematica» (anche 7 e mezzo, 7+), «le mie medie», «media di storia», «quanto devo prendere per avere 6 in matematica», «verifica di storia venerdì» / «interrogazione di inglese il 15 gennaio» con avviso la sera prima, «le mie verifiche», «preparami per la verifica di…», «compiti di matematica per domani: …», «che compiti ho», «compiti di matematica fatti», «orario di lunedì: matematica, italiano…», «che materie ho domani», «prepara lo zaino»\n• vita quotidiana: «ho speso 5 euro per la merenda», «paghetta di 10 euro», «ho 20 euro in tasca», «quanto ho speso questo mese», «ho bevuto un bicchiere d'acqua», «quanta acqua ho bevuto», «a che ora devo andare a dormire se mi sveglio alle 7», «che ore sono a New York», «converti 10 euro in dollari» (cambio BCE vero), «dividi 50 euro tra 4», «mancia del 10% su 40 euro», «tabellina del 7», «ricordami ogni 30 minuti di bere», «respirazione guidata»\n• auto-adattamento: chiedimi una cosa nuova («calcola l'interesse composto su 1000 euro al 5% per 3 anni», «sai fare questo conto: …», «impara a prepararmi per l'allenamento») e chiedo il codice a Groq, lo provo 25 volte, lo assimilo e lo uso subito; poi lo faccio da solo anche senza Groq. «Le mie abilità», «prova abilità…», «dimentica abilità…»\n• tutto più affidabile: «annulla ultima azione» e «rifai ultima azione» per ogni cambio ai dati, comandi multipli («nota: latte e poi ricordami tra 10 minuti di uscire»), «cerca ovunque: …» in note/memoria/liste/settimana/scuola, «salute dei dati», «ultimo backup»\n• scuola al massimo: «in che materia vado peggio», «andamento voti», «se prendo 8 in matematica che media avrò» (simulazione senza salvare), «quanto devo prendere nelle prossime 2 verifiche per avere 7 in…», «obiettivo media 7», «allenamento matematica» e «allenamento tabelline» con correzione e punteggio, «formula dell'area del cerchio», «ho studiato 40 minuti di storia», «quanto ho studiato questa settimana»\n• vita quotidiana: «nuova abitudine: …» con serie di giorni, «ho dormito 7 ore e mezza», «oggi mi sento 7 su 10», «ho fatto 8000 passi», «segna data importante: … il 15 marzo», «obiettivo risparmio 50 euro per…», «conviene 500 grammi a 3 euro o 1 chilo a 5,50», «domani in sintesi», «riepilogo della settimana», «ricordami domani sera di…», «timer dieci minuti», liste con più cose in una frase\n• da computer Windows: barra flottante in alto, «modalità PC», modi «Comando / Detta / Scrivi», «inizia dettatura» e «fine dettatura», «in Word scrivi…», «alza il volume», «metti in pausa», «screenshot», «minimizza la finestra», «apri Download», «quando dico studio, apri Word», «comandi PC», «stato offline», «scarica barra Windows» per barra sempre sopra le finestre e ponte locale\n• telefono: tocca la Dynamic Island in alto per ascolto, timer, promemoria e azioni · «dynamic island» · «apri/chiudi dynamic island» · «nascondi/mostra dynamic island»\n• hub: «sul PC apri Word» da ovunque (coda compiti PC: a PC spento restano in coda finché si accende), «coda pc», «esegui coda pc ora», «cancella compito 1», «quando il pc si accende apri Word», «avvisami con una chiamata», «chiamami tra 10 minuti di…», «timer 5 minuti e chiamami», «prova chiamata» (vera telefonata solo col numero VoIP), «approvazioni» e «approva 1» per i passi rischiosi, «cerca una farmacia vicino a me» con distanze vere, «dove si trova…», «salva luogo: palestra a…», «i miei luoghi», «ho mangiato una mela», «quante calorie ha una pizza», «calorie di oggi», «obiettivo calorie 2000», «cerca prodotto cuffie», «quanto costa…», «compra…» solo dopo approvazione\n• scuola Argo/DidUP sola lettura: «scuola» (riquadro compiti/verifiche/voti/orario/bacheca), «aggiorna Argo» (snapshot dal PC hub, solo novità), «bacheca», «collega Argo» (credenziali solo sul PC, mai qui)\n• briefing e controllo: «briefing mattina», «briefing sera», «briefing mattina alle 7» / «briefing sera alle 21» (opt-in, finché resto aperto), «niente briefing automatici», «centro approvazioni», «registro azioni», «cosa hai fatto»\n• memoria modificabile: «cosa sai di me», «apri memoria», «modifica memoria 2: …»\n• piano studio 25/5: «piano di studio 25/5», «inizia il primo blocco», «blocco fatto», «salta blocco»\n• agente PC controllo totale: «agente pc: organizza Download», «sul pc fai tutto tu: …», «piano pc: …» ed «esegui piano», «stato agente», «ferma agente», «missioni pc», «procedure pc», «riprova missione», «cosa può fare l'agente PC» — pianifico, eseguo sul computer dal ponte Windows, verifico a schermo e ripianifico da solo; dal telefono la missione va in coda al PC hub; autofatture parcheggiate per scelta tua\n• ordini Glovo: «preparami due Happy Meal del McDonald's su Glovo», «ordina una pizza margherita e una Coca-Cola da Alice Pizza», «conferma ordine», «prepara sul PC», «apri Glovo», «carrello», «aggiungi una Coca-Cola al carrello», «nota per il rider: …», «ho ordinato, arriva tra 25 minuti», «stato ordine», «è in consegna», «è arrivato», «solito ordine», «i miei ordini», «annulla ordine» — ordine da confermare in Jarvis, poi Glovo già sul menu del negozio (link salvato) o sulla ricerca della tua città già scritta, prodotto copiato; dal telefono non aggiungo io al carrello, aggiungi tu e tocchi Ordina, sul PC l'Agente lo riempie e si ferma prima di pagare; tracking fasi e avvisi\n• funzioni vere: «funzioni vere» (elenco con stato), «prova voce» / «stato voce» (voce naturale interrompibile), «cerca nella memoria: …» e «diario» (memoria profonda), «calendario» / «aggiungi evento: dentista domani alle 15» / «eventi di domani» (calendario locale con avvisi), «prepara email a mamma: oggetto | testo» / «bozze email» (email aperta in Mail, invio tuo), «stato Alexa» / «prova Alexa» (webhook con stato provato), «automatizza: ogni giorno alle 7:30 fai briefing» / «le mie automazioni» (routine automatiche), «backup» / «fai backup» / «verifica backup» (backup con checksum e copia locale)\n• intelligenza Mark: «Jarvis ragiona: …» (ragionamento approfondito con verifica e risposta finale chiara), «cosa ho scritto su…» e «ritrova l'appunto su…» (ricerca per significato in note/memoria/compiti), «sono a casa» (bentornato con meteo e solo ciò che conta), «sii più scherzoso» / «rispondi in massimo due frasi» / «chiamami Cristian» / «la mia personalità» (personalità salvata sul telefono), «quando dico buonanotte rispondi sogni d'oro» e «quando dico musica apri Spotify» (comandi personalizzati, «i miei comandi personalizzati»), «avvisi intelligenti» (solo scadenze, verifiche, promemoria e pioggia probabile dai dati veri). Posta Gmail e wake word a pagina chiusa: serve il PC hub sempre acceso, non li fingo\n• dashboard/coach dai dati veri: «dashboard» (giornata mattina/pomeriggio/sera, sonno, allenamento, pasti, acqua, umore/energia, abitudini con serie e skip onesto, journal, focus; vuoti detti vuoti), registrazioni parlando («ho dormito 7 ore», «sono andato a letto alle 23 e svegliato alle 7», «palestra fatta», «allenamento: petto e tricipiti 45 minuti», «ho bevuto 2 bicchieri», «pasto: pasta e pollo» senza calorie inventate, «umore 8 su 10», «energia bassa», «abitudine lettura fatta», «salta abitudine lettura oggi», «annulla ultima registrazione»), «buongiorno Jarvis», «buonanotte» con check-in serale guidato, «check-in», «revisione settimana», «segnati tutto: …» in note/attività vere senza date inventate, «scomponi: …» checklist salvata, «nuova routine: mattina | sveglia, colazione, zaino» e «passo fatto», «focus su storia 25 minuti», «consiglio coach» solo dai dati registrati\n• domande e ricerche libere a Groq: «cerca sul web il significato della parola tutto bene» compreso, risposta diretta mia.");
   if(m=text.match(/^routine\s+(buongiorno|mattina|buonanotte|notte|esco|uscita|rientro|sera)\b/i)){
     const k=m[1].toLowerCase();
     return R(await briefing(k==="mattina"?"buongiorno":k==="notte"||k==="sera"?"buonanotte":k==="uscita"?"esco":k,dry),
@@ -20136,6 +20142,7 @@ function dailyNowResult(){
   if(items.length>1)
     lines.push("Poi, in ordine: "+items.slice(1,4).map((x,i)=>(i+2)+") "+x.title+" — "+x.why).join("; ")+".");
   if(typeof markRainNote==="function"&&markRainNote())lines.push(markRainNote());
+  if(typeof coachNowLine==="function"&&coachNowLine())lines.push(coachNowLine());
   lines.push("Priorità calcolata solo dai tuoi dati salvati: scadenza, vicinanza e tempo stimato. Se cambia qualcosa, dimmelo e riordino subito.");
   const actions=[[top.label||"VAI",()=>submitText(top.command)],
     ["ROUTINE "+dailyRoutineKindNow().toUpperCase(),()=>submitText("Routine "+dailyRoutineKindNow())],
@@ -21529,6 +21536,871 @@ function callName(name,dry){
   if(!dry)openSystem("tel:"+num);
   return reply("Chiamo "+name+".",null,{dry:dry});
 }
+
+/* ===== DASHBOARD / COACH dalle azioni studiate sul web =====
+   Adattate a Jarvis, non copiate: coach conversazionale che aggiorna
+   sonno/allenamento/pasti/acqua/umore/energia/abitudini/journal da
+   frasi italiane vere, dashboard del giorno intero (mattina/
+   pomeriggio/sera), abitudini con serie e skip onesto dichiarato,
+   heatmap, check-in mattina/sera guidati, revisione settimana dai
+   dati veri, brain dump in note/task veri, scomponi in checklist,
+   focus legato a un'attivita', undo di ogni registrazione.
+   Verita': solo dati registrati da Cristian, vuoti detti vuoti con la
+   frase per riempirli; niente diagnosi mediche, niente calorie
+   precise inventate (i pasti qui sono descrittivi; il contacalorie
+   esistente resta indicativo e detto tale), niente Apple Health o
+   sync che una pagina non puo' fare. Dati dentro boost (gia' in
+   export/import e nelle fotografie annulla/rifai), solo sul
+   dispositivo; col centro HP gli stessi dati viaggiano col backup. */
+function ensureCoach(){
+  ensureBoost();
+  ["workoutLog","mealLog","energyLog","journalLog","waterLog"].forEach(k=>{
+    if(!Array.isArray(boost[k]))boost[k]=[];});
+  if(!boost.routines||typeof boost.routines!=="object"||Array.isArray(boost.routines))
+    boost.routines={};
+  Object.keys(boost.habits).forEach(k=>{
+    const h=boost.habits[k];
+    if(!Array.isArray(h.days))h.days=[];
+    if(!Array.isArray(h.skips))h.skips=[];
+    if(!Array.isArray(h.log))h.log=[];});
+  return boost;
+}
+const coachToday=()=>isoDay(new Date());
+function coachStreak(h){
+  ensureCoach();
+  const done={},skip={};
+  (h.days||[]).forEach(d=>done[d]=1);
+  (h.skips||[]).forEach(d=>skip[d]=1);
+  let d=new Date(),streak=0,guard=0;
+  if(!done[isoDay(d)]&&!skip[isoDay(d)])d=addDays(d,-1);
+  while(guard++<400){
+    const iso=isoDay(d);
+    if(done[iso])streak++;
+    else if(skip[iso]){/* skip onesto: non conta, non rompe */}
+    else break;
+    d=addDays(d,-1);
+  }
+  return streak;
+}
+function coachFindHabit(name){
+  ensureCoach();
+  const q=norm(name||"").replace(/^(l |la |il |lo )/,"").trim();
+  if(!q)return null;
+  const ks=Object.keys(boost.habits);
+  let k=ks.find(x=>x===q)||ks.find(x=>x.indexOf(q)>=0||q.indexOf(x)>=0);
+  return k?{key:k,habit:boost.habits[k]}:null;
+}
+function coachAvg(log,days,field){
+  const wk=(log||[]).filter(x=>x&&x.at>=Date.now()-days*86400000&&typeof x[field]==="number");
+  return wk.length?{avg:wk.reduce((a,x)=>a+x[field],0)/wk.length,n:wk.length}:null;
+}
+function coachTodayItems(log){
+  const t=coachToday();
+  return (log||[]).filter(x=>x&&isoDay(new Date(x.at))===t);
+}
+function coachBar(pct){
+  const p=Math.max(0,Math.min(100,Math.round(pct||0)));
+  const full=Math.round(p/10);
+  return "█".repeat(full)+"░".repeat(10-full)+" "+p+"%";
+}
+function coachSuggestion(){
+  ensureCoach();
+  const sleep=boost.sleepLog[boost.sleepLog.length-1];
+  const sleepAvg=coachAvg(boost.sleepLog,7,"h");
+  if(sleep&&sleep.h<6.5&&Date.now()-sleep.at<36*3600000)
+    return "hai registrato "+fmtNum(sleep.h)+" ore di sonno: oggi giornata leggera, prima le cose importanti e stasera a letto prima. Non e' un parere medico, e' il tuo dato.";
+  if(sleepAvg&&sleepAvg.n>=3&&sleepAvg.avg<7)
+    return "media sonno registrata "+fmtNum(sleepAvg.avg)+" ore su "+sleepAvg.n+" notti: mezz'ora in piu' a letto vale piu' di un'ora di studio stanco.";
+  const en=boost.energyLog[boost.energyLog.length-1];
+  if(en&&isoDay(new Date(en.at))===coachToday()&&(en.label==="bassa"||(typeof en.v==="number"&&en.v<=4)))
+    return "energia registrata bassa oggi: parti dalla cosa piu' piccola della lista, poi decidiamo il resto.";
+  const mood=boost.moodLog[boost.moodLog.length-1];
+  if(mood&&isoDay(new Date(mood.at))===coachToday()&&mood.v<=4)
+    return "umore registrato "+mood.v+"/10 oggi: niente giornate eroiche, una cosa alla volta e «respirazione guidata» se serve staccare.";
+  const goal=cfg.waterGoal||2000,a=acquaOggi();
+  if(new Date().getHours()>=15&&a.ml>0&&a.ml<goal/2)
+    return "acqua registrata oggi "+a.ml+" ml su "+goal+": un bicchiere adesso e sei a "+(a.ml+250)+" ml.";
+  const due=Object.keys(boost.habits).filter(k=>{
+    const h=boost.habits[k];
+    return h.days.indexOf(coachToday())<0&&h.skips.indexOf(coachToday())<0;});
+  if(due.length&&new Date().getHours()>=17)
+    return "abitudini di oggi ancora aperte: "+due.map(k=>boost.habits[k].name).join(", ")+
+      ". Falla ora oppure «salta abitudine "+boost.habits[due[0]].name+" oggi»: lo skip onesto non rompe la serie, ma resta dichiarato.";
+  const wkWork=boost.workoutLog.filter(x=>x.at>=Date.now()-7*86400000);
+  if(boost.workoutLog.length&&!wkWork.length)
+    return "nessun allenamento registrato negli ultimi 7 giorni: se ti alleni dimmelo («palestra fatta») e lo tengo io, senza inventare sedute.";
+  return "";
+}
+function coachNowLine(){
+  const s=coachSuggestion();
+  return s?"Coach, dai tuoi dati veri: "+s:"";
+}
+function coachBriefLines(kind){
+  ensureCoach();
+  const lines=[];
+  if(kind==="buongiorno"||kind==="briefing"||kind==="mattina"||kind==="rientro"){
+    const sleep=boost.sleepLog[boost.sleepLog.length-1];
+    if(sleep&&Date.now()-sleep.at<36*3600000)
+      lines.push("Sonno registrato: "+fmtNum(sleep.h)+" ore"+(sleep.bed?" (a letto alle "+sleep.bed+", sveglia alle "+sleep.wake+")":"")+".");
+    const due=Object.keys(boost.habits).filter(k=>{
+      const h=boost.habits[k];
+      return h.days.indexOf(coachToday())<0&&h.skips.indexOf(coachToday())<0;});
+    if(due.length)lines.push("Abitudini di oggi: "+due.map(k=>boost.habits[k].name).join(", ")+".");
+  }
+  if(kind==="buonanotte"||kind==="sera"||kind==="briefing"){
+    const work=coachTodayItems(boost.workoutLog);
+    if(work.length)lines.push("Allenamento di oggi registrato: "+
+      work.map(x=>x.what+(x.min?" "+x.min+" minuti":"")).join(", ")+".");
+    const meals=coachTodayItems(boost.mealLog);
+    if(meals.length)lines.push("Pasti registrati oggi: "+meals.map(x=>x.text).join("; ")+".");
+    const a=acquaOggi();
+    if(a.ml)lines.push("Acqua di oggi: "+a.ml+" ml su "+(cfg.waterGoal||2000)+".");
+  }
+  const s=coachSuggestion();
+  if(s&&(kind==="buongiorno"||kind==="briefing"||kind==="mattina"||kind==="buonanotte"||kind==="sera"))
+    lines.push("Coach: "+s);
+  return lines;
+}
+function coachPromptContext(){
+  ensureCoach();
+  let s="";
+  const sleepAvg=coachAvg(boost.sleepLog,7,"h");
+  if(sleepAvg)s+="Sonno registrato da Cristian: media "+fmtNum(sleepAvg.avg)+
+    " ore su "+sleepAvg.n+" notti (ultimi 7 giorni). ";
+  const wkWork=boost.workoutLog.filter(x=>x.at>=Date.now()-7*86400000);
+  if(wkWork.length)s+="Allenamenti registrati ultimi 7 giorni: "+
+    wkWork.map(x=>x.what+(x.min?" "+x.min+" min":"")).join(", ")+". ";
+  const mood=boost.moodLog[boost.moodLog.length-1];
+  if(mood&&Date.now()-mood.at<48*3600000)s+="Ultimo umore registrato: "+mood.v+"/10. ";
+  const en=boost.energyLog[boost.energyLog.length-1];
+  if(en&&Date.now()-en.at<48*3600000)
+    s+="Ultima energia registrata: "+(en.label||(en.v+"/10"))+". ";
+  const a=acquaOggi();
+  if(a.ml)s+="Acqua registrata oggi: "+a.ml+" ml. ";
+  if(s)s+="Usa solo questi dati registrati per consigli pratici; niente diagnosi mediche, niente calorie precise inventate; se un dato manca dillo. ";
+  return s;
+}
+function coachAgendaLines(){
+  const ev=eventsOn(new Date());
+  const bucket=e=>{
+    if(!e.time)return "senza orario";
+    const h=parseInt(e.time,10);
+    return h<12?"mattina":h<18?"pomeriggio":"sera";};
+  const out={};
+  ev.forEach(e=>{const b=bucket(e);(out[b]=out[b]||[]).push(
+    e.title+(e.time?" alle "+e.time:"")+(e.fixed?" (fisso)":""));});
+  const rems=upcomingReminders().filter(r=>isoDay(new Date(r.at))===coachToday());
+  if(rems.length)out.promemoria=rems.map(r=>"«"+r.t+"» alle "+fmtTime(r.at));
+  return out;
+}
+function coachDashboardText(){
+  ensureCoach();
+  const now=new Date();
+  const lines=["Dashboard di oggi, Cristian — "+romeDateText()+", ore "+romeTimeText()+
+    ". Solo dati registrati da te: il vuoto lo dico vuoto."];
+  const ag=coachAgendaLines();
+  const agParts=["mattina","pomeriggio","sera","senza orario","promemoria"]
+    .filter(b=>ag[b]&&ag[b].length)
+    .map(b=>capFirst(b)+": "+ag[b].join("; "));
+  lines.push("• Giornata: "+(agParts.length?agParts.join(" · ")
+    :"nessun impegno o promemoria segnato per oggi. Dimmelo cosi': «domani allenamento alle 17» o «ricordami alle 16 di…» e lo segno solo per quel giorno."));
+  try{
+    const top=dailyPriorityItems().slice(0,3);
+    if(top.length)lines.push("• Priorita' adesso: "+
+      top.map((x,i)=>(i+1)+") "+x.title+" — "+x.why).join("; ")+".");
+  }catch(e){}
+  const sleep=boost.sleepLog[boost.sleepLog.length-1];
+  const sleepAvg=coachAvg(boost.sleepLog,7,"h");
+  lines.push("• Sonno: "+(sleep?("ultima registrazione "+fmtNum(sleep.h)+" ore"+
+      (sleep.bed?" (letto "+sleep.bed+" → sveglia "+sleep.wake+")":"")+
+      (sleepAvg?", media 7 giorni "+fmtNum(sleepAvg.avg)+" ore su "+sleepAvg.n+" notti":"")+".")
+    :"nessun dato. Dimmelo cosi': «ho dormito 7 ore» oppure «sono andato a letto alle 23 e svegliato alle 7»."));
+  const workToday=coachTodayItems(boost.workoutLog);
+  const workWeek=boost.workoutLog.filter(x=>x.at>=Date.now()-7*86400000);
+  lines.push("• Allenamento: "+(workToday.length?("oggi "+
+      workToday.map(x=>x.what+(x.min?" "+x.min+" minuti":"")).join(", ")+
+      " ("+workWeek.length+" sedute registrate in 7 giorni).")
+    :workWeek.length?("oggi niente registrato; "+workWeek.length+
+      " sedute negli ultimi 7 giorni, ultima «"+workWeek[workWeek.length-1].what+"». «Palestra fatta» e segno anche oggi.")
+    :"nessun dato. Dimmelo cosi': «palestra fatta» o «allenamento: petto e tricipiti 45 minuti»."));
+  const meals=coachTodayItems(boost.mealLog);
+  const foods=(typeof foodLog!=="undefined"?coachTodayItems(foodLog):[]);
+  const mealNames=meals.map(x=>x.text).concat(foods.map(x=>x.name||x.text||"").filter(Boolean));
+  lines.push("• Pasti: "+(mealNames.length?mealNames.join("; ")+
+      ". Descrittivi, senza calorie inventate («calorie di oggi» per il contacalorie indicativo)."
+    :"nessun dato. Dimmelo cosi': «pasto: pasta e pollo» e lo registro com'e'."));
+  const a=acquaOggi(),goal=cfg.waterGoal||2000;
+  lines.push("• Acqua: "+(a.ml?(a.ml+" ml su "+goal+" "+coachBar(a.ml/goal*100)+".")
+    :"nessun dato oggi. Dimmelo cosi': «ho bevuto 2 bicchieri» o «ho bevuto un litro»."));
+  const mood=coachTodayItems(boost.moodLog).pop();
+  const en=coachTodayItems(boost.energyLog).pop();
+  lines.push("• Umore/energia: "+((mood||en)?
+      [mood?"umore "+mood.v+"/10":"",en?"energia "+(en.label||(en.v+"/10")):""]
+        .filter(Boolean).join(", ")+" (registrati oggi)."
+    :"nessun dato oggi. Dimmelo cosi': «umore 8 su 10», «energia bassa» o «check-in» e te li chiedo io."));
+  const habKeys=Object.keys(boost.habits);
+  if(habKeys.length){
+    lines.push("• Abitudini:");
+    habKeys.forEach(k=>{
+      const h=boost.habits[k],today=coachToday();
+      const state=h.days.indexOf(today)>=0?"fatta oggi":
+        h.skips.indexOf(today)>=0?"saltata oggi (skip onesto, serie intatta)":"ancora da fare oggi";
+      let heat="";
+      for(let i=6;i>=0;i--){
+        const iso=isoDay(addDays(now,-i));
+        heat+=h.days.indexOf(iso)>=0?"●":h.skips.indexOf(iso)>=0?"◐":"○";}
+      lines.push("  - "+h.name+": serie "+coachStreak(h)+" giorni, "+state+
+        ", ultimi 7 giorni "+heat+" (● fatta, ◐ saltata, ○ vuota).");});
+  }else lines.push("• Abitudini: nessuna seguita. Dimmelo cosi': «nuova abitudine: lettura» e tengo io serie e skip onesti.");
+  const journalToday=coachTodayItems(boost.journalLog);
+  const lastJournal=boost.journalLog[boost.journalLog.length-1];
+  lines.push("• Journal/check-in: "+(journalToday.length?
+      journalToday.map(x=>x.text).join("; ")+"."
+    :lastJournal?("ultimo il "+fmtWhen(lastJournal.at)+": «"+lastJournal.text+
+      "». Oggi niente: «diario personale: …» o «check-in».")
+    :"nessun dato. Dimmelo cosi': «diario personale: oggi è andata bene» oppure «check-in»."));
+  const studyToday=coachTodayItems(boost.studyLog).reduce((s,x)=>s+(x.min||0),0);
+  lines.push("• Focus/studio: "+(studyToday?(studyToday+" minuti registrati oggi"+
+      (cfg.focusSessions?", "+cfg.focusSessions+" sessioni di concentrazione in totale":"")+
+      ". «Focus su storia 25 minuti» per legarlo a un'attivita'.")
+    :"nessun dato oggi. Dimmelo cosi': «focus su storia 25 minuti» o «ho studiato 40 minuti di storia»."));
+  const sugg=coachSuggestion();
+  lines.push(sugg?"• Coach: "+sugg
+    :"• Coach: nessun consiglio da dare senza dati nuovi, e non me li invento. Registra sonno, umore o un'abitudine e comincio a leggere la tua giornata vera.");
+  lines.push("Registri parlando: «ho dormito 7 ore», «palestra fatta», «ho bevuto 2 bicchieri», «pasto: …», «umore 8 su 10», «abitudine lettura fatta». «Annulla ultima registrazione» ripara l'ultima.");
+  return lines.join("\n");
+}
+function coachWeekText(){
+  ensureCoach();
+  const from=Date.now()-7*86400000;
+  const lines=["Revisione settimana, Cristian — ultimi 7 giorni, solo dati registrati:"];
+  const sleepAvg=coachAvg(boost.sleepLog,7,"h");
+  lines.push("• Sonno: "+(sleepAvg?("media "+fmtNum(sleepAvg.avg)+" ore su "+sleepAvg.n+" notti registrate.")
+    :"nessuna notte registrata. «Ho dormito 7 ore» al mattino e la media diventa vera."));
+  const work=boost.workoutLog.filter(x=>x.at>=from);
+  lines.push("• Allenamento: "+(work.length?(work.length+" sedute ("+
+      work.map(x=>x.what+(x.min?" "+x.min+" min":"")).join(", ")+"), "+
+      work.reduce((s,x)=>s+(x.min||0),0)+" minuti registrati.")
+    :"nessuna seduta registrata."));
+  const studyMin=lastDaysSum(boost.studyLog,7,"min");
+  lines.push("• Studio/focus: "+studyMin+" minuti registrati"+
+    (studyMin?" (serie "+streakDays(boost.studyLog.map(x=>isoDay(new Date(x.at))))+" giorni)":"")+".");
+  const moodAvg=coachAvg(boost.moodLog,7,"v");
+  const enWeek=boost.energyLog.filter(x=>x.at>=from);
+  lines.push("• Umore/energia: "+(moodAvg?("umore medio "+fmtNum(moodAvg.avg)+"/10 su "+moodAvg.n+" registrazioni")
+      :"umore non registrato")+(enWeek.length?"; energia registrata "+enWeek.length+" volte":"")+".");
+  const waterWeek=boost.waterLog.filter(x=>x.at>=from);
+  lines.push("• Acqua: "+(waterWeek.length?(waterWeek.reduce((s,x)=>s+x.ml,0)+
+      " ml registrati in "+waterWeek.length+" registrazioni.")
+    :"nessuna registrazione acqua in settimana (il conto di oggi resta in dashboard)."));
+  const meals=boost.mealLog.filter(x=>x.at>=from);
+  lines.push("• Pasti descritti: "+meals.length+" registrati, senza calorie inventate.");
+  const habKeys=Object.keys(boost.habits);
+  if(habKeys.length){
+    lines.push("• Abitudini:");
+    habKeys.forEach(k=>{
+      const h=boost.habits[k];
+      const done7=h.days.filter(d=>d>=isoDay(addDays(new Date(),-6))).length;
+      const skip7=h.skips.filter(d=>d>=isoDay(addDays(new Date(),-6))).length;
+      lines.push("  - "+h.name+": "+done7+"/7 giorni fatti, "+skip7+
+        " skip onesti, serie attuale "+coachStreak(h)+" giorni.");});
+  }else lines.push("• Abitudini: nessuna seguita.");
+  const journalWeek=boost.journalLog.filter(x=>x.at>=from);
+  lines.push("• Journal/check-in: "+journalWeek.length+" voci in settimana.");
+  let overdue=[];
+  try{overdue=allHomework().filter(x=>x.due&&daysUntil(x.due)<0);}catch(e){}
+  const oldTasks=pendingTasks().filter(t=>t.at&&Date.now()-t.at>7*86400000);
+  if(overdue.length||oldTasks.length){
+    lines.push("• Arretrati veri: "+
+      [overdue.length?overdue.length+" compiti scaduti ("+
+        overdue.map(x=>capFirst(x.subj)).join(", ")+")":"",
+       oldTasks.length?oldTasks.length+" attività aperte da più di 7 giorni ("+
+        oldTasks.slice(0,3).map(t=>t.title).join(", ")+")":""]
+        .filter(Boolean).join("; ")+
+      ". «Sposta arretrati a domani» sposta solo i compiti segnati da te a domani, con «annulla ultima registrazione» per tornare indietro; le attività le chiudi o le cancelli tu dicendomelo.");
+  }else lines.push("• Arretrati: nessuno segnato scaduto. Pulito, Cristian.");
+  const sugg=coachSuggestion();
+  if(sugg)lines.push("• Coach: "+sugg);
+  lines.push("«Dashboard» per oggi, «consiglio coach» per un commento su questi dati veri.");
+  return lines.join("\n");
+}
+function coachHeatHtml(h){
+  let cells="";
+  for(let i=13;i>=0;i--){
+    const iso=isoDay(addDays(new Date(),-i));
+    const done=h.days.indexOf(iso)>=0,skip=h.skips.indexOf(iso)>=0;
+    cells+='<span title="'+iso+(done?" fatta":skip?" saltata (skip onesto)":" vuota")+
+      '" style="display:inline-block;width:14px;height:14px;border-radius:4px;margin:1px;background:'+
+      (done?"var(--cy)":skip?"rgba(255,217,160,.75)":"rgba(120,160,190,.18)")+'"></span>';}
+  return cells;
+}
+function coachBarHtml(pct){
+  const p=Math.max(0,Math.min(100,Math.round(pct||0)));
+  return '<div style="height:10px;border-radius:999px;background:rgba(120,160,190,.18);overflow:hidden;margin-top:6px">'+
+    '<div style="height:100%;width:'+p+'%;background:var(--cy)"></div></div>';
+}
+function showCoachPanel(){
+  ensureCoach();
+  const pc=cfg.device==="pc";
+  const a=acquaOggi(),goal=cfg.waterGoal||2000;
+  const sleep=boost.sleepLog[boost.sleepLog.length-1];
+  const sleepAvg=coachAvg(boost.sleepLog,7,"h");
+  const workToday=coachTodayItems(boost.workoutLog);
+  const meals=coachTodayItems(boost.mealLog);
+  const mood=coachTodayItems(boost.moodLog).pop();
+  const en=coachTodayItems(boost.energyLog).pop();
+  const studyToday=coachTodayItems(boost.studyLog).reduce((s,x)=>s+(x.min||0),0);
+  const ag=coachAgendaLines();
+  const agParts=["mattina","pomeriggio","sera","senza orario","promemoria"]
+    .filter(b=>ag[b]&&ag[b].length)
+    .map(b=>"<b>"+esc(capFirst(b))+"</b>: "+esc(ag[b].join("; ")));
+  const card=(title,body)=>'<div class="dev"><h3>'+esc(title)+"</h3>"+body+"</div>";
+  const empty=phrase=>'<p class="dim">Nessun dato registrato. Dimmelo così: «'+esc(phrase)+'».</p>';
+  let html=closeBtn+"<h2>DASHBOARD · COACH</h2>"+
+    '<p class="dim">La tua giornata dai dati veri registrati parlando o scrivendo. Il vuoto resta vuoto finché non me lo dici tu: niente numeri inventati, niente diagnosi, niente calorie precise finte. Ogni registrazione si annulla con «annulla ultima registrazione».</p>'+
+    card("Giornata · "+romeDateText(),
+      agParts.length?"<p>"+agParts.join("<br>")+"</p>"
+        :empty("domani allenamento alle 17"))+
+    card("Sonno",sleep?"<p>Ultima registrazione: <b>"+esc(fmtNum(sleep.h))+" ore</b>"+
+        (sleep.bed?" (letto "+esc(sleep.bed)+" → sveglia "+esc(sleep.wake)+")":"")+
+        (sleepAvg?"<br>Media 7 giorni: "+esc(fmtNum(sleepAvg.avg))+" ore su "+sleepAvg.n+" notti":"")+"</p>"+
+        (sleepAvg?coachBarHtml(sleepAvg.avg/9*100):"")
+      :empty("ho dormito 7 ore"))+
+    card("Allenamento",workToday.length?"<p>Oggi: <b>"+
+        esc(workToday.map(x=>x.what+(x.min?" "+x.min+" minuti":"")).join(", "))+"</b></p>"
+      :empty("palestra fatta"))+
+    card("Pasti",meals.length?"<p>"+esc(meals.map(x=>x.text).join("; "))+
+        '</p><p class="dim">Descrittivi, senza calorie inventate.</p>'
+      :empty("pasto: pasta e pollo"))+
+    card("Acqua",a.ml?"<p><b>"+a.ml+" ml</b> su "+goal+" ("+Math.round(a.ml/goal*100)+"%)</p>"+
+        coachBarHtml(a.ml/goal*100)
+      :empty("ho bevuto 2 bicchieri"))+
+    card("Umore ed energia",(mood||en)?"<p>"+
+        esc([mood?"Umore "+mood.v+"/10":"",en?"Energia "+(en.label||(en.v+"/10")):""]
+          .filter(Boolean).join(" · "))+" (oggi)</p>"
+      :empty("umore 8 su 10"))+
+    card("Focus e studio",studyToday?"<p><b>"+studyToday+" minuti</b> registrati oggi.</p>"
+      :empty("focus su storia 25 minuti"));
+  const habKeys=Object.keys(boost.habits);
+  html+=card("Abitudini e serie",habKeys.length?habKeys.map(k=>{
+      const h=boost.habits[k],today=coachToday();
+      const state=h.days.indexOf(today)>=0?"fatta oggi":
+        h.skips.indexOf(today)>=0?"saltata oggi (skip onesto)":"da fare oggi";
+      return "<p><b>"+esc(h.name)+"</b> · serie "+coachStreak(h)+" giorni · "+esc(state)+
+        (pc?"<br>"+coachHeatHtml(h)+
+          '<br><span class="dim">Ultimi 14 giorni: pieno = fatta, chiaro = skip onesto, vuoto = niente.</span>':"")+"</p>";}).join("")
+    :empty("nuova abitudine: lettura"));
+  const journalToday=coachTodayItems(boost.journalLog);
+  html+=card("Journal e check-in",journalToday.length?"<p>"+
+      esc(journalToday.map(x=>x.text).join("; "))+"</p>"
+    :empty("diario personale: oggi è andata bene"));
+  const sugg=coachSuggestion();
+  html+=card("Coach",sugg?"<p>"+esc(capFirst(sugg))+"</p>"
+    :'<p class="dim">Nessun consiglio senza dati nuovi: registra sonno, umore o un\'abitudine e leggo la tua giornata vera.</p>');
+  if(pc)html+='<div class="dev"><h3>Settimana vera</h3><p style="white-space:pre-wrap">'+
+    esc(coachWeekText())+"</p></div>";
+  html+='<label style="display:block;margin-top:12px">Registra parlando o scrivendo</label>'+
+    '<div class="row"><input class="field" id="coachquick" placeholder="Es. ho dormito 7 ore" style="flex:2;margin:0">'+
+    '<button class="btn hot" type="button" id="coachsend">SEGNA</button></div>'+
+    '<div class="row">'+
+    '<button class="btn" type="button" data-coach-cmd="Buongiorno Jarvis">BUONGIORNO</button>'+
+    '<button class="btn" type="button" data-coach-cmd="Check-in">CHECK-IN</button>'+
+    '<button class="btn" type="button" data-coach-cmd="Revisione settimana">REVISIONE SETTIMANA</button>'+
+    '<button class="btn" type="button" data-coach-cmd="Cosa devo fare adesso?">COSA FARE ADESSO</button>'+
+    '<button class="btn" type="button" data-coach-cmd="Annulla ultima registrazione">ANNULLA ULTIMA</button></div>';
+  showSheet(html);
+  document.querySelectorAll("[data-coach-cmd]").forEach(b=>b.onclick=()=>{
+    hideSheet();submitText(b.getAttribute("data-coach-cmd"));});
+  const send=$("coachsend");
+  if(send)send.onclick=()=>{
+    const v=$("coachquick").value.trim();
+    if(!v){reply("Scrivi la registrazione, Cristian: per esempio «ho dormito 7 ore».");return;}
+    hideSheet();submitText(v);};
+}
+async function coachMorningText(dry){
+  ensureCoach();
+  const lines=["Buongiorno, Cristian. Sono le "+romeTimeText()+" di "+romeDateText()+"."];
+  if(cfg.city&&!dry){
+    try{const w=await weatherCity(cfg.city);if(w)lines.push(w);}catch(e){}
+  }else if(cfg.city)lines.push("Meteo di "+cfg.city+": te lo controllo vero dal vivo quando me lo chiedi.");
+  const sleep=boost.sleepLog[boost.sleepLog.length-1];
+  lines.push(sleep&&Date.now()-sleep.at<36*3600000?
+    "Sonno registrato: "+fmtNum(sleep.h)+" ore"+(sleep.bed?" (letto "+sleep.bed+", sveglia "+sleep.wake+")":"")+"."
+    :"Sonno: nessun dato registrato. «Ho dormito 7 ore» e lo tengo io, senza inventarlo.");
+  const ag=coachAgendaLines();
+  const agParts=["mattina","pomeriggio","sera","senza orario","promemoria"]
+    .filter(b=>ag[b]&&ag[b].length).map(b=>capFirst(b)+": "+ag[b].join("; "));
+  lines.push(agParts.length?"Oggi: "+agParts.join(" · ")+"."
+    :"Oggi nessun impegno segnato: giornata libera sulla carta. Dimmene uno e lo segno solo per oggi.");
+  try{
+    const top=dailyPriorityItems()[0];
+    if(top)lines.push("Priorità: "+top.title+" — "+top.why+".");
+  }catch(e){}
+  const due=Object.keys(boost.habits).filter(k=>{
+    const h=boost.habits[k];
+    return h.days.indexOf(coachToday())<0&&h.skips.indexOf(coachToday())<0;});
+  if(due.length)lines.push("Abitudini di oggi: "+due.map(k=>boost.habits[k].name).join(", ")+".");
+  const sugg=coachSuggestion();
+  if(sugg)lines.push("Coach: "+sugg);
+  lines.push("«Check-in» e registro energia, umore e prima cosa in tre risposte brevi. «Dashboard» per la giornata intera.");
+  return lines.join("\n");
+}
+function coachFlowAsk(state){
+  if(state.kind==="sera"){
+    if(state.step===0)return "Check-in serale, Cristian, tre risposte brevi («salta» per saltare, «fine» per chiudere). 1) Cosa hai fatto oggi di cui sei contento?";
+    if(state.step===1)return "2) Umore di oggi, da 1 a 10?";
+    return "3) Domani, qual è la prima cosa da fare?";
+  }
+  if(state.step===0)return "Check-in, Cristian, tre risposte brevi («salta» per saltare, «fine» per chiudere). 1) Energia adesso: bassa, media, alta, oppure da 1 a 10?";
+  if(state.step===1)return "2) Umore adesso, da 1 a 10?";
+  return "3) Qual è la prima cosa da fare oggi?";
+}
+function coachFlowHandle(text,n,dry,R){
+  const state=pending;
+  if(/^(annulla|lascia stare|stop|basta check[ -]?in|chiudi check[ -]?in)$/.test(n)){
+    pending=null;
+    return R("Check-in fermato, Cristian. Quello che mi hai già detto resta registrato; «annulla ultima registrazione» per riparare l'ultima.");
+  }
+  const skip=/^(salta|passo|niente|non lo so)$/.test(n);
+  const finish=()=>{
+    pending=null;
+    const bits=[];
+    if(state.answers&&state.answers.length)bits.push(state.answers.join("; "));
+    return R("Check-in registrato, Cristian"+(bits.length?": "+bits.join(""):"")+
+      ". «Dashboard» per vederlo nella giornata, «annulla ultima registrazione» se ho capito male."+
+      (state.kind==="sera"?" Buonanotte davvero: domani partiamo dalla prima cosa che mi hai detto.":""));
+  };
+  if(/^(fine|ho finito|chiudi)$/.test(n))return finish();
+  if(!state.answers)state.answers=[];
+  if(state.kind==="sera"&&state.step===0){
+    if(!skip&&!dry){
+      boost.journalLog.push({kind:"sera",text:"Fatto oggi: "+text.trim(),at:Date.now()});
+      boost.journalLog=boost.journalLog.slice(-400);saveBoost();
+      state.answers.push("fatto oggi segnato nel journal");
+    }
+    state.step=1;return R(coachFlowAsk(state));
+  }
+  if(state.kind==="mattina"&&state.step===0){
+    if(!skip){
+      const lab=/\b(bassa|poca|scarica)\b/.test(n)?"bassa":
+        /\b(alta|carica|piena)\b/.test(n)?"alta":
+        /\b(media|normale|cosi cosi)\b/.test(n)?"media":null;
+      const numM=n.match(/\b(10|[1-9])\b/);
+      if(!lab&&!numM)return R("Energia bassa, media o alta, Cristian, oppure un numero da 1 a 10. «Salta» se non vuoi dirla.");
+      if(!dry){
+        boost.energyLog.push(lab?{label:lab,at:Date.now()}:
+          {v:Math.max(1,Math.min(10,+numM[1])),at:Date.now()});
+        boost.energyLog=boost.energyLog.slice(-200);saveBoost();
+        state.answers.push("energia "+(lab||(numM[1]+"/10")));
+      }
+    }
+    state.step=1;return R(coachFlowAsk(state));
+  }
+  if(state.step===1){
+    if(!skip){
+      const numM=n.match(/\b(10|[1-9])\b/);
+      const lab=/\b(male|triste|giu|pessimo)\b/.test(n)?3:
+        /\b(bene|buono|felice|contento)\b/.test(n)?8:
+        /\b(normale|cosi cosi|medio)\b/.test(n)?6:null;
+      if(!numM&&lab===null)return R("Umore da 1 a 10, Cristian, oppure bene / normale / male. «Salta» se non vuoi dirlo.");
+      const v=numM?+numM[1]:lab;
+      if(!dry){
+        boost.moodLog.push({v:v,at:Date.now()});
+        boost.moodLog=boost.moodLog.slice(-200);saveBoost();
+        state.answers.push("umore "+v+"/10");
+      }
+    }
+    state.step=2;return R(coachFlowAsk(state));
+  }
+  if(state.step===2){
+    if(!skip&&!dry){
+      const title=text.trim().replace(/^(domani\s+)?(devo|voglio)\s+/i,"");
+      if(title&&!week.tasks.some(t=>!t.done&&norm(t.title)===norm(title))){
+        week.tasks.push({id:Date.now(),title:capFirst(title),done:false,at:Date.now()});
+        saveWeek();
+      }
+      boost.journalLog.push({kind:state.kind,
+        text:(state.kind==="sera"?"Prima cosa domani: ":"Prima cosa oggi: ")+title,at:Date.now()});
+      boost.journalLog=boost.journalLog.slice(-400);saveBoost();
+      state.answers.push("prima cosa «"+title+"» nelle attività, senza data inventata");
+    }
+    return finish();
+  }
+  pending=null;
+  return null;
+}
+async function coachHandle(text,n,dry,R){
+  ensureCoach();
+  const t=stripPolite(text),tn=norm(t).replace(/[?!.,]+$/,"").trim();
+  let m;
+  if(pending&&pending.type==="coachFlow")
+    return coachFlowHandle(t,tn,dry,R);
+  /* negazioni e domande non registrano mai */
+  const regTopic=/\b(dormito|palestra|allenamento|bevuto|mangiato|umore|energia|abitudine)\b/;
+  if(/^(non|niente|mai)\b/.test(tn)&&regTopic.test(tn)&&
+     !/^non (dimenticare|dimenticarti)\b/.test(tn))
+    return R("Capito, Cristian: non registro niente. Se vuoi segnare il dato vero dimmelo in positivo, per esempio «ho dormito 7 ore» o «palestra fatta».");
+  if(/\?\s*$/.test(text.trim())&&
+     /^(ho dormito|palestra fatta|ho bevuto|ho mangiato|umore|energia|abitudine)\b/.test(tn))
+    return R("Quella la leggo come domanda, Cristian, e non registro niente. Se è un dato vero dimmelo senza punto interrogativo e lo segno subito; «dashboard» per vedere cosa ho già registrato.");
+  /* dashboard e viste */
+  if(/^(dashboard|dashboard coach|coach|la mia dashboard|giornata in sintesi|vista giornata|modulo coach|modulo dashboard)$/.test(tn)){
+    if(!dry)showCoachPanel();
+    return R(coachDashboardText(),
+      [["CHECK-IN",()=>submitText("Check-in")],
+       ["REVISIONE SETTIMANA",()=>submitText("Revisione settimana")],
+       ["COSA FARE ADESSO",()=>submitText("Cosa devo fare adesso?")]]);
+  }
+  if(/^(dashboard|giornata|coach) (sulla|su la|in) tv$/.test(tn)||
+     /^mostra la dashboard sulla tv/.test(tn))
+    return R("Verità sulla TV, Cristian: il ponte TV sa accendere, cambiare volume e aprire app, ma non ha una strada provata per scrivere testo/dashboard sullo schermo, e non te la fingo.\n"+
+      coachDashboardText(),
+      [["DASHBOARD QUI",()=>submitText("Dashboard")],
+       ["STATO TV",()=>submitText("Stato TV")]]);
+  if(/^(revisione settimana|revisione della settimana|weekly review|check in settimana|bilancio coach)$/.test(tn))
+    return R(coachWeekText(),
+      [["DASHBOARD",()=>submitText("Dashboard")],
+       ["CONSIGLIO COACH",()=>submitText("Consiglio coach")]]);
+  if(/^(ripristina arretrati a domani|sposta gli arretrati a domani|riprogramma arretrati)$/.test(tn)){
+    let overdue=[];
+    try{overdue=(scuola.homework||[]).filter(x=>!x.done&&x.due&&daysUntil(x.due)<0);}catch(e){}
+    if(!overdue.length)
+      return R("Nessun compito segnato da te risulta scaduto, Cristian: niente da spostare, e non invento arretrati.");
+    if(dry)return R("Sposto a domani "+overdue.length+" compiti scaduti segnati da te ("+
+      overdue.map(x=>capFirst(x.subj)).join(", ")+"), senza toccare verifiche o dati Argo.");
+    const tom=isoDay(addDays(new Date(),1));
+    overdue.forEach(x=>{x.due=tom;});
+    saveScuola();
+    return R("Arretrati spostati a domani, Cristian: "+overdue.length+" compiti ("+
+      overdue.map(x=>capFirst(x.subj)).join(", ")+
+      "). Solo quelli segnati da te; «annulla ultima registrazione» per tornare indietro.");
+  }
+  if(/^(consiglio coach|coach commenta|commenta la mia settimana|cosa mi consigli coach)$/.test(tn)){
+    const local=coachSuggestion();
+    if(dry)return R("Commento la tua settimana dai dati registrati veri"+
+      (groqKey()?" con Groq, passandogli solo quei dati":" in locale, senza chiave Groq")+
+      ": niente diagnosi, niente calorie precise inventate, vuoti detti vuoti.");
+    if(groqKey()){
+      try{
+        const out=await groqChat(
+          "Fai da coach pratico e breve per Cristian (primo superiore): commenta SOLO i dati registrati nel contesto, dai al massimo 3 consigli concreti per domani, niente diagnosi mediche, niente calorie precise, se un dato manca dillo. In italiano, diretto.",
+          {extraContext:coachWeekText()});
+        if(out)return R(out);
+      }catch(e){/* ricado sul consiglio locale vero */}
+    }
+    return R(local?("Coach, dai tuoi dati veri: "+local)
+      :"Coach onesto, Cristian: nei dati registrati non vedo niente che chieda un consiglio adesso, e non me lo invento. Registra sonno, umore, energia o un'abitudine e comincio a leggerti davvero. «Dashboard» per il quadro di oggi.");
+  }
+  /* routine mattina/sera coach */
+  if(/^(buongiorno jarvis|buongiorno coach|briefing coach|mattina coach)$/.test(tn))
+    return R(await coachMorningText(dry),
+      [["CHECK-IN",()=>submitText("Check-in")],
+       ["DASHBOARD",()=>submitText("Dashboard")]]);
+  if(/^(buonanotte jarvis|buonanotte coach|check[ -]?in serale|riflessione serale|evening reflection)$/.test(tn)||
+     tn==="buonanotte"){
+    if(dry)return R("Check-in serale guidato e breve, Cristian: cosa hai fatto oggi, umore da 1 a 10, prima cosa di domani. Registro journal, umore e attività senza date inventate; «salta» e «fine» quando vuoi.");
+    pending={type:"coachFlow",kind:"sera",step:0,answers:[]};
+    const tom=dayPlan(1).split("\n").slice(0,2).join(" ");
+    return R("Buonanotte in preparazione, Cristian. "+tom+"\n"+coachFlowAsk(pending));
+  }
+  if(/^(check[ -]?in|check[ -]?in mattina|journal mattina|morning journal)$/.test(tn)){
+    if(dry)return R("Check-in guidato e breve, Cristian: energia, umore da 1 a 10, prima cosa da fare. Registro solo quello che mi dici; «salta» e «fine» quando vuoi.");
+    pending={type:"coachFlow",kind:"mattina",step:0,answers:[]};
+    return R(coachFlowAsk(pending));
+  }
+  /* brain dump e scomponi */
+  if(m=t.match(/^(?:segnati tutto|brain dump|cattura tutto|svuota la testa)\s*[:]\s*(.+)$/i)){
+    const items=m[1].split(/\s*;\s*|\s*,\s*|\s+poi\s+/i)
+      .map(s=>s.trim().replace(/^(e\s+)/i,"")).filter(Boolean);
+    if(!items.length)return R("Dimmi le cose dopo i due punti, Cristian: «segnati tutto: comprare il latte, studiare storia, idea per il video».");
+    const tasks=[],notesOut=[];
+    items.forEach(item=>{
+      if(/^(devo|fare|comprare|studiare|ripassare|chiamare|preparare|finire|leggere|scrivere|portare|pagare|prenotare|controllare|compiti)\b/i.test(item))
+        tasks.push(item.replace(/^devo\s+/i,""));
+      else notesOut.push(item);});
+    if(dry)return R("Divido in "+tasks.length+" attività e "+notesOut.length+
+      " note vere, senza inventare date: "+items.join("; ")+".");
+    tasks.forEach(title=>{
+      if(!week.tasks.some(x=>!x.done&&norm(x.title)===norm(title)))
+        week.tasks.push({id:Date.now()+Math.floor(Math.random()*1000),
+          title:capFirst(title),done:false,at:Date.now()});});
+    if(tasks.length)saveWeek();
+    notesOut.forEach(item=>notes.push({t:capFirst(item),at:Date.now()}));
+    if(notesOut.length)saveNotes();
+    return R("Testa svuotata e ordinata, Cristian, senza date inventate:"+
+      (tasks.length?"\nAttività: "+tasks.join("; ")+".":"")+
+      (notesOut.length?"\nNote: "+notesOut.join("; ")+".":"")+
+      "\n«Cosa devo fare adesso?» le mette in ordine con il resto; «annulla ultima registrazione» ripara tutto in una volta.");
+  }
+  if(m=t.match(/^(?:scomponi|dividi in passi|passi per)\s*[:]\s*(.+)$/i)){
+    const goal=m[1].trim();
+    let steps=null,source="passi generici miei, onesti";
+    if(!dry&&groqKey()){
+      try{
+        const out=await groqChat("Scomponi questo obiettivo di Cristian (primo superiore) in 4-6 passi concreti e brevi, uno per riga, numerati, niente altro: "+goal,{});
+        const parsed=String(out||"").split("\n")
+          .map(s=>s.replace(/^\s*\d+[.)]\s*/,"").trim())
+          .filter(s=>s.length>3&&s.length<140).slice(0,6);
+        if(parsed.length>=3){steps=parsed;source="passi proposti da Groq, da correggere se non ti tornano";}
+      }catch(e){/* fallback locale */}
+    }
+    if(!steps)steps=[
+      "Scrivi in una frase cosa vuol dire «fatto» per: "+goal,
+      "Primo passo da 10 minuti, il più piccolo possibile",
+      "Prepara quello che serve (materiale, file, persone)",
+      "Un blocco di focus da 25 minuti sul passo più importante",
+      "Controlla cosa manca e segna il prossimo passo"];
+    if(dry)return R("Scompongo «"+goal+"» in una checklist salvata ("+source+"): "+
+      steps.join("; ")+".");
+    lists["passi"]=steps.map(s=>({t:s,done:false}));
+    saveLists();
+    return R("Checklist salvata per «"+goal+"», Cristian ("+source+"):\n"+
+      steps.map((s,i)=>(i+1)+". "+s).join("\n")+
+      "\nÈ nella lista «passi»: «lista passi» per rivederla, «focus su "+goal+" 25 minuti» per partire dal primo blocco. Se un passo non è giusto dimmelo e lo correggo: non fingo che siano i passi veri del tuo obiettivo.");
+  }
+  /* routine a passi spuntabili */
+  if(m=t.match(/^nuova routine\s*[:]\s*(.+?)\s*[|]\s*(.+)$/i)){
+    const name=m[1].trim();
+    const steps=m[2].split(/\s*,\s*|\s*;\s*/).map(s=>s.trim()).filter(Boolean);
+    if(!steps.length)return R("Dimmi i passi dopo la barra, Cristian: «nuova routine: mattina | sveglia, colazione, zaino».");
+    if(!dry){boost.routines[norm(name)]={name:name,
+      steps:steps.map(s=>({t:s,doneDate:""}))};saveBoost();}
+    return R("Routine «"+name+"» salvata con "+steps.length+" passi spuntabili: "+
+      steps.join(" → ")+". Dì «routine "+name+"» per vederla e «passo fatto» man mano.");
+  }
+  if((m=tn.match(/^routine\s+(.+)$/))&&boost.routines[m[1]]){
+    const r=boost.routines[m[1]],today=coachToday();
+    return R("Routine «"+r.name+"» di oggi, Cristian:\n"+
+      r.steps.map((s,i)=>(s.doneDate===today?"✓ ":"○ ")+(i+1)+". "+s.t).join("\n")+
+      "\n«Passo fatto» spunta il prossimo, «routine "+r.name+" ricomincia» azzera oggi.");
+  }
+  if((m=tn.match(/^routine\s+(.+?)\s+ricomincia$/))&&boost.routines[m[1]]){
+    const r=boost.routines[m[1]];
+    if(!dry){r.steps.forEach(s=>{if(s.doneDate===coachToday())s.doneDate="";});saveBoost();}
+    return R("Routine «"+r.name+"» azzerata per oggi, Cristian: si riparte dal primo passo.");
+  }
+  if(/^(passo fatto|prossimo passo fatto|fatto il passo)$/.test(tn)){
+    const today=coachToday();
+    const entry=Object.keys(boost.routines).map(k=>boost.routines[k])
+      .find(r=>r.steps.some(s=>s.doneDate!==today));
+    if(!entry)return R("Nessuna routine a passi aperta oggi, Cristian. «Nuova routine: mattina | sveglia, colazione, zaino» e la tengo io.");
+    const step=entry.steps.find(s=>s.doneDate!==today);
+    if(!dry){step.doneDate=today;saveBoost();}
+    const left=entry.steps.filter(s=>s.doneDate!==today).length;
+    return R("✓ «"+step.t+"» fatto, Cristian. Routine «"+entry.name+"»: "+
+      (left?left+" passi ancora aperti oggi, prossimo «"+
+        entry.steps.find(s=>s.doneDate!==today).t+"»."
+        :"completa per oggi. Bravo."));
+  }
+  /* sonno */
+  if(m=tn.match(/^(?:sono andato a letto|a letto|andato a letto|mi sono addormentato) alle (\d{1,2})(?:[:.](\d{2}))?(?: e (?:mi sono )?svegliato alle| e sveglia alle| sveglia alle| e mi sveglio alle) (\d{1,2})(?:[:.](\d{2}))?$/)||
+     tn.match(/^dormito dalle (\d{1,2})(?:[:.](\d{2}))? alle (\d{1,2})(?:[:.](\d{2}))?$/)){
+    const bed=(+m[1])*60+(+(m[2]||0)),wake=(+m[3])*60+(+(m[4]||0));
+    let mins=wake-bed;if(mins<=0)mins+=1440;
+    const h=Math.round(mins/60*100)/100;
+    const fmtM=x=>Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
+    if(h>16)return R("Da "+fmtM(bed)+" a "+fmtM(wake)+" sono "+fmtNum(h)+
+      " ore, Cristian: mi sembra troppo per una notte, non registro un dato sbagliato. Ridimmelo giusto e lo segno.");
+    if(!dry){boost.sleepLog.push({h:h,bed:fmtM(bed),wake:fmtM(wake),at:Date.now()});
+      boost.sleepLog=boost.sleepLog.slice(-200);saveBoost();}
+    const avg=coachAvg(boost.sleepLog,7,"h");
+    return R("Sonno registrato, Cristian: a letto alle "+fmtM(bed)+", sveglia alle "+fmtM(wake)+
+      " = "+fmtNum(h)+" ore."+(avg?" Media 7 giorni: "+fmtNum(avg.avg)+" ore su "+avg.n+" notti.":"")+
+      (h<6.5?" Poche: oggi giornata leggera, prima le cose importanti.":"")+
+      " «Annulla ultima registrazione» se ho capito male.");
+  }
+  if(m=tn.match(/^ho dormito (\d+(?:[.,]\d+)?|zero|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici) ore(?: e (mezz[ao]|(\d{1,2}) minuti))?$/)){
+    let h=wordNum(m[1]);
+    if(h===null)return null;
+    if(m[2]&&/mezz/.test(m[2]))h+=0.5;
+    if(m[3])h+= (+m[3])/60;
+    h=Math.round(h*100)/100;
+    if(h<=0||h>16)return R(fmtNum(h)+" ore di sonno non tornano per una notte, Cristian: non registro un dato sbagliato. Ridimmelo e lo segno vero.");
+    if(!dry){boost.sleepLog.push({h:h,at:Date.now()});
+      boost.sleepLog=boost.sleepLog.slice(-200);saveBoost();}
+    const avg=coachAvg(boost.sleepLog,7,"h");
+    return R("Sonno registrato: "+fmtNum(h)+" ore, Cristian."+
+      (avg?" Media ultimi 7 giorni: "+fmtNum(avg.avg)+" ore a notte su "+avg.n+" notti.":"")+
+      (h<6.5?" Sei sotto: oggi giornata leggera e stasera a letto prima.":
+       h>=8?" Buon ritmo: continua così.":" Vicino al giusto: mezz'ora in più aiuterebbe.")+
+      " «Annulla ultima registrazione» se ho capito male.");
+  }
+  /* allenamento (mai matematica/tabelline) */
+  if(!/\b(matematica|tabelline|quiz)\b/.test(tn)&&
+     (m=tn.match(/^(?:palestra fatta|ho fatto palestra|sono andato in palestra|allenamento fatto)(?:\s+(?:per\s+)?(\d{1,3})\s*minuti)?$/)||
+      tn.match(/^allenamento\s*[:]\s*(.+?)(?:\s+(\d{1,3})\s*minuti)?$/)||
+      tn.match(/^ho fatto (?:un )?allenamento(?: di)?\s+(.+?)(?:\s+per\s+(\d{1,3})\s*minuti|\s+(\d{1,3})\s*minuti)?$/)||
+      tn.match(/^(corsa|nuoto|calcio|calcetto|basket|bici|passeggiata) (?:fatta|fatto)(?:\s+(\d{1,3})\s*minuti)?$/))){
+    let what,min=null;
+    if(/^(palestra|ho fatto palestra|sono andato|allenamento fatto)/.test(tn)){
+      what="palestra";min=m[1]?+m[1]:null;
+    }else{what=m[1].trim();min=m[2]?+m[2]:(m[3]?+m[3]:null);}
+    if(!what)return null;
+    if(!dry){boost.workoutLog.push({what:what,min:min,at:Date.now()});
+      boost.workoutLog=boost.workoutLog.slice(-300);saveBoost();}
+    const weekN=boost.workoutLog.filter(x=>x.at>=Date.now()-7*86400000).length+(dry?1:0);
+    return R("Allenamento registrato, Cristian: "+what+(min?" "+min+" minuti":"")+
+      ". Sedute registrate negli ultimi 7 giorni: "+weekN+
+      ". «Annulla ultima registrazione» se ho capito male.");
+  }
+  if(/^(allenamenti|i miei allenamenti|quanto mi sono allenato|allenamento della settimana)$/.test(tn)){
+    const wk=boost.workoutLog.filter(x=>x.at>=Date.now()-7*86400000);
+    if(!boost.workoutLog.length)
+      return R("Nessun allenamento registrato, Cristian. Dì «palestra fatta» o «allenamento: petto e tricipiti 45 minuti» e tengo io il conto vero.");
+    return R("Allenamenti registrati, Cristian: "+wk.length+" negli ultimi 7 giorni"+
+      (wk.length?" ("+wk.map(x=>x.what+(x.min?" "+x.min+" min":"")).join(", ")+"), "+
+        wk.reduce((s,x)=>s+(x.min||0),0)+" minuti in totale":"")+
+      ". Ultimo: «"+boost.workoutLog[boost.workoutLog.length-1].what+"» "+
+      fmtWhen(boost.workoutLog[boost.workoutLog.length-1].at)+".");
+  }
+  /* acqua con conteggi veri */
+  if(m=tn.match(/^ho bevuto (\d+|zero|uno|una|due|tre|quattro|cinque|sei|sette|otto) (bicchieri|bicchiere|bottiglie|bottigliette|borracce)(?: d acqua| di acqua)?$/)||
+     tn.match(/^ho bevuto (un litro|mezzo litro|un bicchiere|una bottiglietta|una bottiglia|una borraccia|(\d+(?:[.,]\d+)?)\s*(ml|millilitri|litri|litro))(?: d acqua| di acqua)?$/)){
+    let ml,label;
+    if(m[2]&&/bicchier|bottigl|borracc/.test(m[2])){
+      const count=wordNum(m[1])||0;
+      const unit=/bicchier/.test(m[2])?250:/borracc/.test(m[2])?750:500;
+      ml=count*unit;label=count+" "+m[2]+" (circa "+unit+" ml l'uno)";
+    }else if(m[2]&&/ml|millilitri|litr/.test(m[2])){
+      const v=parseFloat(m[1].replace(",","."));
+      ml=/litr/.test(m[2])?Math.round(v*1000):Math.round(v);label=ml+" ml";
+    }else{
+      const map={"un litro":1000,"mezzo litro":500,"un bicchiere":250,
+        "una bottiglietta":500,"una bottiglia":500,"una borraccia":750};
+      ml=map[m[1]]||250;label=m[1];
+    }
+    const goal=cfg.waterGoal||2000;
+    if(dry)return R("Segno "+label+" ("+ml+" ml) nell'acqua di oggi e ti dico il totale su "+goal+" ml.");
+    const a=acquaOggi();a.ml+=ml;saveAcqua();
+    boost.waterLog.push({ml:ml,at:Date.now()});
+    boost.waterLog=boost.waterLog.slice(-400);saveBoost();
+    return R("Segnato: +"+ml+" ml ("+label+"). Oggi sei a "+a.ml+" ml su "+goal+
+      " "+coachBar(a.ml/goal*100)+", Cristian."+
+      (a.ml>=goal?" Obiettivo raggiunto, bravo.":" Mancano "+(goal-a.ml)+" ml.")+
+      " «Annulla ultima registrazione» se ho capito male.");
+  }
+  /* pasti descrittivi, senza calorie inventate */
+  if(m=t.match(/^(?:pasto|ho mangiato|mangiato)\s*[:]\s*(.+)$/i)){
+    const what=m[1].trim();
+    if(!what)return R("Dimmi cosa hai mangiato dopo i due punti, Cristian: «pasto: pasta e pollo».");
+    if(!dry){boost.mealLog.push({text:what,at:Date.now()});
+      boost.mealLog=boost.mealLog.slice(-400);saveBoost();}
+    const todayN=coachTodayItems(boost.mealLog).length+(dry?1:0);
+    return R("Pasto registrato com'è, Cristian: «"+what+"». Pasti descritti oggi: "+todayN+
+      ". Niente calorie inventate qui: «calorie di oggi» per il contacalorie indicativo, «annulla ultima registrazione» se ho capito male.");
+  }
+  if(/^(pasti di oggi|cosa ho mangiato oggi|i miei pasti)$/.test(tn)){
+    const meals=coachTodayItems(boost.mealLog);
+    const foods=(typeof foodLog!=="undefined"?coachTodayItems(foodLog):[]);
+    if(!meals.length&&!foods.length)
+      return R("Nessun pasto registrato oggi, Cristian. Dì «pasto: pasta e pollo» e lo segno com'è, senza calorie inventate.");
+    return R("Pasti registrati oggi, Cristian: "+
+      meals.map(x=>x.text).concat(foods.map(x=>x.name||x.text||"").filter(Boolean)).join("; ")+
+      ". «Calorie di oggi» per il contacalorie indicativo.");
+  }
+  /* umore ed energia */
+  if(m=tn.match(/^(?:umore|oggi mi sento|mi sento|sto) (\d{1,2})(?: su 10|\/10)?$/)){
+    const v=Math.max(1,Math.min(10,+m[1]));
+    if(!dry){boost.moodLog.push({v:v,at:Date.now()});
+      boost.moodLog=boost.moodLog.slice(-200);saveBoost();}
+    const avg=coachAvg(boost.moodLog,7,"v");
+    return R("Umore registrato: "+v+"/10, Cristian."+
+      (avg?" Media ultimi 7 giorni: "+fmtNum(avg.avg)+"/10 su "+avg.n+" registrazioni.":"")+
+      (v<=4?" Giornata leggera oggi: una cosa alla volta.":"")+
+      " «Annulla ultima registrazione» se ho capito male.");
+  }
+  if(m=tn.match(/^energia (bassa|media|alta|poca|scarica|carica|piena|normale|\d{1,2})(?: su 10|\/10)?$/)){
+    const raw=m[1];
+    const label=/^\d+$/.test(raw)?null:
+      /bassa|poca|scarica/.test(raw)?"bassa":/alta|carica|piena/.test(raw)?"alta":"media";
+    const v=/^\d+$/.test(raw)?Math.max(1,Math.min(10,+raw)):null;
+    if(!dry){boost.energyLog.push(label?{label:label,at:Date.now()}:
+        {v:v,at:Date.now()});
+      boost.energyLog=boost.energyLog.slice(-200);saveBoost();}
+    return R("Energia registrata: "+(label||(v+"/10"))+", Cristian."+
+      (label==="bassa"||(v!==null&&v<=4)?" Parti dalla cosa più piccola della lista, poi decidiamo il resto.":"")+
+      " «Annulla ultima registrazione» se ho capito male.");
+  }
+  /* abitudini: nuova, fatta con conteggio/durata, skip onesto, elenco */
+  if(m=t.match(/^(?:nuova abitudine|aggiungi abitudine|abitudine)\s*[:]\s*(.+)$/i)){
+    const name=m[1].trim(),k=norm(name);
+    if(!dry){if(!boost.habits[k])boost.habits[k]={name:name,days:[],skips:[],log:[]};
+      ensureCoach();saveBoost();}
+    return R("Abitudine segnata: «"+name+"», Cristian. Ogni giorno che la fai dì «abitudine "+
+      name+" fatta»; se un giorno non puoi, «salta abitudine "+name+
+      " oggi»: skip onesto dichiarato, la serie non si rompe.");
+  }
+  if(m=t.match(/^(?:salta|skip)\s+(?:l['’]\s*|l\s+)?abitudine\s+(.+?)(?:\s+oggi)?$/i)||
+     t.match(/^abitudine\s+(.+?)\s+saltata(?:\s+oggi)?$/i)){
+    const hit=coachFindHabit(m[1]);
+    if(!hit)return R("Non ho un'abitudine «"+m[1].trim()+"», Cristian. Dì «nuova abitudine: "+
+      m[1].trim()+"» e comincio a seguirla.");
+    const today=coachToday(),h=hit.habit;
+    if(h.days.indexOf(today)>=0)
+      return R("«"+h.name+"» oggi risulta già fatta, Cristian: niente skip da segnare. Serie: "+coachStreak(h)+" giorni.");
+    if(!dry&&h.skips.indexOf(today)<0){h.skips.push(today);saveBoost();}
+    return R("Skip onesto registrato per «"+h.name+"» oggi, Cristian: dichiarato, non nascosto. "+
+      "La serie resta "+coachStreak(h)+" giorni e domani si riparte. «Annulla ultima registrazione» se ho capito male.");
+  }
+  if(m=t.match(/^(?:ho fatto|segna|fatta)\s+(?:l['’]\s*|l\s+)?abitudine\s+(.+?)(?:\s+(\d{1,3})\s*minuti)?(?:\s+(\d{1,2})\s*volte)?$/i)||
+     t.match(/^abitudine\s+(.+?)\s+fatta(?:\s+(\d{1,3})\s*minuti)?(?:\s+(\d{1,2})\s*volte)?$/i)){
+    const hit=coachFindHabit(m[1]);
+    if(!hit)return R("Non ho un'abitudine «"+m[1].trim()+"», Cristian. Dì «nuova abitudine: "+
+      m[1].trim()+"» e comincio a seguirla.");
+    const today=coachToday(),h=hit.habit;
+    const already=h.days.indexOf(today)>=0;
+    if(!dry){
+      if(!already)h.days.push(today);
+      h.skips=h.skips.filter(d=>d!==today);
+      h.log.push({date:today,min:m[2]?+m[2]:null,count:m[3]?+m[3]:1,at:Date.now()});
+      h.log=h.log.slice(-400);saveBoost();
+    }
+    return R((already?"Già segnata fatta oggi, aggiorno il registro: ":"Fatta: ")+
+      "«"+h.name+"»"+(m[2]?" "+m[2]+" minuti":"")+(m[3]?" "+m[3]+" volte":"")+
+      ". Serie: "+coachStreak(h)+" giorni di fila (skip onesti esclusi dal conto, senza rompere), "+
+      h.days.length+" giorni in totale. Continua così, Cristian.");
+  }
+  if(/^(le mie abitudini|abitudini|come vanno le abitudini)$/.test(tn)){
+    const ks=Object.keys(boost.habits);
+    if(!ks.length)return R("Nessuna abitudine seguita, Cristian. Dì «nuova abitudine: lettura» e tengo io serie, conteggi e skip onesti giorno per giorno.");
+    return R("Le tue abitudini, Cristian:\n"+ks.map(k=>{
+      const h=boost.habits[k],today=coachToday();
+      const state=h.days.indexOf(today)>=0?"fatta oggi":
+        h.skips.indexOf(today)>=0?"saltata oggi (skip onesto)":"ancora da fare oggi";
+      return "• "+h.name+": serie "+coachStreak(h)+" giorni, "+state+
+        " ("+h.days.length+" in totale, "+h.skips.length+" skip dichiarati)";}).join("\n")+
+      "\n«Dashboard» per la heatmap degli ultimi giorni.");
+  }
+  /* journal personale */
+  if(m=t.match(/^(?:diario personale|journal|scrivi nel diario|nel diario)\s*[:]\s*(.+)$/i)){
+    const what=m[1].trim();
+    if(!dry){boost.journalLog.push({kind:"diario",text:what,at:Date.now()});
+      boost.journalLog=boost.journalLog.slice(-400);saveBoost();}
+    return R("Segnato nel diario personale, Cristian: «"+what+
+      "». Resta solo su questo dispositivo, entra in dashboard e revisione settimana. «Annulla ultima registrazione» se ho capito male.");
+  }
+  if(/^(diario personale|il mio diario|journal|le mie voci di diario)$/.test(tn)){
+    if(!boost.journalLog.length)
+      return R("Diario personale ancora vuoto, Cristian. Dì «diario personale: oggi è andata bene» o «check-in» e comincio a tenerlo io. Il «diario» delle conversazioni resta un'altra cosa.");
+    return R("Diario personale, Cristian ("+boost.journalLog.length+" voci, solo su questo dispositivo). Ultime:\n"+
+      boost.journalLog.slice(-7).map(x=>"• "+fmtWhen(x.at)+": "+x.text).join("\n"));
+  }
+  /* focus legato a un'attività */
+  if(m=t.match(/^(?:focus|pomodoro|concentrazione)\s+(?:su|per|di)\s+(.+?)(?:\s+(\d{1,3})\s*minuti)?$/i)){
+    const title=m[1].trim(),min=m[2]?Math.max(5,Math.min(120,+m[2])):25;
+    if(dry)return R("Focus vero su «"+title+"» per "+min+
+      " minuti: timer, attività segnata in corso e minuti registrati a fine sessione.");
+    if(!week.tasks.some(x=>!x.done&&norm(x.title)===norm(title)))
+      week.tasks.push({id:Date.now(),title:capFirst(title),done:false,at:Date.now()});
+    week.active={title:capFirst(title),at:Date.now()};saveWeek();
+    const out=startFocus(min,1,false,R);
+    return R("Focus su «"+title+"», Cristian: "+min+" minuti, attività segnata in corso. "+
+      "A fine sessione registro i minuti veri; «ho finito» quando chiudi e imparo quanto ci metti.");
+  }
+  return null;
+}
+
+
 /* ===== PARITA' VOCALE TOTALE: ogni sezione/modulo anche parlando =====
    Regola di Cristian: qualsiasi cosa si fa dai moduli e dalle sezioni
    toccando, si deve poter fare anche a voce. Qui non c'e' un elenco
@@ -21549,6 +22421,7 @@ function callName(name,dry){
    (li incolli tu, come sempre) e i file da caricare si scelgono col
    tocco, perche' iOS non lascia scegliere un file a voce. */
 const VM_SECTIONS=[
+  {name:"Dashboard · Coach",bare:true,aliases:["dashboard","coach","dashboard coach","giornata","abitudini","sonno e abitudini"],open:()=>showCoachPanel()},
   {name:"Collegamenti",bare:true,aliases:["collegamenti","telefono pc alexa","dispositivi collegati","connessioni"],open:()=>showLinks()},
   {name:"La mia settimana",bare:true,aliases:["settimana","la mia settimana","orari","orari della settimana"],open:()=>showWeek()},
   {name:"Modalità quotidiana",bare:true,aliases:["modalita quotidiana","azioni rapide","scorciatoie","cattura rapida","routine quotidiane","suggerimenti"],open:()=>showDailyPanel()},
@@ -22542,7 +23415,7 @@ function dataRestore(json){
   if(typeof applyDeviceMode==="function")applyDeviceMode();
   pending=null;
 }
-const MULTI_START=/^(metti|alza|abbassa|spegni|accendi|collega tv|stato tv|diagnosi tv|pausa tv|volume tv|vai|dimmi|fammi|crea|manda|leggi|ferma|pausa|salta|mostrami|chiudi|controlla il pc|come sta|centro pc|salute pc|diagnosi centro|screenshot|segnati|fai dire ad alexa|annuncia su alexa|modalita quotidiana|azioni rapide|cattura rapida|cosa devo fare adesso|routine|idea|segna idea|scansiona qr|leggi qr|apri sezione|sezione|modulo|compila il modulo|leggi il modulo|chiudi sezione|campo|premi|programma missione|missioni programmate|centro operativo|battito dispositivi|wake on lan|gesti a distanza|calibra gesti|voce jarvis|aggiungi evento|calendario|eventi di|automatizza|le mie automazioni|backup|fai backup|cerca nella memoria|cerca ovunque|prepara email|scrivi email|bozze email|prova voce|stato voce|stato alexa|diario|sul pc|nel pc|metti in coda|coda pc|avvisami|chiamami|ho mangiato|ho bevuto|quante calorie|calorie di oggi|cerca prodotto|quanto costa|portami|cerca .* vicino a me|approvazioni|nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|detta|scrivi|volume|minimizza|massimizza|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|ordina|glovo|carrello|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
+const MULTI_START=/^(dashboard|coach|check in|buongiorno jarvis|buonanotte|revisione settimana|segnati tutto|scomponi|ho dormito|palestra fatta|allenamento:|pasto:|umore|energia|abitudine|nuova abitudine|salta abitudine|diario personale|focus su|passo fatto|metti|alza|abbassa|spegni|accendi|collega tv|stato tv|diagnosi tv|pausa tv|volume tv|vai|dimmi|fammi|crea|manda|leggi|ferma|pausa|salta|mostrami|chiudi|controlla il pc|come sta|centro pc|salute pc|diagnosi centro|screenshot|segnati|fai dire ad alexa|annuncia su alexa|modalita quotidiana|azioni rapide|cattura rapida|cosa devo fare adesso|routine|idea|segna idea|scansiona qr|leggi qr|apri sezione|sezione|modulo|compila il modulo|leggi il modulo|chiudi sezione|campo|premi|programma missione|missioni programmate|centro operativo|battito dispositivi|wake on lan|gesti a distanza|calibra gesti|voce jarvis|aggiungi evento|calendario|eventi di|automatizza|le mie automazioni|backup|fai backup|cerca nella memoria|cerca ovunque|prepara email|scrivi email|bozze email|prova voce|stato voce|stato alexa|diario|sul pc|nel pc|metti in coda|coda pc|avvisami|chiamami|ho mangiato|ho bevuto|quante calorie|calorie di oggi|cerca prodotto|quanto costa|portami|cerca .* vicino a me|approvazioni|nota|annota|ricordami|timer|aggiungi|metti|apri|cerca|chiama|detta|scrivi|volume|minimizza|massimizza|ho preso|ho speso|ho bevuto|ho studiato|compiti|verifica|interrogazione|sveglia|concentrazione|pomodoro|briefing|routine|prepara|ordina|glovo|carrello|segna|cancella|dimentica|ricorda|accedi|portami|condividi|copia|scarica|esporta|traduci|converti|quanto|che|cosa|le mie|i miei|media|allenamento|nuova abitudine|obiettivo)\b/i;
 async function handle(raw,opts){
   opts=opts||{};
   const ch=opts.channel||currentChannel||"telefono";
@@ -22576,7 +23449,7 @@ async function handleMain(raw,opts){
   opts=opts||{};const dry=!!opts.dry;
   const text=String(raw||"").trim();if(!text)return "";
   const tn=norm(text);
-  if(/^(annulla ultima azione|annulla l ultima azione|undo)$/.test(tn)||
+  if(/^(annulla ultima azione|annulla l ultima azione|annulla ultima registrazione|undo)$/.test(tn)||
      (tn==="annulla"&&!pending)){
     if(dry)return reply("Annullo l'ultimo cambio ai dati (nota, voto, spesa, lista, promemoria, memoria…) e torno allo stato di prima. «Rifai ultima azione» per rifarlo.",null,{dry:true});
     if(!undoStack.length)
@@ -24850,6 +25723,8 @@ if(/[?&]debug\b/.test(location.search))window.__jarvis={build:BUILD_MARK,centro:
   files:function(){return jarvisFiles.map(f=>({name:f.name,kind:f.kind,size:f.blob.size,url:f.url}));},
   appVerify:function(){return cfg.appVerify||null;},
   mark:{state:function(){return markState();},custom:function(){return markState().custom;},personality:function(){return markState().personality;},search:markSemanticSearch,alerts:markSmartAlerts,home:markHomeBriefing},
+  coach:{boost:function(){return ensureCoach();},dashboard:coachDashboardText,week:coachWeekText,
+    panel:showCoachPanel,streak:coachStreak,suggestion:coachSuggestion,handle:coachHandle},
   daily:{state:function(){return dailyMode;},priorities:dailyPriorityItems,
     now:dailyNowResult,routine:dailyRoutineResult,suggestions:dailySuggestions,
     hint:dailyHintText,panel:showDailyPanel,classify:dailyClassifyUse,
